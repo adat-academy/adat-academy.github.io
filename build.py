@@ -9,7 +9,8 @@ SITE = 'https://adat-academy.github.io'
 
 PAGES = [
     # slug, nav label, title, description, theme
-    ('index', '🏠 المقدمة', 'أكاديمية العادات للشباب | الأساسيات', 'دورة تفاعلية باللهجة الكويتية عن بناء العادات: قصة جيمس كلير، سحر الـ 1%، مكعب الثلج، النظام بدل الهدف، الهوية، ودورة العادة — مع أقوال أهل البيت عليهم السلام.', 'light'),
+    ('home', '🏠 الرئيسية', 'أكاديمية العادات | ١٪ كل يوم', 'أكاديمية العادات: دورة تفاعلية باللهجة الكويتية لكتاب العادات الذرية مع أقوال أهل البيت، ولوحة يومية لعاداتك ومحاسبة نفسك.', 'light'),
+    ('index', 'المقدمة', 'أكاديمية العادات للشباب | الأساسيات', 'دورة تفاعلية باللهجة الكويتية عن بناء العادات: قصة جيمس كلير، سحر الـ 1%، مكعب الثلج، النظام بدل الهدف، الهوية، ودورة العادة — مع أقوال أهل البيت عليهم السلام.', 'light'),
     ('first-law', 'القانون الأول', 'القانون الأول: خلها واضحة | أكاديمية العادات', 'صيد عاداتك، برمج مخك بالوقت والمكان، لزّق العادة اليديدة بالقديمة، وهندس دارك عشان الزين يصير بارز.', 'light'),
     ('second-law', 'القانون الثاني', 'القانون الثاني: خلها جذابة | أكاديمية العادات', 'لعبة الدوبامين، خلطة الإغراءات، تأثير الشلة، وغسيل المخ الإيجابي.', 'light'),
     ('third-law', 'القانون الثالث', 'القانون الثالث: خلها سهلة | أكاديمية العادات', 'الفعل مو التخطيط، قانون الكسل، قاعدة الدقيقتين، وأتمتة حياتك.', 'light'),
@@ -87,13 +88,17 @@ def dark_css(classes):
     return '\n'.join(out)
 
 # ---------- top navigation ----------
+FILE = {'home': 'index', 'index': 'intro'}  # الرئيسية = index.html، ودرس المقدمة = intro.html
+def fname(slug):
+    return FILE.get(slug, slug) + '.html'
+
 def nav(slug, theme):
     links = []
     for i, (s, label, *_rest) in enumerate(PAGES):
         if i:
             links.append('<span class="dot" aria-hidden="true">&#9679;</span>')
         cur = ' active" aria-current="page' if s == slug else ''
-        links.append(f'<a class="snav{cur}" data-page="{s}" href="{s}.html">{label}<span class="done-mark" aria-hidden="true"> ✓</span></a>')
+        links.append(f'<a class="snav{cur}" data-page="{s}" href="{fname(s)}">{label}<span class="done-mark" aria-hidden="true"> ✓</span></a>')
     toggle = ''
     if theme == 'light':
         toggle = ('<button type="button" id="theme-toggle" class="theme-toggle" aria-label="الوضع الليلي" title="الوضع الليلي">'
@@ -161,7 +166,7 @@ NAV_SCRIPT = """<script>
 FAVICON = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Cdefs%3E%3ClinearGradient id=%22bgf%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22#1e1b4b%22/%3E%3Cstop offset=%22.55%22 stop-color=%22#3730a3%22/%3E%3Cstop offset=%221%22 stop-color=%22#6d28d9%22/%3E%3C/linearGradient%3E%0A%3ClinearGradient id=%22gdf%22 x1=%220%22 y1=%221%22 x2=%221%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22#f59e0b%22/%3E%3Cstop offset=%221%22 stop-color=%22#fde68a%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Crect width=%22512%22 height=%22512%22 rx=%22120%22 fill=%22url%28#bgf%29%22/%3E%3Cpath d=%22M88.0,410.0 L139.7,397.4 L191.3,377.9 L243.0,347.9 L294.7,301.6 L346.3,230.2 L398.0,120.0%22 fill=%22none%22 stroke=%22#fde68a%22 stroke-opacity=%22.28%22 stroke-width=%2210%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%2288.0%22 cy=%22410.0%22 r=%2214.0%22 fill=%22url%28#gdf%29%22 fill-opacity=%220.45%22/%3E%3Ccircle cx=%22139.7%22 cy=%22397.4%22 r=%2219.2%22 fill=%22url%28#gdf%29%22 fill-opacity=%220.54%22/%3E%3Ccircle cx=%22191.3%22 cy=%22377.9%22 r=%2224.4%22 fill=%22url%28#gdf%29%22 fill-opacity=%220.63%22/%3E%3Ccircle cx=%22243.0%22 cy=%22347.9%22 r=%2229.6%22 fill=%22url%28#gdf%29%22 fill-opacity=%220.73%22/%3E%3Ccircle cx=%22294.7%22 cy=%22301.6%22 r=%2234.8%22 fill=%22url%28#gdf%29%22 fill-opacity=%220.82%22/%3E%3Ccircle cx=%22346.3%22 cy=%22230.2%22 r=%2240.0%22 fill=%22url%28#gdf%29%22 fill-opacity=%220.91%22/%3E%3Ccircle cx=%22398.0%22 cy=%22120.0%22 r=%2245.2%22 fill=%22url%28#gdf%29%22 fill-opacity=%221.00%22/%3E%3Ccircle cx=%22398.0%22 cy=%22120.0%22 r=%2261.2%22 fill=%22none%22 stroke=%22#fde68a%22 stroke-opacity=%22.35%22 stroke-width=%225%22/%3E%3C/svg%3E"
 
 def page_html(slug, title, desc, theme, css, js):
-    url = f'{SITE}/' if slug == 'index' else f'{SITE}/{slug}'
+    url = f'{SITE}/' if slug == 'home' else f'{SITE}/{fname(slug)}'
     body_cls = 'theme-light bg-slate-100 text-slate-900' if theme == 'light' else 'theme-dark'
     if slug == 'advanced-tactics':
         body_cls += ' bg-slate-900 text-slate-100'
@@ -194,7 +199,7 @@ def page_html(slug, title, desc, theme, css, js):
     {HEAD_SCRIPT}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Reem+Kufi:wght@500;700&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <style>{css}</style>
 </head>
@@ -244,8 +249,8 @@ for slug, label, title, desc, theme in PAGES + HIDDEN:
         used = set(re.findall(r'[\w:/\-\[\]#.]+', open(jsx, encoding='utf-8').read() + open(f'{ROOT}/src/shared.jsx', encoding='utf-8').read() + open(f'{ROOT}/src/invert.jsx', encoding='utf-8').read()))
         css += '\n' + dark_css(used)
     js = open(f'{ROOT}/build/{slug}.js', encoding='utf-8').read().replace('</script', '<\\/script')
-    open(f'{OUT}/{slug}.html', 'w', encoding='utf-8').write(with_csp(page_html(slug, title, desc, theme, css, js)))
-    print(slug, os.path.getsize(f'{OUT}/{slug}.html') // 1024, 'KB')
+    open(f'{OUT}/{fname(slug)}', 'w', encoding='utf-8').write(with_csp(page_html(slug, title, desc, theme, css, js)))
+    print(slug, os.path.getsize(f'{OUT}/{fname(slug)}') // 1024, 'KB')
 
 
 # ---------- static assets ----------
@@ -258,7 +263,7 @@ import shutil
 manifest = {
     "name": "أكاديمية العادات", "short_name": "العادات", "lang": "ar", "dir": "rtl",
     "description": "دورة تفاعلية باللهجة الكويتية لبناء العادات، مع لوحة يومية لمتابعة عاداتك.",
-    "start_url": "my-habits.html", "scope": "./", "display": "standalone",
+    "start_url": "index.html", "scope": "./", "display": "standalone",
     "background_color": "#0f172a", "theme_color": "#0f172a",
     "icons": [
         {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
@@ -267,12 +272,12 @@ manifest = {
     ],
     "shortcuts": [
         {"name": "عاداتي", "url": "my-habits.html"},
-        {"name": "المقدمة", "url": "index.html"},
+        {"name": "الرئيسية", "url": "index.html"},
     ],
 }
 json.dump(manifest, open(f'{OUT}/manifest.webmanifest', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 import hashlib
-pages = [p[0] + '.html' for p in PAGES]
+pages = [fname(p[0]) for p in PAGES]
 ver = hashlib.md5(b''.join(open(f'{OUT}/{p}', 'rb').read() for p in pages if os.path.exists(f'{OUT}/{p}'))).hexdigest()[:8]
 sw = open(f'{ROOT}/src/sw.js', encoding='utf-8').read().replace('__VERSION__', ver).replace('__PAGES__', json.dumps(pages + ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'og.png']))
 open(f'{OUT}/sw.js', 'w', encoding='utf-8').write(sw)

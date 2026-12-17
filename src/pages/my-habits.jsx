@@ -19,6 +19,7 @@ const LESSONS = [
     { page: 'fourth-law', title: 'القانون الرابع', quiz: Q4 },
     { page: 'advanced-tactics', title: 'التكتيكات المتقدمة', quiz: Q5 },
 ];
+const pageHref = (p) => (p === 'index' ? 'intro.html' : `${p}.html`);
 const get = (page, key, d) => store.get(`${page}:${key}`, d);
 const S = (v) => (v === undefined || v === null ? '' : String(v)).trim();
 
@@ -284,7 +285,7 @@ const Section = ({ icon, title, sub, children, id }) => (
 const PrivacyNote = ({ dark = false, children }) => (
     <p className={`flex items-start gap-2 text-xs md:text-sm font-bold leading-relaxed rounded-xl px-3 py-2.5 ${dark ? 'bg-white/10 text-indigo-100' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'}`}>
         <i className="fa-solid fa-lock mt-0.5 shrink-0" aria-hidden="true"></i>
-        <span>{children || <>اكتب على راحتك: كل اللي تكتبه هني محفوظ على جهازك، <strong>وما يشوفه أحد غيرك، حتى إحنا</strong>. وإذا فعّلت المزامنة، ينحفظ مشفّر بكودك بس.</>}</span>
+        <span>{children || <>اكتب على راحتك: كل اللي تكتبه هني محفوظ على جهازك، <strong>وما يشوفه أحد غيرك، حتى إحنا</strong>.</>}</span>
     </p>
 );
 
@@ -498,18 +499,19 @@ const BadList = ({ bads, setBads, onFlash }) => {
                 </div>
             )}
             <div className="space-y-4">
-                {bads.map((b) => {
+                {bads.map((b, bi) => {
                     const c = cleanDays(b), best = bestClean(b);
                     const slips = b.slips || [];
                     const tf = topOf(slips.map((x) => x.feel)), tw = topOf(slips.map((x) => x.where)), th = topOf(slips.filter((x) => x.h !== null && x.h !== undefined).map((x) => hourBand(x.h)));
                     const week = slips.filter((x) => x.d > addDays(dayStr(), -7)).length;
                     const plan = [['👀', b.invisible], ['🤢', b.unattractive], ['🧱', b.difficult], ['⚖️', b.unsatisfying]].filter((x) => S(x[1]));
                     return (
-                        <article key={b.id} className="rounded-2xl border-2 border-slate-200 overflow-hidden">
-                            <div className="bg-gradient-to-l from-rose-600 to-orange-500 text-white p-4 flex items-center gap-4">
-                                <span className="text-3xl" aria-hidden="true">{b.emoji || '🚫'}</span>
-                                <div className="flex-1 min-w-0"><p className="font-black text-lg leading-snug">{b.name}</p>{S(b.cost) && <p className="text-rose-100 text-xs font-bold mt-0.5">تكلفني: {S(b.cost)}</p>}</div>
-                                <div className="text-center"><p className="text-3xl font-black leading-none">{c.days}</p><p className="text-[11px] font-bold text-rose-100 mt-1">يوم بدونها</p></div>
+                        <article key={b.id} style={{ '--i': bi }} className="bd-card rounded-[1.75rem] overflow-hidden bg-white border border-rose-100 shadow-[0_18px_40px_-24px_rgba(190,18,60,.5)]">
+                            <div className="relative bg-gradient-to-l from-rose-600 via-rose-500 to-orange-500 text-white p-4 md:p-5 flex items-center gap-4">
+                                <span className="hc-shine" aria-hidden="true"></span>
+                                <span className="hc-emoji relative w-14 h-14 shrink-0 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-3xl" aria-hidden="true">{b.emoji || '🚫'}</span>
+                                <div className="relative flex-1 min-w-0"><p className="font-black text-lg md:text-xl leading-snug">{b.name}</p>{S(b.cost) && <p className="text-rose-100 text-xs font-bold mt-0.5">تكلفني: {S(b.cost)}</p>}</div>
+                                <div className="relative text-center"><p key={c.days} className="hc-pop text-4xl md:text-5xl font-black leading-none tabular-nums">{c.days}</p><p className="text-[11px] font-bold text-rose-100 mt-1">يوم بدونها</p></div>
                             </div>
                             <div className="p-4 space-y-3">
                                 <p className="text-xs font-bold text-slate-500 flex flex-wrap gap-x-4">
@@ -556,7 +558,7 @@ const MuhasabaSheet = ({ day, entry, summary, onSave, onClose }) => {
                 <p className="font-bold leading-loose" style={{ fontFamily: 'Amiri, serif', fontSize: '1.15rem' }}>«{HADITH_M.text}»</p>
                 <footer className="text-xs text-indigo-300 font-bold mt-2">{HADITH_M.by} — {HADITH_M.src}</footer>
             </blockquote>
-            <div className="mb-4"><PrivacyNote>محاسبتك سر بينك وبين ربك. ما تطلع من جهازك، <strong>وما نقدر نقراها أبداً</strong>. حتى لو فعّلت المزامنة، تنحفظ مشفّرة بكود ما يعرفه إلا أنت.</PrivacyNote></div>
+            <div className="mb-4"><PrivacyNote>محاسبتك سر بينك وبين ربك. <strong>ما يقدر يقراها أحد غيرك، حتى إحنا</strong>.</PrivacyNote></div>
             {summary.length > 0 && (
                 <div className="bg-slate-50 rounded-2xl p-3 mb-4">
                     <p className="text-xs font-black text-slate-500 mb-2">يومك بالأرقام:</p>
@@ -696,7 +698,7 @@ const SyncCard = ({ onFlash }) => {
     const isWeb = /^https?:$/.test(window.location.protocol);
     useEffect(() => onSync((x) => { setSt(x); setMeta(syncMeta()); }), []);
     const when = (t) => (t ? new Date(t).toLocaleString('ar-KW', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '');
-    const enable = async () => { setBusy(true); setErr(''); try { await enableSync(); setMeta(syncMeta()); onFlash('تفعّلت المزامنة ☁️'); } catch (e) { setErr('ما قدرنا نوصل للسيرفر. تأكد من النت وجرّب مرة ثانية.'); } setBusy(false); };
+    const enable = async () => { setBusy(true); setErr(''); try { await enableSync(); setMeta(syncMeta()); onFlash('انحفظت عاداتك ☁️ صوّر الكود'); } catch (e) { setErr('ما قدرنا نوصل للسيرفر. تأكد من النت وجرّب مرة ثانية.'); } setBusy(false); };
     const link = async () => {
         setBusy(true); setErr('');
         try { await linkDevice(code); onFlash('انربط الجهاز ✅'); setTimeout(() => window.location.reload(), 700); }
@@ -704,14 +706,14 @@ const SyncCard = ({ onFlash }) => {
         setBusy(false);
     };
     const copy = async () => { try { await navigator.clipboard.writeText(meta.key); onFlash('انسخ الكود 📋'); } catch (e) { /* */ } };
-    const share = () => { if (navigator.share) navigator.share({ title: 'كود المزامنة', text: `كود مزامنة أكاديمية العادات: ${meta.key}\nhttps://adat-academy.github.io/my-habits.html#tab=plan` }).catch(() => {}); else copy(); };
+    const share = () => { if (navigator.share) navigator.share({ title: 'كود عاداتي', text: `كود عاداتي بأكاديمية العادات (لا تعطيه لأحد): ${meta.key}\nhttps://adat-academy.github.io/my-habits.html#tab=plan` }).catch(() => {}); else copy(); };
     return (
         <section id="sync" className="bg-gradient-to-br from-sky-50 to-indigo-50 p-5 md:p-8 rounded-3xl border-2 border-sky-200 shadow-sm">
-            <h2 className="text-xl md:text-2xl font-black text-slate-800 mb-1 flex items-center gap-2"><i className="fa-solid fa-cloud text-sky-500" aria-hidden="true"></i> مزامنة بين أجهزتك</h2>
-            {!isWeb ? <p className="text-slate-500 font-bold">المزامنة تشتغل بس من الموقع المنشور (adat-academy.github.io).</p> : !meta || !meta.key ? (
+            <h2 className="text-xl md:text-2xl font-black text-slate-800 mb-1 flex items-center gap-2"><i className="fa-solid fa-cloud text-sky-500" aria-hidden="true"></i> لا تضيّع عاداتك</h2>
+            {!isWeb ? <p className="text-slate-500 font-bold">هالخاصية تشتغل بس من الموقع (adat-academy.github.io).</p> : !meta || !meta.key ? (
                 <>
-                    <p className="text-slate-600 font-medium text-sm md:text-base mb-5 leading-relaxed">فعّلها وكل شي تسويه ينحفظ أونلاين تلقائي. لو ضاع تلفونك أو بدلته، تكتب الكود بالجهاز اليديد وترجع كل عاداتك. <strong>بدون إيميل ولا كلمة سر:</strong> الكود هو مفتاحك، فلا تعطيه لأحد.</p>
-                    <button type="button" onClick={enable} disabled={busy} className="w-full sm:w-auto bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white font-black px-6 py-4 rounded-2xl"><i className="fa-solid fa-cloud-arrow-up ml-2" aria-hidden="true"></i> {busy ? 'لحظة…' : 'فعّل المزامنة'}</button>
+                    <p className="text-slate-600 font-medium text-sm md:text-base mb-5 leading-relaxed">اضغط الزر وياخذ لك الموقع كود خاص فيك، ويحفظ عاداتك تلقائي. لو ضاع تلفونك أو بدلته، تكتب الكود بالجهاز اليديد وترجع كل عاداتك. <strong>بدون إيميل ولا كلمة سر:</strong> الكود هو مفتاحك، فصوّره أو احفظه، ولا تعطيه لأحد.</p>
+                    <button type="button" onClick={enable} disabled={busy} className="w-full sm:w-auto bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white font-black px-6 py-4 rounded-2xl"><i className="fa-solid fa-cloud-arrow-up ml-2" aria-hidden="true"></i> {busy ? 'لحظة…' : 'احفظ عاداتي'}</button>
                     <div className="mt-6 pt-5 border-t border-sky-200">
                         <label htmlFor="sync-code" className="block font-black text-slate-700 mb-2">عندك كود من جهاز ثاني؟</label>
                         <div className="flex gap-2 flex-col sm:flex-row">
@@ -725,7 +727,7 @@ const SyncCard = ({ onFlash }) => {
                 </>
             ) : (
                 <>
-                    <p className="text-slate-600 font-medium text-sm md:text-base mb-4">✅ المزامنة شغالة. اكتب هالكود بأي جهاز ثاني (من نفس المكان بصفحة «خطتي») عشان تنقل عاداتك له. <strong>لا تعطيه لأحد.</strong></p>
+                    <p className="text-slate-600 font-medium text-sm md:text-base mb-4">✅ عاداتك تنحفظ تلقائي. هذا كودك: <strong>صوّره أو أرسله لنفسك</strong>، وإذا بدلت جهازك اكتبه هني وترجع كل شي. لا تعطيه لأحد.</p>
                     <div className="bg-white border-2 border-sky-300 rounded-2xl p-4 text-center mb-3">
                         <p dir="ltr" className="font-mono font-black text-xl sm:text-2xl tracking-wider text-slate-800 select-all break-all">{meta.key}</p>
                     </div>
@@ -737,8 +739,8 @@ const SyncCard = ({ onFlash }) => {
                     <p className="text-xs font-bold text-slate-500">{st && st.state === 'saving' ? '☁️ قاعد يحفظ…' : st && st.state === 'error' ? '⚠️ ما قدرنا نحفظ الحين، بنحاول مرة ثانية.' : meta.pushedAt ? `☁️ آخر حفظ: ${when(meta.pushedAt)}` : ''}</p>
                     <div className="mt-4 pt-4 border-t border-sky-200">
                         {askOff ? (
-                            <div className="flex gap-2 items-center flex-wrap"><span className="text-sm font-bold text-slate-600">بيوقف الحفظ أونلاين بهالجهاز بس (بياناتك تبقى). أكيد؟</span><button type="button" onClick={() => { disableSync(); setMeta(null); setAskOff(false); }} className="bg-rose-600 text-white font-bold px-3 py-1.5 rounded-lg text-sm">إي</button><button type="button" onClick={() => setAskOff(false)} className="text-slate-500 font-bold text-sm px-2">لا</button></div>
-                        ) : <button type="button" onClick={() => setAskOff(true)} className="text-sm font-bold text-slate-400 hover:text-rose-600">وقّف المزامنة بهالجهاز</button>}
+                            <div className="flex gap-2 items-center flex-wrap"><span className="text-sm font-bold text-slate-600">بيوقف الحفظ التلقائي بهالجهاز بس (بياناتك تبقى). أكيد؟</span><button type="button" onClick={() => { disableSync(); setMeta(null); setAskOff(false); }} className="bg-rose-600 text-white font-bold px-3 py-1.5 rounded-lg text-sm">إي</button><button type="button" onClick={() => setAskOff(false)} className="text-slate-500 font-bold text-sm px-2">لا</button></div>
+                        ) : <button type="button" onClick={() => setAskOff(true)} className="text-sm font-bold text-slate-400 hover:text-rose-600">وقّف الحفظ التلقائي بهالجهاز</button>}
                     </div>
                 </>
             )}
@@ -809,7 +811,7 @@ const Review = () => {
                                 <strong>{chosen === current.q.answer ? 'كفو! بترجع لك بعد فترة أطول. ' : `الصح: «${current.q.options[current.q.answer]}». بترجع لك باجر عشان تثبت. `}</strong>{current.q.explain}
                             </p>
                             {chosen !== current.q.answer && current.q.step && (
-                                <a href={`${current.page}.html#step-${current.q.step}`} className="inline-flex items-center gap-2 text-sm font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-4 py-2.5 rounded-xl"><i className="fa-solid fa-book-open" aria-hidden="true"></i> راجع الخطوة بالدرس</a>
+                                <a href={`${pageHref(current.page)}#step-${current.q.step}`} className="inline-flex items-center gap-2 text-sm font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-4 py-2.5 rounded-xl"><i className="fa-solid fa-book-open" aria-hidden="true"></i> راجع الخطوة بالدرس</a>
                             )}
                             <button type="button" onClick={nextCard} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3 rounded-xl">اللي بعده <i className="fa-solid fa-arrow-left mr-2" aria-hidden="true"></i></button>
                         </div>
@@ -966,7 +968,7 @@ const App = () => {
 
     // ---------- خطتي ----------
     const plan = [
-        { t: 'هويتي', v: S(idx.identity) && `أنا ${S(idx.identity)}`, href: 'index.html' },
+        { t: 'هويتي', v: S(idx.identity) && `أنا ${S(idx.identity)}`, href: 'intro.html' },
         { t: 'نيتي (الوقت والمكان)', v: S(intention.action) && `راح ${S(intention.action)}${S(intention.time) ? ` الساعة ${S(intention.time)}` : ''}${S(intention.location) ? ` في ${S(intention.location)}` : ''}`, href: 'first-law.html' },
         { t: 'نظام اللزقة', v: S(stacking.current) && S(stacking.newAction) && `بعد ما ${S(stacking.current)}، راح ${S(stacking.newAction)}`, href: 'first-law.html' },
         { t: 'بيئتي', v: [S(env.goodCue) && `بارز: ${S(env.goodCue)}`, S(env.badCue) && `مخفي: ${S(env.badCue)}`].filter(Boolean).join(' • '), href: 'first-law.html' },
@@ -985,6 +987,24 @@ const App = () => {
 
     return (
         <div className="max-w-4xl mx-auto p-4 md:p-8 space-y-6 md:space-y-8 pb-20">
+            <style>{`
+                @keyframes hcRise{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+                .hc-card{animation:hcRise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*90ms)}
+                .hc-head{background-size:200% 100%}
+                .hc-shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.28) 45%,transparent 60%);transform:translateX(120%);animation:hcShine 5.5s ease-in-out infinite;animation-delay:calc(var(--i,0)*400ms + 1.2s);pointer-events:none}
+                @keyframes hcShine{0%,70%{transform:translateX(120%)}100%{transform:translateX(-120%)}}
+                @keyframes hcFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-4deg)}}
+                .hc-emoji{animation:hcFloat 4.5s ease-in-out infinite}
+                @keyframes hcPop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
+                .hc-pop{animation:hcPop .55s cubic-bezier(.2,.9,.3,1.4) both}
+                .hc-check.is-done .hc-tick{animation:hcPop .5s cubic-bezier(.2,.9,.3,1.4) both}
+                .hc-ring{position:absolute;inset:-2px;border-radius:1rem;border:3px solid #34d399;animation:hcRing .9s ease-out forwards;pointer-events:none}
+                @keyframes hcRing{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.08,1.5)}}
+                .hc-day{animation:hcRise .45s ease both;animation-delay:calc(var(--i,0)*90ms + var(--k)*45ms + .25s)}
+                .hc-day:hover{transform:translateY(-2px)}
+                .bd-card{animation:hcRise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*90ms)}
+                @media (prefers-reduced-motion:reduce){.hc-card,.hc-day,.bd-card,.hc-pop,.hc-check .hc-tick{animation:none!important;opacity:1}.hc-shine,.hc-emoji,.hc-ring{animation:none!important;display:none}}
+            `}</style>
             {/* الترحيب والتقدم */}
             <header className="bg-gradient-to-br from-indigo-700 via-purple-700 to-fuchsia-700 text-white p-6 md:p-10 rounded-[2rem] shadow-xl relative overflow-hidden">
                 <div className="absolute -top-20 -left-20 w-72 h-72 bg-amber-400 rounded-full mix-blend-screen filter blur-[100px] opacity-30 pointer-events-none"></div>
@@ -1008,7 +1028,7 @@ const App = () => {
                     <div className="flex justify-between items-center mb-2 font-bold"><span>تقدمك بالدورة</span><span>{doneCount} من {LESSONS.length} دروس</span></div>
                     <div className="h-3 bg-white/20 rounded-full overflow-hidden mb-4"><div className="h-full bg-amber-300 transition-all duration-700" style={{ width: `${(doneCount / LESSONS.length) * 100}%` }}></div></div>
                     {nextLesson ? (
-                        <a href={`${nextLesson.page}.html`} className="inline-flex items-center gap-2 bg-white text-purple-900 font-black px-5 py-3 rounded-xl hover:bg-purple-50">كمّل: {nextLesson.title} <i className="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+                        <a href={pageHref(nextLesson.page)} className="inline-flex items-center gap-2 bg-white text-purple-900 font-black px-5 py-3 rounded-xl hover:bg-purple-50">كمّل: {nextLesson.title} <i className="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
                     ) : (
                         <a href="#certificate" className="inline-flex items-center gap-2 bg-amber-300 text-slate-900 font-black px-5 py-3 rounded-xl">خلصت الدورة! شوف شهادتك 🎓</a>
                     )}
@@ -1049,61 +1069,74 @@ const App = () => {
                     </div>
                 )}
 
-                <div className="space-y-3">
-                    {sorted.map((h) => {
+                <div className="space-y-5">
+                    {sorted.map((h, idx) => {
                         const c = checks[h.id] || {};
                         const info = streakInfo(c, h);
                         const off = !info.dueToday;
                         return (
-                            <article key={h.id} className={`rounded-2xl border-2 transition-all ${info.doneToday ? 'border-emerald-400 bg-emerald-50/70' : off ? 'border-slate-100 bg-slate-50/60' : 'border-slate-200 bg-white'}`}>
-                                <div className="flex items-center gap-3 md:gap-4 p-4">
-                                    <button type="button" onClick={() => toggleDay(h.id, today)} aria-pressed={info.doneToday} aria-label={`${info.doneToday ? 'شيل تسجيل' : 'سجّل'} ${h.name} لليوم`}
-                                        className={`w-14 h-14 md:w-16 md:h-16 rounded-2xl shrink-0 flex items-center justify-center text-2xl md:text-3xl border-2 transition-all ${info.doneToday ? 'bg-emerald-500 border-emerald-500 text-white scale-105 shadow-lg shadow-emerald-500/30' : 'bg-white border-slate-200 hover:border-emerald-400'}`}>
-                                        {info.doneToday ? <i className="fa-solid fa-check" aria-hidden="true"></i> : <span aria-hidden="true">{h.emoji || '⭐'}</span>}
-                                    </button>
-                                    <div className="flex-1 min-w-0">
-                                        <p className={`font-black text-base md:text-lg leading-snug ${info.doneToday ? 'text-emerald-800' : off ? 'text-slate-500' : 'text-slate-800'}`}>{h.name}</p>
-                                        <p className="text-xs md:text-sm font-bold text-slate-500 mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
-                                            {h.time ? <span>⏰ {fmtTime(h.time)}</span> : null}
-                                            <span>📅 {daysLabel(daysOf(h))}</span>
-                                            {off && <span className="text-slate-400">· مو اليوم</span>}
-                                        </p>
-                                    </div>
-                                    <div className="text-center shrink-0 px-1" title="السلسلة الحالية">
-                                        <p className={`text-xl md:text-2xl font-black leading-none ${info.cur ? 'text-orange-500' : 'text-slate-300'}`}>🔥{info.cur}</p>
-                                        <p className="text-[10px] font-bold text-slate-400 mt-1">سلسلة</p>
+                            <article key={h.id} style={{ '--i': idx }} className={`hc-card relative rounded-[1.75rem] overflow-hidden bg-white shadow-[0_18px_40px_-24px_rgba(76,29,149,.55)] border ${info.doneToday ? 'border-emerald-200' : 'border-violet-100'}`}>
+                                {/* الرأس */}
+                                <div className={`hc-head relative text-white p-4 md:p-5 bg-gradient-to-l ${info.doneToday ? 'from-emerald-500 via-emerald-600 to-teal-600' : off ? 'from-slate-400 to-slate-500' : 'from-violet-700 via-violet-600 to-fuchsia-600'}`}>
+                                    <span className="hc-shine" aria-hidden="true"></span>
+                                    <div className="relative flex items-center gap-3 md:gap-4">
+                                        <span className="hc-emoji w-14 h-14 md:w-16 md:h-16 shrink-0 rounded-2xl bg-white/15 border border-white/25 backdrop-blur flex items-center justify-center text-3xl md:text-4xl" aria-hidden="true">{h.emoji || '⭐'}</span>
+                                        <div className="flex-1 min-w-0">
+                                            <p className="font-black text-lg md:text-xl leading-snug">{h.name}</p>
+                                            <p className="text-white/80 text-xs md:text-sm font-bold mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
+                                                {h.time ? <span>⏰ {fmtTime(h.time)}</span> : null}
+                                                <span>📅 {daysLabel(daysOf(h))}</span>
+                                                {off && <span>· مو اليوم</span>}
+                                            </p>
+                                        </div>
+                                        <div className="text-center shrink-0" title="السلسلة الحالية">
+                                            <p key={info.cur} className="hc-pop text-4xl md:text-5xl font-black leading-none tabular-nums">{info.cur}</p>
+                                            <p className="text-[11px] font-bold text-white/80 mt-1">{info.cur ? '🔥 يوم ورا بعض' : 'ابدأ السلسلة'}</p>
+                                        </div>
                                     </div>
                                 </div>
 
-                                {h.twoMin && !info.doneToday && !off && <p className="mx-4 -mt-1 mb-3 text-xs md:text-sm font-bold text-indigo-700 bg-indigo-50 rounded-lg px-3 py-2">⚡ يومك زحمة؟ سوّ نسخة الدقيقتين: {h.twoMin}</p>}
-                                {info.warn && <p className="mx-4 mb-3 bg-amber-100 border border-amber-300 text-amber-800 font-bold text-sm rounded-xl p-3">⚠️ آخر مرة طافتك. عادي، بس لا تخليها تطوف مرتين ورا بعض!{h.twoMin ? ` سوّ «${h.twoMin}» بس.` : ' سوّ نسخة صغيرة اليوم بس.'}</p>}
+                                {/* زر اليوم */}
+                                <div className="px-4 md:px-5 pt-4">
+                                    <button type="button" onClick={() => toggleDay(h.id, today)} aria-pressed={info.doneToday} disabled={off && !info.doneToday} aria-label={`${info.doneToday ? 'شيل تسجيل' : 'سجّل'} ${h.name} لليوم`}
+                                        className={`hc-check relative w-full flex items-center justify-center gap-3 py-3.5 rounded-2xl font-black text-base md:text-lg transition-all duration-300 ${info.doneToday ? 'is-done bg-emerald-50 text-emerald-700 border-2 border-emerald-300' : off ? 'bg-slate-50 text-slate-400 border-2 border-dashed border-slate-200 cursor-default' : 'bg-violet-50 text-violet-800 border-2 border-violet-200 hover:bg-violet-100 hover:border-violet-400 active:scale-[.98]'}`}>
+                                        <span className={`hc-tick w-8 h-8 rounded-full flex items-center justify-center text-sm ${info.doneToday ? 'bg-emerald-500 text-white' : off ? 'bg-slate-200 text-white' : 'bg-white border-2 border-violet-300 text-violet-300'}`}><i className="fa-solid fa-check" aria-hidden="true"></i></span>
+                                        {info.doneToday ? 'سويتها اليوم 👏' : off ? 'مو من أيامها اليوم' : 'سويتها اليوم؟ اضغط هني'}
+                                        {info.doneToday && <span className="hc-ring" aria-hidden="true"></span>}
+                                    </button>
+                                </div>
 
-                                <div className="flex items-center justify-between gap-2 flex-wrap px-4 pb-4">
-                                    <div className="flex gap-1.5" role="group" aria-label="آخر ٧ أيام: اضغط على يوم عشان تسجله إذا نسيت">
-                                        {last7.map((d) => {
+                                {h.twoMin && !info.doneToday && !off && <p className="mx-4 md:mx-5 mt-3 text-xs md:text-sm font-bold text-violet-800 bg-violet-50 rounded-xl px-3 py-2">⚡ يومك زحمة؟ سوّ نسخة الدقيقتين: {h.twoMin}</p>}
+                                {info.warn && <p className="mx-4 md:mx-5 mt-3 bg-amber-50 border border-amber-200 text-amber-800 font-bold text-sm rounded-xl p-3">⚠️ آخر مرة طافتك. عادي، بس لا تخليها تطوف مرتين ورا بعض!{h.twoMin ? ` سوّ «${h.twoMin}» بس.` : ' سوّ نسخة صغيرة اليوم بس.'}</p>}
+                                {(S(h.stack) || S(h.place)) && <p className="mx-4 md:mx-5 mt-3 text-xs md:text-sm font-bold text-violet-700">🧩 «{designSentence(h)}»</p>}
+
+                                {/* الأسبوع */}
+                                <div className="px-4 md:px-5 pt-4">
+                                    <div className="grid grid-cols-7 gap-1.5" role="group" aria-label="آخر ٧ أيام: اضغط على يوم عشان تسجله إذا نسيت">
+                                        {last7.map((d, k) => {
                                             const isT = d === today, due = isDue(h, d), on = !!c[d];
                                             const label = `${DAYS[wd(d)].long}${isT ? ' (اليوم)' : ''}: ${on ? 'مسجّلة' : due ? 'مو مسجّلة' : 'مو من أيامها'}`;
                                             return (
-                                                <button key={d} type="button" onClick={() => toggleDay(h.id, d)} aria-pressed={on} aria-label={label} title={label}
-                                                    className={`w-8 h-9 md:w-9 md:h-10 rounded-lg flex flex-col items-center justify-center text-[10px] font-black leading-none border-2 ${on ? 'bg-emerald-500 border-emerald-500 text-white' : due ? (isT ? 'bg-white border-emerald-400 text-slate-500' : 'bg-white border-slate-200 text-slate-400') : 'bg-slate-100 border-transparent text-slate-300'}`}>
-                                                    <span>{DAYS[wd(d)].short.slice(0, 2)}</span><span className="mt-0.5">{on ? '✓' : due ? '•' : '–'}</span>
+                                                <button key={d} type="button" onClick={() => toggleDay(h.id, d)} aria-pressed={on} aria-label={label} title={label} style={{ '--k': k }}
+                                                    className={`hc-day h-11 rounded-xl flex flex-col items-center justify-center text-[10px] font-black leading-none transition-all ${on ? 'bg-gradient-to-b from-violet-500 to-fuchsia-500 text-white shadow-[0_6px_14px_-6px_rgba(139,92,246,.9)]' : due ? (isT ? 'bg-white border-2 border-violet-400 text-violet-600' : 'bg-violet-50/60 text-violet-400') : 'bg-slate-50 text-slate-300'}`}>
+                                                    <span>{DAYS[wd(d)].short.slice(0, 2)}</span><span className="mt-1 text-xs">{on ? '✓' : due ? '•' : '–'}</span>
                                                 </button>
                                             );
                                         })}
                                     </div>
-                                    <div className="flex gap-1.5">
-                                        <button type="button" onClick={() => setReminding(h)} className="text-xs md:text-sm font-bold bg-white border border-slate-200 hover:border-indigo-400 text-slate-600 px-3 py-2 rounded-xl"><i className="fa-solid fa-bell ml-1" aria-hidden="true"></i> تذكير</button>
-                                        <button type="button" onClick={() => setEditing(h)} aria-label={`عدّل ${h.name}`} className="text-xs md:text-sm font-bold bg-white border border-slate-200 hover:border-indigo-400 text-slate-600 px-3 py-2 rounded-xl"><i className="fa-solid fa-pen" aria-hidden="true"></i><span className="mr-1 hidden sm:inline">تعديل</span></button>
-                                    </div>
                                 </div>
-                                <div className="px-4 pb-3 -mt-1 flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] font-bold text-slate-400">
-                                    <span>🏆 أطول سلسلة {info.best}</span>
-                                    {(S(h.identity) || defIdentity) ? <span className="text-amber-600">🗳️ {info.total} صوت لإنك {S(h.identity) || defIdentity}</span> : <span>✅ المجموع {info.total}</span>}
-                                    <span className="flex-1"></span>
-                                    <button type="button" onClick={() => setDesigning({ habit: h })} className={`px-2.5 py-1.5 rounded-lg ${designScore(h) >= 4 ? 'bg-slate-100 text-slate-600' : 'bg-violet-100 text-violet-700'}`}>🧩 {designScore(h) >= 4 ? 'التصميم' : 'صمّمها'}</button>
-                                    <button type="button" onClick={() => setWhyFor(h)} className={`px-2.5 py-1.5 rounded-lg ${needsWhy(h, info) ? 'bg-amber-400 text-slate-900 animate-pulse' : 'bg-slate-100 text-slate-600'}`}>🩺 ليش وقفت؟</button>
+
+                                {/* الأرقام والأزرار */}
+                                <div className="px-4 md:px-5 pt-3 pb-4 flex flex-wrap items-center gap-2">
+                                    <span className="text-[11px] font-black text-violet-700 bg-violet-50 rounded-full px-2.5 py-1">🏆 أطول سلسلة {info.best}</span>
+                                    {(S(h.identity) || defIdentity) ? <span className="text-[11px] font-black text-amber-700 bg-amber-50 rounded-full px-2.5 py-1">🗳️ {info.total} صوت لإنك {S(h.identity) || defIdentity}</span> : <span className="text-[11px] font-black text-slate-600 bg-slate-100 rounded-full px-2.5 py-1">✅ المجموع {info.total}</span>}
                                 </div>
-                                {(S(h.stack) || S(h.place)) && <p className="px-4 pb-3 -mt-1 text-xs font-bold text-violet-700">🧩 «{designSentence(h)}»</p>}
+                                <div className="grid grid-cols-4 border-t border-violet-100 text-[11px] md:text-xs font-black">
+                                    <button type="button" onClick={() => setReminding(h)} className="py-3 text-violet-700 hover:bg-violet-50 flex flex-col items-center gap-1"><i className="fa-solid fa-bell text-sm" aria-hidden="true"></i>تذكير</button>
+                                    <button type="button" onClick={() => setDesigning({ habit: h })} className={`py-3 hover:bg-violet-50 flex flex-col items-center gap-1 border-r border-violet-100 ${designScore(h) >= 4 ? 'text-violet-700' : 'text-fuchsia-600'}`}><i className="fa-solid fa-puzzle-piece text-sm" aria-hidden="true"></i>{designScore(h) >= 4 ? 'التصميم' : 'صمّمها'}</button>
+                                    <button type="button" onClick={() => setWhyFor(h)} className={`py-3 flex flex-col items-center gap-1 border-r border-violet-100 ${needsWhy(h, info) ? 'bg-amber-50 text-amber-700 animate-pulse' : 'text-violet-700 hover:bg-violet-50'}`}><i className="fa-solid fa-stethoscope text-sm" aria-hidden="true"></i>ليش وقفت؟</button>
+                                    <button type="button" onClick={() => setEditing(h)} aria-label={`عدّل ${h.name}`} className="py-3 text-violet-700 hover:bg-violet-50 flex flex-col items-center gap-1 border-r border-violet-100"><i className="fa-solid fa-pen text-sm" aria-hidden="true"></i>تعديل</button>
+                                </div>
                             </article>
                         );
                     })}
@@ -1126,7 +1159,7 @@ const App = () => {
                 </article>
 
                 {habits.length > 0 && !(syncMeta() || {}).key && /^https?:$/.test(window.location.protocol) && (
-                    <button type="button" onClick={() => setTab('plan')} className="mt-3 w-full text-right bg-sky-50 border border-sky-200 text-sky-800 rounded-2xl p-3 text-sm font-bold">☁️ عاداتك محفوظة بهالجهاز بس. فعّل المزامنة عشان ما تضيع لو بدلت تلفونك ←</button>
+                    <button type="button" onClick={() => setTab('plan')} className="mt-3 w-full text-right bg-sky-50 border border-sky-200 text-sky-800 rounded-2xl p-3 text-sm font-bold">☁️ لا تضيّع عاداتك لو بدلت تلفونك: احفظها بكود ←</button>
                 )}
                 {habits.length > 0 && <p className="mt-4 text-xs font-bold text-slate-400 text-center">💡 نسيت تسجل يوم؟ اضغط عليه بالمربعات الصغيرة.</p>}
                 {habits.length >= 5 && <p className="mt-2 text-slate-500 font-bold text-sm text-center">وصلت ٥ عادات. ركّز عليهم أول قبل لا تزيد 💪</p>}
@@ -1183,7 +1216,7 @@ const App = () => {
             {/* خطتي */}
             <Section id="plan" icon="fa-map" title="خطتي كاملة" sub="كل اللي كتبته بالدروس بمكان واحد.">
                 {plan.length === 0 ? (
-                    <p className="text-slate-500 font-bold">للحين ما عبّيت شي بالدروس. ابدأ من <a href="index.html" className="text-indigo-600 underline">المقدمة</a> وكل اللي تكتبه بيطلع هني.</p>
+                    <p className="text-slate-500 font-bold">للحين ما عبّيت شي بالدروس. ابدأ من <a href="intro.html" className="text-indigo-600 underline">المقدمة</a> وكل اللي تكتبه بيطلع هني.</p>
                 ) : (
                     <div className="grid md:grid-cols-2 gap-3">
                         {plan.map((x) => (
@@ -1217,7 +1250,7 @@ const App = () => {
                 ) : (
                     <ul className="grid sm:grid-cols-2 gap-2">
                         {LESSONS.map((l, i) => (
-                            <li key={l.page}><a href={`${l.page}.html`} className={`flex items-center gap-3 p-3 rounded-xl border font-bold ${done[i] ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-indigo-300'}`}><i className={`fa-solid ${done[i] ? 'fa-circle-check text-emerald-500' : 'fa-circle text-slate-300'}`} aria-hidden="true"></i>{l.title}</a></li>
+                            <li key={l.page}><a href={pageHref(l.page)} className={`flex items-center gap-3 p-3 rounded-xl border font-bold ${done[i] ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-indigo-300'}`}><i className={`fa-solid ${done[i] ? 'fa-circle-check text-emerald-500' : 'fa-circle text-slate-300'}`} aria-hidden="true"></i>{l.title}</a></li>
                         ))}
                     </ul>
                 )}
@@ -1239,7 +1272,7 @@ const App = () => {
             </Section>
 
             {/* البيانات */}
-            <Section id="data" icon="fa-database" title="بياناتك" sub="بياناتك محفوظة على جهازك، وإذا فعّلت المزامنة تنحفظ نسخة أونلاين مربوطة بكودك بس. وتقدر تاخذ نسخة احتياطية كملف.">
+            <Section id="data" icon="fa-database" title="بياناتك" sub="بياناتك محفوظة على جهازك. وتقدر تاخذ نسخة احتياطية كملف.">
                 <div className="flex flex-col sm:flex-row gap-3 flex-wrap">
                     <button type="button" onClick={exportData} className="bg-slate-800 hover:bg-slate-700 text-white font-bold px-5 py-3 rounded-xl"><i className="fa-solid fa-file-export ml-2" aria-hidden="true"></i> نزّل نسخة احتياطية</button>
                     <label className="bg-white border-2 border-slate-200 hover:border-indigo-400 text-slate-700 font-bold px-5 py-3 rounded-xl cursor-pointer text-center">
@@ -1247,7 +1280,7 @@ const App = () => {
                         <input type="file" accept="application/json,.json" className="hidden" onChange={(e) => e.target.files[0] && importData(e.target.files[0])} />
                     </label>
                     {confirmReset ? (
-                        <button type="button" onClick={resetAll} className="bg-rose-600 hover:bg-rose-700 text-white font-bold px-5 py-3 rounded-xl">{(syncMeta() || {}).key ? 'أكيد؟ بيمسح كل شي من كل أجهزتك' : 'أكيد؟ بيمسح كل شي'}</button>
+                        <button type="button" onClick={resetAll} className="bg-rose-600 hover:bg-rose-700 text-white font-bold px-5 py-3 rounded-xl">{(syncMeta() || {}).key ? 'أكيد؟ بيمسح كل شي، حتى المحفوظ بكودك' : 'أكيد؟ بيمسح كل شي'}</button>
                     ) : (
                         <button type="button" onClick={() => setConfirmReset(true)} className="bg-white border-2 border-rose-200 hover:border-rose-400 text-rose-600 font-bold px-5 py-3 rounded-xl"><i className="fa-solid fa-trash ml-2" aria-hidden="true"></i> امسح كل بياناتي</button>
                     )}
