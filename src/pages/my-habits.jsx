@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { makePersist, store, ShareCard, dayStr, addDays, REVIEW_GAPS, shuffleOrder, burst } from '../shared.jsx';
 import { QUIZ as Q0 } from './quiz-index.js';
@@ -116,21 +116,47 @@ const streakInfo = (checks, h) => {
 };
 
 // ---------- نافذة منبثقة ----------
+// نحفظ مكان آخر زر انضغط، عشان النافذة تطير منه لنص الشاشة
+let lastPress = null;
+if (typeof document !== 'undefined') document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('button,a'); if (b) lastPress = b.getBoundingClientRect(); }, true);
+const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const Sheet = ({ title, onClose, children, labelId }) => {
+    const panel = useRef(null);
+    const back = useRef(null);
     useEffect(() => {
         const k = (e) => { if (e.key === 'Escape') onClose(); };
         document.addEventListener('keydown', k);
         const o = document.body.style.overflow; document.body.style.overflow = 'hidden';
         return () => { document.removeEventListener('keydown', k); document.body.style.overflow = o; };
     }, []);
+    useLayoutEffect(() => {
+        const el = panel.current; if (!el || !el.animate) return;
+        if (back.current) back.current.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
+        if (reducedMotion()) return;
+        const to = el.getBoundingClientRect();
+        const from = lastPress && lastPress.width ? lastPress : { left: to.left + to.width / 2 - 30, top: to.top + to.height, width: 60, height: 40 };
+        const dx = (from.left + from.width / 2) - (to.left + to.width / 2);
+        const dy = (from.top + from.height / 2) - (to.top + to.height / 2);
+        const sx = Math.max(0.12, from.width / to.width), sy = Math.max(0.06, from.height / to.height);
+        el.animate([
+            { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.35, borderRadius: '24px' },
+            { transform: `translate(${dx * 0.08}px, ${dy * 0.08}px) scale(1.02)`, opacity: 1, offset: 0.75 },
+            { transform: 'none', opacity: 1 },
+        ], { duration: 560, easing: 'cubic-bezier(.2,.9,.25,1)' });
+        const inner = el.querySelector('.sheet-body');
+        if (inner) inner.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 0, offset: 0.45 }, { opacity: 1, transform: 'none' }], { duration: 620, easing: 'ease-out' });
+        lastPress = null;
+    }, []);
     return (
-        <div className="fixed inset-0 z-[10001] flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }} role="dialog" aria-modal="true" aria-labelledby={labelId}>
-            <div className="bg-white w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-[2rem] sm:rounded-[2rem] shadow-2xl p-5 md:p-7 animate-in">
-                <div className="flex items-center justify-between mb-4">
-                    <h3 id={labelId} className="text-xl md:text-2xl font-black text-slate-800">{title}</h3>
-                    <button type="button" onClick={onClose} aria-label="سكّر" className="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500"><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        <div ref={back} className="fixed inset-0 z-[10001] flex items-center justify-center p-3 sm:p-6 bg-violet-950/55 backdrop-blur-sm" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }} role="dialog" aria-modal="true" aria-labelledby={labelId}>
+            <div ref={panel} className="bg-white w-full sm:max-w-lg max-h-[88vh] overflow-y-auto rounded-[2rem] shadow-[0_40px_80px_-30px_rgba(46,16,101,.6)] p-5 md:p-7 origin-center will-change-transform">
+                <div className="sheet-body">
+                    <div className="flex items-center justify-between mb-4">
+                        <h3 id={labelId} className="text-xl md:text-2xl font-black text-violet-950">{title}</h3>
+                        <button type="button" onClick={onClose} aria-label="سكّر" className="w-10 h-10 rounded-full bg-violet-50 hover:bg-violet-100 text-violet-500"><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                    </div>
+                    {children}
                 </div>
-                {children}
             </div>
         </div>
     );
@@ -985,6 +1011,27 @@ const App = () => {
     const isIos = typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent);
     const dateLabel = new Date().toLocaleDateString('ar-KW', { weekday: 'long', day: 'numeric', month: 'long' });
 
+    const started = habits.length > 0 || bads.length > 0 || !!prog.start;
+    if (doneCount < LESSONS.length && !started) {
+        return (
+            <div className="max-w-2xl mx-auto p-4 md:p-8 pb-20">
+                <div className="bg-gradient-to-br from-violet-700 via-violet-600 to-fuchsia-600 text-white rounded-[2rem] p-6 md:p-10 text-center shadow-[0_30px_60px_-30px_rgba(109,40,217,.9)]">
+                    <div className="w-20 h-20 mx-auto rounded-3xl bg-white/15 border border-white/25 flex items-center justify-center text-4xl mb-5" aria-hidden="true">🔒</div>
+                    <h1 className="text-3xl md:text-4xl font-black mb-3">عاداتي تنفتح بعد الدورة</h1>
+                    <p className="text-violet-100 font-bold text-base md:text-lg leading-relaxed mb-6">هني بتطبق كل اللي تعلمته: عاداتك اليومية، ومحاسبة النفس، وترك العادات الشينة، وبرنامج ٣٠ يوم. خلص الدروس أول عشان تبني عاداتك على أساس صح.</p>
+                    <div className="bg-white/10 border border-white/20 rounded-2xl p-4 mb-6 text-right">
+                        <div className="flex justify-between font-black mb-2"><span>تقدمك بالدورة</span><span>{doneCount} من {LESSONS.length}</span></div>
+                        <div className="h-3 bg-white/20 rounded-full overflow-hidden"><div className="h-full bg-amber-300 transition-all duration-700" style={{ width: `${(doneCount / LESSONS.length) * 100}%` }}></div></div>
+                        <ul className="grid grid-cols-2 gap-2 mt-4 text-sm font-bold">
+                            {LESSONS.map((l, i) => <li key={l.page} className={done[i] ? 'text-amber-200' : 'text-violet-100/70'}>{done[i] ? '✓' : '○'} {l.title}</li>)}
+                        </ul>
+                    </div>
+                    {nextLesson && <a href={pageHref(nextLesson.page)} className="inline-flex items-center gap-2 bg-white text-violet-800 font-black px-6 py-4 rounded-2xl text-lg hover:bg-violet-50">كمّل: {nextLesson.title} <i className="fa-solid fa-arrow-left" aria-hidden="true"></i></a>}
+                    <p className="mt-5"><a href="index.html" className="text-violet-100 font-bold text-sm underline">ارجع للرئيسية</a></p>
+                </div>
+            </div>
+        );
+    }
     return (
         <div className="max-w-4xl mx-auto p-4 md:p-8 space-y-6 md:space-y-8 pb-20">
             <style>{`

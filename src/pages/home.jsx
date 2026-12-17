@@ -38,9 +38,11 @@ const useData = () => useMemo(() => {
     const muhDone = !!(store.get('my-habits:muhasaba', {}) || {})[night];
     const identity = ((store.get('index:identityData', {}) || {}).identity || '').trim();
     const lessonsDone = lessons.filter((l) => l.done).length;
+    const started = habits.length > 0 || bads.length > 0 || !!prog.start; // اللي بدا عاداته قبل لا ننقفلها
+    const unlocked = lessonsDone === LESSONS.length || started;
     // نقاط المنحنى: كل درس = ٣ نقاط، وكل مرة تسوي عادة = نقطة (لين ٣٠)
     const points = Math.min(30, lessonsDone * 3 + Math.min(12, votes) + (progDone ? Math.min(6, Math.ceil(progDone / 5)) : 0));
-    return { today, lessons, habits, due, doneToday, votes, bads, clean, progDay, progDone, prog, dueCards, muhDone, identity, lessonsDone, points };
+    return { unlocked, started, today, lessons, habits, due, doneToday, votes, bads, clean, progDay, progDone, prog, dueCards, muhDone, identity, lessonsDone, points };
 }, []);
 
 // ===== التوقيع: منحنى الـ ١٪ =====
@@ -100,7 +102,8 @@ const App = () => {
     const hour = new Date().getHours();
     // أهم خطوة الحين
     let cta;
-    if (d.due.length && d.doneToday < d.due.length) cta = { href: 'my-habits.html#tab=today', eyebrow: 'عادات اليوم', title: `باقيلك ${d.due.length - d.doneToday} من ${d.due.length}`, sub: 'سجّلها وخل السلسلة تكمل 🔥' };
+    if (!d.unlocked && next) cta = { href: next.href, eyebrow: d.lessonsDone ? 'كمّل الدورة' : 'ابدأ من هني', title: next.title, sub: `${next.sub}${next.pct ? ` · وصلت ${next.pct}٪` : ''}` };
+    else if (d.due.length && d.doneToday < d.due.length) cta = { href: 'my-habits.html#tab=today', eyebrow: 'عادات اليوم', title: `باقيلك ${d.due.length - d.doneToday} من ${d.due.length}`, sub: 'سجّلها وخل السلسلة تكمل 🔥' };
     else if (d.habits.length && !d.muhDone && (hour >= 20 || hour < 4)) cta = { href: 'my-habits.html#tab=today', eyebrow: 'قبل النوم', title: 'حاسب نفسك الليلة', sub: 'دقيقة وحدة: شنو سويت زين، وشنو تسوي باجر أحسن 🌙' };
     else if (d.dueCards) cta = { href: 'my-habits.html#tab=review', eyebrow: 'مراجعة', title: `${d.dueCards} بطاقة تنطرك`, sub: 'دقيقتين وتثبت اللي تعلمته 🧠' };
     else if (next) cta = { href: next.href, eyebrow: d.lessonsDone ? 'كمّل الدورة' : 'ابدأ من هني', title: next.title, sub: `${next.sub}${next.pct ? ` · وصلت ${next.pct}٪` : ''}` };
@@ -110,7 +113,7 @@ const App = () => {
         <div className="hm min-h-screen bg-white" dir="rtl">
             <style>{`
                 .hm{--ink:#2E1065;background:radial-gradient(1200px 520px at 85% -10%,#F3EEFF 0%,rgba(255,255,255,0) 60%),radial-gradient(800px 420px at -10% 20%,#F7F3FF 0%,rgba(255,255,255,0) 55%),#fff}
-                .hm-kufi{font-family:'Reem Kufi','Tajawal',sans-serif}
+                .hm-kufi{font-family:'Tajawal',sans-serif;font-weight:900;letter-spacing:-.01em}
                 @keyframes hmRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
                 .hm-rise{opacity:0;animation:hmRise .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i,0)*70ms + 450ms)}
                 @keyframes hcDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
@@ -129,14 +132,14 @@ const App = () => {
                 <header className="grid md:grid-cols-[1fr_1.15fr] gap-6 md:gap-10 items-center">
                     <div className="hm-rise" style={{ '--i': -6 }}>
                         <p className="text-violet-700 font-black text-sm md:text-base mb-2">{greet()}{d.identity ? ` يا ${d.identity}` : ''} 👋</p>
-                        <h1 className="hm-kufi text-violet-950 font-bold leading-[1.05] text-[3.4rem] md:text-[5.2rem] tracking-tight">
-                            كل يوم<br /><span className="text-transparent bg-clip-text bg-gradient-to-l from-violet-600 to-fuchsia-500">١٪</span> أحسن
+                        <h1 className="hm-kufi text-violet-950 leading-[1.15] text-[3.1rem] md:text-[4.6rem]">
+                            كل يوم أحسن<br />بـ <span className="inline-block px-1 text-transparent bg-clip-text bg-gradient-to-l from-violet-600 to-fuchsia-500">١٪</span>
                         </h1>
                         <p className="text-violet-900/65 font-bold text-base md:text-lg mt-4 leading-relaxed max-w-md">أكاديمية العادات: تتعلم الكتاب خطوة خطوة، وتطبقه كل يوم بعاداتك ومحاسبتك.</p>
                     </div>
                     <div className="hm-rise relative bg-white/70 backdrop-blur border border-violet-100 rounded-[2rem] p-4 md:p-6 shadow-[0_20px_60px_-30px_rgba(76,29,149,.45)]" style={{ '--i': -4 }}>
                         <div className="flex items-baseline justify-between mb-2">
-                            <span className="hm-kufi text-violet-950 font-bold text-lg">منحنى تقدمك</span>
+                            <span className="hm-kufi text-violet-950 text-lg">منحنى تقدمك</span>
                             <span className="text-xs font-black text-violet-700 bg-violet-50 rounded-full px-2.5 py-1">{d.points} / {N}</span>
                         </div>
                         <Curve lit={d.points} />
@@ -149,17 +152,18 @@ const App = () => {
                     <span className="hm-float w-14 h-14 md:w-16 md:h-16 shrink-0 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-2xl"><i className="fa-solid fa-play" aria-hidden="true"></i></span>
                     <span className="flex-1 min-w-0">
                         <span className="block text-violet-100 font-black text-xs md:text-sm">{cta.eyebrow}</span>
-                        <span className="block hm-kufi font-bold text-2xl md:text-3xl leading-tight">{cta.title}</span>
+                        <span className="block hm-kufi text-2xl md:text-3xl leading-tight">{cta.title}</span>
                         <span className="block text-violet-100/90 font-bold text-sm md:text-base mt-1">{cta.sub}</span>
                     </span>
                     <i className="fa-solid fa-arrow-left text-xl group-hover:-translate-x-1.5 transition-transform" aria-hidden="true"></i>
                 </a>
 
+{d.unlocked ? (<>
                 {/* ===== يومك ===== */}
                 <section className="mt-12 md:mt-16" aria-labelledby="h-day">
                     <h2 id="h-day" className="hm-kufi text-violet-950 font-bold text-2xl md:text-3xl mb-1">يومك</h2>
-                    <p className="text-violet-900/55 font-bold text-sm mb-5">اختار وين تبي تروح.</p>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4">
+                    <p className="text-violet-900/55 font-bold text-sm mb-5">{d.unlocked ? 'اختار وين تبي تروح.' : `تنفتح لما تخلص الدورة. باقيلك ${6 - d.lessonsDone} ${6 - d.lessonsDone === 1 ? 'درس' : 'دروس'} 🔒`}</p>
+                    <div className={`relative grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4 ${d.unlocked ? '' : 'pointer-events-none select-none opacity-45 grayscale-[.4]'}`} aria-hidden={d.unlocked ? undefined : 'true'} inert={d.unlocked ? undefined : ''}>
                         <Tile i={0} href="my-habits.html#tab=today" icon="fa-calendar-check" title="عادات اليوم" sub="سجّل وشوف سلسلتك" stat={d.due.length ? `${d.doneToday}/${d.due.length} اليوم` : d.habits.length ? 'يوم راحة' : 'ضيف أول عادة'} />
                         <Tile i={1} href="my-habits.html#tab=today" icon="fa-moon" tone="night" title="محاسبة النفس" sub="قبل النوم" stat={d.muhDone ? '✓ حاسبت الليلة' : 'الليلة'} />
                         <Tile i={2} href="my-habits.html#tab=bad" icon="fa-ban" tone="rose" title="أتركها" sub="عادات تبي تتخلص منها" stat={d.clean !== null ? `${d.clean} يوم بدونها` : null} />
@@ -200,6 +204,53 @@ const App = () => {
                     </ol>
                 </section>
 
+</>) : (<>
+                {/* ===== الدورة ===== */}
+                <section className="mt-12 md:mt-16" aria-labelledby="h-course">
+                    <div className="flex items-end justify-between gap-3 mb-5">
+                        <div>
+                            <h2 id="h-course" className="hm-kufi text-violet-950 font-bold text-2xl md:text-3xl mb-1">الدورة</h2>
+                            <p className="text-violet-900/55 font-bold text-sm">٦ دروس بالترتيب، كل درس فيه اختبار.</p>
+                        </div>
+                        <span className="text-sm font-black text-violet-700">{d.lessonsDone} / 6</span>
+                    </div>
+                    <ol className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+                        {d.lessons.map((l, i) => (
+                            <li key={l.page} className="hm-rise" style={{ '--i': 6 + i }}>
+                                <a href={l.href} className="group flex items-center gap-4 bg-white rounded-[1.4rem] border border-violet-100 p-4 hover:border-violet-300 hover:-translate-y-1 hover:shadow-[0_14px_34px_-14px_rgba(76,29,149,.4)] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-violet-500 transition-all duration-300 h-full">
+                                    <span className="relative w-14 h-14 shrink-0">
+                                        <svg viewBox="0 0 56 56" className="w-14 h-14 -rotate-90" aria-hidden="true">
+                                            <circle cx="28" cy="28" r="24" fill="none" stroke="#EDE9FE" strokeWidth="5" />
+                                            <circle cx="28" cy="28" r="24" fill="none" stroke={l.done ? '#E8A317' : '#7C3AED'} strokeWidth="5" strokeLinecap="round" strokeDasharray={2 * Math.PI * 24} strokeDashoffset={2 * Math.PI * 24 * (1 - l.pct / 100)} style={{ transition: 'stroke-dashoffset 1s ease .8s' }} />
+                                        </svg>
+                                        <span className={`absolute inset-0 flex items-center justify-center text-lg ${l.done ? 'text-amber-600' : 'text-violet-700'}`}><i className={`fa-solid ${l.done ? 'fa-check' : l.icon}`} aria-hidden="true"></i></span>
+                                    </span>
+                                    <span className="flex-1 min-w-0">
+                                        <span className="block text-[11px] font-black text-violet-500">{i === 0 ? 'البداية' : i === 5 ? 'الختام' : `القانون ${'١٢٣٤'[i - 1]}`}</span>
+                                        <span className="block font-black text-violet-950 text-base md:text-lg leading-tight">{l.title}</span>
+                                        <span className="block text-violet-900/55 text-xs md:text-sm font-bold">{l.sub}{l.done ? ' · خلصته' : l.pct ? ` · ${l.pct}٪` : ''}</span>
+                                    </span>
+                                </a>
+                            </li>
+                        ))}
+                    </ol>
+                </section>
+
+                {/* ===== يومك ===== */}
+                <section className="mt-12 md:mt-16" aria-labelledby="h-day">
+                    <h2 id="h-day" className="hm-kufi text-violet-950 font-bold text-2xl md:text-3xl mb-1">يومك</h2>
+                    <p className="text-violet-900/55 font-bold text-sm mb-5">{d.unlocked ? 'اختار وين تبي تروح.' : `تنفتح لما تخلص الدورة. باقيلك ${6 - d.lessonsDone} ${6 - d.lessonsDone === 1 ? 'درس' : 'دروس'} 🔒`}</p>
+                    <div className={`relative grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4 ${d.unlocked ? '' : 'pointer-events-none select-none opacity-45 grayscale-[.4]'}`} aria-hidden={d.unlocked ? undefined : 'true'} inert={d.unlocked ? undefined : ''}>
+                        <Tile i={0} href="my-habits.html#tab=today" icon="fa-calendar-check" title="عادات اليوم" sub="سجّل وشوف سلسلتك" stat={d.due.length ? `${d.doneToday}/${d.due.length} اليوم` : d.habits.length ? 'يوم راحة' : 'ضيف أول عادة'} />
+                        <Tile i={1} href="my-habits.html#tab=today" icon="fa-moon" tone="night" title="محاسبة النفس" sub="قبل النوم" stat={d.muhDone ? '✓ حاسبت الليلة' : 'الليلة'} />
+                        <Tile i={2} href="my-habits.html#tab=bad" icon="fa-ban" tone="rose" title="أتركها" sub="عادات تبي تتخلص منها" stat={d.clean !== null ? `${d.clean} يوم بدونها` : null} />
+                        <Tile i={3} href="my-habits.html#tab=program" icon="fa-route" tone="gold" title="برنامج ٣٠ يوم" sub="فكرة وتطبيق كل يوم" stat={d.prog.start ? `اليوم ${d.progDay} · خلصت ${d.progDone}` : 'ابدأ اليوم'} />
+                        <Tile i={4} href="my-habits.html#tab=review" icon="fa-brain" title="مراجعتي" sub="الأسبوع والبطاقات" stat={d.dueCards ? `${d.dueCards} بطاقة تنطرك` : null} />
+                        <Tile i={5} href="my-habits.html#tab=plan" icon="fa-map" title="خطتي" sub="خطتك وشهادتك" />
+                    </div>
+                </section>
+
+</>)}
                 {/* ===== المزيد ===== */}
                 <section className="mt-12 md:mt-16 grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4" aria-label="المزيد">
                     <Tile i={12} href="summary.html" icon="fa-book-open" title="الملخص" sub="الكتاب كله بصفحة" />
