@@ -133,9 +133,10 @@ const App = () => {
                     <div className="hm-rise" style={{ '--i': -6 }}>
                         <p className="text-violet-700 font-black text-sm md:text-base mb-2">{greet()}{d.identity ? ` يا ${d.identity}` : ''} 👋</p>
                         <h1 className="hm-kufi text-violet-950 leading-[1.15] text-[3.1rem] md:text-[4.6rem]">
-                            كل يوم أحسن<br />بـ <span className="inline-block px-1 text-transparent bg-clip-text bg-gradient-to-l from-violet-600 to-fuchsia-500">١٪</span>
+                            كل يوم أحسن<br />بـ <span dir="ltr" className="inline-flex items-center align-middle mx-1 px-4 md:px-5 py-0.5 rounded-2xl bg-gradient-to-l from-violet-600 to-fuchsia-500 text-white shadow-[0_12px_28px_-12px_rgba(124,58,237,.9)] tabular-nums">1%</span>
                         </h1>
-                        <p className="text-violet-900/65 font-bold text-base md:text-lg mt-4 leading-relaxed max-w-md">أكاديمية العادات: تتعلم الكتاب خطوة خطوة، وتطبقه كل يوم بعاداتك ومحاسبتك.</p>
+                        <p className="mt-4 inline-flex items-center gap-2 text-violet-800 font-black text-sm md:text-base bg-violet-50 border border-violet-100 rounded-full px-3.5 py-1.5"><i className="fa-solid fa-arrow-trend-up" aria-hidden="true"></i> ١٪ كل يوم = أحسن بـ ٣٧ مرة بعد سنة</p>
+                        <p className="text-violet-900/65 font-bold text-base md:text-lg mt-3 leading-relaxed max-w-md">أكاديمية العادات: تتعلم الكتاب خطوة خطوة، وتطبقه كل يوم بعاداتك ومحاسبتك.</p>
                     </div>
                     <div className="hm-rise relative bg-white/70 backdrop-blur border border-violet-100 rounded-[2rem] p-4 md:p-6 shadow-[0_20px_60px_-30px_rgba(76,29,149,.45)]" style={{ '--i': -4 }}>
                         <div className="flex items-baseline justify-between mb-2">
