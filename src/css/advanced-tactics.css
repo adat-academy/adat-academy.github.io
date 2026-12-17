@@ -1,0 +1,44 @@
+
+        body { font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; background-color: #0f172a; color: #f8fafc; }
+        .animate-in { animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .zoom-in-95 { animation: zoomIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .shake-light { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        .shake-heavy { animation: shakeHeavy 0.4s cubic-bezier(.36,.07,.19,.97) infinite; }
+        .glow-gold { animation: glowGold 2s ease-in-out infinite alternate; }
+        .float-anim { animation: float 4s ease-in-out infinite; }
+        .glass-shatter { animation: shatter 0.8s ease-out forwards; }
+        .matrix-text { font-family: monospace; color: #10b981; text-shadow: 0 0 5px #10b981; }
+        
+        /* Floating +1% Animation */
+        .float-up { animation: floatUpAndFade 1s ease-out forwards; position: absolute; pointer-events: none; font-weight: black; color: #10b981; text-shadow: 0 0 10px rgba(16, 185, 129, 0.8); z-index: 50; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        @keyframes shake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(4px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-6px, 0, 0); } 40%, 60% { transform: translate3d(6px, 0, 0); } }
+        @keyframes shakeHeavy { 0% { transform: translate(2px, 1px) rotate(0deg); } 10% { transform: translate(-1px, -2px) rotate(-1deg); } 20% { transform: translate(-3px, 0px) rotate(1deg); } 30% { transform: translate(0px, 2px) rotate(0deg); } 40% { transform: translate(1px, -1px) rotate(1deg); } 50% { transform: translate(-1px, 2px) rotate(-1deg); } 60% { transform: translate(-3px, 1px) rotate(0deg); } 70% { transform: translate(2px, 1px) rotate(-1deg); } 80% { transform: translate(-1px, -1px) rotate(1deg); } 90% { transform: translate(2px, 2px) rotate(0deg); } 100% { transform: translate(1px, -2px) rotate(-1deg); } }
+        @keyframes glowGold { from { box-shadow: 0 0 15px rgba(250, 204, 21, 0.4); } to { box-shadow: 0 0 40px rgba(250, 204, 21, 0.8), 0 0 20px rgba(245, 158, 11, 0.6); } }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-8px); } 100% { transform: translateY(0px); } }
+        @keyframes shatter { 0% { transform: scale(1); opacity: 1; filter: blur(0px); } 50% { transform: scale(1.2); opacity: 0.8; filter: blur(2px); } 100% { transform: scale(2); opacity: 0; filter: blur(10px); display: none; } }
+        @keyframes floatUpAndFade { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-50px) scale(1.5); opacity: 0; } }
+        
+        /* Dynamic Range Slider */
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; position: relative; z-index: 10;}
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 40px; width: 40px; border-radius: 50%; background: var(--thumb-color, #eab308); cursor: pointer; margin-top: -16px; box-shadow: 0 0 20px var(--thumb-color, #eab308); border: 4px solid #fff; transition: background 0.1s, box-shadow 0.1s; }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 12px; cursor: pointer; background: #334155; border-radius: 6px; border: 1px solid #475569; }
+        
+        /* Custom Scrollbar */
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #1e293b; border-radius: 10px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
+        
+        .terminal-bg { background-color: #020617; background-image: radial-gradient(rgba(16, 185, 129, 0.15) 1px, transparent 1px); background-size: 20px 20px; }
+
+        /* 🔥 Print Perfect CSS: يضبط الشهادة للطباعة ويخفي كل شي ثاني 🔥 */
+        @media print {
+            body { background: #0f172a; color: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            aside, .no-print { display: none !important; }
+            main { padding: 0 !important; margin: 0 !important; width: 100% !important; }
+            .print-container { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 20px !important; box-shadow: none !important; border: none !important; }
+            .print-border { border: 2px solid #f59e0b !important; }
+        }
+    

@@ -1,0 +1,87 @@
+
+        body { 
+            font-family: 'Tajawal', sans-serif; 
+            background-color: #0f172a; 
+            color: #f8fafc; 
+            overflow-x: hidden; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* تأثيرات الدخول الناعمة */
+        .animate-in { animation: fadeIn 0.5s ease-out forwards; }
+        .slide-up { animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .stagger-1 { animation-delay: 0.1s; animation-fill-mode: both; }
+        .stagger-2 { animation-delay: 0.2s; animation-fill-mode: both; }
+        .stagger-3 { animation-delay: 0.3s; animation-fill-mode: both; }
+        .stagger-4 { animation-delay: 0.4s; animation-fill-mode: both; }
+        .stagger-5 { animation-delay: 0.5s; animation-fill-mode: both; }
+        .stagger-6 { animation-delay: 0.6s; animation-fill-mode: both; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .glass-card:hover { transform: translateY(-5px); border-color: rgba(255,255,255,0.15); }
+        
+        .glass-reflect { position: relative; overflow: hidden; }
+        .glass-reflect::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: linear-gradient(to bottom right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.05) 40%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0.05) 60%, rgba(255,255,255,0) 100%); transform: rotate(30deg); transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); z-index: 1; pointer-events: none; }
+        .glass-reflect:hover::after { transform: rotate(30deg) translate(50%, 50%); }
+
+        /* إعدادات الخانات الذكية (Inputs & Textareas) */
+        .input-atomic {
+            width: 100%; 
+            padding: 1rem 1.25rem; 
+            border-radius: 1rem;
+            background: #1e293b; 
+            border: 2px solid #334155;
+            color: #f8fafc; 
+            font-weight: 700; 
+            font-size: 1.1rem; 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+            resize: none;
+        }
+        .input-atomic::placeholder { color: #64748b; font-size: 0.95rem; font-weight: 500; }
+        
+        /* تأثيرات النيون عند التركيز على الخانة */
+        .focus-emerald:focus { 
+            border-color: #10b981; 
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15), 0 0 20px rgba(16, 185, 129, 0.3); 
+            background: #0f172a; 
+        }
+        .focus-rose:focus { 
+            border-color: #f43f5e; 
+            box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.15), 0 0 20px rgba(244, 63, 94, 0.3); 
+            background: #0f172a; 
+        }
+
+        /* سكرول بار أنيق */
+        .custom-scroll::-webkit-scrollbar { width: 8px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+        /* تأثير الصندوق الجاهز */
+        .box-ready-emerald { box-shadow: 0 0 40px rgba(16, 185, 129, 0.3); border-color: rgba(16, 185, 129, 0.8); }
+        .box-ready-rose { box-shadow: 0 0 40px rgba(244, 63, 94, 0.3); border-color: rgba(244, 63, 94, 0.8); }
+
+        /* إعدادات الطباعة الرسمية */
+        @media print {
+            @page { margin: 1cm; }
+            body { background: white !important; color: black !important; }
+            .no-print, aside { display: none !important; }
+            main { padding: 0 !important; margin: 0 !important; width: 100% !important; overflow: visible !important; height: auto !important;}
+            .print-area { padding: 0 !important; background: white !important; box-shadow: none !important; border: none !important; max-width: 100% !important;}
+            .print-card { border: 2px solid #cbd5e1 !important; background: white !important; color: black !important; padding: 2rem !important; border-radius: 1rem !important; margin-bottom: 2rem !important; page-break-inside: avoid; }
+            .print-highlight { background: #f1f5f9 !important; padding: 2px 8px !important; border-radius: 6px !important; font-weight: 900 !important; border: 1px solid #cbd5e1 !important;}
+            * { box-shadow: none !important; text-shadow: none !important; }
+        }
+    
