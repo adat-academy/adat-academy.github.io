@@ -114,6 +114,8 @@ const App = () => {
             <style>{`
                 .hm{--ink:#2E1065;background:radial-gradient(1200px 520px at 85% -10%,#F3EEFF 0%,rgba(255,255,255,0) 60%),radial-gradient(800px 420px at -10% 20%,#F7F3FF 0%,rgba(255,255,255,0) 55%),#fff}
                 .hm-kufi{font-family:'Tajawal',sans-serif;font-weight:900;letter-spacing:-.01em}
+                .hm-one-d{font-size:1.22em;-webkit-text-stroke:.09em currentColor;paint-order:stroke fill;padding:0 .08em}
+                .hm-one-p{font-size:.85em}
                 @keyframes hmRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
                 .hm-rise{opacity:0;animation:hmRise .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i,0)*70ms + 450ms)}
                 @keyframes hcDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
@@ -133,7 +135,7 @@ const App = () => {
                     <div className="hm-rise" style={{ '--i': -6 }}>
                         <p className="text-violet-700 font-black text-sm md:text-base mb-2">{greet()}{d.identity ? ` يا ${d.identity}` : ''} 👋</p>
                         <h1 className="hm-kufi text-violet-950 leading-[1.15] text-[3.1rem] md:text-[4.6rem]">
-                            كل يوم أحسن<br />بـ <span dir="ltr" className="inline-flex items-center align-middle mx-1 px-4 md:px-5 py-0.5 rounded-2xl bg-gradient-to-l from-violet-600 to-fuchsia-500 text-white shadow-[0_12px_28px_-12px_rgba(124,58,237,.9)] tabular-nums">1%</span>
+                            كل يوم أحسن<br />بـ <span className="hm-one inline-flex items-baseline gap-0.5 text-violet-600" aria-label="واحد بالمية"><span className="hm-one-d" aria-hidden="true">١</span><span className="hm-one-p" aria-hidden="true">٪</span></span>
                         </h1>
                         <p className="mt-4 inline-flex items-center gap-2 text-violet-800 font-black text-sm md:text-base bg-violet-50 border border-violet-100 rounded-full px-3.5 py-1.5"><i className="fa-solid fa-arrow-trend-up" aria-hidden="true"></i> ١٪ كل يوم = أحسن بـ ٣٧ مرة بعد سنة</p>
                         <p className="text-violet-900/65 font-bold text-base md:text-lg mt-3 leading-relaxed max-w-md">أكاديمية العادات: تتعلم الكتاب خطوة خطوة، وتطبقه كل يوم بعاداتك ومحاسبتك.</p>
