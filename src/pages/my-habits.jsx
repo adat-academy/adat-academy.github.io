@@ -280,6 +280,14 @@ const Section = ({ icon, title, sub, children, id }) => (
     </section>
 );
 
+// ================= تطمين الخصوصية =================
+const PrivacyNote = ({ dark = false, children }) => (
+    <p className={`flex items-start gap-2 text-xs md:text-sm font-bold leading-relaxed rounded-xl px-3 py-2.5 ${dark ? 'bg-white/10 text-indigo-100' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'}`}>
+        <i className="fa-solid fa-lock mt-0.5 shrink-0" aria-hidden="true"></i>
+        <span>{children || <>اكتب على راحتك: كل اللي تكتبه هني محفوظ على جهازك، <strong>وما يشوفه أحد غيرك، حتى إحنا</strong>. وإذا فعّلت المزامنة، ينحفظ مشفّر بكودك بس.</>}</span>
+    </p>
+);
+
 // ================= بطاقة تصميم العادة (القوانين الأربعة) =================
 const LAW_COLORS = ['bg-sky-50 border-sky-200', 'bg-rose-50 border-rose-200', 'bg-emerald-50 border-emerald-200', 'bg-amber-50 border-amber-200'];
 const Field = ({ id, label, hint, value, onChange, ph, autoFocus }) => (
@@ -419,6 +427,7 @@ const BadSheet = ({ initial, onSave, onClose, onDelete }) => {
     return (
         <Sheet title={editing ? 'خطة الكسر' : 'عادة أبي أتركها'} onClose={onClose} labelId="bad-t">
             <form onSubmit={(e) => { e.preventDefault(); if (S(f.name)) onSave({ ...f, name: S(f.name) }); }} className="space-y-4">
+                <PrivacyNote />
                 <Field id="b-name" label="شنو العادة؟" value={f.name} onChange={up('name')} ph="مثال: أقعد على التلفون قبل النوم" autoFocus={!editing} />
                 <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="رمز العادة">
                     {['🚫', '📱', '🚬', '🍩', '🎮', '😴', '💸', '🗣️'].map((em) => <button key={em} type="button" role="radio" aria-checked={f.emoji === em} onClick={() => up('emoji')(em)} className={`w-11 h-11 rounded-xl text-xl border-2 ${f.emoji === em ? 'border-rose-500 bg-rose-50' : 'border-transparent bg-slate-100'}`}>{em}</button>)}
@@ -448,6 +457,7 @@ const SlipSheet = ({ bad, onSave, onClose }) => {
     const [when, setWhen] = useState('now');
     return (
         <Sheet title="طحت؟ عادي 🤍" onClose={onClose} labelId="slip-t">
+            <div className="mb-3"><PrivacyNote>محد بيشوف اللي تكتبه هني غيرك، حتى إحنا. كن صريح مع نفسك، هذا اللي يفيدك.</PrivacyNote></div>
             <p className="font-medium text-slate-600 mb-4 leading-relaxed">الطيحة مو نهاية الطريق. المهم نفهم <strong>شنو حركها</strong> عشان المرة الياية تكون جاهز. سجّل بسرعة:</p>
             <form onSubmit={(e) => { e.preventDefault(); const d = when === 'now' ? dayStr() : addDays(dayStr(), -1); onSave({ d, h: when === 'now' ? new Date().getHours() : null, feel, where: S(where), note: S(note) }); }} className="space-y-4">
                 <div className="flex gap-2">
@@ -546,6 +556,7 @@ const MuhasabaSheet = ({ day, entry, summary, onSave, onClose }) => {
                 <p className="font-bold leading-loose" style={{ fontFamily: 'Amiri, serif', fontSize: '1.15rem' }}>«{HADITH_M.text}»</p>
                 <footer className="text-xs text-indigo-300 font-bold mt-2">{HADITH_M.by} — {HADITH_M.src}</footer>
             </blockquote>
+            <div className="mb-4"><PrivacyNote>محاسبتك سر بينك وبين ربك. ما تطلع من جهازك، <strong>وما نقدر نقراها أبداً</strong>. حتى لو فعّلت المزامنة، تنحفظ مشفّرة بكود ما يعرفه إلا أنت.</PrivacyNote></div>
             {summary.length > 0 && (
                 <div className="bg-slate-50 rounded-2xl p-3 mb-4">
                     <p className="text-xs font-black text-slate-500 mb-2">يومك بالأرقام:</p>
@@ -980,6 +991,7 @@ const App = () => {
                 <p className="text-indigo-200 font-bold mb-2 relative z-10">{dateLabel}</p>
                 <h1 className="text-3xl md:text-5xl font-black mb-3 relative z-10">عاداتي ⭐</h1>
                 <p className="text-indigo-100 text-base md:text-lg font-medium mb-6 relative z-10">مكانك اليومي: سجّل عاداتك، راجع اللي تعلمته، وشوف خطتك كاملة. كل يوم تسجل فيه = صوت للشخص اللي تبي تصيره.</p>
+                <div className="relative z-10 mb-4"><PrivacyNote dark /></div>
                 {habits.length > 0 && (
                     <a href="#today" className="relative z-10 flex items-center gap-4 bg-white/10 border border-white/20 rounded-2xl p-4 mb-4 hover:bg-white/15">
                         <Ring value={doneTodayN} total={dueToday.length} size={84} />
