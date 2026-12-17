@@ -118,7 +118,8 @@ const streakInfo = (checks, h) => {
 // ---------- نافذة منبثقة ----------
 // نحفظ مكان آخر زر انضغط، عشان النافذة تطير منه لنص الشاشة
 let lastPress = null;
-if (typeof document !== 'undefined') document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('button,a'); if (b) lastPress = b.getBoundingClientRect(); }, true);
+// نبدأ الحركة من نفس نقطة اللمسة بالضبط
+if (typeof document !== 'undefined') document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('button,a'); if (b) lastPress = { left: e.clientX - 22, top: e.clientY - 22, width: 44, height: 44 }; }, true);
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const Sheet = ({ title, onClose, children, labelId, spiral = false }) => {
     const panel = useRef(null);
@@ -145,7 +146,9 @@ const Sheet = ({ title, onClose, children, labelId, spiral = false }) => {
                 const t = i / steps, e = 1 - Math.pow(1 - t, 2.2);
                 const r = dist * (1 - e), a = a0 + e * turns * 2 * Math.PI;
                 const sc = s0 + (1 - s0) * e;
-                return { transform: `translate(${(r * Math.cos(a)).toFixed(1)}px, ${(r * Math.sin(a)).toFixed(1)}px) rotate(${(-(1 - e) * 540).toFixed(1)}deg) scale(${sc.toFixed(3)})`, opacity: Math.min(1, 0.3 + t * 1.6), offset: t };
+                // لفة بالعرض: تدور حول محورها العمودي مثل البطاقة، ومسارها عريض
+                const x = r * Math.cos(a), y = r * Math.sin(a) * 0.35 + (dy * (1 - e)) * 0.65;
+                return { transform: `perspective(1100px) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotateY(${((1 - e) * 720).toFixed(1)}deg) scale(${sc.toFixed(3)})`, opacity: Math.min(1, 0.3 + t * 1.6), offset: t };
             });
             el.animate(frames, { duration: 1050, easing: 'linear' });
             const inner = el.querySelector('.sheet-body');
