@@ -9,7 +9,7 @@ const LESSONS = [
     { page: 'second-law', href: 'second-law.html', title: 'القانون الثاني', sub: 'خلها جذابة', icon: 'fa-wand-magic-sparkles', steps: 7 },
     { page: 'third-law', href: 'third-law.html', title: 'القانون الثالث', sub: 'خلها سهلة', icon: 'fa-bolt', steps: 7 },
     { page: 'fourth-law', href: 'fourth-law.html', title: 'القانون الرابع', sub: 'خلها مشبعة', icon: 'fa-gift', steps: 7 },
-    { page: 'advanced-tactics', href: 'advanced-tactics.html', title: 'التكتيكات المتقدمة', sub: 'من جيد لممتاز', icon: 'fa-chess-knight', steps: 6 },
+    { page: 'advanced-tactics', href: 'advanced-tactics.html', title: 'التكتيكات المتقدمة', sub: 'من جيد لممتاز', icon: 'fa-mountain-sun', steps: 6 },
 ];
 const wd = (d) => new Date(`${d}T12:00:00`).getDay();
 const isDue = (h, d) => (Array.isArray(h.days) && h.days.length ? h.days : [0, 1, 2, 3, 4, 5, 6]).includes(wd(d));
