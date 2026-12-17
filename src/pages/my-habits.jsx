@@ -120,7 +120,7 @@ const streakInfo = (checks, h) => {
 let lastPress = null;
 if (typeof document !== 'undefined') document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('button,a'); if (b) lastPress = b.getBoundingClientRect(); }, true);
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const Sheet = ({ title, onClose, children, labelId }) => {
+const Sheet = ({ title, onClose, children, labelId, spiral = false }) => {
     const panel = useRef(null);
     const back = useRef(null);
     useEffect(() => {
@@ -138,6 +138,21 @@ const Sheet = ({ title, onClose, children, labelId }) => {
         const dx = (from.left + from.width / 2) - (to.left + to.width / 2);
         const dy = (from.top + from.height / 2) - (to.top + to.height / 2);
         const sx = Math.max(0.12, from.width / to.width), sy = Math.max(0.06, from.height / to.height);
+        if (spiral) {
+            // مسار لولبي: يلف حول نص الشاشة ويقرب لين يوصل، وهو يدور ويكبر
+            const dist = Math.hypot(dx, dy) || 1, a0 = Math.atan2(dy, dx), turns = 1.25, steps = 24, s0 = Math.max(0.12, Math.min(sx, 0.3));
+            const frames = Array.from({ length: steps + 1 }, (_, i) => {
+                const t = i / steps, e = 1 - Math.pow(1 - t, 2.2);
+                const r = dist * (1 - e), a = a0 + e * turns * 2 * Math.PI;
+                const sc = s0 + (1 - s0) * e;
+                return { transform: `translate(${(r * Math.cos(a)).toFixed(1)}px, ${(r * Math.sin(a)).toFixed(1)}px) rotate(${(-(1 - e) * 540).toFixed(1)}deg) scale(${sc.toFixed(3)})`, opacity: Math.min(1, 0.3 + t * 1.6), offset: t };
+            });
+            el.animate(frames, { duration: 1050, easing: 'linear' });
+            const inner = el.querySelector('.sheet-body');
+            if (inner) inner.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], { duration: 1150, easing: 'ease-out' });
+            lastPress = null;
+            return;
+        }
         el.animate([
             { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.35, borderRadius: '24px' },
             { transform: `translate(${dx * 0.08}px, ${dy * 0.08}px) scale(1.02)`, opacity: 1, offset: 0.75 },
@@ -188,7 +203,7 @@ const HabitSheet = ({ initial, onSave, onClose, onDelete }) => {
     const up = (k, v) => setF((x) => ({ ...x, [k]: v }));
     const editing = !!(initial && initial.id);
     return (
-        <Sheet title={editing ? 'عدّل العادة' : 'عادة يديدة ✨'} onClose={onClose} labelId="habit-sheet-t">
+        <Sheet spiral title={editing ? 'عدّل العادة' : 'عادة يديدة ✨'} onClose={onClose} labelId="habit-sheet-t">
             <form onSubmit={(e) => { e.preventDefault(); if (S(f.name)) onSave({ ...f, name: S(f.name), twoMin: S(f.twoMin) }); }} className="space-y-5">
                 <div>
                     <label htmlFor="hs-name" className="block font-black text-slate-700 mb-2">شنو العادة؟</label>
@@ -452,7 +467,7 @@ const BadSheet = ({ initial, onSave, onClose, onDelete }) => {
     const up = (k) => (v) => setF((x) => ({ ...x, [k]: v }));
     const editing = !!(initial && initial.id);
     return (
-        <Sheet title={editing ? 'خطة الكسر' : 'عادة أبي أتركها'} onClose={onClose} labelId="bad-t">
+        <Sheet spiral title={editing ? 'خطة الكسر' : 'عادة أبي أتركها'} onClose={onClose} labelId="bad-t">
             <form onSubmit={(e) => { e.preventDefault(); if (S(f.name)) onSave({ ...f, name: S(f.name) }); }} className="space-y-4">
                 <PrivacyNote />
                 <Field id="b-name" label="شنو العادة؟" value={f.name} onChange={up('name')} ph="مثال: أقعد على التلفون قبل النوم" autoFocus={!editing} />
