@@ -121,7 +121,7 @@ let lastPress = null;
 // نبدأ الحركة من نفس نقطة اللمسة بالضبط
 if (typeof document !== 'undefined') document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('button,a'); if (b) lastPress = { left: e.clientX - 22, top: e.clientY - 22, width: 44, height: 44 }; }, true);
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const Sheet = ({ title, onClose, children, labelId, spiral = false }) => {
+const Sheet = ({ title, onClose, children, labelId, spiral = false, tone = 'violet' }) => {
     const panel = useRef(null);
     const back = useRef(null);
     useEffect(() => {
@@ -141,18 +141,24 @@ const Sheet = ({ title, onClose, children, labelId, spiral = false }) => {
         const sx = Math.max(0.12, from.width / to.width), sy = Math.max(0.06, from.height / to.height);
         if (spiral) {
             // مسار لولبي: يلف حول نص الشاشة ويقرب لين يوصل، وهو يدور ويكبر
-            const dist = Math.hypot(dx, dy) || 1, a0 = Math.atan2(dy, dx), turns = 1.25, steps = 24, s0 = Math.max(0.12, Math.min(sx, 0.3));
+            const dist = Math.hypot(dx, dy) || 1, a0 = Math.atan2(dy, dx), turns = 0.35, steps = 20, s0 = Math.max(0.12, Math.min(sx, 0.3));
             const frames = Array.from({ length: steps + 1 }, (_, i) => {
-                const t = i / steps, e = 1 - Math.pow(1 - t, 2.2);
+                const t = i / steps, e = 1 - Math.pow(1 - t, 2.4);
                 const r = dist * (1 - e), a = a0 + e * turns * 2 * Math.PI;
                 const sc = s0 + (1 - s0) * e;
-                // لفة بالعرض: تدور حول محورها العمودي مثل البطاقة، ومسارها عريض
+                // قلبة وحدة بالعرض: يبين ظهر الورقة الملوّن، وبعدين وجهها
                 const x = r * Math.cos(a), y = r * Math.sin(a) * 0.35 + (dy * (1 - e)) * 0.65;
-                return { transform: `perspective(1100px) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotateY(${((1 - e) * 720).toFixed(1)}deg) scale(${sc.toFixed(3)})`, opacity: Math.min(1, 0.3 + t * 1.6), offset: t };
+                return { transform: `perspective(1100px) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotateY(${((1 - t) * 180).toFixed(1)}deg) scale(${sc.toFixed(3)})`, opacity: Math.min(1, 0.5 + t * 2), offset: t };
             });
-            el.animate(frames, { duration: 1050, easing: 'linear' });
+            const backEl = el.querySelector('.sheet-back');
+            if (backEl) {
+                // ظهر الورقة يبين لين ما تنقلب (نص الطريق تقريباً)
+                const flipAt = 0.5;
+                backEl.animate([{ opacity: 1 }, { opacity: 1, offset: flipAt }, { opacity: 0, offset: Math.min(1, flipAt + 0.02) }, { opacity: 0 }], { duration: 850, easing: 'linear', fill: 'forwards' });
+            }
+            el.animate(frames, { duration: 850, easing: 'linear' });
             const inner = el.querySelector('.sheet-body');
-            if (inner) inner.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], { duration: 1150, easing: 'ease-out' });
+            if (inner) inner.animate([{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], { duration: 950, easing: 'ease-out' });
             lastPress = null;
             return;
         }
@@ -167,7 +173,8 @@ const Sheet = ({ title, onClose, children, labelId, spiral = false }) => {
     }, []);
     return (
         <div ref={back} className="fixed inset-0 z-[10001] flex items-center justify-center p-3 sm:p-6 bg-violet-950/55 backdrop-blur-sm" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }} role="dialog" aria-modal="true" aria-labelledby={labelId}>
-            <div ref={panel} className="bg-white w-full sm:max-w-lg max-h-[88vh] overflow-y-auto rounded-[2rem] shadow-[0_40px_80px_-30px_rgba(46,16,101,.6)] p-5 md:p-7 origin-center will-change-transform">
+            <div ref={panel} className="relative bg-white w-full sm:max-w-lg max-h-[88vh] overflow-y-auto rounded-[2rem] shadow-[0_40px_80px_-30px_rgba(46,16,101,.6)] p-5 md:p-7 origin-center will-change-transform">
+                {spiral && <div aria-hidden="true" className={`sheet-back pointer-events-none absolute inset-0 z-10 rounded-[2rem] opacity-0 flex items-center justify-center text-6xl ${tone === 'rose' ? 'bg-gradient-to-br from-rose-500 via-rose-600 to-orange-500' : 'bg-gradient-to-br from-violet-600 via-violet-700 to-fuchsia-600'}`}><span className="opacity-90">{tone === 'rose' ? '🚫' : '✨'}</span></div>}
                 <div className="sheet-body">
                     <div className="flex items-center justify-between mb-4">
                         <h3 id={labelId} className="text-xl md:text-2xl font-black text-violet-950">{title}</h3>
@@ -470,7 +477,7 @@ const BadSheet = ({ initial, onSave, onClose, onDelete }) => {
     const up = (k) => (v) => setF((x) => ({ ...x, [k]: v }));
     const editing = !!(initial && initial.id);
     return (
-        <Sheet spiral title={editing ? 'خطة الكسر' : 'عادة أبي أتركها'} onClose={onClose} labelId="bad-t">
+        <Sheet spiral tone="rose" title={editing ? 'خطة الكسر' : 'عادة أبي أتركها'} onClose={onClose} labelId="bad-t">
             <form onSubmit={(e) => { e.preventDefault(); if (S(f.name)) onSave({ ...f, name: S(f.name) }); }} className="space-y-4">
                 <PrivacyNote />
                 <Field id="b-name" label="شنو العادة؟" value={f.name} onChange={up('name')} ph="مثال: أقعد على التلفون قبل النوم" autoFocus={!editing} />
