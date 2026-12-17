@@ -16,7 +16,7 @@ self.addEventListener('fetch', (e) => {
     if (url.origin === self.location.origin) {
         // الصفحات: الشبكة أول (عشان التحديثات توصل)، وإذا ما في نت نرجع للنسخة المحفوظة
         e.respondWith(
-            fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; })
+            fetch(req, { cache: 'no-cache' }).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; })
                 .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match(url.pathname.endsWith('/') ? './' : url.pathname.replace(/^\/([^.]+)$/, '/$1.html')) || caches.match('index.html')))
         );
     } else if (CDN.includes(url.hostname)) {
