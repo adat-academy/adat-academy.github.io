@@ -4,7 +4,7 @@
  "lang": "ar",
  "dir": "rtl",
  "description": "دورة تفاعلية باللهجة الكويتية لبناء العادات، مع لوحة يومية لمتابعة عاداتك.",
- "start_url": "my-habits.html",
+ "start_url": "index.html",
  "scope": "./",
  "display": "standalone",
  "background_color": "#0f172a",
@@ -35,7 +35,7 @@
    "url": "my-habits.html"
   },
   {
-   "name": "المقدمة",
+   "name": "الرئيسية",
    "url": "index.html"
   }
  ]
