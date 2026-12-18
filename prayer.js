@@ -58,6 +58,7 @@
     order: ORDER,
     name: function (k) { return NAMES[k] || ''; },
     method: method,
+    chosen: function () { try { return localStorage.getItem(KEY) !== null; } catch (e) { return false; } },
     setMethod: function (m) { try { localStorage.setItem(KEY, JSON.stringify(METHODS[m] ? m : 'awqaf')); } catch (e) {} },
     times: function (d, m) { var t = times(dateFrom(d), m || method()), o = {}; ORDER.forEach(function (k) { o[k] = hhmm(t[k]); }); return o; },
     at: function (k, off, d, m) { if (!NAMES[k]) return ''; var t = times(dateFrom(d), m || method()); return hhmm(t[k] + (Number(off) || 0)); }
