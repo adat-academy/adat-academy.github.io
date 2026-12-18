@@ -106,7 +106,7 @@ const useP = makePersist('third-law');
 
             const renderModule1 = () => (
                 <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="bg-sky-900 text-white p-6 md:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-sky-800">
+                    <div className="step-intro si-sky">
                         <div className="absolute top-0 right-0 w-64 h-64 bg-sky-500 rounded-full mix-blend-screen filter blur-[80px] opacity-20 pointer-events-none"></div>
                         <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
                             <i className="fa-solid fa-person-running text-sky-400"></i> لا تقص على روحك!
@@ -195,7 +195,7 @@ const useP = makePersist('third-law');
 
             const renderModule2 = () => (
                 <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="bg-orange-600 text-white p-6 md:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-orange-500">
+                    <div className="step-intro si-orange">
                         <div className="absolute top-0 left-0 w-64 h-64 bg-amber-400 rounded-full mix-blend-screen filter blur-[80px] opacity-30 pointer-events-none"></div>
                         <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
                             <i className="fa-solid fa-sliders text-amber-200"></i> قانون الكسل العالمي!
@@ -267,18 +267,9 @@ const useP = makePersist('third-law');
                         </div>
                     </div>
 
-                    <div className="my-2 p-6 md:p-10 border-t-2 border-b-2 border-double border-amber-700/40 bg-[#fbf6ea] relative">
-                        <div className="text-center text-amber-700/70 text-xs tracking-[0.4em] mb-5 font-bold">❋ مِن أقوالِ أهلِ البيت ❋</div>
-                        <p style={{fontFamily: "'Amiri', serif"}} className="text-xl md:text-2xl leading-loose text-center text-stone-800 mb-5">
-                            «أُتي أمير المؤمنين (عليه السلام) بخوان فالوذج فوضع بين يديه ونظر إلى صفائه وحسنه، فوجأ بإصبعه فيه حتى بلغ أسفله ثم سلّها ولم يأخذ منه شيئاً وتلمّظ إصبعه، وقال: إن الحلال طيّب وما هو بحرام ولكني أكره أن أعوّد نفسي ما لم أعوّدها، إرفعوه عني، فرفعوه.»
-                        </p>
-                        <p className="text-center text-sm md:text-base font-bold text-amber-800 mb-1">عن حبّة العرني قال</p>
-                        <p className="text-center text-xs md:text-sm text-stone-500 mb-5">(المحاسن، للبرقي، ج٢ ص٤٠٩)</p>
-                        <p className="text-xs text-amber-700 font-bold text-center mb-2">📖 من الشروح: السيد حسين نجيب محمد</p>
-                        <p className="text-sm md:text-base text-stone-600 leading-relaxed border-t border-amber-700/20 pt-5 text-center">
-                            في كتابه "الشفاء في الغذاء في طب النبي والأئمة (عليهم السلام)" (ص٥٣٣-٥٣٦): يُظهر هذا الموقف مبدأً تربوياً إسلامياً، وهو الامتناع عما لم يعتده الإنسان حتى لو كان مباحاً؛ فقد رفع الإمام علي نفسه عن الانجذاب للملذات الزائدة، مفضلاً الزهد البسيط على الترف المادي، مما يعكس التزامه بنمط حياة متقشف يشبه سيرة النبي (صلى الله عليه وآله).
-                        </p>
-                    </div>
+                    <Hadith text={"«أُتي أمير المؤمنين (عليه السلام) بخوان فالوذج فوضع بين يديه ونظر إلى صفائه وحسنه، فوجأ بإصبعه فيه حتى بلغ أسفله ثم سلّها ولم يأخذ منه شيئاً وتلمّظ إصبعه، وقال: إن الحلال طيّب وما هو بحرام ولكني أكره أن أعوّد نفسي ما لم أعوّدها، إرفعوه عني، فرفعوه.»"} speaker={"عن حبّة العرني قال"} source={"المحاسن، للبرقي، ج٢ ص٤٠٩"} noteLabel={"📖 من الشروح: السيد حسين نجيب محمد"}>
+                        في كتابه "الشفاء في الغذاء في طب النبي والأئمة (عليهم السلام)" (ص٥٣٣-٥٣٦): يُظهر هذا الموقف مبدأً تربوياً إسلامياً، وهو الامتناع عما لم يعتده الإنسان حتى لو كان مباحاً؛ فقد رفع الإمام علي نفسه عن الانجذاب للملذات الزائدة، مفضلاً الزهد البسيط على الترف المادي، مما يعكس التزامه بنمط حياة متقشف يشبه سيرة النبي (صلى الله عليه وآله).
+                    </Hadith>
 
                     <div className="bg-orange-50 border-r-4 border-orange-500 p-5 md:p-6 rounded-2xl flex gap-4 items-center shadow-sm mt-8">
                         <i className="fa-solid fa-link text-orange-500 text-3xl"></i>
@@ -292,7 +283,7 @@ const useP = makePersist('third-law');
 
             const renderModule3 = () => (
                 <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="bg-teal-700 text-white p-6 md:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-teal-600">
+                    <div className="step-intro si-teal">
                         <div className="absolute top-0 right-0 w-64 h-64 bg-teal-400 rounded-full mix-blend-screen filter blur-[80px] opacity-30 pointer-events-none"></div>
                         <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
                             <i className="fa-solid fa-stopwatch text-teal-200"></i> قاعدة الدقيقتين ⏱️ (قص على مخك)
@@ -349,18 +340,9 @@ const useP = makePersist('third-law');
                             )}
                         </div>
 
-                        <div className="w-full my-2 p-6 md:p-10 border-t-2 border-b-2 border-double border-amber-700/40 bg-[#fbf6ea] relative">
-                            <div className="text-center text-amber-700/70 text-xs tracking-[0.4em] mb-5 font-bold">❋ مِن أقوالِ أهلِ البيت ❋</div>
-                            <p style={{fontFamily: "'Amiri', serif"}} className="text-xl md:text-2xl leading-loose text-center text-stone-800 mb-5">
-                                «ذلّلوا أنفسكم بترك العادات، وقودوها إلى فعل الطاعات، وحمّلوها أعباء المغارم، وحلّوها بفعل المكارم، وصونوها عن دنس المآثم.»
-                            </p>
-                            <p className="text-center text-sm md:text-base font-bold text-amber-800 mb-1">عن الإمام علي (عليه السلام)</p>
-                            <p className="text-center text-xs md:text-sm text-stone-500 mb-5">(تصنيف غرر الحكم ودرر الكلم، ح٤٧٩٧)</p>
-                            <p className="text-xs text-amber-700 font-bold text-center mb-2">المعنى الظاهر:</p>
-                            <p className="text-sm md:text-base text-stone-600 leading-relaxed border-t border-amber-700/20 pt-5 text-center">
-                                يعني ليّن نفسك وسهّل عليها تنقاد لك بإنك تترك العادات الشينة، وبعدها قودها لفعل الطاعات، وعوّدها تتحمّل تعب العطاء، وزيّنها بالأخلاق الحلوة، واحمها من الذنوب. فترك العادة الشينة هو أول خطوة عشان نفسك تمشي ورا الخير.
-                            </p>
-                        </div>
+                        <Hadith text={"«ذلّلوا أنفسكم بترك العادات، وقودوها إلى فعل الطاعات، وحمّلوها أعباء المغارم، وحلّوها بفعل المكارم، وصونوها عن دنس المآثم.»"} speaker={"عن الإمام علي (عليه السلام)"} source={"تصنيف غرر الحكم ودرر الكلم، ح٤٧٩٧"}>
+                            يعني ليّن نفسك وسهّل عليها تنقاد لك بإنك تترك العادات الشينة، وبعدها قودها لفعل الطاعات، وعوّدها تتحمّل تعب العطاء، وزيّنها بالأخلاق الحلوة، واحمها من الذنوب. فترك العادة الشينة هو أول خطوة عشان نفسك تمشي ورا الخير.
+                        </Hadith>
 
                         <div className="w-full bg-teal-50 border-r-4 border-teal-500 p-5 md:p-6 rounded-2xl flex gap-4 items-center shadow-sm">
                             <i className="fa-solid fa-link text-teal-500 text-3xl"></i>
@@ -375,7 +357,7 @@ const useP = makePersist('third-law');
 
             const renderModule4 = () => (
                 <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="bg-violet-900 text-white p-6 md:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-violet-800">
+                    <div className="step-intro si-violet">
                         <div className="absolute top-0 left-0 w-64 h-64 bg-violet-500 rounded-full mix-blend-screen filter blur-[80px] opacity-20 pointer-events-none"></div>
                         <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
                             <i className="fa-solid fa-microchip text-violet-400"></i> أتمتة حياتك (هكر العادات) 👾

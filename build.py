@@ -92,22 +92,121 @@ FILE = {'home': 'index', 'index': 'intro'}  # الرئيسية = index.html، و
 def fname(slug):
     return FILE.get(slug, slug) + '.html'
 
+LESSON_SLUGS = ['index', 'first-law', 'second-law', 'third-law', 'fourth-law', 'advanced-tactics']
+# الدروس بقائمة «الدروس»: (slug, عنوان صغير, العنوان, وصف, عدد الخطوات مع الاختبار)
+LESSON_LIST = [
+    ('index', 'البداية', 'المقدمة', 'سحر الـ ١٪ والهوية', 7),
+    ('first-law', 'القانون الأول', 'خلها واضحة', 'صيد روحك، برمجة المخ، اللزقة', 7),
+    ('second-law', 'القانون الثاني', 'خلها جذابة', 'الدوبامين، الإغراءات، الشلة', 7),
+    ('third-law', 'القانون الثالث', 'خلها سهلة', 'الفعل، الاحتكاك، الدقيقتين', 7),
+    ('fourth-law', 'القانون الرابع', 'خلها مشبعة', 'المكافأة، السلسلة، العقد', 7),
+    ('advanced-tactics', 'الختام', 'التكتيكات المتقدمة', 'من جيد لممتاز', 6),
+]
+
+
+def nav_section(slug):
+    if slug == 'home':
+        return 'home'
+    if slug in LESSON_SLUGS:
+        return 'lessons'
+    if slug == 'my-habits':
+        return 'habits'
+    return 'more'
+
+
 def nav(slug, theme):
-    links = []
-    for i, (s, label, *_rest) in enumerate(PAGES):
-        if i:
-            links.append('<span class="dot" aria-hidden="true">&#9679;</span>')
-        cur = ' active" aria-current="page' if s == slug else ''
-        links.append(f'<a class="snav{cur}" data-page="{s}" href="{fname(s)}">{label}<span class="done-mark" aria-hidden="true"> ✓</span></a>')
+    sec = nav_section(slug)
+    here = ' aria-current="page"'
+    cur = lambda k: here if sec == k else ''
     toggle = ''
     if theme == 'light':
-        toggle = ('<button type="button" id="theme-toggle" class="theme-toggle" aria-label="الوضع الليلي" title="الوضع الليلي">'
+        toggle = ('<button type="button" id="theme-toggle" class="nav-icon" aria-label="الوضع الليلي" title="الوضع الليلي">'
                   '<i class="fa-solid fa-moon" aria-hidden="true"></i></button>')
-    return f'''<nav class="site-nav no-print" aria-label="صفحات الموقع">
-    <div class="site-nav-inner">
-        <div class="site-nav-links no-scrollbar">{''.join(links)}</div><button type="button" id="fb-open" class="theme-toggle" aria-label="أرسل ملاحظة" title="عندك اقتراح أو لقيت غلط؟"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i></button>{toggle}
+    items = []
+    for i, (s, eyebrow, title, sub, steps) in enumerate(LESSON_LIST):
+        items.append(
+            f'<li><a class="ls-item" href="{fname(s)}" data-page="{s}" data-steps="{steps}"{here if s == slug else ""}>'
+            f'<span class="ls-num" aria-hidden="true">{i + 1}</span>'
+            f'<span class="ls-txt"><span class="ls-eb">{eyebrow}</span><span class="ls-t">{title}</span><span class="ls-sub">{sub}</span></span>'
+            f'<span class="ls-st"></span></a></li>')
+    items.append(f'<li><a class="ls-item ls-extra" href="summary.html"{here if slug == "summary" else ""}><span class="ls-num" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>'
+                 '<span class="ls-txt"><span class="ls-eb">بعد ما تخلص</span><span class="ls-t">الملخص</span><span class="ls-sub">الكتاب كله بصفحة وحدة</span></span><span class="ls-st"></span></a></li>')
+    more_theme = ('<li><button type="button" class="mr-item" data-act="theme"><i class="fa-solid fa-moon" aria-hidden="true"></i><span>الوضع الليلي</span></button></li>' if theme == 'light' else '')
+    lessons_cur = here if sec == 'lessons' else ''
+    return f'''<header class="site-top no-print">
+    <div class="st-in">
+        <a class="st-brand" href="index.html"><img src="icon-192.png" alt="" width="32" height="32"><span>أكاديمية العادات</span></a>
+        <nav class="st-links" aria-label="صفحات الموقع">
+            <a href="index.html"{cur('home')}>الرئيسية</a>
+            <button type="button" data-sheet="ns-lessons"{lessons_cur}>الدروس <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+            <a href="my-habits.html"{cur('habits')}>عاداتي</a>
+            <a href="summary.html"{here if slug == 'summary' else ''}>الملخص</a>
+            <a href="about.html"{here if slug == 'about' else ''}>عن الموقع</a>
+        </nav>
+        <div class="st-act"><button type="button" id="fb-open" class="nav-icon" aria-label="أرسل ملاحظة" title="عندك اقتراح أو لقيت غلط؟"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i></button>{toggle}</div>
     </div>
-</nav>'''
+</header>
+<nav class="tabbar no-print" aria-label="التنقل">
+    <a href="index.html"{cur('home')}><i class="fa-solid fa-house" aria-hidden="true"></i><span>الرئيسية</span></a>
+    <button type="button" data-sheet="ns-lessons"{lessons_cur}><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>الدروس</span></button>
+    <a href="my-habits.html"{cur('habits')}><i class="fa-regular fa-circle-check" aria-hidden="true"></i><span>عاداتي</span></a>
+    <button type="button" data-sheet="ns-more"{cur('more')}><i class="fa-solid fa-ellipsis" aria-hidden="true"></i><span>المزيد</span></button>
+</nav>
+<dialog id="ns-lessons" class="nsheet no-print" dir="rtl" aria-labelledby="ns-lessons-t">
+    <div class="ns-in">
+        <div class="ns-head"><div><h2 id="ns-lessons-t">الدروس</h2><p class="ns-sum"></p></div><button type="button" class="ns-x" aria-label="سكّر"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
+        <ol class="ls-list">{''.join(items)}</ol>
+    </div>
+</dialog>
+<dialog id="ns-more" class="nsheet no-print" dir="rtl" aria-labelledby="ns-more-t">
+    <div class="ns-in">
+        <div class="ns-head"><h2 id="ns-more-t">المزيد</h2><button type="button" class="ns-x" aria-label="سكّر"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
+        <ul class="mr-list">
+            <li><a class="mr-item" href="summary.html"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>الملخص</span></a></li>
+            <li><a class="mr-item" href="about.html"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>عن الموقع والمراجع والخصوصية</span></a></li>
+            <li><button type="button" class="mr-item" data-act="fb"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i><span>عندك اقتراح أو لقيت غلط؟</span></button></li>
+            {more_theme}
+        </ul>
+    </div>
+</dialog>'''
+
+
+NAV_SCRIPT = """<script>
+(function(){
+    function get(k){try{return JSON.parse(localStorage.getItem('habits-v2:'+k));}catch(e){return null;}}
+    var done=0,total=0;
+    document.querySelectorAll('.ls-item[data-steps]').forEach(function(a){
+        var p=a.getAttribute('data-page'),n=+a.getAttribute('data-steps'),st=a.querySelector('.ls-st');total++;
+        var v=get(p+':visited'),seen=Array.isArray(v)?v.length:0;
+        if(get('done:'+p)===true){done++;a.classList.add('is-done');st.innerHTML='<i class="fa-solid fa-check" aria-hidden="true"></i> خلص';}
+        else if(seen>1){a.classList.add('is-on');st.textContent=Math.min(seen,n)+' من '+n;}
+    });
+    var sum=document.querySelector('.ns-sum'); if(sum) sum.textContent='خلصت '+done+' من '+total+' دروس';
+    function open(id){var d=document.getElementById(id);if(d&&!d.open){d.showModal();requestAnimationFrame(function(){d.classList.add('in');});}}
+    function close(d){if(!d.open)return;d.classList.remove('in');setTimeout(function(){d.close();},200);}
+    document.querySelectorAll('[data-sheet]').forEach(function(b){b.addEventListener('click',function(){open(b.getAttribute('data-sheet'));});});
+    document.querySelectorAll('.nsheet').forEach(function(d){
+        d.addEventListener('click',function(e){if(e.target===d)close(d);});
+        d.querySelector('.ns-x').addEventListener('click',function(){close(d);});
+        d.addEventListener('cancel',function(e){e.preventDefault();close(d);});
+    });
+    document.querySelectorAll('.mr-item[data-act]').forEach(function(b){b.addEventListener('click',function(){
+        var a=b.getAttribute('data-act'),d=document.getElementById('ns-more');d.classList.remove('in');d.close();
+        var t=document.getElementById(a==='fb'?'fb-open':'theme-toggle');if(t)t.click();
+    });});
+    window.adatOpenSheet=open;
+    if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+    var t=document.getElementById('theme-toggle');
+    if(t){
+        var m=document.querySelector('.mr-item[data-act="theme"]');
+        var sync=function(){var d=document.documentElement.classList.contains('dark'),ic=d?'fa-sun':'fa-moon',lb=d?'الوضع النهاري':'الوضع الليلي';
+            t.innerHTML='<i class="fa-solid '+ic+'" aria-hidden="true"></i>';t.setAttribute('aria-label',lb);t.title=lb;
+            if(m)m.innerHTML='<i class="fa-solid '+ic+'" aria-hidden="true"></i><span>'+lb+'</span>';};
+        sync();
+        t.addEventListener('click',function(){var d=document.documentElement.classList.toggle('dark');try{localStorage.setItem('habits-v2:theme',JSON.stringify(d?'dark':'light'));}catch(e){}sync();});
+    }
+})();
+</script>"""
 
 
 FEEDBACK = """<dialog id="fb" class="fb-dlg" dir="rtl" aria-labelledby="fb-t">
@@ -146,21 +245,6 @@ fetch('https://walixuktutraviixqmdp.supabase.co/rest/v1/rpc/log_visit',{method:'
 
 HEAD_SCRIPT = """<script>
 (function(){try{if(localStorage.getItem('habits-v2:theme')==='"dark"'){document.documentElement.classList.add('dark');}}catch(e){}})();
-</script>"""
-
-NAV_SCRIPT = """<script>
-(function(){
-    var bar=document.querySelector('.site-nav-links'); var a=document.querySelector('.snav.active');
-    if(bar&&a){bar.scrollLeft=a.offsetLeft-(bar.clientWidth-a.clientWidth)/2;}
-    document.querySelectorAll('.snav').forEach(function(l){try{if(localStorage.getItem('habits-v2:done:'+l.getAttribute('data-page'))==='true'){l.classList.add('done');}}catch(e){}});
-    if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
-    var t=document.getElementById('theme-toggle');
-    if(t){
-        var sync=function(){var d=document.documentElement.classList.contains('dark');t.innerHTML=d?'<i class="fa-solid fa-sun" aria-hidden="true"></i>':'<i class="fa-solid fa-moon" aria-hidden="true"></i>';t.setAttribute('aria-label',d?'الوضع النهاري':'الوضع الليلي');t.title=t.getAttribute('aria-label');};
-        sync();
-        t.addEventListener('click',function(){var d=document.documentElement.classList.toggle('dark');try{localStorage.setItem('habits-v2:theme',JSON.stringify(d?'dark':'light'));}catch(e){}sync();});
-    }
-})();
 </script>"""
 
 FAVICON = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Cdefs%3E%3ClinearGradient id=%22bgf%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%231e1b4b%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%233730a3%22/%3E%3Cstop offset=%221%22 stop-color=%22%236d28d9%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22gdf%22 x1=%220%22 y1=%221%22 x2=%221%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%23ddd6fe%22/%3E%3Cstop offset=%22.6%22 stop-color=%22%23f5f3ff%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffffff%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22glw%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffffff%22 stop-opacity=%22.32%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffffff%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width=%22512%22 height=%22512%22 rx=%22120%22 fill=%22url%28%23bgf%29%22/%3E%3Ccircle cx=%22398%22 cy=%22120%22 r=%22105%22 fill=%22url%28%23glw%29%22/%3E%3Cpath d=%22M88.0,410.0 L139.7,397.4 L191.3,377.9 L243.0,347.9 L294.7,301.6 L346.3,230.2 L398.0,120.0%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-opacity=%22.22%22 stroke-width=%2210%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%2288.0%22 cy=%22410.0%22 r=%2214.0%22 fill=%22url%28%23gdf%29%22 fill-opacity=%220.45%22/%3E%3Ccircle cx=%22139.7%22 cy=%22397.4%22 r=%2219.2%22 fill=%22url%28%23gdf%29%22 fill-opacity=%220.54%22/%3E%3Ccircle cx=%22191.3%22 cy=%22377.9%22 r=%2224.4%22 fill=%22url%28%23gdf%29%22 fill-opacity=%220.63%22/%3E%3Ccircle cx=%22243.0%22 cy=%22347.9%22 r=%2229.6%22 fill=%22url%28%23gdf%29%22 fill-opacity=%220.73%22/%3E%3Ccircle cx=%22294.7%22 cy=%22301.6%22 r=%2234.8%22 fill=%22url%28%23gdf%29%22 fill-opacity=%220.82%22/%3E%3Ccircle cx=%22346.3%22 cy=%22230.2%22 r=%2240.0%22 fill=%22url%28%23gdf%29%22 fill-opacity=%220.91%22/%3E%3Ccircle cx=%22398.0%22 cy=%22120.0%22 r=%2245.2%22 fill=%22url%28%23gdf%29%22 fill-opacity=%221.00%22/%3E%3Ccircle cx=%22398%22 cy=%22120%22 r=%2261.2%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-opacity=%22.38%22 stroke-width=%225%22/%3E%3C/svg%3E"
