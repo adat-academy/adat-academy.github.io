@@ -56,17 +56,24 @@ const nextStart = (days, time) => {
 };
 const rrule = (days) => (days.length === 7 ? 'FREQ=DAILY' : `FREQ=WEEKLY;BYDAY=${[...days].sort().map((i) => DAYS[i].ics).join(',')}`);
 const stamp = (d, t) => `${d.replace(/-/g, '')}T${t.replace(':', '')}00`;
-const plusMin = (t, add) => { const [h, m] = t.split(':').map(Number); const x = (h * 60 + m + add) % 1440; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
+const tz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kuwait'; } catch { return 'Asia/Kuwait'; } };
+// الوقت المحلي (تاريخ + ساعة) كتاريخ حقيقي، عشان نحسب UTC وفرق التوقيت صح
+const localDate = (d, t, add = 0) => { const [y, mo, da] = d.split('-').map(Number); const [h, m] = t.split(':').map(Number); return new Date(y, mo - 1, da, h, m + add); };
+const utcStamp = (d, t, add = 0) => localDate(d, t, add).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+const tzOffset = (d, t) => { let o = -localDate(d, t).getTimezoneOffset(); const g = o < 0 ? '-' : '+'; o = Math.abs(o); return g + String(Math.floor(o / 60)).padStart(2, '0') + String(o % 60).padStart(2, '0'); };
 const REMIND_TEXT = 'وقت عادتك! بعد ما تخلص سجّلها بصفحة عاداتي: https://adat-academy.github.io/my-habits.html';
 export const downloadIcs = (habit, { time, days, lead }) => {
     const start = nextStart(days, time);
     const now = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
     const lines = [
         'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Adat Academy//AR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+        // المنطقة الزمنية صريحة، عشان التقويم ما يحسب الوقت بتوقيت غرينتش ويزيد عليه
+        `X-WR-TIMEZONE:${tz()}`, 'BEGIN:VTIMEZONE', `TZID:${tz()}`, 'BEGIN:STANDARD', 'DTSTART:19700101T000000',
+        `TZOFFSETFROM:${tzOffset(start, time)}`, `TZOFFSETTO:${tzOffset(start, time)}`, 'END:STANDARD', 'END:VTIMEZONE',
         'BEGIN:VEVENT', `UID:habit-${habit.id}-${Date.now().toString(36)}@adat-academy.github.io`, `DTSTAMP:${now}`,
-        `DTSTART:${stamp(start, time)}`, 'DURATION:PT15M', `RRULE:${rrule(days)}`,
+        `DTSTART;TZID=${tz()}:${stamp(start, time)}`, 'DURATION:PT15M', `RRULE:${rrule(days)}`,
         `SUMMARY:${icsEscape(`${habit.emoji || '⭐'} ${habit.name}`)}`,
-        `DESCRIPTION:${icsEscape((habit.twoMin ? `نسخة الدقيقتين: ${habit.twoMin}\n` : '') + REMIND_TEXT)}`,
+        `DESCRIPTION:${icsEscape((PRAYERS[habit.prayer] ? `بعد صلاة ${PRAYERS[habit.prayer]}\n` : '') + (habit.twoMin ? `نسخة الدقيقتين: ${habit.twoMin}\n` : '') + REMIND_TEXT)}`,
         ...(lead > 0 ? ['BEGIN:VALARM', `TRIGGER:-PT${lead}M`, 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape(habit.name)}`, 'END:VALARM'] : ['BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape(habit.name)}`, 'END:VALARM']),
         'END:VEVENT', 'END:VCALENDAR',
     ];
@@ -79,9 +86,10 @@ const googleUrl = (habit, { time, days }) => {
     const start = nextStart(days, time);
     const q = new URLSearchParams({
         action: 'TEMPLATE', text: `${habit.emoji || '⭐'} ${habit.name}`,
-        dates: `${stamp(start, time)}/${stamp(start, plusMin(time, 15))}`,
-        details: (habit.twoMin ? `نسخة الدقيقتين: ${habit.twoMin}\n` : '') + REMIND_TEXT,
-        recur: `RRULE:${rrule(days)}`, ctz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kuwait',
+        // بتوقيت UTC (Z) عشان ما يصير فرق ساعات، والنهاية تنحسب بتاريخها الصح حتى لو قبل نص الليل
+        dates: `${utcStamp(start, time)}/${utcStamp(start, time, 15)}`,
+        details: (PRAYERS[habit.prayer] ? `بعد صلاة ${PRAYERS[habit.prayer]}\n` : '') + (habit.twoMin ? `نسخة الدقيقتين: ${habit.twoMin}\n` : '') + REMIND_TEXT,
+        recur: `RRULE:${rrule(days)}`, ctz: tz(),
     });
     return `https://calendar.google.com/calendar/render?${q.toString()}`;
 };
@@ -204,6 +212,8 @@ const DayPicker = ({ value, onChange }) => (
     </div>
 );
 
+// «بعد أي صلاة»: اسم بس، والوقت يحطه المستخدم
+export const PRAYERS = { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
 const LEADS = [[0, 'وقتها بالضبط'], [5, 'قبل ٥ دقايق'], [15, 'قبل ربع ساعة'], [30, 'قبل نص ساعة']];
 
 // ---------- إضافة / تعديل عادة ----------
@@ -239,6 +249,13 @@ const HabitSheet = ({ initial, onSave, onClose, onDelete }) => {
                     <div className="flex gap-2 items-center">
                         <input id="hs-time" type="time" value={f.time} onChange={(e) => up('time', e.target.value)} className="p-3 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none font-bold text-lg" />
                         {f.time && <button type="button" onClick={() => up('time', '')} className="text-sm font-bold text-slate-400 hover:text-rose-600 px-2">بدون وقت</button>}
+                    </div>
+                </div>
+                <div>
+                    <span className="block font-black text-slate-700 mb-1">🕌 بعد أي صلاة؟ <span className="text-slate-400 font-bold text-sm">(اختياري)</span></span>
+                    <p className="text-xs text-slate-500 font-medium mb-2">اربط العادة بصلاة عشان تتذكرها. مثال: «بعد صلاة المغرب أقرأ صفحتين». والوقت حطه أنت فوق.</p>
+                    <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="بعد أي صلاة">
+                        {Object.keys(PRAYERS).map((p) => <button key={p} type="button" role="radio" aria-checked={f.prayer === p} onClick={() => up('prayer', f.prayer === p ? '' : p)} className={`px-3 py-2 rounded-xl text-sm font-bold border-2 transition-colors ${f.prayer === p ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200 text-slate-600 hover:border-indigo-300'}`}>{PRAYERS[p]}</button>)}
                     </div>
                 </div>
                 <div className="flex gap-2 pt-1">
@@ -353,6 +370,7 @@ export const designSentence = (h) => {
     const parts = [];
     if (S(h.stack)) parts.push(`بعد ما ${S(h.stack)}`);
     let core = `راح ${h.name}`;
+    if (PRAYERS[h.prayer]) core += ` بعد صلاة ${PRAYERS[h.prayer]}`;
     if (h.time) core += ` الساعة ${fmtTime(h.time)}`;
     if (S(h.place)) core += /^(في|على|عند|داخل|برا|ب)/.test(S(h.place)) ? ` ${S(h.place)}` : ` في ${S(h.place)}`;
     parts.push(core);
@@ -1156,7 +1174,7 @@ const App = () => {
                                         <div className="flex-1 min-w-0">
                                             <p className="font-black text-lg md:text-xl leading-snug">{h.name}</p>
                                             <p className="text-white/80 text-xs md:text-sm font-bold mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
-                                                {h.time ? <span>⏰ {fmtTime(h.time)}</span> : null}
+                                                {PRAYERS[h.prayer] ? <span>🕌 بعد {PRAYERS[h.prayer]}{h.time ? ` · ${fmtTime(h.time).split(' ')[0]}` : ''}</span> : h.time ? <span>⏰ {fmtTime(h.time)}</span> : null}
                                                 <span>📅 {daysLabel(daysOf(h))}</span>
                                                 {off && <span>· مو اليوم</span>}
                                             </p>
@@ -1168,6 +1186,8 @@ const App = () => {
                                     </div>
                                 </div>
 
+                                {info.warn && <p role="status" className="mx-4 md:mx-5 mt-4 bg-amber-50 border-2 border-amber-300 text-amber-800 font-bold text-sm rounded-xl p-3">⚠️ آخر مرة طافتك. عادي، بس لا تخليها تطوف مرتين ورا بعض!{h.twoMin ? ` سوّ «${h.twoMin}» بس.` : ' سوّ نسخة صغيرة اليوم بس.'}</p>}
+
                                 {/* زر اليوم */}
                                 <div className="px-4 md:px-5 pt-4">
                                     <button type="button" onClick={() => toggleDay(h.id, today)} aria-pressed={info.doneToday} disabled={off && !info.doneToday} aria-label={`${info.doneToday ? 'شيل تسجيل' : 'سجّل'} ${h.name} لليوم`}
@@ -1178,8 +1198,7 @@ const App = () => {
                                     </button>
                                 </div>
 
-                                {h.twoMin && !info.doneToday && !off && <p className="mx-4 md:mx-5 mt-3 text-xs md:text-sm font-bold text-violet-800 bg-violet-50 rounded-xl px-3 py-2">⚡ يومك زحمة؟ سوّ نسخة الدقيقتين: {h.twoMin}</p>}
-                                {info.warn && <p className="mx-4 md:mx-5 mt-3 bg-amber-50 border border-amber-200 text-amber-800 font-bold text-sm rounded-xl p-3">⚠️ آخر مرة طافتك. عادي، بس لا تخليها تطوف مرتين ورا بعض!{h.twoMin ? ` سوّ «${h.twoMin}» بس.` : ' سوّ نسخة صغيرة اليوم بس.'}</p>}
+                                {h.twoMin && !info.warn && !info.doneToday && !off && <p className="mx-4 md:mx-5 mt-3 text-xs md:text-sm font-bold text-violet-800 bg-violet-50 rounded-xl px-3 py-2">⚡ يومك زحمة؟ سوّ نسخة الدقيقتين: {h.twoMin}</p>}
                                 {(S(h.stack) || S(h.place)) && <p className="mx-4 md:mx-5 mt-3 text-xs md:text-sm font-bold text-violet-700">🧩 «{designSentence(h)}»</p>}
 
                                 {/* الأسبوع */}

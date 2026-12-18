@@ -51,3 +51,58 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .fb-cancel{background:#f1f5f9;color:#334155;border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}
 .fb-status{margin:0;min-height:1.2em;font-weight:700;font-size:14px}
 .fb-status.ok{color:#059669}.fb-status.err{color:#dc2626}
+
+/* dark-mode contrast fix */
+html.dark body.theme-light .hm{background-image:radial-gradient(1200px 520px at 85% -10%,rgba(139,92,246,.20) 0%,rgba(139,92,246,0) 60%),radial-gradient(800px 420px at -10% 20%,rgba(99,102,241,.12) 0%,rgba(99,102,241,0) 55%)}
+html.dark body.theme-light .bg-white\/50{background-color:rgba(15,23,42,.6)}
+html.dark body.theme-light .bg-white\/60{background-color:rgba(15,23,42,.7)}
+html.dark body.theme-light .bg-white\/70{background-color:rgba(15,23,42,.78)}
+html.dark body.theme-light .bg-white\/90{background-color:rgba(15,23,42,.9)}
+html.dark body.theme-light .bg-slate-50\/90{background-color:rgba(11,17,32,.92)}
+html.dark body.theme-light .bg-violet-100{background-color:rgba(139,92,246,.22)}
+html.dark body.theme-light .bg-violet-50\/60{background-color:rgba(139,92,246,.10)}
+html.dark body.theme-light .bg-amber-100{background-color:rgba(245,158,11,.18)}
+html.dark body.theme-light .bg-emerald-100{background-color:rgba(16,185,129,.18)}
+html.dark body.theme-light .bg-emerald-200{background-color:rgba(16,185,129,.28)}
+html.dark body.theme-light .bg-emerald-50\/50{background-color:rgba(16,185,129,.08)}
+html.dark body.theme-light .bg-orange-50{background-color:rgba(249,115,22,.12)}
+html.dark body.theme-light .bg-pink-50{background-color:rgba(236,72,153,.12)}
+html.dark body.theme-light .bg-purple-50{background-color:rgba(168,85,247,.12)}
+html.dark body.theme-light .bg-rose-100{background-color:rgba(244,63,94,.18)}
+html.dark body.theme-light .bg-rose-200{background-color:rgba(244,63,94,.28)}
+html.dark body.theme-light .bg-rose-50\/50{background-color:rgba(244,63,94,.08)}
+html.dark body.theme-light .bg-teal-50{background-color:rgba(20,184,166,.12)}
+html.dark body.theme-light .bg-teal-200{background-color:rgba(20,184,166,.28)}
+html.dark body.theme-light .from-sky-50{--tw-gradient-from:rgba(14,165,233,.12) var(--tw-gradient-from-position);--tw-gradient-to:rgba(14,165,233,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
+html.dark body.theme-light .from-amber-200{--tw-gradient-from:rgba(245,158,11,.3) var(--tw-gradient-from-position);--tw-gradient-to:rgba(245,158,11,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
+html.dark body.theme-light .from-slate-200{--tw-gradient-from:#334155 var(--tw-gradient-from-position);--tw-gradient-to:rgba(51,65,85,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
+html.dark body.theme-light .via-white{--tw-gradient-to:rgba(15,23,42,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#0f172a var(--tw-gradient-via-position),var(--tw-gradient-to)}
+html.dark body.theme-light .to-indigo-50{--tw-gradient-to:rgba(99,102,241,.12) var(--tw-gradient-to-position)}
+html.dark body.theme-light .text-violet-900{color:#ede9fe}
+html.dark body.theme-light .text-emerald-600{color:#34d399}
+html.dark body.theme-light .text-emerald-700\/80{color:rgba(110,231,183,.85)}
+html.dark body.theme-light .text-emerald-900,html.dark body.theme-light .text-emerald-950{color:#a7f3d0}
+html.dark body.theme-light .text-rose-600{color:#fb7185}
+html.dark body.theme-light .text-rose-700{color:#fda4af}
+html.dark body.theme-light .text-rose-700\/80{color:rgba(253,164,175,.85)}
+html.dark body.theme-light .text-fuchsia-600{color:#e879f9}
+html.dark body.theme-light .text-pink-700,html.dark body.theme-light .text-pink-800{color:#f9a8d4}
+html.dark body.theme-light .text-purple-800{color:#d8b4fe}
+html.dark body.theme-light .text-orange-800{color:#fdba74}
+html.dark body.theme-light .text-sky-800{color:#7dd3fc}
+html.dark body.theme-light .text-teal-700,html.dark body.theme-light .text-teal-800{color:#5eead4}
+html.dark body.theme-light .text-teal-900{color:#99f6e4}
+.bg-slate-900.border-transparent.text-slate-600{color:#7c8ba1}
+.bg-slate-50.border-transparent.text-slate-300{color:#94a3b8}
+.text-violet-100\/70{color:rgba(237,233,254,.88)}
+:where(html.dark body.theme-light) :where(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select){background-color:#0b1120;border-color:#334155;color-scheme:dark}
+html.dark .fb-dlg{color:#e2e8f0;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+html.dark .fb-dlg form{background:#0f172a}
+html.dark .fb-dlg label{color:#cbd5e1}
+html.dark .fb-sub{color:#94a3b8}
+html.dark .fb-dlg input,html.dark .fb-dlg textarea{background:#0b1120;border-color:#334155;color:#e2e8f0}
+html.dark .fb-dlg input::placeholder,html.dark .fb-dlg textarea::placeholder{color:#64748b}
+html.dark .fb-cancel{background:#1e293b;color:#cbd5e1}
+html.dark .fb-status.ok{color:#34d399}
+html.dark .fb-status.err{color:#f87171}
+html.dark body.theme-light :is(.bg-amber-300,.bg-amber-400,.bg-emerald-400,.bg-emerald-500):is(.text-slate-900,.text-slate-950){color:#0f172a}
