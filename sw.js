@@ -1,6 +1,6 @@
 // Service worker: يخلي الموقع يشتغل بدون إنترنت بعد أول زيارة
-const CACHE = 'habits-d4rkf1x1';
-const PRECACHE = ["index.html", "intro.html", "first-law.html", "second-law.html", "third-law.html", "fourth-law.html", "advanced-tactics.html", "summary.html", "my-habits.html", "about.html", "./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "og.png"];
+const CACHE = 'habits-pr4yer01';
+const PRECACHE = ["prayer.js", "index.html", "intro.html", "first-law.html", "second-law.html", "third-law.html", "fourth-law.html", "advanced-tactics.html", "summary.html", "my-habits.html", "about.html", "./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "og.png"];
 const CDN = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
 
 self.addEventListener('install', (e) => {
