@@ -62,37 +62,10 @@ const ConfettiOnce = () => { useEffect(() => { burst(['#fbbf24', '#f59e0b', '#d9
                 skillLevel = Math.min(100, 60 + ((reps - 4) * 10)); // Climbs to 100%
             }
 
-            // --- Module 4 State (Terminal Purge) ---
+            // --- Module 4: مراجعة السنة ---
             const [review, setReview] = useP('review', { keep: '', drop: '', learn: '' });
-            const [isPurging, setIsPurging] = useState(false);
             const [purgeDone, setPurgeDone] = useP('purgeDone', false);
-            const [matrixText, setMatrixText] = useP('matrixText', '');
-
-            const runPurge = () => {
-                setIsPurging(true);
-                setMatrixText('');
-                let count = 0;
-                const lines = [
-                    "> Analyzing behavioral patterns...",
-                    "> Deleting obsolete habits...",
-                    "> Removing comfort-zone dependencies...",
-                    "> Compiling lessons learned...",
-                    "> Optimizing dopamine pathways...",
-                    "> Rebooting system... SUCCESS!"
-                ];
-                
-                const interval = setInterval(() => {
-                    setMatrixText(prev => prev + '\n' + lines[count]);
-                    count++;
-                    if(count >= lines.length) {
-                        clearInterval(interval);
-                        setTimeout(() => {
-                            setIsPurging(false);
-                            setPurgeDone(true);
-                        }, 1000);
-                    }
-                }, 600);
-            };
+            const runPurge = () => { setPurgeDone(true); burst(['#06b6d4', '#10b981', '#fbbf24']); };
 
             // --- Module 5 (Dynamic Date) ---
             const today = new Date().toLocaleDateString('ar-KW-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -102,7 +75,7 @@ const ConfettiOnce = () => { useEffect(() => { burst(['#fbbf24', '#f59e0b', '#d9
                 { id: 1, title: 'رادار الجينات', subtitle: 'العب بملعبك', icon: 'fa-dna' },
                 { id: 2, title: 'وزنية الحماس', subtitle: 'جولديلوكس', icon: 'fa-scale-unbalanced' },
                 { id: 3, title: 'فخ العادات', subtitle: 'حاجز الاحتراف', icon: 'fa-chart-line' },
-                { id: 4, title: 'تنظيف النظام', subtitle: 'ترمينال المراجعة', icon: 'fa-terminal' },
+                { id: 4, title: 'مراجعة السنة', subtitle: 'نظف نظامك', icon: 'fa-clipboard-check' },
                 { id: 5, title: 'شهادة الماستر', subtitle: 'ختام الأساطير', icon: 'fa-crown' },
             ];
 
@@ -419,7 +392,7 @@ const ConfettiOnce = () => { useEffect(() => { burst(['#fbbf24', '#f59e0b', '#d9
                     <div className="step-intro si-cyan">
                         <div className="absolute top-0 left-0 w-64 h-64 bg-cyan-500 rounded-full mix-blend-screen filter blur-[90px] opacity-10 pointer-events-none"></div>
                         <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10 text-cyan-400">
-                            <i className="fa-solid fa-terminal"></i> ترمينال المراجعة (نظف نظامك)
+                            <i className="fa-solid fa-clipboard-check"></i> مراجعة السنة (نظف نظامك)
                         </h2>
                         <div className="bg-slate-900/80 p-5 rounded-2xl border border-slate-600 relative z-10 flex gap-4 items-start backdrop-blur-md shadow-inner">
                             <i className="fa-solid fa-magnifying-glass-chart text-cyan-300 text-3xl mt-1 drop-shadow-md"></i>
@@ -432,52 +405,39 @@ const ConfettiOnce = () => { useEffect(() => { burst(['#fbbf24', '#f59e0b', '#d9
 
                     <div className="bg-slate-800 p-6 md:p-8 rounded-3xl border border-slate-700 shadow-2xl flex flex-col items-center">
                         
-                        <div className="w-full terminal-bg p-6 md:p-10 rounded-3xl shadow-[0_0_30px_rgba(0,0,0,0.5)] border-4 border-slate-700 relative overflow-hidden mb-8 max-w-4xl mx-auto">
-                            
-                            {/* Window controls styling */}
-                            <div className="flex gap-2 mb-8 border-b border-slate-700/50 pb-4">
-                                <div className="w-3 h-3 md:w-4 md:h-4 rounded-full bg-rose-500 shadow-[0_0_5px_rgba(244,63,94,0.5)]"></div>
-                                <div className="w-3 h-3 md:w-4 md:h-4 rounded-full bg-amber-500 shadow-[0_0_5px_rgba(245,158,11,0.5)]"></div>
-                                <div className="w-3 h-3 md:w-4 md:h-4 rounded-full bg-emerald-500 shadow-[0_0_5px_rgba(16,185,129,0.5)]"></div>
-                            </div>
-                            
-                            {!isPurging && !purgeDone ? (
-                                <div className="space-y-8 relative z-10 animate-in">
-                                    <p className="matrix-text text-sm md:text-base mb-6 font-bold">&gt; SYSTEM_REVIEW_PROTOCOL_INITIATED... AWAITING USER INPUT.</p>
-                                    
-                                    <div>
-                                        <label className="block text-emerald-400 matrix-text font-bold mb-3 text-base md:text-lg">&gt; 1. شنو الشغلات الزينة (العادات) اللي صارت هالسنة وودك تحافظ عليها؟</label>
-                                        <input type="text" placeholder="_اكتب هني..." value={review.keep} onChange={e => setReview({...review, keep: e.target.value})} className="w-full p-4 rounded-xl border border-emerald-500/40 bg-slate-900/90 outline-none focus:border-emerald-400 focus:shadow-[0_0_15px_rgba(16,185,129,0.3)] font-bold text-base md:text-lg text-emerald-100 transition-all"/>
-                                    </div>
-                                    
-                                    <div>
-                                        <label className="block text-rose-400 matrix-text font-bold mb-3 text-base md:text-lg">&gt; 2. شنو العادات اللي ضيعت وقتك وهويتك وتبي (تحذفها)؟</label>
-                                        <input type="text" placeholder="_اكتب هني..." value={review.drop} onChange={e => setReview({...review, drop: e.target.value})} className="w-full p-4 rounded-xl border border-rose-500/40 bg-slate-900/90 outline-none focus:border-rose-400 focus:shadow-[0_0_15px_rgba(244,63,94,0.3)] font-bold text-base md:text-lg text-rose-100 transition-all"/>
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-amber-400 matrix-text font-bold mb-3 text-base md:text-lg">&gt; 3. شنو الدرس الأساسي اللي تعلمته عن نفسك هالسنة؟</label>
-                                        <input type="text" placeholder="_اكتب هني..." value={review.learn} onChange={e => setReview({...review, learn: e.target.value})} className="w-full p-4 rounded-xl border border-amber-500/40 bg-slate-900/90 outline-none focus:border-amber-400 focus:shadow-[0_0_15px_rgba(245,158,11,0.3)] font-bold text-base md:text-lg text-amber-100 transition-all"/>
-                                    </div>
-
+                        <div className="w-full bg-slate-900 p-5 md:p-8 rounded-3xl border border-slate-700 mb-8 max-w-4xl mx-auto">
+                            {!purgeDone ? (
+                                <div className="space-y-6 animate-in">
+                                    <p className="text-slate-300 font-bold">جاوب على ثلاث أسئلة بصراحة، محد بيشوفها غيرك.</p>
+                                    <label className="block">
+                                        <span className="block text-emerald-300 font-black mb-2 text-base md:text-lg">1. شنو الشغلات الزينة (العادات) اللي صارت هالسنة وودك تحافظ عليها؟</span>
+                                        <input type="text" placeholder="اكتب هني" value={review.keep} onChange={e => setReview({...review, keep: e.target.value})} className="w-full min-h-[52px] px-4 rounded-xl border-2 border-slate-600 bg-slate-950 text-white font-bold outline-none focus:border-emerald-400" />
+                                    </label>
+                                    <label className="block">
+                                        <span className="block text-rose-300 font-black mb-2 text-base md:text-lg">2. شنو العادات اللي ضيعت وقتك وهويتك وتبي (تحذفها)؟</span>
+                                        <input type="text" placeholder="اكتب هني" value={review.drop} onChange={e => setReview({...review, drop: e.target.value})} className="w-full min-h-[52px] px-4 rounded-xl border-2 border-slate-600 bg-slate-950 text-white font-bold outline-none focus:border-rose-400" />
+                                    </label>
+                                    <label className="block">
+                                        <span className="block text-amber-300 font-black mb-2 text-base md:text-lg">3. شنو الدرس الأساسي اللي تعلمته عن نفسك هالسنة؟</span>
+                                        <input type="text" placeholder="اكتب هني" value={review.learn} onChange={e => setReview({...review, learn: e.target.value})} className="w-full min-h-[52px] px-4 rounded-xl border-2 border-slate-600 bg-slate-950 text-white font-bold outline-none focus:border-amber-400" />
+                                    </label>
                                     {(review.keep || review.drop || review.learn) && (
-                                        <button 
-                                            onClick={runPurge}
-                                            className="mt-8 bg-emerald-600 hover:bg-emerald-500 text-slate-900 px-8 py-4 rounded-xl font-black text-xl shadow-[0_0_20px_rgba(16,185,129,0.4)] transition-all hover:scale-105 active:scale-95 w-full border-2 border-emerald-400 flex items-center justify-center gap-3"
-                                        >
-                                            <i className="fa-solid fa-microchip"></i> System Purge (تنظيف وتحديث النظام)
+                                        <button type="button" onClick={runPurge} className="w-full min-h-[56px] bg-cyan-500 hover:bg-cyan-400 text-slate-900 rounded-2xl font-black text-lg flex items-center justify-center gap-2">
+                                            <i className="fa-solid fa-check" aria-hidden="true"></i> خلصت مراجعتي
                                         </button>
                                     )}
                                 </div>
                             ) : (
-                                <div className="min-h-[300px] flex flex-col justify-center">
-                                    <pre className="matrix-text text-sm md:text-lg leading-loose whitespace-pre-wrap font-bold">{matrixText}</pre>
-                                    {purgeDone && (
-                                        <div className="animate-in pop-in mt-8 bg-emerald-900/40 border-2 border-emerald-500/50 p-6 rounded-2xl text-center shadow-[0_0_30px_rgba(16,185,129,0.2)]">
-                                            <h4 className="text-emerald-400 font-black text-3xl mb-2"><i className="fa-solid fa-check-double mr-2"></i> SYSTEM OPTIMIZED!</h4>
-                                            <p className="text-emerald-200 font-bold text-lg">تم تنظيف العادات السيئة، تحديث العقلية، ورفع مستوى النظام بنجاح.</p>
+                                <div className="animate-in space-y-4">
+                                    <h4 className="text-cyan-300 font-black text-2xl"><i className="fa-solid fa-circle-check ml-2" aria-hidden="true"></i> مراجعتك جاهزة</h4>
+                                    {[['keep', 'كبّرها', 'border-r-emerald-400', 'text-emerald-300'], ['drop', 'شيلها', 'border-r-rose-400', 'text-rose-300'], ['learn', 'تعلمت', 'border-r-amber-400', 'text-amber-300']].filter(([k]) => (review[k] || '').trim()).map(([k, t, bc, tc]) => (
+                                        <div key={k} className={`bg-slate-800 border border-slate-700 rounded-2xl p-4 border-r-4 ${bc}`}>
+                                            <p className={`text-xs font-black mb-1 ${tc}`}>{t}</p>
+                                            <p className="text-white font-bold leading-relaxed">{review[k]}</p>
                                         </div>
-                                    )}
+                                    ))}
+                                    <p className="text-slate-400 font-bold text-sm">رجع لهالمراجعة بعد سنة، وشوف شكثر تغيرت.</p>
+                                    <button type="button" onClick={() => setPurgeDone(false)} className="min-h-[44px] text-cyan-300 font-black text-sm">عدّل أجوبتي</button>
                                 </div>
                             )}
                         </div>
