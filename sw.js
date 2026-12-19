@@ -1,5 +1,5 @@
 // Service worker: يخلي الموقع يشتغل بدون إنترنت بعد أول زيارة
-const CACHE = 'habits-e0d52e0c';
+const CACHE = 'habits-b25dd303';
 const PRECACHE = ["index.html", "intro.html", "first-law.html", "second-law.html", "third-law.html", "fourth-law.html", "advanced-tactics.html", "summary.html", "my-habits.html", "about.html", "./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "og.png"];
 const CDN = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
 
