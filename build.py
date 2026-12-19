@@ -16,7 +16,7 @@ PAGES = [
     ('third-law', 'القانون الثالث', 'القانون الثالث: خلها سهلة | أكاديمية العادات', 'الفعل مو التخطيط، قانون الكسل، قاعدة الدقيقتين، وأتمتة حياتك.', 'light'),
     ('fourth-law', 'القانون الرابع', 'القانون الرابع: خلها مشبعة | أكاديمية العادات', 'المكافأة الفورية، تحدي الـ 30 يوم، لا تغلط مرتين، وعقد التوريط.', 'light'),
     ('advanced-tactics', 'التكتيكات المتقدمة', 'التكتيكات المتقدمة | أكاديمية العادات', 'العب بملعبك، قاعدة جولديلوكس، الممارسة المتعمدة، ومراجعة نظامك، وشهادة الماستر.', 'dark'),
-    ('summary', '📖 الملخص', 'الملخص ومختبر العادات | أكاديمية العادات', 'جواهر الكتاب، الخريطة الذرية، جواهر أهل البيت، ومحركات بناء وتدمير العادات مع ميثاقك الشخصي.', 'dark'),
+    ('summary', '📖 الملخص', 'الملخص ومختبر العادات | أكاديمية العادات', 'جواهر الكتاب، الخريطة الذرية، جواهر أهل البيت، ومحركات بناء وتدمير العادات مع ميثاقك الشخصي.', 'light'),
     ('my-habits', '⭐ عاداتي', 'عاداتي | أكاديمية العادات', 'لوحتك اليومية: سجّل عاداتك وسلسلتك، راجع اللي تعلمته، شوف خطتك كاملة، وطلّع شهادة إتمام الدورة.', 'light'),
     ('about', 'ℹ️ المراجع', 'عن الموقع والمراجع | أكاديمية العادات', 'عن أكاديمية العادات، منهجنا بالأحاديث ومصادرها، والكتاب، وخصوصية بياناتك.', 'light'),
 ]
@@ -111,6 +111,8 @@ def nav_section(slug):
         return 'lessons'
     if slug == 'my-habits':
         return 'habits'
+    if slug == 'summary':
+        return 'summary'
     return 'more'
 
 
@@ -150,6 +152,7 @@ def nav(slug, theme):
     <a href="index.html"{cur('home')}><i class="fa-solid fa-house" aria-hidden="true"></i><span>الرئيسية</span></a>
     <button type="button" data-sheet="ns-lessons"{lessons_cur}><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>الدروس</span></button>
     <a href="my-habits.html"{cur('habits')}><i class="fa-regular fa-circle-check" aria-hidden="true"></i><span>عاداتي</span></a>
+    <a href="summary.html"{cur('summary')}><i class="fa-solid fa-gem" aria-hidden="true"></i><span>الملخص</span></a>
     <button type="button" data-sheet="ns-more"{cur('more')}><i class="fa-solid fa-ellipsis" aria-hidden="true"></i><span>المزيد</span></button>
 </nav>
 <dialog id="ns-lessons" class="nsheet no-print" dir="rtl" aria-labelledby="ns-lessons-t">
@@ -162,7 +165,6 @@ def nav(slug, theme):
     <div class="ns-in">
         <div class="ns-head"><h2 id="ns-more-t">المزيد</h2><button type="button" class="ns-x" aria-label="سكّر"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
         <ul class="mr-list">
-            <li><a class="mr-item" href="summary.html"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>الملخص</span></a></li>
             <li><a class="mr-item" href="about.html"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>عن الموقع والمراجع والخصوصية</span></a></li>
             <li><button type="button" class="mr-item" data-act="fb"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i><span>عندك اقتراح أو لقيت غلط؟</span></button></li>
             {more_theme}
