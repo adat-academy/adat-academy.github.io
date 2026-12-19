@@ -291,7 +291,6 @@ const Landing = () => (
         {/* ===== التلفون والآيباد: بسيطة ===== */}
         <div className="lg:hidden max-w-xl mx-auto px-4 pt-4 pb-10 space-y-5">
             <header className="hm-rise relative overflow-hidden rounded-[2rem] p-6 sm:p-8 text-white bg-gradient-to-br from-indigo-700 via-violet-700 to-fuchsia-600 shadow-[0_30px_60px_-30px_rgba(109,40,217,.9)]" style={{ '--i': 0 }}>
-                <span className="hm-float absolute top-4 left-5 text-3xl opacity-90" aria-hidden="true">🌱</span>
                 <p className="inline-flex text-xs font-black bg-white/15 border border-white/20 rounded-full px-3 py-1">دورة تفاعلية باللهجة الكويتية</p>
                 <h1 className="hm-kufi text-[2.15rem] sm:text-5xl leading-[1.25] mt-4">شلون تبني عادات تغيّر حياتك.. <span className="text-amber-300 whitespace-nowrap">١٪ كل يوم</span></h1>
                 <p className="text-violet-100 font-bold text-base leading-relaxed mt-3">منهج العادات الذرية خطوة خطوة، مع تمارين تطبقها على نفسك، وأداة تتابع فيها عاداتك كل يوم.</p>
@@ -340,9 +339,6 @@ const Landing = () => (
             <header className="hm-rise relative overflow-hidden rounded-[2.5rem] px-16 pt-16 pb-14 text-center text-white bg-gradient-to-br from-indigo-700 via-violet-700 to-fuchsia-600 shadow-[0_40px_80px_-40px_rgba(109,40,217,.9)]" style={{ '--i': 0 }}>
                 <div className="absolute -top-24 -right-24 w-96 h-96 bg-amber-300 rounded-full filter blur-[120px] opacity-30 pointer-events-none" aria-hidden="true"></div>
                 <div className="absolute -bottom-32 -left-20 w-96 h-96 bg-fuchsia-300 rounded-full filter blur-[120px] opacity-25 pointer-events-none" aria-hidden="true"></div>
-                <span className="hm-float absolute top-10 left-16 text-5xl" aria-hidden="true">🌱</span>
-                <span className="hm-float absolute top-28 right-16 text-4xl" style={{ animationDelay: '-2s' }} aria-hidden="true">⭐</span>
-                <span className="hm-float absolute bottom-16 left-28 text-3xl opacity-80" style={{ animationDelay: '-4s' }} aria-hidden="true">🔥</span>
                 <p className="relative inline-flex text-sm font-black bg-white/15 border border-white/20 rounded-full px-4 py-1.5">دورة تفاعلية باللهجة الكويتية</p>
                 <h1 className="relative hm-kufi text-5xl xl:text-6xl leading-[1.25] mt-6">شلون تبني عادات تغيّر حياتك..<br /><span className="text-amber-300 whitespace-nowrap text-6xl xl:text-7xl">١٪ كل يوم</span></h1>
                 <p className="relative text-violet-100 font-bold text-xl leading-relaxed mt-5 max-w-2xl mx-auto">منهج العادات الذرية خطوة خطوة، مع تمارين تطبقها على نفسك، وأداة تتابع فيها عاداتك كل يوم.</p>
