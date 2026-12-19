@@ -120,10 +120,9 @@ const useP = makePersist('second-law');
                             </div>
                         </div>
 
-                        <div className="mt-8 bg-pink-50 border-r-4 border-pink-500 p-5 rounded-xl flex gap-4 items-center">
-                            <i className="fa-solid fa-link text-pink-500 text-2xl"></i>
+                        <div className="next-link">
                             <div>
-                                <h5 className="font-black text-pink-800 mb-1">🔗 الربط مع المفهوم الياي:</h5>
+                            <h5 className="next-link-h">الياي</h5>
                                 <p className="text-slate-700 text-sm md:text-base font-medium">عرفنا إن الدوبامين العالي يعطينا طاقة خيالية.. شلون نخدع مخنا ونخليه يفرز هالدوبامين العالي حق الشغلات المفيدة والمملة (مثل النادي والقراءة)؟ الحل باختراع اسمه (خلطة الإغراءات)!</p>
                             </div>
                         </div>
@@ -189,10 +188,9 @@ const useP = makePersist('second-law');
                             </div>
                         )}
 
-                        <div className="mt-8 bg-indigo-50 border-r-4 border-indigo-500 p-5 rounded-xl flex gap-4 items-center">
-                            <i className="fa-solid fa-link text-indigo-500 text-2xl"></i>
+                        <div className="next-link">
                             <div>
-                                <h5 className="font-black text-indigo-800 mb-1">🔗 الربط مع المفهوم الياي:</h5>
+                            <h5 className="next-link-h">الياي</h5>
                                 <p className="text-slate-700 text-sm md:text-base font-medium">عجيب! ربطنا التعب بالوناسة. بس تدري إن في شي ثاني يخلي العادة "جذابة" وتسويها غصبن عليك بدون أي مكافآت؟ ألا وهو تأثير "الربع والشلة"! خل نشوف مقياس خطر الشلة بالصفحة الياية.</p>
                             </div>
                         </div>
@@ -278,10 +276,9 @@ const useP = makePersist('second-law');
                             يعني الكرماء ينعرفون بعاداتهم: الجود عادتهم، والمعاملة الزينة والفعل الحلو عادتهم، والوفاء بالوعد طبع ثابت فيهم. فالكرم مو موقف واحد، الكرم عادات يومية.
                         </Hadith>
 
-                        <div className="bg-amber-50 border-r-4 border-amber-500 p-5 rounded-xl flex gap-4 items-center">
-                            <i className="fa-solid fa-link text-amber-500 text-2xl"></i>
+                        <div className="next-link">
                             <div>
-                                <h5 className="font-black text-amber-800 mb-1">🔗 الربط مع المفهوم الياي:</h5>
+                            <h5 className="next-link-h">الياي</h5>
                                 <p className="text-slate-700 text-sm md:text-base font-medium">البيئة والربع يسهلون المهمة وايد، بس مرات تضطر تسوي شغلات غثيثة بروحك! شلون نخدع مخنا ونخليه يتقبل الشغلات الغثيثة بصدر رحب؟ الحل بـ (غسيل المخ) بالصفحة الياية.</p>
                             </div>
                         </div>
@@ -339,10 +336,9 @@ const useP = makePersist('second-law');
                             </div>
                         )}
 
-                        <div className="w-full mt-8 bg-emerald-50 border-r-4 border-emerald-500 p-5 rounded-xl flex gap-4 items-center text-right">
-                            <i className="fa-solid fa-link text-emerald-500 text-2xl"></i>
+                        <div className="next-link">
                             <div>
-                                <h5 className="font-black text-emerald-800 mb-1">🔗 الربط مع المفهوم الياي:</h5>
+                            <h5 className="next-link-h">الياي</h5>
                                 <p className="text-slate-700 text-sm md:text-base font-medium">يا سلام! الحين خلينا الشغلات المزعجة مغرية (بالمكافأة)، واخترنا ربع صح، وغيرنا عقليتنا السلبية. باقي نقلب القانون عشان نخلي العادات الشينة منفّرة، وبعدها نوقع (الميثاق) ونثبت هالقانون الجبار بحياتنا.</p>
                             </div>
                         </div>

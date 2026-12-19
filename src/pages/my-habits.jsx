@@ -214,7 +214,7 @@ const DayPicker = ({ value, onChange }) => (
 
 // «بعد أي صلاة»: اسم بس، والوقت يحطه المستخدم
 export const PRAYERS = { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
-const LEADS = [[0, 'وقتها بالضبط'], [5, 'قبل ٥ دقايق'], [15, 'قبل ربع ساعة'], [30, 'قبل نص ساعة']];
+const LEADS = [[0, 'وقتها بالضبط'], [5, 'قبل 5 دقايق'], [15, 'قبل ربع ساعة'], [30, 'قبل نص ساعة']];
 
 // ---------- إضافة / تعديل عادة ----------
 const HabitSheet = ({ initial, onSave, onClose, onDelete }) => {
@@ -227,7 +227,7 @@ const HabitSheet = ({ initial, onSave, onClose, onDelete }) => {
             <form onSubmit={(e) => { e.preventDefault(); if (S(f.name)) onSave({ ...f, name: S(f.name), twoMin: S(f.twoMin) }); }} className="space-y-5">
                 <div>
                     <label htmlFor="hs-name" className="block font-black text-slate-700 mb-2">شنو العادة؟</label>
-                    <input id="hs-name" autoFocus type="text" maxLength={60} value={f.name} onChange={(e) => up('name', e.target.value)} placeholder="مثال: أقرأ ١٠ صفحات" className="w-full p-3.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none font-bold text-lg" />
+                    <input id="hs-name" autoFocus type="text" maxLength={60} value={f.name} onChange={(e) => up('name', e.target.value)} placeholder="مثال: أقرأ 10 صفحات" className="w-full p-3.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none font-bold text-lg" />
                 </div>
                 <div>
                     <span className="block font-black text-slate-700 mb-2">اختار لها شكل</span>
@@ -389,22 +389,22 @@ const DesignSheet = ({ habit, focus, defIdentity, onSave, onClose }) => {
                     <Field id="d-id" label="هالعادة تصوّت لـ: «أنا شخص ...»" value={f.identity} onChange={up('identity')} ph="مثال: يقرا / رياضي / يحافظ على صلاته" autoFocus={focus === 'identity'} />
                 </div>
                 <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[0]}`}>
-                    <p className="font-black text-sky-800">١. خلها واضحة 👀</p>
+                    <p className="font-black text-sky-800">1. خلها واضحة 👀</p>
                     <Field id="d-stack" label="نظام اللزقة: بعد ما ..." hint="عادة ثابتة تسويها كل يوم، تكون إشارة لعادتك." value={f.stack} onChange={up('stack')} ph="أصلي الفجر / أشرب قهوتي / أوصل البيت" autoFocus={focus === 'stack'} />
                     <Field id="d-place" label="وين بالضبط؟" value={f.place} onChange={up('place')} ph="على مكتبي / بالصالة" autoFocus={focus === 'place'} />
                     <Field id="d-env" label="شنو بتحط قدام عينك عشان تتذكرها؟" value={f.env} onChange={up('env')} ph="الكتاب على المخدة" autoFocus={focus === 'env'} />
                 </div>
                 <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[1]}`}>
-                    <p className="font-black text-rose-800">٢. خلها جذابة ✨</p>
+                    <p className="font-black text-rose-800">2. خلها جذابة ✨</p>
                     <Field id="d-bundle" label="خلطة الإغراءات: بسويها مع / وبعدها ..." hint="شي تحبه، تربطه فيها." value={f.bundle} onChange={up('bundle')} ph="أسمع البودكاست اللي أحبه" autoFocus={focus === 'bundle'} />
                 </div>
                 <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[2]}`}>
-                    <p className="font-black text-emerald-800">٣. خلها سهلة ⚡</p>
+                    <p className="font-black text-emerald-800">3. خلها سهلة ⚡</p>
                     <Field id="d-two" label="نسخة الدقيقتين" hint="أصغر نسخة تسويها حتى بأسوأ يوم." value={f.twoMin} onChange={up('twoMin')} ph="أقرا صفحة وحدة" autoFocus={focus === 'twoMin'} />
                 </div>
                 <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[3]}`}>
-                    <p className="font-black text-amber-800">٤. خلها مشبعة 🎁</p>
-                    <Field id="d-reward" label="مكافأتك الصغيرة بعدها" value={f.reward} onChange={up('reward')} ph="كوب شاي / ١٠ دقايق لعب" autoFocus={focus === 'reward'} />
+                    <p className="font-black text-amber-800">4. خلها مشبعة 🎁</p>
+                    <Field id="d-reward" label="مكافأتك الصغيرة بعدها" value={f.reward} onChange={up('reward')} ph="كوب شاي / 10 دقايق لعب" autoFocus={focus === 'reward'} />
                 </div>
                 <div className="bg-slate-900 text-white rounded-2xl p-4">
                     <p className="text-xs font-bold text-slate-400 mb-1">خطتك بجملة:</p>
@@ -502,12 +502,12 @@ const BadSheet = ({ initial, onSave, onClose, onDelete }) => {
                 <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="رمز العادة">
                     {['🚫', '📱', '🚬', '🍩', '🎮', '😴', '💸', '🗣️'].map((em) => <button key={em} type="button" role="radio" aria-checked={f.emoji === em} onClick={() => up('emoji')(em)} className={`w-11 h-11 rounded-xl text-xl border-2 ${f.emoji === em ? 'border-rose-500 bg-rose-50' : 'border-transparent bg-slate-100'}`}>{em}</button>)}
                 </div>
-                <Field id="b-cost" label="ليش تبي تتركها؟ شنو تكلفك؟" value={f.cost} onChange={up('cost')} ph="ساعتين نوم كل ليلة / ٥ د.ك بالأسبوع" />
+                <Field id="b-cost" label="ليش تبي تتركها؟ شنو تكلفك؟" value={f.cost} onChange={up('cost')} ph="ساعتين نوم كل ليلة / 5 د.ك بالأسبوع" />
                 <p className="font-black text-slate-700 pt-2">اقلب القوانين الأربعة عليها:</p>
-                <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[0]}`}><Field id="b-inv" label="١. خلها مخفية: شلون تبعد إشارتها؟" value={f.invisible} onChange={up('invisible')} ph="أشحن التلفون برا الغرفة" /></div>
-                <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[1]}`}><Field id="b-una" label="٢. خلها منفّرة: شنو بتخسر منها؟" value={f.unattractive} onChange={up('unattractive')} ph="أصحى تعبان وأخرب يومي" /></div>
-                <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[2]}`}><Field id="b-dif" label="٣. خلها صعبة: شنو بيصعّبها؟" value={f.difficult} onChange={up('difficult')} ph="أطلع التطبيق من الشاشة الرئيسية" /></div>
-                <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[3]}`}><Field id="b-uns" label="٤. خلها مو مشبعة: منو يحاسبك أو شنو الثمن؟" value={f.unsatisfying} onChange={up('unsatisfying')} ph="أخوي يحاسبني، وكل طيحة = ١ د.ك صدقة" /></div>
+                <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[0]}`}><Field id="b-inv" label="1. خلها مخفية: شلون تبعد إشارتها؟" value={f.invisible} onChange={up('invisible')} ph="أشحن التلفون برا الغرفة" /></div>
+                <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[1]}`}><Field id="b-una" label="2. خلها منفّرة: شنو بتخسر منها؟" value={f.unattractive} onChange={up('unattractive')} ph="أصحى تعبان وأخرب يومي" /></div>
+                <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[2]}`}><Field id="b-dif" label="3. خلها صعبة: شنو بيصعّبها؟" value={f.difficult} onChange={up('difficult')} ph="أطلع التطبيق من الشاشة الرئيسية" /></div>
+                <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[3]}`}><Field id="b-uns" label="4. خلها مو مشبعة: منو يحاسبك أو شنو الثمن؟" value={f.unsatisfying} onChange={up('unsatisfying')} ph="أخوي يحاسبني، وكل طيحة = 1 د.ك صدقة" /></div>
                 <div className="flex gap-2">
                     <button type="submit" disabled={!S(f.name)} className="flex-1 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white font-black py-4 rounded-2xl">{editing ? 'احفظ' : 'ابدأ العداد'}</button>
                     <button type="button" onClick={onClose} className="px-5 bg-slate-100 text-slate-600 font-bold rounded-2xl">إلغاء</button>
@@ -638,7 +638,7 @@ const MuhasabaSheet = ({ day, entry, summary, onSave, onClose }) => {
                 <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-4 space-y-2">
                     <label htmlFor="m-good" className="font-black text-emerald-800 block">🤲 شنو سويت زين اليوم؟</label>
                     <p className="text-xs font-bold text-emerald-700/80">احمد الله عليه، واطلب منه الزيادة.</p>
-                    <textarea id="m-good" rows={2} value={f.good} onChange={(e) => up('good')(e.target.value)} placeholder="ساعدت أمي / صليت بوقتها / قريت ١٠ صفحات" className="w-full p-3 rounded-xl border-2 border-emerald-200 bg-white font-bold outline-none focus:border-emerald-500" />
+                    <textarea id="m-good" rows={2} value={f.good} onChange={(e) => up('good')(e.target.value)} placeholder="ساعدت أمي / صليت بوقتها / قريت 10 صفحات" className="w-full p-3 rounded-xl border-2 border-emerald-200 bg-white font-bold outline-none focus:border-emerald-500" />
                     <label className="flex items-center gap-2 font-bold text-emerald-800 text-sm"><input type="checkbox" checked={!!f.thanks} onChange={(e) => up('thanks')(e.target.checked)} className="w-5 h-5 accent-emerald-600" /> حمدت الله وطلبت الزيادة</label>
                 </div>
                 <div className="rounded-2xl border-2 border-rose-200 bg-rose-50 p-4 space-y-2">
@@ -649,7 +649,7 @@ const MuhasabaSheet = ({ day, entry, summary, onSave, onClose }) => {
                 </div>
                 <div className="rounded-2xl border-2 border-indigo-200 bg-indigo-50 p-4 space-y-2">
                     <label htmlFor="m-tom" className="font-black text-indigo-800 block">🌅 شنو بسوي باجر أحسن؟</label>
-                    <input id="m-tom" type="text" maxLength={120} value={f.tomorrow} onChange={(e) => up('tomorrow')(e.target.value)} placeholder="أنام قبل ١٢ / أبدأ بالمذاكرة أول شي" className="w-full p-3 rounded-xl border-2 border-indigo-200 bg-white font-bold outline-none focus:border-indigo-500" />
+                    <input id="m-tom" type="text" maxLength={120} value={f.tomorrow} onChange={(e) => up('tomorrow')(e.target.value)} placeholder="أنام قبل 12 / أبدأ بالمذاكرة أول شي" className="w-full p-3 rounded-xl border-2 border-indigo-200 bg-white font-bold outline-none focus:border-indigo-500" />
                 </div>
                 <button type="submit" className="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-black py-4 rounded-2xl text-lg">احفظ المحاسبة وتصبح على خير 🌙</button>
             </form>
@@ -675,7 +675,7 @@ const WeeklyReview = ({ habits, checks, bads, muh, reviews, setReviews, onFlash 
     return (
         <section className="bg-white p-5 md:p-8 rounded-3xl border border-slate-200 shadow-sm">
             <h2 className="text-xl md:text-2xl font-black text-slate-800 mb-1 flex items-center gap-2"><i className="fa-solid fa-clipboard-check text-indigo-500" aria-hidden="true"></i> مراجعة الأسبوع</h2>
-            <p className="text-slate-500 font-medium text-sm md:text-base mb-5">من الأحد {new Date(`${ws}T12:00:00`).toLocaleDateString('ar-KW', { day: 'numeric', month: 'long' })}. الكاتب ينصح تراجع نظامك بشكل دوري: شنو تكمل، وشنو توقف، وشنو تعلمت.</p>
+            <p className="text-slate-500 font-medium text-sm md:text-base mb-5">من الأحد {new Date(`${ws}T12:00:00`).toLocaleDateString('ar-KW-u-nu-latn', { day: 'numeric', month: 'long' })}. الكاتب ينصح تراجع نظامك بشكل دوري: شنو تكمل، وشنو توقف، وشنو تعلمت.</p>
             {prevChange && <p className="mb-4 bg-indigo-50 text-indigo-800 font-bold rounded-xl p-3 text-sm">📌 الأسبوع اللي طاف قلت بتغير: «{prevChange}». سويتها؟</p>}
             <div className="grid sm:grid-cols-3 gap-3 mb-5">
                 <div className="bg-emerald-50 rounded-2xl p-4 text-center"><p className="text-3xl font-black text-emerald-700">{stats.filter((x) => x.pct !== null).length ? Math.round(stats.filter((x) => x.pct !== null).reduce((a, x) => a + x.pct, 0) / stats.filter((x) => x.pct !== null).length) : 0}%</p><p className="text-xs font-bold text-emerald-800">التزامك بالعادات</p></div>
@@ -695,24 +695,24 @@ const WeeklyReview = ({ habits, checks, bads, muh, reviews, setReviews, onFlash 
             </form>
             {past.length > 0 && (
                 <details className="mt-5"><summary className="cursor-pointer font-black text-slate-600">المراجعات اللي طافت ({past.length})</summary>
-                    <div className="space-y-2 mt-3">{past.map((k) => <div key={k} className="bg-slate-50 rounded-xl p-3 text-sm font-medium text-slate-700"><p className="font-black text-slate-500 text-xs mb-1">أسبوع {new Date(`${k}T12:00:00`).toLocaleDateString('ar-KW', { day: 'numeric', month: 'long' })}</p>{['well', 'notWell', 'change'].map((x, i) => S(reviews[k][x]) && <p key={x}>{['✅', '⚠️', '🔧'][i]} {reviews[k][x]}</p>)}</div>)}</div>
+                    <div className="space-y-2 mt-3">{past.map((k) => <div key={k} className="bg-slate-50 rounded-xl p-3 text-sm font-medium text-slate-700"><p className="font-black text-slate-500 text-xs mb-1">أسبوع {new Date(`${k}T12:00:00`).toLocaleDateString('ar-KW-u-nu-latn', { day: 'numeric', month: 'long' })}</p>{['well', 'notWell', 'change'].map((x, i) => S(reviews[k][x]) && <p key={x}>{['✅', '⚠️', '🔧'][i]} {reviews[k][x]}</p>)}</div>)}</div>
                 </details>
             )}
         </section>
     );
 };
 
-// ================= برنامج ٣٠ يوم =================
+// ================= برنامج 30 يوم =================
 const daysBetween = (a, b) => { let n = 0, d = a; while (d < b && n < 5000) { d = addDays(d, 1); n += 1; } return n; };
 const Program = ({ prog, setProg, onTool }) => {
     const [open, setOpen] = useState(null);
     if (!prog.start) {
         return (
-            <section className="bg-gradient-to-br from-slate-900 via-indigo-900 to-purple-900 text-white p-6 md:p-10 rounded-3xl shadow-xl text-center">
+            <section className="bg-white border border-slate-200 p-6 md:p-10 rounded-3xl text-center">
                 <div className="text-6xl mb-4">🗓️</div>
-                <h2 className="text-2xl md:text-3xl font-black mb-3">برنامج ٣٠ يوم</h2>
-                <p className="text-indigo-100 font-medium leading-relaxed max-w-xl mx-auto mb-6">فكرة وحدة من الكتاب كل يوم، ومعاها شي واحد تطبقه. ٥ دقايق باليوم، وبعد شهر يكون عندك نظام كامل شغال، مو بس معلومات.</p>
-                <button type="button" onClick={() => setProg({ start: dayStr(), done: {} })} className="bg-amber-400 hover:bg-amber-300 text-slate-900 font-black px-8 py-4 rounded-2xl text-lg shadow-lg">يلا نبدأ اليوم</button>
+                <h2 className="text-2xl md:text-3xl font-black mb-3 text-slate-900">برنامج 30 يوم</h2>
+                <p className="text-slate-600 font-medium leading-relaxed max-w-xl mx-auto mb-6">فكرة وحدة من الكتاب كل يوم، ومعاها شي واحد تطبقه. 5 دقايق باليوم، وبعد شهر يكون عندك نظام كامل شغال، مو بس معلومات.</p>
+                <button type="button" onClick={() => setProg({ start: dayStr(), done: {} })} className="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-8 py-4 rounded-2xl text-lg shadow-md">يلا نبدأ اليوم</button>
             </section>
         );
     }
@@ -726,7 +726,7 @@ const Program = ({ prog, setProg, onTool }) => {
     return (
         <section className="space-y-5">
             <div className="bg-white p-5 md:p-6 rounded-3xl border border-slate-200 shadow-sm">
-                <div className="flex justify-between items-center mb-2 font-black text-slate-700"><span>🗓️ برنامج ٣٠ يوم</span><span className="text-indigo-600">{doneN} / {PROGRAM.length}</span></div>
+                <div className="flex justify-between items-center mb-2 font-black text-slate-700"><span>🗓️ برنامج 30 يوم</span><span className="text-indigo-600">{doneN} / {PROGRAM.length}</span></div>
                 <div className="h-3 bg-slate-100 rounded-full overflow-hidden mb-4"><div className="h-full bg-gradient-to-l from-indigo-500 to-emerald-500" style={{ width: `${(doneN / PROGRAM.length) * 100}%` }}></div></div>
                 <div className="grid grid-cols-10 gap-1.5" role="group" aria-label="أيام البرنامج">
                     {PROGRAM.map((p, i) => {
@@ -766,7 +766,7 @@ const SyncCard = ({ onFlash }) => {
     const [askOff, setAskOff] = useState(false);
     const isWeb = /^https?:$/.test(window.location.protocol);
     useEffect(() => onSync((x) => { setSt(x); setMeta(syncMeta()); }), []);
-    const when = (t) => (t ? new Date(t).toLocaleString('ar-KW', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '');
+    const when = (t) => (t ? new Date(t).toLocaleString('ar-KW-u-nu-latn', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '');
     const enable = async () => { setBusy(true); setErr(''); try { await enableSync(); setMeta(syncMeta()); onFlash('انحفظت عاداتك ☁️ صوّر الكود'); } catch (e) { setErr('ما قدرنا نوصل للسيرفر. تأكد من النت وجرّب مرة ثانية.'); } setBusy(false); };
     const link = async () => {
         setBusy(true); setErr('');
@@ -903,10 +903,10 @@ const Review = () => {
                 <>
                     <div className="text-5xl">✅</div>
                     <p className="text-slate-700 font-black text-lg">{doneCount > 0 ? `خلصت مراجعة اليوم (${doneCount} بطاقة)! كفو.` : 'ما عليك مراجعة اليوم.'}</p>
-                    {nextDue && <p className="text-slate-500 font-bold text-sm">المراجعة الياية: {new Date(nextDue + 'T12:00:00').toLocaleDateString('ar-KW', { weekday: 'long', day: 'numeric', month: 'long' })}</p>}
+                    {nextDue && <p className="text-slate-500 font-bold text-sm">المراجعة الياية: {new Date(nextDue + 'T12:00:00').toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' })}</p>}
                 </>
             )}
-            <p className="text-slate-400 text-xs font-medium">كل جواب صح يبعّد البطاقة أكثر (يوم ← ٣ أيام ← أسبوع ← ٣ أسابيع ← شهرين)، والغلط يرجعها باجر.</p>
+            <p className="text-slate-400 text-xs font-medium">كل جواب صح يبعّد البطاقة أكثر (يوم ← 3 أيام ← أسبوع ← 3 أسابيع ← شهرين)، والغلط يرجعها باجر.</p>
         </div>
     );
 };
@@ -933,8 +933,8 @@ const HabitDetail = ({ h, checks, today, onToggle, onRemind, onDesign, onWhy, on
                 <span className={`hc-tick w-7 h-7 rounded-full flex items-center justify-center text-xs ${info.doneToday ? 'bg-emerald-500 text-white' : off ? 'bg-slate-200 text-white' : 'bg-white/20 text-white'}`}><i className="fa-solid fa-check" aria-hidden="true"></i></span>
                 {info.doneToday ? 'سويتها اليوم 👏' : off ? 'مو من أيامها اليوم' : 'سويتها اليوم'}
             </button>
-            <p className="text-xs font-black text-slate-500 mt-5 mb-2">آخر ٧ أيام <span className="font-bold">(نسيت تسجل يوم؟ اضغط عليه)</span></p>
-            <div className="grid grid-cols-7 gap-1.5" role="group" aria-label="آخر ٧ أيام">
+            <p className="text-xs font-black text-slate-500 mt-5 mb-2">آخر 7 أيام <span className="font-bold">(نسيت تسجل يوم؟ اضغط عليه)</span></p>
+            <div className="grid grid-cols-7 gap-1.5" role="group" aria-label="آخر 7 أيام">
                 {last7.map((d, k) => {
                     const isT = d === today, due = isDue(h, d), on = !!c[d];
                     const label = `${DAYS[wd(d)].long}${isT ? ' (اليوم)' : ''}: ${on ? 'مسجّلة' : due ? 'مو مسجّلة' : 'مو من أيامها'}`;
@@ -975,7 +975,7 @@ const App = () => {
     const [muhTime, setMuhTime] = useP('muhTime', '22:30');
     const [reviews, setReviews] = useP('weekly', {});
     const [prog, setProg] = useP('program', {});
-    const MAIN_TABS = [['today', 'اليوم'], ['bad', 'أتركها'], ['program', '٣٠ يوم']];
+    const MAIN_TABS = [['today', 'اليوم'], ['bad', 'أتركها'], ['program', '30 يوم']];
     const MORE_TABS = [['review', 'مراجعتي', 'الأسبوع والبطاقات'], ['plan', 'خطتي', 'خطتك وشهادتك والحفظ']];
     const TABS = [...MAIN_TABS, ...MORE_TABS];
     const [moreOpen, setMoreOpen] = useState(false);
@@ -1109,7 +1109,7 @@ const App = () => {
     ].filter((x) => x.v);
 
     const isIos = typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent);
-    const dateLabel = new Date().toLocaleDateString('ar-KW', { weekday: 'long', day: 'numeric', month: 'long' });
+    const dateLabel = new Date().toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' });
 
     const started = habits.length > 0 || bads.length > 0 || !!prog.start;
     if (doneCount < LESSONS.length && !started) {
@@ -1118,7 +1118,7 @@ const App = () => {
                 <div className="bg-gradient-to-br from-violet-700 via-violet-600 to-fuchsia-600 text-white rounded-[2rem] p-6 md:p-10 text-center shadow-[0_30px_60px_-30px_rgba(109,40,217,.9)]">
                     <div className="w-20 h-20 mx-auto rounded-3xl bg-white/15 border border-white/25 flex items-center justify-center text-4xl mb-5" aria-hidden="true">🔒</div>
                     <h1 className="text-3xl md:text-4xl font-black mb-3">عاداتي تنفتح بعد الدورة</h1>
-                    <p className="text-violet-100 font-bold text-base md:text-lg leading-relaxed mb-6">هني بتطبق كل اللي تعلمته: عاداتك اليومية، ومحاسبة النفس، وترك العادات الشينة، وبرنامج ٣٠ يوم. خلص الدروس أول عشان تبني عاداتك على أساس صح.</p>
+                    <p className="text-violet-100 font-bold text-base md:text-lg leading-relaxed mb-6">هني بتطبق كل اللي تعلمته: عاداتك اليومية، ومحاسبة النفس، وترك العادات الشينة، وبرنامج 30 يوم. خلص الدروس أول عشان تبني عاداتك على أساس صح.</p>
                     <div className="bg-white/10 border border-white/20 rounded-2xl p-4 mb-6 text-right">
                         <div className="flex justify-between font-black mb-2"><span>تقدمك بالدورة</span><span>{doneCount} من {LESSONS.length}</span></div>
                         <div className="h-3 bg-white/20 rounded-full overflow-hidden"><div className="h-full bg-amber-300 transition-all duration-700" style={{ width: `${(doneCount / LESSONS.length) * 100}%` }}></div></div>
@@ -1153,7 +1153,7 @@ const App = () => {
                 @media (prefers-reduced-motion:reduce){.hc-card,.hc-day,.bd-card,.hc-pop,.hc-check .hc-tick{animation:none!important;opacity:1}.hc-shine,.hc-emoji,.hc-ring{animation:none!important;display:none}}
             `}</style>
             {/* الترحيب والتقدم */}
-            <header className="hc-hero relative overflow-hidden rounded-[1.75rem] text-white p-5 md:p-7 bg-gradient-to-br from-indigo-700 via-violet-700 to-fuchsia-700 shadow-[0_24px_50px_-26px_rgba(91,33,182,.9)]">
+            <header className={`hc-hero relative overflow-hidden rounded-[1.75rem] text-white ${tab === 'today' ? 'p-5 md:p-7' : 'p-4 md:p-5'} bg-gradient-to-br from-indigo-700 via-violet-700 to-fuchsia-700 shadow-[0_24px_50px_-26px_rgba(91,33,182,.9)]`}>
                 <div className="absolute -top-24 -left-16 w-64 h-64 bg-amber-300 rounded-full filter blur-[90px] opacity-25 pointer-events-none" aria-hidden="true"></div>
                 <div className="relative flex items-center gap-4">
                     <div className="flex-1 min-w-0">
@@ -1162,10 +1162,10 @@ const App = () => {
                         {bestCur > 0 ? <p className="text-violet-100 font-bold text-sm mt-1">🔥 أطول سلسلة عندك الحين: <span className="tabular-nums">{bestCur}</span> {bestCur === 1 ? 'يوم' : bestCur === 2 ? 'يومين' : bestCur <= 10 ? 'أيام' : 'يوم'}</p>
                             : <p className="text-violet-100 font-bold text-sm mt-1">كل يوم تسجل فيه = صوت للشخص اللي تبي تصيره.</p>}
                     </div>
-                    {habits.length > 0 && <Ring value={doneTodayN} total={dueToday.length} size={76} />}
+                    {habits.length > 0 && <Ring value={doneTodayN} total={dueToday.length} size={tab === 'today' ? 76 : 56} />}
                 </div>
-                {identityVotes.length > 0 && <p className="relative mt-3 inline-flex bg-white/15 border border-white/20 font-black text-xs px-3 py-1.5 rounded-full">🗳️ {identityVotes[0][1]} صوت لإنك {identityVotes[0][0]}</p>}
-                {nextLesson ? (
+                {tab === 'today' && identityVotes.length > 0 && <p className="relative mt-3 inline-flex bg-white/15 border border-white/20 font-black text-xs px-3 py-1.5 rounded-full">🗳️ {identityVotes[0][1]} صوت لإنك {identityVotes[0][0]}</p>}
+                {tab !== 'today' ? null : nextLesson ? (
                     <a href={pageHref(nextLesson.page)} className="relative mt-4 flex items-center gap-3 bg-white/12 hover:bg-white/20 border border-white/20 rounded-2xl px-4 py-3 transition-colors">
                         <span className="flex-1 min-w-0">
                             <span className="flex justify-between text-xs font-bold text-violet-100 mb-1.5"><span>تقدمك بالدورة</span><span>{doneCount} من {LESSONS.length} دروس</span></span>
@@ -1278,7 +1278,7 @@ const App = () => {
                     <button type="button" onClick={() => setTab('plan')} className="mt-3 w-full text-right bg-sky-50 border border-sky-200 text-sky-800 rounded-2xl p-3 text-sm font-bold">☁️ لا تضيّع عاداتك لو بدلت تلفونك: احفظها بكود ←</button>
                 )}
                 {habits.length > 0 && <p className="mt-4 text-xs font-bold text-slate-500 text-center">💡 اضغط على العادة عشان تشوف أسبوعها وتسجل يوم نسيته.</p>}
-                {habits.length >= 5 && <p className="mt-2 text-slate-500 font-bold text-sm text-center">وصلت ٥ عادات. ركّز عليهم أول قبل لا تزيد 💪</p>}
+                {habits.length >= 5 && <p className="mt-2 text-slate-500 font-bold text-sm text-center">وصلت 5 عادات. ركّز عليهم أول قبل لا تزيد 💪</p>}
                 {habits.length < 5 && suggestions.length > 0 && (
                     <div className="mt-5 flex flex-wrap gap-2 items-center">
                         <span className="text-xs font-bold text-slate-400">من خطتك بالدروس:</span>
@@ -1322,7 +1322,7 @@ const App = () => {
                     <summary className="cursor-pointer font-black text-slate-800 text-lg">🌙 دفتر المحاسبة ({Object.keys(muh).length} ليلة)</summary>
                     <div className="space-y-2 mt-4">{Object.keys(muh).sort().reverse().slice(0, 14).map((d) => (
                         <div key={d} className="bg-slate-50 rounded-xl p-3 text-sm font-medium text-slate-700 leading-relaxed">
-                            <p className="font-black text-slate-500 text-xs mb-1">{new Date(`${d}T12:00:00`).toLocaleDateString('ar-KW', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+                            <p className="font-black text-slate-500 text-xs mb-1">{new Date(`${d}T12:00:00`).toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
                             {S(muh[d].good) && <p>🤲 {muh[d].good}</p>}{S(muh[d].short) && <p>🌧️ {muh[d].short}</p>}{S(muh[d].tomorrow) && <p>🌅 {muh[d].tomorrow}</p>}
                         </div>
                     ))}</div>
@@ -1363,7 +1363,7 @@ const App = () => {
                             <input type="text" maxLength={40} value={certName} onChange={(e) => setCertName(e.target.value)} placeholder="اكتب اسمك هني" aria-label="اسمك" className="w-full max-w-md mx-auto block p-3 rounded-xl bg-black/30 border-2 border-amber-400/50 text-center text-2xl font-black text-white outline-none focus:border-amber-300 mb-3" />
                             <p className="text-amber-100 font-bold">خلص دورة "العادات الذرية" كاملة بنتيجة <span className="text-amber-300 font-black">{score} من {totalQ}</span> بالاختبارات</p>
                         </div>
-                        <ShareCard theme="amber" fileName="shahadat-itmam" title={certName ? `شهادة إتمام 🎓 — ${certName}` : 'شهادة إتمام الدورة 🎓'} subtitle={`أكاديمية العادات • ${new Date().toLocaleDateString('ar-KW', { year: 'numeric', month: 'long', day: 'numeric' })}`}
+                        <ShareCard theme="amber" fileName="shahadat-itmam" title={certName ? `شهادة إتمام 🎓 — ${certName}` : 'شهادة إتمام الدورة 🎓'} subtitle={`أكاديمية العادات • ${new Date().toLocaleDateString('ar-KW-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' })}`}
                             label="صوّر شهادتك وشاركها 🎓"
                             lines={[
                                 { label: 'الدورة', value: 'العادات الذرية: الأساسيات، القوانين الأربعة، والتكتيكات المتقدمة' },

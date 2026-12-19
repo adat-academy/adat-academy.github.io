@@ -216,3 +216,19 @@ html.dark .btn-ink { background: #4F46E5; }
 html.dark .btn-ink:hover { background: #6366F1; }
 .mh-tabs { background: rgba(241,245,249,.88); }
 html.dark .mh-tabs { background: rgba(2,6,23,.88); }
+
+/* ===== داخل الدروس: كروت أخف ===== */
+.next-link { display: block; margin-top: 2rem; padding: 1rem 0 0; border-top: 1px solid #E7E6F0; background: none; }
+.next-link-h { font-size: 13px; font-weight: 900; color: #4F46E5; margin: 0 0 4px; }
+.next-link p { color: #5B5A72; font-size: 15px; line-height: 1.85; font-weight: 500; }
+:is(html.dark, .theme-dark) .next-link { border-color: #1E293B; }
+:is(html.dark, .theme-dark) .next-link-h { color: #A5B4FC; }
+:is(html.dark, .theme-dark) .next-link p { color: #94A3B8; }
+/* كرت داخل كرت: بدون ظل وإطار رفيع */
+.lesson main .rounded-3xl [class*="rounded-3xl"][class*="p-"], .lesson main .rounded-3xl [class*="rounded-2xl"][class*="p-5"], .lesson main .rounded-3xl [class*="rounded-2xl"][class*="p-6"] { box-shadow: none !important; border-width: 1px; }
+/* الإطار الجانبي العريض أنحف */
+.lesson main [class*="border-r-4"], .lesson main [class*="border-r-8"] { border-right-width: 3px; }
+/* الأيقونات الكبيرة اللي ورا الكروت (ديكور بس) */
+.lesson main [class*="text-8xl"][class*="opacity-"], .lesson main [class*="text-9xl"][class*="opacity-"], .lesson main [class*="text-7xl"][class*="opacity-"] { display: none; }
+/* الظل الثقيل أخف */
+.lesson main .shadow-2xl, .lesson main .shadow-xl { box-shadow: 0 18px 36px -28px rgba(30,27,58,.45) !important; }

@@ -95,7 +95,7 @@ const ConfettiOnce = () => { useEffect(() => { burst(['#fbbf24', '#f59e0b', '#d9
             };
 
             // --- Module 5 (Dynamic Date) ---
-            const today = new Date().toLocaleDateString('ar-KW', { year: 'numeric', month: 'long', day: 'numeric' });
+            const today = new Date().toLocaleDateString('ar-KW-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' });
             const [certName, setCertName] = useP('certName', '');
 
             const modules = [
@@ -211,10 +211,9 @@ const ConfettiOnce = () => { useEffect(() => { burst(['#fbbf24', '#f59e0b', '#d9
                             </div>
                         )}
 
-                        <div className="no-print w-full bg-slate-900 border-r-4 border-indigo-500 p-5 rounded-2xl flex gap-4 items-center mt-8 shadow-sm text-right">
-                            <i className="fa-solid fa-forward-step text-indigo-500 text-3xl"></i>
+                        <div className="no-print next-link">
                             <div>
-                                <h5 className="font-black text-indigo-300 mb-1 text-lg">الخطوة الياية:</h5>
+                            <h5 className="next-link-h">الياي</h5>
                                 <p className="text-slate-400 text-sm md:text-base font-medium leading-relaxed">عرفنا العادة اللي تناسبك. بس شلون تظل متحمس ومولع طول الشهر بدون لا يطفى شغفك؟ الجواب باختراع اسمه (قاعدة جولديلوكس) بالصفحة الياية.</p>
                             </div>
                         </div>
@@ -290,10 +289,9 @@ const ConfettiOnce = () => { useEffect(() => { burst(['#fbbf24', '#f59e0b', '#d9
                             </div>
                         </div>
 
-                        <div className="no-print w-full bg-slate-900 border-r-4 border-amber-500 p-5 rounded-2xl flex gap-4 items-center mt-8 shadow-sm text-right">
-                            <i className="fa-solid fa-forward-step text-amber-500 text-3xl"></i>
+                        <div className="no-print next-link">
                             <div>
-                                <h5 className="font-black text-amber-300 mb-1 text-lg">الخطوة الياية:</h5>
+                            <h5 className="next-link-h">الياي</h5>
                                 <p className="text-slate-400 text-sm md:text-base font-medium leading-relaxed">حلو، صرت تلعب بالوزنية صح وما تمل من الروتين! بس في صدمة خفية.. العادة إذا تكررت وايد وصارت "روتين أعمى" مستواك راح يوقف! شلون تكسر السقف الزجاجي وتصير "محترف"؟ السر بالصفحة الياية.</p>
                             </div>
                         </div>
@@ -406,10 +404,9 @@ const ConfettiOnce = () => { useEffect(() => { burst(['#fbbf24', '#f59e0b', '#d9
                             </Hadith>
                         </div>
 
-                        <div className="no-print w-full bg-slate-900 border-r-4 border-emerald-500 p-5 rounded-2xl flex gap-4 items-center mt-4 text-right shadow-sm">
-                            <i className="fa-solid fa-forward-step text-emerald-500 text-3xl"></i>
+                        <div className="no-print next-link">
                             <div>
-                                <h5 className="font-black text-emerald-400 mb-1 text-lg">الخطوة الياية:</h5>
+                            <h5 className="next-link-h">الياي</h5>
                                 <p className="text-slate-400 text-sm md:text-base font-medium leading-relaxed">عرفنا إننا لازم "نراجع أخطاءنا" ونركز عشان نصير محترفين ونكسر الروتين. عشان جذي الناجحين يسوون فحص شامل حق أنظمتهم وعاداتهم كل سنة. تعال نسوي هالفحص بـ (ترمينال المراجعة).</p>
                             </div>
                         </div>

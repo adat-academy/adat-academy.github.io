@@ -133,10 +133,10 @@ const STYLE = `
 // الزاير اليديد
 // ===================================================================
 const LAWS = [
-    { n: '١', eb: 'القانون الأول', t: 'خلها واضحة', s: 'تصمم عاداتك وتحط لها وقت ومكان واضح.', e: '👀', c: 'sky' },
-    { n: '٢', eb: 'القانون الثاني', t: 'خلها جذابة', s: 'تربط العادة بشي تحبه، وتختار ناس يشجعونك.', e: '✨', c: 'rose' },
-    { n: '٣', eb: 'القانون الثالث', t: 'خلها سهلة', s: 'تصغّرها لين تصير دقيقتين، وتشيل اللي يعطلك.', e: '⚡', c: 'emerald' },
-    { n: '٤', eb: 'القانون الرابع', t: 'خلها مشبعة', s: 'تكافئ نفسك على طول، وتشوف سلسلتك تكبر.', e: '🎁', c: 'amber' },
+    { n: '1', eb: 'القانون الأول', t: 'خلها واضحة', s: 'تصمم عاداتك وتحط لها وقت ومكان واضح.', e: '👀', c: 'sky' },
+    { n: '2', eb: 'القانون الثاني', t: 'خلها جذابة', s: 'تربط العادة بشي تحبه، وتختار ناس يشجعونك.', e: '✨', c: 'rose' },
+    { n: '3', eb: 'القانون الثالث', t: 'خلها سهلة', s: 'تصغّرها لين تصير دقيقتين، وتشيل اللي يعطلك.', e: '⚡', c: 'emerald' },
+    { n: '4', eb: 'القانون الرابع', t: 'خلها مشبعة', s: 'تكافئ نفسك على طول، وتشوف سلسلتك تكبر.', e: '🎁', c: 'amber' },
 ];
 const LAW_BOX = {
     sky: 'bg-sky-50 border-sky-200', rose: 'bg-rose-50 border-rose-200', emerald: 'bg-emerald-50 border-emerald-200', amber: 'bg-amber-50 border-amber-200',
@@ -186,7 +186,7 @@ const TryCurve = () => {
                 <polyline points={line(() => 1 + 0 * max)} fill="none" stroke="#CBD5E1" strokeWidth="3" strokeLinecap="round" />
                 <circle cx={ex} cy={ey} r="9" fill="#7C3AED" stroke="#fff" strokeWidth="3" />
             </svg>
-            <label htmlFor="try-days" className="flex justify-between font-black text-violet-900 mt-4 mb-2"><span>بعد <span className="tabular-nums">{days}</span> يوم</span><span className="text-slate-500 text-sm">سنة كاملة = ٣٦٥ يوم</span></label>
+            <label htmlFor="try-days" className="flex justify-between font-black text-violet-900 mt-4 mb-2"><span>بعد <span className="tabular-nums">{days}</span> يوم</span><span className="text-slate-500 text-sm">سنة كاملة = 365 يوم</span></label>
             <input id="try-days" type="range" min="1" max="365" value={days} onChange={(e) => setDays(+e.target.value)} className="hm-range w-full" aria-valuetext={`بعد ${days} يوم: أحسن ${up.toFixed(1)} مرة`} />
         </section>
     );
@@ -234,7 +234,7 @@ const Landing = () => (
 
             <section className="hm-rise bg-white rounded-3xl border border-slate-200 p-5" style={{ '--i': 1 }} aria-labelledby="why-t">
                 <h2 id="why-t" className="hm-kufi text-violet-950 text-2xl">ليش ١٪؟</h2>
-                <p className="text-slate-600 font-bold leading-relaxed mt-1">لو تحسّنت ١٪ بس كل يوم، بعد سنة تصير أحسن بـ <strong className="text-violet-700">٣٧ مرة</strong>. التغيير الصغير ما يبين بالبداية، بس يتراكم.</p>
+                <p className="text-slate-600 font-bold leading-relaxed mt-1">لو تحسّنت ١٪ بس كل يوم، بعد سنة تصير أحسن بـ <strong className="text-violet-700">37 مرة</strong>. التغيير الصغير ما يبين بالبداية، بس يتراكم.</p>
                 <MiniCurve />
                 <div className="flex justify-between text-xs font-black text-slate-500 -mt-1"><span>اليوم</span><span>بعد سنة</span></div>
             </section>
@@ -284,7 +284,7 @@ const Landing = () => (
             </header>
 
             <ul className="hm-rise flex justify-center gap-3 -mt-8" style={{ '--i': 2 }} aria-label="عن الدورة">
-                {[['📚', '٦ دروس'], ['🧭', '٤ قوانين'], ['🔒', 'بدون تسجيل'], ['📱', 'تشتغل على التلفون']].map(([e, t]) => <li key={t} className="bg-white border border-slate-200 rounded-full px-4 py-2 font-black text-slate-700 text-sm"><span aria-hidden="true">{e}</span> {t}</li>)}
+                {[['📚', '6 دروس'], ['🧭', '4 قوانين'], ['🔒', 'بدون تسجيل'], ['📱', 'تشتغل على التلفون']].map(([e, t]) => <li key={t} className="bg-white border border-slate-200 rounded-full px-4 py-2 font-black text-slate-700 text-sm"><span aria-hidden="true">{e}</span> {t}</li>)}
             </ul>
 
             <div className="max-w-4xl mx-auto"><TryCurve /></div>
@@ -415,7 +415,7 @@ const Dashboard = ({ d0 }) => {
                                 <p className="text-violet-200 font-bold text-sm">{greet()}{d.identity ? ` يا ${d.identity}` : ''} 👋</p>
                                 <h1 className="hm-kufi text-3xl md:text-4xl mt-0.5">{title}</h1>
                                 {best > 0 ? <p className="text-violet-100 font-bold text-sm mt-1">🔥 أطول سلسلة عندك الحين: <span className="tabular-nums">{best}</span> {best === 1 ? 'يوم' : best === 2 ? 'يومين' : best <= 10 ? 'أيام' : 'يوم'}</p>
-                                    : <p className="text-violet-100 font-bold text-sm mt-1">١٪ كل يوم = أحسن بـ ٣٧ مرة بعد سنة</p>}
+                                    : <p className="text-violet-100 font-bold text-sm mt-1">١٪ كل يوم = أحسن بـ 37 مرة بعد سنة</p>}
                             </div>
                             {due.length > 0 && <Ring value={doneToday} total={due.length} />}
                         </div>

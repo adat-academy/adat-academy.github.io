@@ -158,10 +158,9 @@ const useP = makePersist('fourth-law');
                             يعني عوّد نفسك تصبر على الشي اللي ما تحبه وتتعب فيه، لأن الصبر بطريق الحق من أحلى الأخلاق. والتصبّر هنا إنك تمسك نفسك وما تنهار ولا تتحلطم لما يصير شي ما يعجبك.
                         </Hadith>
 
-                        <div className="w-full bg-rose-50 border-r-4 border-rose-500 p-5 rounded-2xl flex gap-4 items-center mt-8 shadow-sm">
-                            <i className="fa-solid fa-link text-rose-500 text-3xl"></i>
+                        <div className="next-link">
                             <div>
-                                <h5 className="font-black text-rose-900 mb-1 text-lg">🔗 الربط مع المفهوم الياي:</h5>
+                            <h5 className="next-link-h">الياي</h5>
                                 <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">وأحسن مكافأة فورية ببلاش تعطيك دوبامين وتخليك تستانس هي إنك "تشوف إنجازك يتقدم بعينك يومياً"! شلون؟ تعال نتحدى بعض بـ (تحدي الـ 30 يوم) بالصفحة الياية.</p>
                             </div>
                         </div>
@@ -242,10 +241,9 @@ const useP = makePersist('fourth-law');
 
                         <PaperClipCard />
 
-                        <div className="mt-8 bg-amber-50 border-r-4 border-amber-500 p-5 rounded-xl flex gap-4 items-center text-right">
-                            <i className="fa-solid fa-link text-amber-500 text-3xl"></i>
+                        <div className="next-link">
                             <div>
-                                <h5 className="font-black text-amber-800 mb-1 text-lg">🔗 الربط مع المفهوم الياي:</h5>
+                            <h5 className="next-link-h">الياي</h5>
                                 <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">حلو، بنينا سلسلة نار قوية! بس إحنا بشر، ومرات نمرض، أو نطلع شاليه، أو ننشغل وتطوفنا العادة ونكسر السلسلة غصبن علينا. هل نهق ونستسلم؟ لا! في قاعدة ذهبية اسمها (قاعدة الإنعاش) بتنقذك بالصفحة الياية.</p>
                             </div>
                         </div>
@@ -329,10 +327,9 @@ const useP = makePersist('fourth-law');
                             يعني عوّد نفسك تكون سهل ومتسامح وتعدّي، وابتعد عن اللحّة والإصرار على الطلب، وإذا سويت جذي الصلاح بيلزمك ويصير جزء منك.
                         </Hadith>
 
-                        <div className="w-full bg-teal-50 border-r-4 border-teal-500 p-5 md:p-6 rounded-2xl flex gap-4 items-center mt-8 text-right shadow-sm">
-                            <i className="fa-solid fa-link text-teal-500 text-3xl"></i>
+                        <div className="next-link">
                             <div>
-                                <h5 className="font-black text-teal-800 mb-1 text-lg">🔗 الربط مع المفهوم الياي:</h5>
+                            <h5 className="next-link-h">الياي</h5>
                                 <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">ممتاز! تدري شنو اللي يمنعك صج إنك تخربها مرتين وما تسحب؟ إذا كان في عقاب أو (خسارة فلوس) تحرق قلبك! خل نتعلم شلون نوقع عقد توريط مع الربع بالصفحة الياية.</p>
                             </div>
                         </div>
@@ -407,10 +404,9 @@ const useP = makePersist('fourth-law');
                             </div>
                         )}
 
-                        <div className="w-full mt-8 bg-violet-50 border-r-4 border-violet-500 p-5 md:p-6 rounded-2xl flex gap-4 items-center text-right shadow-sm">
-                            <i className="fa-solid fa-link text-violet-500 text-3xl"></i>
+                        <div className="next-link">
                             <div>
-                                <h5 className="font-black text-violet-800 mb-1 text-lg">🔗 الربط مع المفهوم الياي:</h5>
+                            <h5 className="next-link-h">الياي</h5>
                                 <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">بطل! الحين إنت عرفت اللعبة، تتبعت إنجازك بالستريك، وتورطت بعقد مالي عشان ما تنحاش وتتعايز. باقي خطوة وحدة: نقلب القانون ونخلي العادة الشينة مو مشبعة، وبعدها نصدر (الوثيقة الختامية) اللي تختصر الكتاب كله.</p>
                             </div>
                         </div>

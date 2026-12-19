@@ -182,10 +182,9 @@ const useP = makePersist('third-law');
                             </div>
                         )}
 
-                        <div className="bg-sky-50 border-r-4 border-sky-500 p-5 rounded-2xl flex gap-4 items-center mt-8 shadow-sm">
-                            <i className="fa-solid fa-link text-sky-500 text-3xl"></i>
+                        <div className="next-link">
                             <div>
-                                <h5 className="font-black text-sky-900 mb-1 text-lg">🔗 الربط مع المفهوم الياي:</h5>
+                            <h5 className="next-link-h">الياي</h5>
                                 <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">فهمنا اللعبة! التخطيط الطويل ماله فايدة، المهم تبدأ بالفعل! زين، مرات الفعل يكون صعب وثقيل ونتعايز نسويه، شلون نسهله ونخليه يزلق؟ الجواب بـ (قانون الكسل العالمي) بالصفحة الياية.</p>
                             </div>
                         </div>
@@ -271,10 +270,9 @@ const useP = makePersist('third-law');
                         في كتابه "الشفاء في الغذاء في طب النبي والأئمة (عليهم السلام)" (ص٥٣٣-٥٣٦): يُظهر هذا الموقف مبدأً تربوياً إسلامياً، وهو الامتناع عما لم يعتده الإنسان حتى لو كان مباحاً؛ فقد رفع الإمام علي نفسه عن الانجذاب للملذات الزائدة، مفضلاً الزهد البسيط على الترف المادي، مما يعكس التزامه بنمط حياة متقشف يشبه سيرة النبي (صلى الله عليه وآله).
                     </Hadith>
 
-                    <div className="bg-orange-50 border-r-4 border-orange-500 p-5 md:p-6 rounded-2xl flex gap-4 items-center shadow-sm mt-8">
-                        <i className="fa-solid fa-link text-orange-500 text-3xl"></i>
+                    <div className="next-link">
                         <div>
-                            <h5 className="font-black text-orange-800 mb-1 text-lg">🔗 الربط مع المفهوم الياي:</h5>
+                        <h5 className="next-link-h">الياي</h5>
                             <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">سهلناها وقللنا الخطوات، بس مرات مجرد التفكير بإنك راح تدرس "ساعتين" أو تتمرن يخليك تكنسل كل شي! شلون نقنع مخنا يبدأ بأصعب الشغلات بدون خوف؟ الحل باختراع اسمه (قاعدة الدقيقتين).</p>
                         </div>
                     </div>
@@ -344,10 +342,9 @@ const useP = makePersist('third-law');
                             يعني ليّن نفسك وسهّل عليها تنقاد لك بإنك تترك العادات الشينة، وبعدها قودها لفعل الطاعات، وعوّدها تتحمّل تعب العطاء، وزيّنها بالأخلاق الحلوة، واحمها من الذنوب. فترك العادة الشينة هو أول خطوة عشان نفسك تمشي ورا الخير.
                         </Hadith>
 
-                        <div className="w-full bg-teal-50 border-r-4 border-teal-500 p-5 md:p-6 rounded-2xl flex gap-4 items-center shadow-sm">
-                            <i className="fa-solid fa-link text-teal-500 text-3xl"></i>
+                        <div className="next-link">
                             <div>
-                                <h5 className="font-black text-teal-800 mb-1 text-lg">🔗 الربط مع المفهوم الياي:</h5>
+                            <h5 className="next-link-h">الياي</h5>
                                 <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">صغرنا العادة وخليناها تافهة وسهلة! بس تدري إن في عادات تقدر تسويها <strong className="text-teal-800 font-bold">بدون لا تسويها؟</strong> شلون؟ استخدم التكنولوجيا عشان تقفل على روحك وترتاح طول العمر.. خل نشوف (هكر العادات) بالصفحة الياية!</p>
                             </div>
                         </div>
@@ -415,10 +412,9 @@ const useP = makePersist('third-law');
                         </div>
                     </div>
 
-                    <div className="bg-violet-50 border-r-4 border-violet-500 p-5 md:p-6 rounded-2xl flex gap-4 items-center shadow-sm mt-8">
-                        <i className="fa-solid fa-link text-violet-500 text-3xl"></i>
+                    <div className="next-link">
                         <div>
-                            <h5 className="font-black text-violet-800 mb-1 text-lg">🔗 الربط مع المفهوم الياي:</h5>
+                        <h5 className="next-link-h">الياي</h5>
                             <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">كفو! قللنا الخطوات للزين، وزدناها للشين، وصغرنا العادات لي دقيقتين، وقفلنا على روحنا بالبرامج. باقي نقلب القانون ونصعّب الشين، وبعدها نوقع (وثيقة السهولة) ونختم القانون الثالث!</p>
                         </div>
                     </div>

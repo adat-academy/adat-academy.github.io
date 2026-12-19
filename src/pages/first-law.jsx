@@ -161,10 +161,9 @@ const useP = makePersist('first-law');
                         استشهد الشيخ صالح الكرباسي بهذه الحكمة (إلى جانب قول الإمام العسكري عليه السلام: "رياضة الجاهل وردّ المعتاد عن عادته كالمعجز") في جوابه عن سؤال "ما هي الوسيلة الناجعة لترك العادات السيئة والقبيحة؟"، مبيّناً إن ترك العادة يحتاج مجاهدة للنفس.
                     </Hadith>
 
-                    <div className="bg-indigo-50 border-r-4 border-indigo-500 p-5 md:p-6 rounded-2xl flex gap-4 items-center shadow-sm">
-                        <i className="fa-solid fa-link text-indigo-500 text-3xl"></i>
+                    <div className="next-link">
                         <div>
-                            <h5 className="font-black text-indigo-800 mb-1 text-lg">🔗 الربط مع المفهوم الياي:</h5>
+                        <h5 className="next-link-h">الياي</h5>
                             <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">حلو، الحين إنت صرت "واعي" باللي تسويه. شلون الحين ندخل عادة يديدة قوية (مثل الرياضة أو القراءة) بدون لا نعتمد على "المزاج" اللي يوم فوق ويوم تحت؟ الحل بـ (برمجة المخ)!</p>
                         </div>
                     </div>
@@ -226,10 +225,9 @@ const useP = makePersist('first-law');
                             يعني خل النية الزينة والقصد الحلو عادة ثابتة فيك، وإذا سويت جذي بتوصل للنجاح باللي تبيه، لأن النية الزينة تمهّد الطريق للنهاية الزينة.
                         </Hadith>
 
-                        <div className="mt-8 bg-cyan-50 border-r-4 border-cyan-500 p-5 md:p-6 rounded-2xl flex gap-4 items-center shadow-sm">
-                            <i className="fa-solid fa-link text-cyan-500 text-3xl"></i>
+                        <div className="next-link">
                             <div>
-                                <h5 className="font-black text-cyan-800 mb-1 text-lg">🔗 الربط مع المفهوم الياي:</h5>
+                            <h5 className="next-link-h">الياي</h5>
                                 <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">صرنا محددين! بس مرات ننسى الوقت أو نلتهي بالتلفون وتطوفنا السالفة. في طريقة ذكية ثانية عشان تلزق العادة اليديدة بروتينك غصب بدون لا تنساها.. خل نشوف (نظام اللزقة)!</p>
                             </div>
                         </div>
@@ -264,7 +262,7 @@ const useP = makePersist('first-law');
                             </div>
                             
                             {/* Visual Connector (Magnet Link) */}
-                            <div className="h-10 w-6 bg-gradient-to-b from-slate-200 to-amber-300 rounded-full flex items-center justify-center z-0 -my-3 pulse-border"></div>
+                            <p className="text-center text-sm font-black text-amber-700 my-1" aria-hidden="true">↓ وبعدها على طول</p>
 
                             {/* Block 2 */}
                             <div className="w-full bg-amber-50 p-6 rounded-3xl border-2 border-amber-300 shadow-sm hover:border-amber-400 transition-colors z-10 relative">
@@ -285,10 +283,9 @@ const useP = makePersist('first-law');
 
                         <div className="mt-8"><DiderotCard /></div>
 
-                        <div className="mt-8 bg-amber-50 border-r-4 border-amber-500 p-5 md:p-6 rounded-2xl flex gap-4 items-center shadow-sm">
-                            <i className="fa-solid fa-link text-amber-500 text-3xl"></i>
+                        <div className="next-link">
                             <div>
-                                <h5 className="font-black text-amber-800 mb-1 text-lg">🔗 الربط مع المفهوم الياي:</h5>
+                            <h5 className="next-link-h">الياي</h5>
                                 <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">برمجنا المخ وضبطنا التوقيت، بس تدري شنو أقوى من إرادتك ووعيك كله؟ المكان اللي قاعد فيه! شلون دارك ممكن تخرب عليك أو تصنع منك بطل؟ خل نشوف السحر بالصفحة الياية.</p>
                             </div>
                         </div>
@@ -358,10 +355,9 @@ const useP = makePersist('first-law');
                         في مقالته "تدرّب على التحكّم بعاداتك": "العادات لها سيطرة كبيرة علينا وان لم نشعر بها، يقول أمير المؤمنين، عليه السلام: 'للعادة على كل إنسان سلطان'."
                     </Hadith>
 
-                    <div className="mt-8 bg-emerald-50 border-r-4 border-emerald-500 p-5 md:p-6 rounded-2xl flex gap-4 items-center shadow-sm">
-                        <i className="fa-solid fa-link text-emerald-500 text-3xl"></i>
+                    <div className="next-link">
                         <div>
-                            <h5 className="font-black text-emerald-800 mb-1 text-lg">🔗 الربط مع المفهوم الياي:</h5>
+                        <h5 className="next-link-h">الياي</h5>
                             <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">كفو! الحين إنت صرت واعي بعاداتك، عطيت مخك أوامر برمجة، لزقتها بعادة قديمة، وهندست دارك صح. بس قبل لا نجمع الشغل بالوثيقة، تعال نقلب القانون عشان نكسر العادات الشينة!</p>
                         </div>
                     </div>

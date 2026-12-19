@@ -5,23 +5,14 @@ import { QUIZ } from './quiz-index.js';
 
 const useP = makePersist('index');
 
-const Bridge = ({ color, title = '🔗 الربط مع المفهوم الياي:', children, dark }) => {
-    const styles = {
-        indigo: 'bg-indigo-50 border-indigo-500', cyan: 'bg-cyan-50 border-cyan-500', amber: 'bg-amber-50 border-amber-500',
-        emerald: 'bg-emerald-50 border-emerald-500', purple: 'bg-purple-50 border-purple-500',
-    };
-    const icon = { indigo: 'text-indigo-500', cyan: 'text-cyan-500', amber: 'text-amber-500', emerald: 'text-emerald-500', purple: 'text-purple-500' };
-    const head = { indigo: 'text-indigo-800', cyan: 'text-cyan-800', amber: 'text-amber-800', emerald: 'text-emerald-800', purple: 'text-purple-800' };
-    return (
-        <div className={`mt-8 border-r-4 p-5 rounded-xl flex gap-4 items-center text-right ${styles[color]}`}>
-            <i className={`fa-solid fa-link text-2xl ${icon[color]}`} aria-hidden="true"></i>
-            <div>
-                <h5 className={`font-black mb-1 ${head[color]}`}>{title}</h5>
-                <p className="text-slate-700 text-sm md:text-base font-medium">{children}</p>
-            </div>
+const Bridge = ({ title = 'الياي', children }) => (
+    <div className="next-link text-right">
+        <div>
+            <h5 className="next-link-h">{title.replace(/^🔗\s*الربط مع المفهوم/, '').replace(/:$/, '').trim() || 'الياي'}</h5>
+            <p className="text-slate-700 text-sm md:text-base font-medium">{children}</p>
         </div>
-    );
-};
+    </div>
+);
 
 const App = () => {
     const [days, setDays] = useP('days', 30);
@@ -429,7 +420,7 @@ const App = () => {
                 </div>
             )}
 
-            <Bridge color="purple" title="🔗 الربط مع المفهوم الأخير:">الحين إنت ضبطت نظامك وشخصيتك، بس مرات مخك "يلعب عليك" ويردك حق عاداتك القديمة المريحة! شلون مخك يتبرمج؟ خل نكتشف طريقة "تهكير المخ" بالمفهوم الأخير.</Bridge>
+            <Bridge color="purple" title="المفهوم الأخير">الحين إنت ضبطت نظامك وشخصيتك، بس مرات مخك "يلعب عليك" ويردك حق عاداتك القديمة المريحة! شلون مخك يتبرمج؟ خل نكتشف طريقة "تهكير المخ" بالمفهوم الأخير.</Bridge>
         </div>
     );
 
