@@ -336,7 +336,7 @@ const Ring = ({ value, total, size = 92 }) => {
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" className="shrink-0" dir="ltr">
             <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,.2)" strokeWidth="9" />
             <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#fcd34d" strokeWidth="9" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - p)} transform={`rotate(-90 ${size / 2} ${size / 2})`} style={{ transition: 'stroke-dashoffset .6s' }} />
-            <text x="50%" y="54%" textAnchor="middle" dominantBaseline="middle" fill="#fff" fontWeight="900" fontSize={size / 4}>{total ? `${value}/${total}` : '—'}</text>
+            <text x="50%" y="54%" textAnchor="middle" dominantBaseline="middle" direction="ltr" lang="en" style={{ fontFeatureSettings: "\"locl\" 0" }} fill="#fff" fontWeight="900" fontSize={size / 4}>{total ? `${value}/${total}` : '—'}</text>
         </svg>
     );
 };
@@ -975,10 +975,7 @@ const App = () => {
     const [muhTime, setMuhTime] = useP('muhTime', '22:30');
     const [reviews, setReviews] = useP('weekly', {});
     const [prog, setProg] = useP('program', {});
-    const MAIN_TABS = [['today', 'اليوم'], ['bad', 'أتركها'], ['program', '30 يوم']];
-    const MORE_TABS = [['review', 'مراجعتي', 'الأسبوع والبطاقات'], ['plan', 'خطتي', 'خطتك وشهادتك والحفظ']];
-    const TABS = [...MAIN_TABS, ...MORE_TABS];
-    const [moreOpen, setMoreOpen] = useState(false);
+    const TABS = [['today', 'اليوم'], ['review', 'مراجعتي'], ['bad', 'أتركها'], ['program', '30 يوم'], ['plan', 'خطتي']];
     const [detailId, setDetailId] = useState(null);
     const [tab, setTabState] = useState(() => { const m = /tab=(\w+)/.exec(window.location.hash || ''); return m && TABS.some((t) => t[0] === m[1]) ? m[1] : 'today'; });
     const setTab = (t) => { setTabState(t); try { history.replaceState(null, '', `#tab=${t}`); } catch (e) {} window.scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -990,12 +987,6 @@ const App = () => {
     const [installed, setInstalled] = useState(false);
     const today = dayStr();
 
-    useEffect(() => {
-        if (!/do=firstHabit/.test(window.location.hash || '')) return;
-        history.replaceState(null, '', window.location.pathname);
-        const d = firstHabitDraft();
-        if (habits.length < 5) setEditing(d ? { name: d.name, place: d.place, stack: d.stack } : {});
-    }, []);
     useEffect(() => {
         const h = (e) => { e.preventDefault(); setInstallEvt(e); };
         window.addEventListener('beforeinstallprompt', h);
@@ -1031,6 +1022,7 @@ const App = () => {
     const suggestions = [...new Set([S(good.target), S(intention.action), S(trackerName), S(contract.habit), S(bundle.need), S(idx.process)].filter(Boolean))]
         .filter((s) => !habits.some((h) => h.name === s)).slice(0, 4);
 
+    const draft = habits.length === 0 ? firstHabitDraft() : null;
     const flash = (t) => { setToast(t); setTimeout(() => setToast(''), 2600); };
     const saveHabit = (f) => {
         if (f.id) { setHabits(habits.map((h) => (h.id === f.id ? { ...h, ...f } : h))); flash('انحفظ التعديل ✅'); }
@@ -1063,7 +1055,6 @@ const App = () => {
         else if (t === 'weekly') setTab('review');
     };
     const weekReviewDue = !reviews[weekStart(today)] && [4, 5, 6].includes(wd(today));
-    const moreTab = MORE_TABS.find((x) => x[0] === tab);
     const bestCur = habits.reduce((m, h) => Math.max(m, streakInfo(checks[h.id] || {}, h).cur), 0);
     const detailHabit = habits.find((h) => h.id === detailId);
     const sorted = [...habits].sort((x, y) => (isDue(y, today) - isDue(x, today)) || ((x.time || '99') < (y.time || '99') ? -1 : 1));
@@ -1189,24 +1180,9 @@ const App = () => {
             {/* التبويبات */}
             <nav className="mh-tabs sticky top-0 lg:top-16 z-30 -mx-4 md:mx-0 px-4 md:px-0 py-2 backdrop-blur" aria-label="أقسام عاداتي">
                 <div className="relative flex gap-1 bg-white border border-slate-200 rounded-2xl p-1 shadow-sm" role="tablist">
-                    {MAIN_TABS.map(([k, l]) => (
-                        <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`flex-1 min-h-[44px] px-2 rounded-xl font-black text-sm whitespace-nowrap transition-colors ${tab === k ? 'bg-indigo-600 text-white shadow' : 'text-slate-600 hover:bg-slate-100'}`}>{l}</button>
+                    {TABS.map(([k, l]) => (
+                        <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`relative flex-1 min-h-[44px] px-1.5 rounded-xl font-black text-sm whitespace-nowrap transition-colors ${tab === k ? 'bg-indigo-600 text-white shadow' : 'text-slate-600 hover:bg-slate-100'}`}>{l}{k === 'review' && weekReviewDue && tab !== k && <span className="absolute top-1.5 left-1.5 w-2.5 h-2.5 rounded-full bg-rose-500" aria-label="عندك مراجعة"></span>}</button>
                     ))}
-                    <button type="button" aria-haspopup="menu" aria-expanded={moreOpen} onClick={() => setMoreOpen(!moreOpen)} aria-label={moreTab ? `${moreTab[1]}، أقسام ثانية` : 'أقسام ثانية: مراجعتي وخطتي'}
-                        className={`relative flex-1 min-h-[44px] px-2 rounded-xl font-black text-sm whitespace-nowrap transition-colors ${moreTab ? 'bg-indigo-600 text-white shadow' : 'text-slate-600 hover:bg-slate-100'}`}>
-                        {moreTab ? moreTab[1] : <i className="fa-solid fa-ellipsis text-base" aria-hidden="true"></i>}
-                        {!moreTab && weekReviewDue && <span className="absolute top-2 left-3 w-2.5 h-2.5 rounded-full bg-rose-500" aria-hidden="true"></span>}
-                    </button>
-                    {moreOpen && (
-                        <div role="menu" className="absolute left-1 top-[calc(100%+6px)] w-52 bg-white border border-slate-200 rounded-2xl shadow-xl p-1.5 z-40 animate-in">
-                            {MORE_TABS.map(([k, l, sub]) => (
-                                <button key={k} type="button" role="menuitem" onClick={() => { setMoreOpen(false); setTab(k); }} className={`w-full text-right flex items-center justify-between gap-2 px-3 py-3 rounded-xl font-black text-sm ${tab === k ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-slate-50'}`}>
-                                    <span>{l}<span className="block text-xs font-bold text-slate-500 mt-0.5">{sub}</span></span>
-                                    {k === 'review' && weekReviewDue && <span className="w-2.5 h-2.5 rounded-full bg-rose-500" aria-label="عندك مراجعة"></span>}
-                                </button>
-                            ))}
-                        </div>
-                    )}
                 </div>
             </nav>
 
@@ -1228,7 +1204,15 @@ const App = () => {
                         <div className="text-5xl mb-3">🌱</div>
                         <p className="font-black text-slate-700 text-lg mb-1">ما عندك عادات للحين</p>
                         <p className="text-slate-500 font-medium mb-5">ضيف أول عادة، واختار أيامها ووقتها، وتقدر تعدلهم بأي وقت.</p>
-                        <button type="button" onClick={() => setEditing({})} className="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-6 py-3 rounded-2xl">+ ضيف أول عادة</button>
+                        {draft ? (
+                            <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 text-right mb-4">
+                                <p className="text-xs font-black text-indigo-700 mb-1">من خطتك بالقانون الأول</p>
+                                <p className="font-black text-slate-900 text-lg">{draft.name}</p>
+                                {(draft.stack || draft.place) && <p className="text-sm font-bold text-slate-600">{[draft.stack, draft.place].filter(Boolean).join(' · ')}</p>}
+                                <button type="button" onClick={() => setEditing({ name: draft.name, place: draft.place, stack: draft.stack })} className="mt-3 w-full min-h-[48px] bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl">ضيفها</button>
+                            </div>
+                        ) : null}
+                        <button type="button" onClick={() => setEditing({})} className={draft ? 'min-h-[44px] text-indigo-700 font-black px-4' : 'bg-indigo-600 hover:bg-indigo-700 text-white font-black px-6 py-3 rounded-2xl'}>{draft ? '+ أو ضيف عادة ثانية' : '+ ضيف أول عادة'}</button>
                     </div>
                 )}
 
@@ -1344,7 +1328,6 @@ const App = () => {
             </>)}
 
             {tab === 'plan' && (<>
-            <SyncCard onFlash={flash} />
             {/* خطتي */}
             <Section id="plan" icon="fa-map" title="خطتي كاملة" sub="كل اللي كتبته بالدروس بمكان واحد.">
                 {plan.length === 0 ? (
@@ -1360,6 +1343,8 @@ const App = () => {
                     </div>
                 )}
             </Section>
+
+            <SyncCard onFlash={flash} />
 
             {/* الشهادة */}
             <Section id="certificate" icon="fa-graduation-cap" title="شهادة إتمام الدورة" sub={doneCount === LESSONS.length ? 'خلصت كل الدروس! اكتب اسمك وطلّع شهادتك.' : 'تنفتح لما تخلص كل الدروس.'}>

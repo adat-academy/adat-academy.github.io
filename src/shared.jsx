@@ -401,7 +401,7 @@ const UnlockHabits = ({ next, onClose }) => {
                 <div className="w-[72px] h-[72px] mx-auto rounded-full bg-indigo-600 text-white flex items-center justify-center text-3xl mb-4" aria-hidden="true"><i className="fa-solid fa-lock-open"></i></div>
                 <p className="text-sm font-black text-amber-700 mb-1">خلصت القانون الأول</p>
                 <h2 id="unlock-title" className="text-3xl font-black mb-3">انفتحت عاداتي!</h2>
-                <p className="text-slate-600 font-medium leading-relaxed mb-5">{d ? 'جهزنا لك أول عادة من خطتك. حطها الحين وسجل أول يوم.' : 'الحين تقدر تحط عاداتك وتسجلها كل يوم.'}</p>
+                <p className="text-slate-600 font-medium leading-relaxed mb-5">{d ? 'عادتك من خطتك تنتظرك هناك، ضيفها بضغطة وسجل أول يوم.' : 'الحين تقدر تحط عاداتك وتسجلها كل يوم.'}</p>
                 {d && (
                     <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-right mb-5">
                         <p className="font-black text-lg">{d.name}</p>
@@ -409,8 +409,8 @@ const UnlockHabits = ({ next, onClose }) => {
                         {d.stack && <p className="text-sm font-bold text-indigo-700">اللصقة: {d.stack}</p>}
                     </div>
                 )}
-                <a href="my-habits.html#do=firstHabit" className="w-full min-h-[56px] bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl flex items-center justify-center text-lg">{d ? 'ضيفها لعاداتي' : 'روح لعاداتي'}</a>
-                {next && <a href={next.href} className="mt-2 min-h-[48px] text-indigo-700 font-black flex items-center justify-center">بعدين، وديني لـ{next.label}</a>}
+                <a href="my-habits.html#tab=today" className="w-full min-h-[56px] bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl flex items-center justify-center text-lg">روح لعاداتي</a>
+                {next && <a href={next.href} className="mt-2 min-h-[48px] text-indigo-700 font-black flex items-center justify-center">بعدين، ودني لـ{next.label}</a>}
                 <button type="button" onClick={onClose} className="min-h-[44px] text-slate-500 font-bold text-sm">خلني أراجع الدرس</button>
             </div>
         </div>
@@ -646,7 +646,7 @@ export const LessonShell = ({ page, badge, modules, render, quiz, next, finishTi
                         </button>
                     ) : (
                         <button type="button" onClick={finish} className="w-full min-h-[56px] bg-gradient-to-l from-emerald-500 to-teal-500 text-white px-6 rounded-2xl font-black flex items-center justify-center gap-2 shadow-lg text-base md:text-lg hover:brightness-105 transition">
-                            <i className="fa-solid fa-flag-checkered" aria-hidden="true"></i> خلصت {finishTitle}! {next ? 'وديني للي بعده' : ''}
+                            <i className="fa-solid fa-flag-checkered" aria-hidden="true"></i> خلصت {finishTitle}! {next ? 'ودني للي بعده' : ''}
                         </button>
                     )}
                     {current > 1 && (
