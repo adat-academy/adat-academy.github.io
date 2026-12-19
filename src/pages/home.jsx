@@ -4,7 +4,7 @@ import { store, dayStr, addDays, burst } from '../shared.jsx';
 
 // ===== بيانات المستخدم (كلها من جهازه) =====
 const LESSONS = [
-    { page: 'index', href: 'intro.html', eyebrow: 'البداية', title: 'المقدمة', sub: 'سحر الـ ١٪ والهوية', icon: 'fa-seedling', steps: 7, tone: 'violet' },
+    { page: 'index', href: 'intro.html', eyebrow: 'البداية', title: 'المقدمة', sub: 'سحر الـ ⁦1%⁩ والهوية', icon: 'fa-seedling', steps: 7, tone: 'violet' },
     { page: 'first-law', href: 'first-law.html', eyebrow: 'القانون الأول', title: 'خلها واضحة', sub: 'صيد روحك، برمجة المخ، اللصقة', icon: 'fa-eye', steps: 7, tone: 'sky' },
     { page: 'second-law', href: 'second-law.html', eyebrow: 'القانون الثاني', title: 'خلها جذابة', sub: 'الدوبامين، الإغراءات، الشلة', icon: 'fa-wand-magic-sparkles', steps: 7, tone: 'rose' },
     { page: 'third-law', href: 'third-law.html', eyebrow: 'القانون الثالث', title: 'خلها سهلة', sub: 'الفعل، الاحتكاك، الدقيقتين', icon: 'fa-bolt', steps: 7, tone: 'emerald' },
@@ -148,20 +148,12 @@ const HOW = [
 ];
 const START = 'intro.html';
 
-// منحنى صغير ثابت (التلفون)
-const MiniCurve = () => {
-    const pts = Array.from({ length: 41 }, (_, k) => { const d = (k / 40) * 365; return `${(12 + 296 * (d / 365)).toFixed(1)},${(130 - 112 * ((Math.pow(1.01, d) - 1) / (Math.pow(1.01, 365) - 1))).toFixed(1)}`; });
-    return (
-        <svg viewBox="0 0 320 140" className="w-full h-auto -scale-x-100" dir="ltr" aria-hidden="true">
-            <line x1="12" x2="308" y1="130" y2="130" stroke="#E7E6F0" strokeDasharray="4 4" />
-            <polyline points={pts.join(' ')} fill="none" stroke="#7C3AED" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" className="hc-path" pathLength="1" />
-            <circle cx="308" cy="18" r="6" fill="#7C3AED" />
-        </svg>
-    );
-};
+// نفس خلفية أيقونة الموقع
+const HERO_BG = 'radial-gradient(110% 95% at 50% 28%, #6D28D9 0%, #4C1D95 45%, #1E0B45 100%)';
 
 // منحنى تفاعلي (الكمبيوتر)
-const TryCurve = () => {
+const TryCurve = ({ small = false }) => {
+    const tid = small ? 'try-t-m' : 'try-t', did = small ? 'try-days-m' : 'try-days';
     const [days, setDays] = useState(365);
     const W = 800, H = 230, max = Math.pow(1.01, 365) - 1;
     const line = (f) => { const out = []; for (let k = 0; k <= days; k += Math.max(1, Math.round(days / 60))) out.push(k); if (out[out.length - 1] !== days) out.push(days); return out.map((k) => `${(16 + (W - 32) * k / 365).toFixed(1)},${(H - 16 - (H - 36) * (f(k) - (f === upF ? 1 : 0)) / max).toFixed(1)}`).join(' '); };
@@ -169,15 +161,15 @@ const TryCurve = () => {
     const up = Math.pow(1.01, days), down = Math.pow(0.99, days);
     const ex = 16 + (W - 32) * days / 365, ey = H - 16 - (H - 36) * (up - 1) / max;
     return (
-        <section className="hm-rise bg-white rounded-[2rem] border border-violet-100 p-8 shadow-[0_24px_60px_-40px_rgba(76,29,149,.5)]" style={{ '--i': 4 }} aria-labelledby="try-t">
-            <div className="flex items-end justify-between gap-6 mb-6">
+        <section className={`hm-rise bg-white border border-violet-100 shadow-[0_24px_60px_-40px_rgba(76,29,149,.5)] ${small ? 'rounded-3xl p-5' : 'rounded-[2rem] p-8'}`} style={{ '--i': small ? 2 : 4 }} aria-labelledby={tid}>
+            <div className={small ? 'mb-4' : 'flex items-end justify-between gap-6 mb-6'}>
                 <div>
-                    <h2 id="try-t" className="hm-kufi text-violet-950 text-3xl">جرّب بنفسك: ليش ١٪؟</h2>
-                    <p className="text-slate-500 font-bold mt-1">حرّك الشريط وشوف شنو يصير لو تحسّنت ١٪ بس كل يوم.</p>
+                    <h2 id={tid} className={`hm-kufi text-violet-950 ${small ? 'text-2xl' : 'text-3xl'}`}>جرّب بنفسك: ليش ⁦1%⁩؟</h2>
+                    <p className="text-slate-500 font-bold mt-1">حرّك الشريط وشوف شنو يصير لو تحسّنت ⁦1%⁩ بس كل يوم.</p>
                 </div>
-                <div className="flex gap-3 shrink-0">
-                    <div className="bg-violet-50 rounded-2xl px-5 py-3 text-center min-w-[9rem]"><p className="text-xs font-black text-violet-700">تتحسن ١٪ كل يوم</p><p className="hm-kufi text-violet-800 text-4xl tabular-nums" dir="ltr">×{up >= 10 ? up.toFixed(1) : up.toFixed(2)}</p></div>
-                    <div className="bg-slate-100 rounded-2xl px-5 py-3 text-center min-w-[9rem]"><p className="text-xs font-black text-slate-600">تتراجع ١٪ كل يوم</p><p className="hm-kufi text-slate-600 text-4xl tabular-nums" dir="ltr">×{down.toFixed(2)}</p></div>
+                <div className={`flex gap-3 ${small ? 'mt-4' : 'shrink-0'}`}>
+                    <div className={`bg-violet-50 rounded-2xl px-4 py-3 text-center ${small ? 'flex-1' : 'min-w-[9rem]'}`}><p className="text-xs font-black text-violet-700">تتحسن ⁦1%⁩ كل يوم</p><p className={`hm-kufi text-violet-800 tabular-nums ${small ? 'text-3xl' : 'text-4xl'}`} dir="ltr">×{up >= 10 ? up.toFixed(1) : up.toFixed(2)}</p></div>
+                    <div className={`bg-slate-100 rounded-2xl px-4 py-3 text-center ${small ? 'flex-1' : 'min-w-[9rem]'}`}><p className="text-xs font-black text-slate-600">تتراجع ⁦1%⁩ كل يوم</p><p className={`hm-kufi text-slate-600 tabular-nums ${small ? 'text-3xl' : 'text-4xl'}`} dir="ltr">×{down.toFixed(2)}</p></div>
                 </div>
             </div>
             <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto -scale-x-100" dir="ltr" aria-hidden="true">
@@ -186,8 +178,8 @@ const TryCurve = () => {
                 <polyline points={line(() => 1 + 0 * max)} fill="none" stroke="#CBD5E1" strokeWidth="3" strokeLinecap="round" />
                 <circle cx={ex} cy={ey} r="9" fill="#7C3AED" stroke="#fff" strokeWidth="3" />
             </svg>
-            <label htmlFor="try-days" className="flex justify-between font-black text-violet-900 mt-4 mb-2"><span>بعد <span className="tabular-nums">{days}</span> يوم</span><span className="text-slate-500 text-sm">سنة كاملة = 365 يوم</span></label>
-            <input id="try-days" type="range" min="1" max="365" value={days} onChange={(e) => setDays(+e.target.value)} className="hm-range w-full" aria-valuetext={`بعد ${days} يوم: أحسن ${up.toFixed(1)} مرة`} />
+            <label htmlFor={did} className="flex justify-between font-black text-violet-900 mt-4 mb-2"><span>بعد <span className="tabular-nums">{days}</span> يوم</span><span className="text-slate-500 text-sm">سنة كاملة = 365 يوم</span></label>
+            <input id={did} type="range" min="1" max="365" value={days} onChange={(e) => setDays(+e.target.value)} className="hm-range w-full" aria-valuetext={`بعد ${days} يوم: أحسن ${up.toFixed(1)} مرة`} />
         </section>
     );
 };
@@ -215,7 +207,7 @@ const Quote = ({ i }) => (
     <figure className="hm-rise text-center bg-white border border-amber-200/70 rounded-3xl px-6 py-8" style={{ '--i': i }}>
         <figcaption className="text-xs font-black text-amber-800 mb-2">من أقوال أهل البيت (عليهم السلام)</figcaption>
         <blockquote className="m-0 hm-kufi text-violet-950 text-2xl md:text-3xl">«العادة طبعٌ ثان.»</blockquote>
-        <p className="text-slate-500 font-bold text-xs mt-2">عن الإمام علي (عليه السلام) · تصنيف غرر الحكم، ح٧٤٧٧</p>
+        <p className="text-slate-500 font-bold text-xs mt-2">عن الإمام علي (عليه السلام) · تصنيف غرر الحكم، ح7477</p>
     </figure>
 );
 
@@ -223,23 +215,25 @@ const Quote = ({ i }) => (
 // ===== جربها: جملة اللصقة تصير كرت عادة =====
 const TryStack = ({ i = 1, wide = false }) => {
     const hid = wide ? 'stack-t2' : 'stack-t';
-    const [after, setAfter] = useState('');
-    const [act, setAct] = useState('');
+    const EX_A = 'أصلي الفجر', EX_B = 'أقرا صفحتين';
+    const [after, setAfter] = useState(EX_A);
+    const [act, setAct] = useState(EX_B);
     const [on, setOn] = useState(false);
     const A = after.trim() || 'أصلي الفجر', B = act.trim() || 'أقرا صفحتين';
     const go = () => {
         try {
             const st = store.get('first-law:stacking', null);
-            if ((after.trim() || act.trim()) && !(st && (st.current || st.newAction))) store.set('first-law:stacking', { current: after.trim(), newAction: act.trim() });
+            const mine = (after.trim() && after.trim() !== EX_A) || (act.trim() && act.trim() !== EX_B);
+            if (mine && !(st && (st.current || st.newAction))) store.set('first-law:stacking', { current: after.trim(), newAction: act.trim() });
         } catch (e) { /* عادي */ }
         window.location.href = START;
     };
     const tick = () => { setOn(!on); if (!on) burst(['#6366f1', '#fbbf24', '#10b981']); };
     return (
         <section className={`hm-rise bg-white rounded-3xl border border-slate-200 p-5 ${wide ? 'md:p-8' : ''}`} style={{ '--i': i }} aria-labelledby={hid}>
-            <p className="text-xs font-black text-violet-700">جربها بـ 20 ثانية</p>
-            <h2 id={hid} className={`hm-kufi text-slate-900 mt-1 ${wide ? 'text-3xl' : 'text-2xl'}`}>صمّم أول عادة لك</h2>
-            <p className="text-slate-500 font-bold text-sm mt-1 mb-4">الصق عادة يديدة بشي أصلاً تسويه كل يوم.</p>
+            <p className="text-xs font-black text-violet-700">تمرين من القانون الأول</p>
+            <h2 id={hid} className={`hm-kufi text-slate-900 mt-1 ${wide ? 'text-3xl' : 'text-2xl'}`}>جرّب تمرين من الدورة</h2>
+            <p className="text-slate-500 font-bold text-sm mt-1 mb-4">هذا مثال. غيّره لعادتك وشوف شلون تصير.</p>
             <div className={wide ? 'grid grid-cols-2 gap-8 items-start' : ''}>
                 <div className="space-y-3">
                     <label className="block"><span className="block text-sm font-black text-slate-700 mb-1.5">بعد ما...</span>
@@ -290,23 +284,18 @@ const Landing = () => (
     <>
         {/* ===== التلفون والآيباد: بسيطة ===== */}
         <div className="lg:hidden max-w-xl mx-auto px-4 pt-4 pb-10 space-y-5">
-            <header className="hm-rise relative overflow-hidden rounded-[2rem] p-6 sm:p-8 text-white bg-gradient-to-br from-indigo-700 via-violet-700 to-fuchsia-600 shadow-[0_30px_60px_-30px_rgba(109,40,217,.9)]" style={{ '--i': 0 }}>
+            <header className="hm-rise relative overflow-hidden rounded-[2rem] p-6 sm:p-8 text-white shadow-[0_30px_60px_-30px_rgba(46,16,101,.9)]" style={{ '--i': 0, background: HERO_BG }}>
                 <p className="inline-flex text-xs font-black bg-white/15 border border-white/20 rounded-full px-3 py-1">دورة تفاعلية باللهجة الكويتية</p>
-                <h1 className="hm-kufi text-[2.15rem] sm:text-5xl leading-[1.25] mt-4">شلون تبني عادات تغيّر حياتك.. <span className="text-amber-300 whitespace-nowrap">١٪ كل يوم</span></h1>
+                <h1 className="hm-kufi text-[2.15rem] sm:text-5xl leading-[1.25] mt-4">شلون تبني عادات تغيّر حياتك.. <span className="text-amber-300 whitespace-nowrap"><bdi dir="ltr">1%</bdi> كل يوم</span></h1>
                 <p className="text-violet-100 font-bold text-base leading-relaxed mt-3">منهج العادات الذرية خطوة خطوة، مع تمارين تطبقها على نفسك، وأداة تتابع فيها عاداتك كل يوم.</p>
                 <a href={START} className="mt-6 flex items-center justify-center gap-2 min-h-[56px] bg-white text-violet-900 font-black text-lg rounded-2xl hover:bg-violet-50">ابدأ الدورة <i className="fa-solid fa-chevron-left text-sm" aria-hidden="true"></i></a>
                 <p className="text-center text-violet-100 text-sm font-bold mt-3"><i className="fa-solid fa-lock text-xs ml-1" aria-hidden="true"></i> كل شي محفوظ بجهازك</p>
             </header>
 
-            <TryStack i={1} />
             <Facts i={1} />
+            <TryStack i={1} />
 
-            <section className="hm-rise bg-white rounded-3xl border border-slate-200 p-5" style={{ '--i': 1 }} aria-labelledby="why-t">
-                <h2 id="why-t" className="hm-kufi text-violet-950 text-2xl">ليش ١٪؟</h2>
-                <p className="text-slate-600 font-bold leading-relaxed mt-1">لو تحسّنت ١٪ بس كل يوم، بعد سنة تصير أحسن بـ <strong className="text-violet-700">37 مرة</strong>. التغيير الصغير ما يبين بالبداية، بس يتراكم.</p>
-                <MiniCurve />
-                <div className="flex justify-between text-xs font-black text-slate-500 -mt-1"><span>اليوم</span><span>بعد سنة</span></div>
-            </section>
+            <TryCurve small />
 
             <section className="hm-rise" style={{ '--i': 2 }} aria-labelledby="learn-t">
                 <h2 id="learn-t" className="hm-kufi text-violet-950 text-2xl">شنو بتتعلم؟</h2>
@@ -336,11 +325,9 @@ const Landing = () => (
 
         {/* ===== الكمبيوتر: غنية ===== */}
         <div className="hidden lg:block max-w-6xl mx-auto px-8 pt-8 pb-16 space-y-16">
-            <header className="hm-rise relative overflow-hidden rounded-[2.5rem] px-16 pt-16 pb-14 text-center text-white bg-gradient-to-br from-indigo-700 via-violet-700 to-fuchsia-600 shadow-[0_40px_80px_-40px_rgba(109,40,217,.9)]" style={{ '--i': 0 }}>
-                <div className="absolute -top-24 -right-24 w-96 h-96 bg-amber-300 rounded-full filter blur-[120px] opacity-30 pointer-events-none" aria-hidden="true"></div>
-                <div className="absolute -bottom-32 -left-20 w-96 h-96 bg-fuchsia-300 rounded-full filter blur-[120px] opacity-25 pointer-events-none" aria-hidden="true"></div>
+            <header className="hm-rise relative overflow-hidden rounded-[2.5rem] px-16 pt-16 pb-14 text-center text-white shadow-[0_40px_80px_-40px_rgba(46,16,101,.9)]" style={{ '--i': 0, background: HERO_BG }}>
                 <p className="relative inline-flex text-sm font-black bg-white/15 border border-white/20 rounded-full px-4 py-1.5">دورة تفاعلية باللهجة الكويتية</p>
-                <h1 className="relative hm-kufi text-5xl xl:text-6xl leading-[1.25] mt-6">شلون تبني عادات تغيّر حياتك..<br /><span className="text-amber-300 whitespace-nowrap text-6xl xl:text-7xl">١٪ كل يوم</span></h1>
+                <h1 className="relative hm-kufi text-5xl xl:text-6xl leading-[1.25] mt-6">شلون تبني عادات تغيّر حياتك..<br /><span className="text-amber-300 whitespace-nowrap text-6xl xl:text-7xl"><bdi dir="ltr">1%</bdi> كل يوم</span></h1>
                 <p className="relative text-violet-100 font-bold text-xl leading-relaxed mt-5 max-w-2xl mx-auto">منهج العادات الذرية خطوة خطوة، مع تمارين تطبقها على نفسك، وأداة تتابع فيها عاداتك كل يوم.</p>
                 <a href={START} className="relative mt-8 inline-flex items-center gap-3 min-h-[60px] px-10 bg-white text-violet-900 font-black text-xl rounded-2xl hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,.5)] transition-all">ابدأ الدورة <i className="fa-solid fa-chevron-left text-base" aria-hidden="true"></i></a>
             </header>
@@ -355,7 +342,7 @@ const Landing = () => (
                 <ol className="grid grid-cols-2 gap-4">
                     {LAWS.map((l, i) => (
                         <li key={l.n} className={`hm-rise group rounded-3xl border p-6 transition-transform hover:-translate-y-1 ${LAW_BOX[l.c]}`} style={{ '--i': 5 + i }}>
-                            <span className="block text-4xl mb-3 transition-transform group-hover:scale-110 group-hover:-rotate-6 origin-right" aria-hidden="true">{l.e}</span>
+                            <span className={`w-11 h-11 mb-3 rounded-xl flex items-center justify-center font-black text-lg bg-white ${TONE[l.c].text}`} aria-hidden="true">{l.n}</span>
                             <span className={`block text-sm font-black ${TONE[l.c].text}`}>{l.eb}</span>
                             <span className="block hm-kufi text-slate-900 text-2xl mt-0.5">{l.t}</span>
                             <span className="block text-slate-600 font-bold mt-1">{l.s}</span>
@@ -372,8 +359,8 @@ const Landing = () => (
                 <ol className="space-y-4">
                     {HOW.map(([e, t, s], i) => (
                         <li key={t} className="hm-rise flex items-center gap-4 bg-white rounded-2xl border border-slate-200 p-4" style={{ '--i': 9 + i }}>
-                            <span className="w-12 h-12 shrink-0 rounded-2xl bg-violet-50 flex items-center justify-center text-2xl" aria-hidden="true">{e}</span>
-                            <span><span className="block font-black text-slate-900 text-lg"><span className="text-violet-600">{i + 1}.</span> {t}</span><span className="block text-slate-500 font-bold text-sm">{s}</span></span>
+                            <span className="w-12 h-12 shrink-0 rounded-full bg-violet-600 text-white flex items-center justify-center font-black text-lg" aria-hidden="true">{i + 1}</span>
+                            <span><span className="block font-black text-slate-900 text-lg">{t}</span><span className="block text-slate-500 font-bold text-sm">{s}</span></span>
                         </li>
                     ))}
                 </ol>
@@ -475,7 +462,7 @@ const Dashboard = ({ d0 }) => {
                                 <p className="text-violet-200 font-bold text-sm">{greet()}{d.identity ? ` يا ${d.identity}` : ''} 👋</p>
                                 <h1 className="hm-kufi text-3xl md:text-4xl mt-0.5">{title}</h1>
                                 {best > 0 ? <p className="text-violet-100 font-bold text-sm mt-1">🔥 أطول سلسلة عندك الحين: <span className="tabular-nums">{best}</span> {best === 1 ? 'يوم' : best === 2 ? 'يومين' : best <= 10 ? 'أيام' : 'يوم'}</p>
-                                    : <p className="text-violet-100 font-bold text-sm mt-1">١٪ كل يوم = أحسن بـ 37 مرة بعد سنة</p>}
+                                    : <p className="text-violet-100 font-bold text-sm mt-1">⁦1%⁩ كل يوم = أحسن بـ 37 مرة بعد سنة</p>}
                             </div>
                             {due.length > 0 && <Ring value={doneToday} total={due.length} />}
                         </div>
@@ -584,7 +571,7 @@ const Dashboard = ({ d0 }) => {
 
             <footer className="mt-10 text-center">
                 <p className="hm-kufi text-slate-700 text-lg">«العادة طبعٌ ثان»</p>
-                <p className="text-slate-500 font-bold text-xs mt-1">الإمام علي (عليه السلام) · تصنيف غرر الحكم، ح٧٤٧٧</p>
+                <p className="text-slate-500 font-bold text-xs mt-1">الإمام علي (عليه السلام) · تصنيف غرر الحكم، ح7477</p>
                 <p className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 rounded-full px-3 py-1.5"><i className="fa-solid fa-lock" aria-hidden="true"></i> كل اللي تكتبه محفوظ على جهازك، وما يشوفه أحد غيرك</p>
             </footer>
         </div>
