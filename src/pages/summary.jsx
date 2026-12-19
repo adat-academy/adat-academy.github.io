@@ -110,7 +110,7 @@ const App = () => {
     const MENU = [
         { k: 'quotes', g: 'read', e: '💎', bg: 'bg-amber-50', t: 'جواهر الكتاب', s: `${quotes.length} جمل تختصر الكتاب` },
         { k: 'map', g: 'read', e: '🗺️', bg: 'bg-sky-50', t: 'الخريطة الذرية', s: 'القوانين الأربعة وعكسها' },
-        { k: 'hadith', g: 'read', e: '📜', bg: 'bg-orange-50', t: 'جواهر أهل البيت', s: 'أحاديث عن العادة وشرحها' },
+        { k: 'hadith', g: 'read', e: '📜', bg: 'bg-orange-50', t: 'أقوال أهل البيت (ع)', s: 'أحاديث عن العادة وشرحها' },
         { k: 'build', g: 'do', e: '🔨', bg: 'bg-emerald-50', t: 'ابنِ عادة زينة', s: `${GOOD_Q.length} أسئلة وتطلع خطتك`, p: [goodN, GOOD_Q.length, 'text-emerald-700'] },
         { k: 'break', g: 'do', e: '💣', bg: 'bg-rose-50', t: 'اترك عادة شينة', s: `${BAD_Q.length} أسئلة وتطلع خطتك`, p: [badN, BAD_Q.length, 'text-rose-700'] },
         { k: 'pact', g: 'do', e: pactOpen ? '📜' : null, bg: 'bg-indigo-50', t: 'ميثاقك الشخصي', s: pactOpen ? 'خطتك جاهزة، اطبعها أو شاركها' : 'ينفتح لما تخلص وحدة من الخطتين', lock: !pactOpen },
@@ -206,10 +206,10 @@ const App = () => {
         </section>
     );
 
-    // ---------- جواهر أهل البيت ----------
+    // ---------- أقوال أهل البيت (عليهم السلام) ----------
     const HadithList = () => (
         <section>
-            {Back({ title: "جواهر أهل البيت", sub: "روايات عن العادة من أقوال أهل البيت (عليهم السلام)، ومعناها بالكويتي." })}
+            {Back({ title: "أقوال أهل البيت (ع)", sub: "روايات عن العادة من أقوال أهل البيت (عليهم السلام)، ومعناها بالكويتي." })}
             <div className="bg-white border border-slate-200 rounded-3xl px-4 lg:px-8 divide-y divide-slate-200">
                 {hadithGems.map((h, i) => (
                     <Hadith key={i} text={`«${h.text}»`} speaker={h.speaker} source={h.source} noteLabel={h.sharh ? `من الشروح: ${h.sharhBy}` : 'المعنى الظاهر:'}>
