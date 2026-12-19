@@ -20,7 +20,7 @@ const TONE = {
     amber: { text: 'text-amber-700', bar: 'bg-amber-500', soft: 'bg-amber-50', ring: 'border-amber-300', btn: 'bg-amber-600 hover:bg-amber-700', hex: '#D97706' },
     indigo: { text: 'text-indigo-700', bar: 'bg-indigo-600', soft: 'bg-indigo-50', ring: 'border-indigo-300', btn: 'bg-indigo-600 hover:bg-indigo-700', hex: '#4F46E5' },
 };
-const PRAYERS = { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
+const PRAYERS = { fajr: 'الفجر', dhuhrain: 'الظهرين', ishaain: 'العشائين', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
 const wd = (d) => new Date(`${d}T12:00:00`).getDay();
 const daysOf = (h) => (Array.isArray(h.days) && h.days.length ? h.days : [0, 1, 2, 3, 4, 5, 6]);
 const isDue = (h, d) => daysOf(h).includes(wd(d));

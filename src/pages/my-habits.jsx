@@ -213,7 +213,10 @@ const DayPicker = ({ value, onChange }) => (
 );
 
 // «بعد أي صلاة»: اسم بس، والوقت يحطه المستخدم
-export const PRAYERS = { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
+export const PRAYERS = { fajr: 'الفجر', dhuhrain: 'الظهرين', ishaain: 'العشائين', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
+const PR3 = ['fajr', 'dhuhrain', 'ishaain'];
+const PR5 = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+const PR_ICON = { fajr: 'fa-cloud-sun', dhuhrain: 'fa-sun', ishaain: 'fa-moon', dhuhr: 'fa-sun', asr: 'fa-sun', maghrib: 'fa-cloud-sun', isha: 'fa-moon' };
 const LEADS = [[0, 'وقتها بالضبط'], [5, 'قبل 5 دقايق'], [15, 'قبل ربع ساعة'], [30, 'قبل نص ساعة']];
 
 // ---------- إضافة / تعديل عادة ----------
@@ -222,9 +225,12 @@ const HabitSheet = ({ initial, onSave, onClose, onDelete }) => {
     const [askDel, setAskDel] = useState(false);
     const up = (k, v) => setF((x) => ({ ...x, [k]: v }));
     const editing = !!(initial && initial.id);
+    const [when, setWhen] = useState(() => (initial && !initial.prayer && (initial.time || initial.stack) ? 'other' : 'prayer'));
+    const [five, setFive] = useState(() => !!store.get('my-habits:prayer5', false) || (initial && ['dhuhr', 'asr', 'maghrib', 'isha'].includes(initial.prayer)));
+    const setFiveP = (v) => { setFive(v); store.set('my-habits:prayer5', v); if (f.prayer && !(v ? PR5 : PR3).includes(f.prayer)) up('prayer', ''); };
     return (
         <Sheet spiral title={editing ? 'عدّل العادة' : 'عادة يديدة ✨'} onClose={onClose} labelId="habit-sheet-t">
-            <form onSubmit={(e) => { e.preventDefault(); if (S(f.name)) onSave({ ...f, name: S(f.name), twoMin: S(f.twoMin) }); }} className="space-y-5">
+            <form onSubmit={(e) => { e.preventDefault(); if (S(f.name)) onSave({ ...f, name: S(f.name), twoMin: S(f.twoMin), prayer: when === 'prayer' ? (f.prayer || '') : '' }); }} className="space-y-5">
                 <div>
                     <label htmlFor="hs-name" className="block font-black text-slate-700 mb-2">شنو العادة؟</label>
                     <input id="hs-name" autoFocus type="text" maxLength={60} value={f.name} onChange={(e) => up('name', e.target.value)} placeholder="مثال: أقرأ 10 صفحات" className="w-full p-3.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none font-bold text-lg" />
@@ -244,20 +250,33 @@ const HabitSheet = ({ initial, onSave, onClose, onDelete }) => {
                     <span className="block font-black text-slate-700 mb-2">أي أيام؟</span>
                     <DayPicker value={f.days} onChange={(v) => up('days', v)} />
                 </div>
-                <div>
-                    <label htmlFor="hs-time" className="block font-black text-slate-700 mb-2">الوقت <span className="text-slate-400 font-bold text-sm">(اختياري، تقدر تغيره بأي وقت)</span></label>
-                    <div className="flex gap-2 items-center">
-                        <input id="hs-time" type="time" value={f.time} onChange={(e) => up('time', e.target.value)} className="p-3 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none font-bold text-lg" />
-                        {f.time && <button type="button" onClick={() => up('time', '')} className="text-sm font-bold text-slate-400 hover:text-rose-600 px-2">بدون وقت</button>}
+                <fieldset>
+                    <legend className="block font-black text-slate-700 mb-2">متى بتسويها؟</legend>
+                    <div className="grid grid-cols-2 gap-1 bg-slate-100 rounded-2xl p-1 mb-3" role="radiogroup" aria-label="متى بتسويها">
+                        {[['prayer', 'بعد الصلاة'], ['other', 'بوقت أو عادة ثانية']].map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={when === k} onClick={() => setWhen(k)} className={`min-h-[44px] rounded-xl font-black text-sm transition-colors ${when === k ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500'}`}>{l}</button>)}
                     </div>
-                </div>
-                <div>
-                    <span className="block font-black text-slate-700 mb-1">🕌 بعد أي صلاة؟ <span className="text-slate-400 font-bold text-sm">(اختياري)</span></span>
-                    <p className="text-xs text-slate-500 font-medium mb-2">اربط العادة بصلاة عشان تتذكرها. مثال: «بعد صلاة المغرب أقرأ صفحتين». والوقت حطه أنت فوق.</p>
-                    <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="بعد أي صلاة">
-                        {Object.keys(PRAYERS).map((p) => <button key={p} type="button" role="radio" aria-checked={f.prayer === p} onClick={() => up('prayer', f.prayer === p ? '' : p)} className={`px-3 py-2 rounded-xl text-sm font-bold border-2 transition-colors ${f.prayer === p ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200 text-slate-600 hover:border-indigo-300'}`}>{PRAYERS[p]}</button>)}
-                    </div>
-                </div>
+                    {when === 'prayer' ? (<>
+                        <div className={`grid gap-2 ${five ? 'grid-cols-5' : 'grid-cols-3'}`} role="radiogroup" aria-label="بعد أي صلاة">
+                            {(five ? PR5 : PR3).map((p) => <button key={p} type="button" role="radio" aria-checked={f.prayer === p} onClick={() => up('prayer', f.prayer === p ? '' : p)}
+                                className={`min-h-[64px] rounded-2xl border-2 font-black flex flex-col items-center justify-center gap-1 transition-colors ${five ? 'text-xs' : 'text-sm'} ${f.prayer === p ? 'border-indigo-500 bg-indigo-50 text-indigo-800' : 'border-slate-200 bg-white text-slate-700'}`}>
+                                <i className={`fa-solid ${PR_ICON[p]} ${f.prayer === p ? 'text-indigo-600' : 'text-slate-400'}`} aria-hidden="true"></i>{PRAYERS[p]}</button>)}
+                        </div>
+                        <button type="button" onClick={() => setFiveP(!five)} className="w-full min-h-[44px] mt-1 text-indigo-700 font-black text-sm">{five ? 'رجّعها ثلاث (الظهرين والعشائين)' : 'تصلي كل صلاة بوقتها؟ اعرض الخمس'}</button>
+                        {f.prayer && S(f.name) && <p className="bg-slate-50 rounded-xl px-4 py-3 font-bold text-slate-600 text-sm leading-relaxed">«بعد ما أصلي <span className="text-indigo-700">{PRAYERS[f.prayer]}</span>، راح <span className="text-indigo-700">{S(f.name)}</span>.»</p>}
+                    </>) : (
+                        <div className="space-y-3">
+                            <div className="flex gap-2 items-center">
+                                <label htmlFor="hs-time" className="font-black text-slate-600 text-sm">الساعة</label>
+                                <input id="hs-time" type="time" value={f.time} onChange={(e) => up('time', e.target.value)} className="p-3 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none font-bold text-lg" />
+                                {f.time && <button type="button" onClick={() => up('time', '')} className="text-sm font-bold text-slate-500 hover:text-rose-600 px-2 min-h-[44px]">بدون وقت</button>}
+                            </div>
+                            <div>
+                                <label htmlFor="hs-stack" className="block font-black text-slate-600 text-sm mb-1">أو بعد عادة ثانية <span className="text-slate-400 font-bold">(اختياري)</span></label>
+                                <input id="hs-stack" type="text" maxLength={60} value={f.stack || ''} onChange={(e) => up('stack', e.target.value)} placeholder="مثال: بعد ما أشرب قهوتي" className="w-full p-3 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none font-bold" />
+                            </div>
+                        </div>
+                    )}
+                </fieldset>
                 <div className="flex gap-2 pt-1">
                     <button type="submit" disabled={!S(f.name)} className="flex-1 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-black py-4 rounded-2xl text-lg">{editing ? 'احفظ التعديل' : 'ضيف العادة'}</button>
                     <button type="button" onClick={onClose} className="px-5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-2xl">إلغاء</button>
@@ -1233,7 +1252,7 @@ const App = () => {
                                         <span className="flex-1 min-w-0">
                                             <span className="block font-black text-slate-900 text-base md:text-lg leading-snug truncate">{h.name}</span>
                                             <span className="block text-slate-500 text-xs md:text-sm font-bold mt-0.5 truncate">
-                                                {[PRAYERS[h.prayer] ? `بعد ${PRAYERS[h.prayer]}` : '', h.time ? fmtTime(h.time) : '', daysOf(h).length < 7 ? daysLabel(daysOf(h)) : '', off ? 'مو اليوم' : ''].filter(Boolean).join(' · ') || 'كل يوم'}
+                                                {PRAYERS[h.prayer] && <span className="inline-block ml-1.5 text-[11.5px] font-black text-indigo-700 bg-indigo-50 rounded-full px-2 py-0.5">بعد {PRAYERS[h.prayer]}</span>}{[h.time ? fmtTime(h.time) : '', daysOf(h).length < 7 ? daysLabel(daysOf(h)) : '', off ? 'مو اليوم' : ''].filter(Boolean).join(' · ') || (PRAYERS[h.prayer] ? '' : 'كل يوم')}
                                             </span>
                                             {info.cur > 0 && <span key={info.cur} className="hc-pop inline-block text-xs font-black text-orange-600 mt-0.5 tabular-nums">🔥 {info.cur} {info.cur === 1 ? 'يوم' : 'ورا بعض'}</span>}
                                         </span>
