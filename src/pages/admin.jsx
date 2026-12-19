@@ -78,8 +78,50 @@ const ago = (t) => { const m = Math.round((Date.now() - new Date(t)) / 60000); r
 
 const Kpi = ({ n, l, c }) => <div className={`rounded-2xl p-4 text-center ${c}`}><p className="text-3xl font-black">{n}</p><p className="text-xs font-bold opacity-80 mt-1">{l}</p></div>;
 
+// ===== رابط الدعوة أو استرجاع كلمة السر: اختار كلمة سر =====
+const linkSess = (() => {
+    try {
+        const h = new URLSearchParams((window.location.hash || '').slice(1));
+        const t = h.get('type');
+        if (!h.get('access_token') || !['invite', 'recovery', 'signup', 'magiclink'].includes(t)) return null;
+        history.replaceState(null, '', window.location.pathname);
+        return { access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_in: +h.get('expires_in') || 3600 };
+    } catch (e) { return null; }
+})();
+const SetPassword = ({ link, onDone }) => {
+    const [pw, setPw] = useState('');
+    const [pw2, setPw2] = useState('');
+    const [err, setErr] = useState('');
+    const [busy, setBusy] = useState(false);
+    const go = async (e) => {
+        e.preventDefault(); setErr('');
+        if (pw.length < 10) return setErr('خلها 10 أحرف أو أكثر.');
+        if (pw !== pw2) return setErr('الكلمتين مو نفس بعض.');
+        setBusy(true);
+        try {
+            const u = await api('user', 'PUT', link.access_token, { password: pw });
+            setPw(''); setPw2('');
+            onDone(saveSess({ ...link, user: u }));
+        } catch (x) { setErr('ما ضبط. يمكن الرابط انتهى، اطلب رابط يديد.'); }
+        setBusy(false);
+    };
+    return (
+        <div className="min-h-screen flex items-center justify-center p-4">
+            <form onSubmit={go} className="bg-white rounded-3xl shadow-xl p-6 md:p-8 w-full max-w-sm space-y-4">
+                <h1 className="text-2xl font-black text-slate-800">🔑 اختار كلمة سر</h1>
+                <p className="text-sm text-slate-500 font-medium">هذي اللي بتدخل فيها لوحة الإحصائيات بعدين.</p>
+                <label className="block"><span className="font-bold text-slate-700 text-sm">كلمة السر</span><input dir="ltr" type="password" autoComplete="new-password" required value={pw} onChange={(e) => setPw(e.target.value)} className="mt-1 w-full border-2 border-slate-200 rounded-xl px-4 py-3 font-bold outline-none focus:border-indigo-500" /></label>
+                <label className="block"><span className="font-bold text-slate-700 text-sm">عيدها</span><input dir="ltr" type="password" autoComplete="new-password" required value={pw2} onChange={(e) => setPw2(e.target.value)} className="mt-1 w-full border-2 border-slate-200 rounded-xl px-4 py-3 font-bold outline-none focus:border-indigo-500" /></label>
+                {err && <p className="text-rose-600 font-bold text-sm" role="alert">{err}</p>}
+                <button type="submit" disabled={busy} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3.5 rounded-xl">{busy ? 'لحظة…' : 'احفظ وكمّل'}</button>
+            </form>
+        </div>
+    );
+};
+
 const App = () => {
     const [sess, setSess] = useState(loadSess);
+    const [link, setLink] = useState(linkSess);
     const [email, setEmail] = useState('');
     const [pw, setPw] = useState('');
     const [err, setErr] = useState('');
@@ -96,6 +138,7 @@ const App = () => {
     };
     useEffect(() => { if (sess && aalOf(sess.access) === 'aal2') load(); }, []);
 
+    if (link) return <SetPassword link={link} onDone={(s2) => { setLink(null); setSess(s2); }} />;
     if (sess && aalOf(sess.access) !== 'aal2') {
         return <Mfa sess={sess} onDone={(s2) => { setSess(s2); load(s2); }} onCancel={() => { localStorage.removeItem(SKEY); setSess(null); }} />;
     }
