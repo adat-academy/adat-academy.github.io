@@ -422,8 +422,56 @@ const Celebration = ({ title, next, score, total, onClose }) => {
     );
 };
 
-// ================= هيكل الدرس (القائمة + التنقل) =================
-export const LessonShell = ({ page, badge, brandIcon = 'fa-book-open', modules, render, quiz, next, finishTitle, stepWord = 'خطوة', dark = false }) => {
+// ================= هيكل الدرس (الخطوات + التنقل) =================
+const StepsSheet = ({ open, onClose, all, current, visited, stepWord, badge, onPick, dark }) => {
+    const ref = useRef(null);
+    const [shown, setShown] = useState(false);
+    useEffect(() => {
+        const d = ref.current; if (!d) return;
+        if (open && !d.open) { d.showModal(); requestAnimationFrame(() => setShown(true)); }
+        if (!open && d.open) { setShown(false); const t = setTimeout(() => d.close(), 200); return () => clearTimeout(t); }
+        return undefined;
+    }, [open]);
+    useEffect(() => {
+        if (!open || !ref.current) return;
+        const el = ref.current.querySelector('[aria-current="step"]');
+        if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+    }, [open, shown]);
+    const doneN = visited.filter((v) => v !== current).length;
+    return (
+        <dialog ref={ref} className={`nsheet${shown ? ' in' : ''}${dark ? ' ns-dark' : ''}`} dir="rtl" aria-labelledby="steps-t"
+            onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === ref.current) onClose(); }}>
+            <div className="ns-in">
+                <div className="ns-head">
+                    <div><h2 id="steps-t">خطوات الدرس</h2><p className="ns-sum">{badge}</p></div>
+                    <button type="button" className="ns-x" aria-label="سكّر" onClick={onClose}><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                </div>
+                <ol className="ls-list">
+                    {all.map((mod) => {
+                        const isCur = mod.id === current, seen = visited.includes(mod.id), can = seen || isCur;
+                        return (
+                            <li key={mod.id}>
+                                <button type="button" disabled={!can} onClick={() => onPick(mod.id)} aria-current={isCur ? 'step' : undefined}
+                                    className={`ls-item w-full text-right ${seen && !isCur ? 'is-done' : ''} ${can ? '' : 'opacity-50 cursor-not-allowed'}`}>
+                                    <span className="ls-num" aria-hidden="true">{mod.isQuiz ? <i className="fa-solid fa-circle-question"></i> : seen && !isCur ? <i className="fa-solid fa-check"></i> : mod.id}</span>
+                                    <span className="ls-txt">
+                                        <span className="ls-eb">{mod.isQuiz ? 'الختام' : `${stepWord} ${mod.id}`}</span>
+                                        <span className="ls-t">{mod.title}</span>
+                                        {mod.subtitle && <span className="ls-sub">{mod.subtitle}</span>}
+                                    </span>
+                                    <span className="ls-st">{isCur ? 'أنت هني' : can ? '' : <i className="fa-solid fa-lock" aria-label="تنفتح لما توصلها"></i>}</span>
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ol>
+                <p className="text-center text-xs font-bold mt-4 opacity-70">{doneN ? `شفت ${doneN} من ${all.length}` : 'الخطوات تنفتح وحدة وحدة'}</p>
+            </div>
+        </dialog>
+    );
+};
+
+export const LessonShell = ({ page, badge, modules, render, quiz, next, finishTitle, stepWord = 'خطوة', dark = false }) => {
     const useP = makePersist(page);
     const all = [...modules, { id: modules.length + 1, title: 'اختبر نفسك', icon: 'fa-circle-question', isQuiz: true }];
     const N = all.length;
@@ -433,6 +481,7 @@ export const LessonShell = ({ page, badge, brandIcon = 'fa-book-open', modules, 
     const [quizX, setQuizX] = useP('quizx', {});
     const [returnQ, setReturnQ] = useState(null);
     const [celebrate, setCelebrate] = useState(false);
+    const [sheet, setSheet] = useState(false);
     const current = Math.min(Math.max(1, Number(active) || 1), N);
 
     const goTo = (id) => {
@@ -445,154 +494,86 @@ export const LessonShell = ({ page, badge, brandIcon = 'fa-book-open', modules, 
         const m = /#step-(\d+)/.exec(window.location.hash || '');
         if (m) { const id = Math.min(Math.max(1, Number(m[1])), N); goTo(id); history.replaceState(null, '', window.location.pathname); }
     }, []);
-    useEffect(() => {
-        const chip = document.querySelector(`[data-chip="${current}"]`);
-        if (chip && chip.parentNode) chip.parentNode.scrollLeft = chip.offsetLeft - (chip.parentNode.clientWidth - chip.clientWidth) / 2;
-    }, [current]);
 
     const progress = Math.round((Math.min(visited.length, N) / N) * 100);
     const score = quiz.reduce((s, q, i) => s + (answers[i] === q.answer ? 1 : 0), 0);
     const finish = () => { markDone(page); setCelebrate(true); };
+    const mod = all[current - 1];
+    const nextMod = all[current];
+    const title = String(badge).replace(/:\s*/, ' · ');
 
     const t = dark ? {
-        wrap: 'bg-slate-800', aside: 'bg-slate-900 border-slate-700', head: 'bg-slate-800 border-slate-700', h1: 'text-white', badge: 'text-amber-400 bg-amber-900/30 border border-amber-500/20',
-        main: 'bg-slate-800', btnActive: 'bg-slate-800 border-amber-500 text-white', btnVisited: 'bg-slate-800/60 border-slate-700 text-slate-300 hover:border-amber-500/50', btnLocked: 'bg-transparent border-transparent text-slate-600 opacity-60',
-        iconActive: 'bg-amber-900/40 text-amber-400', iconVisited: 'bg-slate-700 text-slate-300', iconLocked: 'bg-slate-800 text-slate-600', foot: 'bg-slate-900 border-slate-700', footText: 'text-slate-400', track: 'bg-slate-800',
-        mobile: 'bg-slate-900 border-slate-700', chipActive: 'bg-amber-500 border-amber-500 text-slate-900', chipVisited: 'bg-slate-800 border-slate-700 text-slate-200', chipLocked: 'bg-slate-900 border-transparent text-slate-600',
-        prev: 'text-slate-300 bg-slate-900 border border-slate-700 hover:bg-slate-700', nextBtn: 'bg-amber-500 text-slate-900 hover:bg-amber-400', border: 'border-slate-700', quizTitle: 'text-white', quizSub: 'text-slate-400',
+        page: 'bg-slate-900 text-slate-100', head: 'bg-slate-900/90 border-slate-800', eyebrow: 'text-slate-400', h: 'text-white', btn: 'bg-slate-800 border-slate-700 text-slate-100 hover:border-amber-400',
+        track: 'bg-slate-800', bar: 'bg-amber-400', step: 'text-amber-400', border: 'border-slate-800', prev: 'text-slate-300 hover:text-white', nextBtn: 'bg-amber-400 text-slate-900 hover:bg-amber-300',
     } : {
-        wrap: 'bg-white', aside: 'bg-slate-50 border-slate-200', head: 'bg-white border-slate-200', h1: 'text-slate-800', badge: 'text-slate-500 bg-slate-100',
-        main: 'bg-slate-50', btnActive: 'bg-white border-indigo-500 shadow-md', btnVisited: 'bg-white border-slate-200 hover:border-indigo-300 text-slate-600', btnLocked: 'bg-slate-50 border-transparent text-slate-400 opacity-50',
-        iconActive: 'bg-indigo-100 text-indigo-600', iconVisited: 'bg-slate-100 text-slate-500', iconLocked: 'bg-slate-200 text-slate-400', foot: 'bg-white border-slate-200', footText: 'text-slate-500', track: 'bg-slate-100',
-        mobile: 'bg-white border-slate-100', chipActive: 'bg-indigo-600 border-indigo-600 text-white', chipVisited: 'bg-white border-slate-200 text-slate-600', chipLocked: 'bg-slate-50 border-transparent text-slate-300',
-        prev: 'text-slate-500 bg-white border border-slate-200 shadow-sm hover:bg-slate-100', nextBtn: 'bg-slate-900 text-white hover:bg-indigo-600', border: 'border-slate-200', quizTitle: 'text-slate-800', quizSub: 'text-slate-500',
+        page: 'bg-slate-50 text-slate-900', head: 'bg-white border-slate-200', eyebrow: 'text-slate-500', h: 'text-slate-900', btn: 'bg-white border-slate-300 text-slate-800 hover:border-indigo-400',
+        track: 'bg-slate-200', bar: 'bg-indigo-600', step: 'text-indigo-600', border: 'border-slate-200', prev: 'text-slate-500 hover:text-slate-900', nextBtn: 'btn-ink',
     };
 
-    const unlocked = (id) => visited.includes(id) || id === current;
-
     return (
-        <div className={`max-w-6xl mx-auto flex flex-col md:flex-row min-h-screen shadow-2xl md:overflow-hidden ${t.wrap}`}>
-            <aside className={`no-print w-full md:w-80 border-l shrink-0 flex flex-col z-10 ${t.aside}`}>
-                <div className={`p-6 border-b shadow-sm ${t.head}`}>
-                    <h1 className={`text-2xl font-black flex items-center gap-2 ${t.h1}`}>
-                        <i className={`fa-solid ${brandIcon} ${dark ? 'text-amber-500' : 'text-indigo-600'}`} aria-hidden="true"></i> أكاديمية العادات
-                    </h1>
-                    <p className={`text-xs md:text-sm mt-2 font-bold inline-block px-3 py-1 rounded-full ${t.badge}`}>{badge}</p>
-                </div>
-
-                <nav aria-label="خطوات الدرس" className="hidden md:block space-y-3 flex-1 px-4 py-6 overflow-y-auto">
-                    {all.map((mod) => (
-                        <button
-                            key={mod.id}
-                            type="button"
-                            onClick={() => { if (unlocked(mod.id)) goTo(mod.id); }}
-                            disabled={!unlocked(mod.id)}
-                            aria-current={current === mod.id ? 'step' : undefined}
-                            className={`w-full flex items-center gap-4 p-4 rounded-2xl transition-all text-right border-2 ${current === mod.id ? `${t.btnActive} scale-105` : visited.includes(mod.id) ? t.btnVisited : t.btnLocked}`}
-                        >
-                            <div className={`w-12 h-12 rounded-xl shrink-0 flex items-center justify-center ${current === mod.id ? t.iconActive : visited.includes(mod.id) ? t.iconVisited : t.iconLocked}`}>
-                                <i className={`fa-solid ${mod.icon} text-lg`} aria-hidden="true"></i>
-                            </div>
-                            <div className="flex-1">
-                                <span className="block text-[11px] font-bold mb-1 opacity-70">{mod.isQuiz ? 'الختام' : `${stepWord} ${mod.id}`}</span>
-                                <span className={`block font-bold text-base ${current === mod.id && !dark ? 'text-indigo-900' : ''}`}>{mod.title}</span>
-                            </div>
-                            {visited.includes(mod.id) && mod.id !== current && <i className="fa-solid fa-circle-check text-emerald-500 text-xl shrink-0" aria-hidden="true"></i>}
-                        </button>
-                    ))}
-                </nav>
-
-                <div className={`md:hidden border-b ${t.mobile}`}>
-                    <div className="px-4 pt-3 flex justify-between items-center gap-2">
-                        <span className={`text-xs font-bold px-3 py-1 rounded-full ${dark ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-500'}`}>أنت في {all[current - 1].isQuiz ? 'الاختبار' : `${stepWord} ${current}`} من {N}</span>
-                        <span className={`text-xs font-bold px-3 py-1 rounded-full ${dark ? 'bg-amber-900/40 text-amber-400' : 'bg-indigo-50 text-indigo-600'}`}>{progress}%</span>
-                    </div>
-                    <nav aria-label="خطوات الدرس" className="flex gap-2 overflow-x-auto px-4 py-3 no-scrollbar">
-                        {all.map((mod) => (
-                            <button
-                                key={mod.id}
-                                type="button"
-                                data-chip={mod.id}
-                                onClick={() => { if (unlocked(mod.id)) goTo(mod.id); }}
-                                disabled={!unlocked(mod.id)}
-                                aria-current={current === mod.id ? 'step' : undefined}
-                                className={`shrink-0 flex items-center gap-2 px-3 py-2 rounded-xl border-2 text-xs font-bold whitespace-nowrap ${current === mod.id ? t.chipActive : visited.includes(mod.id) ? t.chipVisited : t.chipLocked}`}
-                            >
-                                <i className={`fa-solid ${unlocked(mod.id) ? mod.icon : 'fa-lock'}`} aria-hidden="true"></i>
-                                {mod.isQuiz ? mod.title : `${mod.id}. ${mod.title}`}
-                            </button>
-                        ))}
-                    </nav>
-                    <div className={`mx-4 mb-3 h-1.5 rounded-full overflow-hidden ${t.track}`}>
-                        <div className="bg-gradient-to-l from-indigo-500 to-purple-500 h-full transition-all duration-700" style={{ width: `${progress}%` }}></div>
-                    </div>
-                </div>
-
-                <div className={`hidden md:block p-6 border-t mt-auto ${t.foot}`}>
-                    <div className="flex justify-between items-end mb-3">
-                        <span className={`text-xs font-bold ${t.footText}`}>وين واصل بالدرس؟</span>
-                        <span className={`text-sm font-black px-2 py-0.5 rounded ${dark ? 'text-amber-400 bg-amber-900/30' : 'text-indigo-600 bg-indigo-50'}`}>{progress}%</span>
-                    </div>
-                    <div className={`w-full h-3 rounded-full overflow-hidden shadow-inner ${t.track}`}>
-                        <div className="bg-gradient-to-l from-indigo-500 to-purple-500 h-full transition-all duration-700" style={{ width: `${progress}%` }}></div>
-                    </div>
-                </div>
-            </aside>
-
-            <main className={`flex-1 relative pb-20 md:pb-0 min-w-0 ${t.main}`}>
-                <div className="p-4 md:p-10 lg:p-12 max-w-4xl mx-auto">
-                    {all[current - 1].isQuiz ? (
-                        <div className="animate-in space-y-6">
-                            <div className="bg-gradient-to-br from-indigo-700 to-purple-700 text-white p-6 md:p-8 rounded-3xl shadow-xl">
-                                <h2 className="text-2xl md:text-3xl font-black mb-3 flex items-center gap-3"><i className="fa-solid fa-circle-question text-amber-300" aria-hidden="true"></i> اختبر نفسك!</h2>
-                                <p className="text-indigo-100 text-base md:text-lg font-medium">{quiz.length} أسئلة سريعة تثبت فيها اللي تعلمته. جاوب وشوف شكثر فاهم 💡</p>
-                            </div>
-                            <Quiz questions={quiz} answers={answers} setAnswers={(a) => { setAnswers(a); scheduleReview(page, quiz, a); }} extra={quizX} setExtra={setQuizX} steps={modules} onReview={(step, qi) => { goTo(step); setReturnQ(qi); }} dark={dark} />
+        <div className={`lesson min-h-screen ${t.page}`}>
+            <header className={`no-print sticky top-0 lg:top-16 z-30 border-b backdrop-blur ${t.head}`}>
+                <div className="max-w-3xl mx-auto px-4 md:px-8 pt-3">
+                    <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                            <p className={`text-[13px] font-bold truncate ${t.eyebrow}`}>{title}</p>
+                            <h1 className={`text-[15px] md:text-base font-black ${t.h}`}>{mod.isQuiz ? 'اختبر نفسك' : `${stepWord === 'خطوة' ? 'الخطوة' : stepWord} ${current} من ${N}`}</h1>
                         </div>
-                    ) : (
-                        <>
-                            {returnQ !== null && (
-                                <div className={`sticky top-14 z-20 mb-5 flex items-center justify-between gap-3 p-3 md:p-4 rounded-2xl border-2 shadow-lg ${dark ? 'bg-slate-900 border-amber-500/60 text-slate-100' : 'bg-amber-50 border-amber-300 text-amber-900'}`} role="status">
-                                    <span className="font-bold text-sm md:text-base"><i className="fa-solid fa-lightbulb ml-1" aria-hidden="true"></i> جيت من سؤال {returnQ + 1} بالاختبار. الجواب بهالخطوة 👇</span>
-                                    <button type="button" onClick={() => { const qi = returnQ; goTo(N); setTimeout(() => { const el = document.getElementById(`q-${qi}`); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 350); }} className={`shrink-0 px-4 py-2 rounded-xl font-black text-sm ${dark ? 'bg-amber-500 text-slate-900' : 'bg-amber-500 text-white hover:bg-amber-600'}`}>
-                                        ارجع للسؤال <i className="fa-solid fa-arrow-left mr-1" aria-hidden="true"></i>
-                                    </button>
-                                </div>
-                            )}
-                            {render(current)}
-                        </>
-                    )}
-
-                    <div className={`mt-8 md:mt-12 flex flex-col-reverse sm:flex-row items-center justify-between gap-4 pt-6 md:pt-8 border-t ${t.border}`}>
-                        <button
-                            type="button"
-                            onClick={() => goTo(Math.max(1, current - 1))}
-                            className={`w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-4 rounded-xl font-bold transition-all ${current === 1 ? 'opacity-0 pointer-events-none' : t.prev}`}
-                        >
-                            <i className="fa-solid fa-arrow-right" aria-hidden="true"></i> اللي طاف
+                        <button type="button" onClick={() => setSheet(true)} className={`shrink-0 h-11 px-4 rounded-xl border font-bold text-sm flex items-center gap-2 transition-colors ${t.btn}`} aria-haspopup="dialog">
+                            <i className="fa-solid fa-list-ul" aria-hidden="true"></i> الخطوات
                         </button>
-
-                        {current < N ? (
-                            <button
-                                type="button"
-                                onClick={() => goTo(current + 1)}
-                                className={`w-full sm:w-auto px-8 py-4 rounded-xl font-bold flex items-center justify-center gap-2 shadow-xl text-lg transition-colors group ${t.nextBtn}`}
-                            >
-                                {current === N - 1 ? 'يلا للاختبار' : 'انتقل للي بعده'} <i className="fa-solid fa-chevron-left group-hover:-translate-x-1 transition-transform" aria-hidden="true"></i>
-                            </button>
-                        ) : (
-                            <button
-                                type="button"
-                                onClick={finish}
-                                className="w-full sm:w-auto bg-gradient-to-l from-emerald-500 to-teal-500 text-white px-8 py-4 rounded-xl font-black flex items-center justify-center gap-2 shadow-xl text-lg hover:scale-105 transition-transform"
-                            >
-                                <i className="fa-solid fa-flag-checkered" aria-hidden="true"></i> خلصت {finishTitle}! {next ? 'وديني للي بعده' : ''}
-                            </button>
-                        )}
                     </div>
+                    <div className={`h-1 rounded-full mt-3 overflow-hidden ${t.track}`} role="progressbar" aria-valuenow={progress} aria-valuemin="0" aria-valuemax="100" aria-label="وين واصل بالدرس">
+                        <div className={`h-full rounded-full transition-all duration-700 ${t.bar}`} style={{ width: `${progress}%` }}></div>
+                    </div>
+                </div>
+            </header>
+
+            <main className="max-w-3xl mx-auto px-4 md:px-8 pt-6 md:pt-10 pb-10">
+                {mod.isQuiz ? (
+                    <div className="animate-in space-y-6">
+                        <div>
+                            <p className={`text-[13px] font-black mb-2 ${t.step}`}>الختام</p>
+                            <h2 className={`text-3xl md:text-4xl font-black leading-snug mb-3 ${t.h}`}>اختبر نفسك</h2>
+                            <p className={`text-base md:text-lg font-medium ${t.eyebrow}`}>{quiz.length} أسئلة سريعة تثبت فيها اللي تعلمته. جاوب وشوف شكثر فاهم 💡</p>
+                        </div>
+                        <Quiz questions={quiz} answers={answers} setAnswers={(a) => { setAnswers(a); scheduleReview(page, quiz, a); }} extra={quizX} setExtra={setQuizX} steps={modules} onReview={(step, qi) => { goTo(step); setReturnQ(qi); }} dark={dark} />
+                    </div>
+                ) : (
+                    <>
+                        {returnQ !== null && (
+                            <div className={`sticky top-[84px] lg:top-[150px] z-20 mb-5 flex items-center justify-between gap-3 p-3 md:p-4 rounded-2xl border-2 shadow-lg ${dark ? 'bg-slate-900 border-amber-500/60 text-slate-100' : 'bg-amber-50 border-amber-300 text-amber-900'}`} role="status">
+                                <span className="font-bold text-sm md:text-base"><i className="fa-solid fa-lightbulb ml-1" aria-hidden="true"></i> جيت من سؤال {returnQ + 1} بالاختبار. الجواب بهالخطوة 👇</span>
+                                <button type="button" onClick={() => { const qi = returnQ; goTo(N); setTimeout(() => { const el = document.getElementById(`q-${qi}`); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 350); }} className={`shrink-0 px-4 py-2 rounded-xl font-black text-sm ${dark ? 'bg-amber-500 text-slate-900' : 'bg-amber-500 text-white hover:bg-amber-600'}`}>
+                                    ارجع للسؤال <i className="fa-solid fa-arrow-left mr-1" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        )}
+                                                {render(current)}
+                    </>
+                )}
+
+                <div className={`no-print mt-10 md:mt-14 pt-6 border-t flex flex-col gap-3 ${t.border}`}>
+                    {current < N ? (
+                        <button type="button" onClick={() => goTo(current + 1)} className={`group w-full min-h-[56px] px-6 rounded-2xl font-black text-base md:text-lg flex items-center justify-center gap-3 shadow-lg transition-colors ${t.nextBtn}`}>
+                            {current === N - 1 ? 'يلا للاختبار' : <span>التالي: {nextMod.title}</span>}
+                            <i className="fa-solid fa-chevron-left group-hover:-translate-x-1 transition-transform" aria-hidden="true"></i>
+                        </button>
+                    ) : (
+                        <button type="button" onClick={finish} className="w-full min-h-[56px] bg-gradient-to-l from-emerald-500 to-teal-500 text-white px-6 rounded-2xl font-black flex items-center justify-center gap-2 shadow-lg text-base md:text-lg hover:brightness-105 transition">
+                            <i className="fa-solid fa-flag-checkered" aria-hidden="true"></i> خلصت {finishTitle}! {next ? 'وديني للي بعده' : ''}
+                        </button>
+                    )}
+                    {current > 1 && (
+                        <button type="button" onClick={() => goTo(current - 1)} className={`self-center min-h-[44px] px-4 font-bold text-sm flex items-center gap-2 ${t.prev}`}>
+                            <i className="fa-solid fa-arrow-right" aria-hidden="true"></i> اللي قبل: {all[current - 2].title}
+                        </button>
+                    )}
                 </div>
             </main>
 
+            <StepsSheet open={sheet} onClose={() => setSheet(false)} all={all} current={current} visited={visited} stepWord={stepWord} badge={title} dark={dark}
+                onPick={(id) => { setSheet(false); goTo(id); }} />
             {celebrate && <Celebration title={finishTitle} next={next} score={score} total={Object.keys(answers).length === quiz.length ? quiz.length : 0} onClose={() => setCelebrate(false)} />}
         </div>
     );
@@ -600,16 +581,17 @@ export const LessonShell = ({ page, badge, brandIcon = 'fa-book-open', modules, 
 
 // ================= صندوق الحديث =================
 export const Hadith = ({ text, speaker, source, noteLabel = 'المعنى الظاهر:', dark = false, children }) => (
-    <div className={`hadith-box my-2 p-6 md:p-10 border-t-2 border-b-2 border-double relative ${dark ? 'border-amber-500/40 bg-stone-900/60' : 'border-amber-700/40 bg-[#fbf6ea]'}`}>
-        <div className={`text-center text-xs tracking-[0.4em] mb-5 font-bold ${dark ? 'text-amber-500/70' : 'text-amber-700/70'}`}>❋ مِن أقوالِ أهلِ البيت ❋</div>
-        <p style={{ fontFamily: "'Amiri', serif" }} className={`text-xl md:text-2xl leading-loose text-center mb-5 ${dark ? 'text-amber-100' : 'text-stone-800'}`}>{text}</p>
-        <p className={`text-center text-sm md:text-base font-bold mb-1 ${dark ? 'text-amber-400' : 'text-amber-800'}`}>{speaker}</p>
-        <p className={`text-center text-xs md:text-sm mb-5 ${dark ? 'text-slate-400' : 'text-stone-500'}`}>{source}</p>
+    <figure className={`hadith-box my-2 py-6 md:py-8 px-2 text-center border-y ${dark ? 'border-amber-500/25' : 'border-slate-200'}`}>
+        <figcaption className={`text-[13px] font-bold mb-4 ${dark ? 'text-amber-400/80' : 'text-amber-800'}`}>من أقوال أهل البيت (عليهم السلام)</figcaption>
+        <blockquote style={{ fontFamily: "'Amiri', serif" }} className={`m-0 text-xl md:text-2xl leading-loose mb-4 ${dark ? 'text-amber-50' : 'text-slate-900'}`}>{text}</blockquote>
+        <p className={`text-sm md:text-base font-bold ${dark ? 'text-amber-300' : 'text-slate-600'}`}>{speaker}</p>
+        <p className={`text-xs md:text-sm mt-1 ${dark ? 'text-slate-400' : 'text-slate-500'}`}>{source}</p>
         {children && (
-            <>
-                <p className={`text-xs font-bold text-center mb-2 ${dark ? 'text-amber-500' : 'text-amber-700'}`}>{noteLabel}</p>
-                <p className={`text-sm md:text-base leading-relaxed border-t pt-5 text-center ${dark ? 'text-slate-300 border-amber-500/20' : 'text-stone-600 border-amber-700/20'}`}>{children}</p>
-            </>
+            <details className={`hadith-more mt-4 text-right border-t pt-1 ${dark ? 'border-amber-500/20' : 'border-slate-200'}`}>
+                <summary className={`list-none cursor-pointer text-center font-black text-sm py-3 select-none ${dark ? 'text-amber-300' : 'text-indigo-700'}`}>اقرأ الشرح <i className="fa-solid fa-chevron-down text-xs mr-1" aria-hidden="true"></i></summary>
+                <p className={`text-xs font-bold text-center mb-2 ${dark ? 'text-amber-500' : 'text-amber-800'}`}>{noteLabel}</p>
+                <p className={`text-sm md:text-base leading-loose text-center ${dark ? 'text-slate-300' : 'text-slate-700'}`}>{children}</p>
+            </details>
         )}
-    </div>
+    </figure>
 );

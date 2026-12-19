@@ -278,7 +278,7 @@ const confetti = (opts) => burst(opts && opts.colors);
 
                             {/* النتيجة المباشرة */}
                             <div className="lg:col-span-5 relative">
-                                <div className={`bg-slate-800/90 rounded-[2rem] p-8 border-2 transition-all duration-500 sticky top-6 shadow-2xl backdrop-blur-md
+                                <div className={`bg-slate-800/90 rounded-[2rem] p-8 border-2 transition-all duration-500 sticky top-6 lg:top-24 shadow-2xl backdrop-blur-md
                                     ${goodReady ? 'box-ready-emerald' : 'border-slate-700 shadow-lg'}
                                 `}>
                                     <h3 className="font-black text-white text-2xl mb-6 border-b border-slate-700 pb-4 flex items-center justify-between">
@@ -385,7 +385,7 @@ const confetti = (opts) => burst(opts && opts.colors);
 
                             {/* النتيجة المباشرة */}
                             <div className="lg:col-span-5 relative">
-                                <div className={`bg-slate-800/90 rounded-[2rem] p-8 border-2 transition-all duration-500 sticky top-6 shadow-2xl backdrop-blur-md
+                                <div className={`bg-slate-800/90 rounded-[2rem] p-8 border-2 transition-all duration-500 sticky top-6 lg:top-24 shadow-2xl backdrop-blur-md
                                     ${badReady ? 'box-ready-rose' : 'border-slate-700 shadow-lg'}
                                 `}>
                                     <h3 className="font-black text-white text-2xl mb-6 border-b border-slate-700 pb-4 flex items-center justify-between">

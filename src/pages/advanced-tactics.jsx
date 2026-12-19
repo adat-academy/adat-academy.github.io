@@ -108,7 +108,7 @@ const ConfettiOnce = () => { useEffect(() => { burst(['#fbbf24', '#f59e0b', '#d9
 
             const renderModule1 = () => (
                 <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="bg-slate-800 text-white p-6 md:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-slate-700">
+                    <div className="step-intro si-indigo">
                         <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500 rounded-full mix-blend-screen filter blur-[90px] opacity-20 pointer-events-none"></div>
                         <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10 text-indigo-400">
                             <i className="fa-solid fa-dna"></i> رادار الجينات (العب بملعبك)
@@ -224,7 +224,7 @@ const ConfettiOnce = () => { useEffect(() => { burst(['#fbbf24', '#f59e0b', '#d9
 
             const renderModule2 = () => (
                 <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="bg-slate-800 text-white p-6 md:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-slate-700">
+                    <div className="step-intro si-amber">
                         <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500 rounded-full mix-blend-screen filter blur-[80px] opacity-10 pointer-events-none"></div>
                         <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10 text-amber-400">
                             <i className="fa-solid fa-scale-unbalanced"></i> وزنية الحماس (قاعدة جولديلوكس)
@@ -303,7 +303,7 @@ const ConfettiOnce = () => { useEffect(() => { burst(['#fbbf24', '#f59e0b', '#d9
 
             const renderModule3 = () => (
                 <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="bg-slate-800 text-white p-6 md:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-slate-700">
+                    <div className="step-intro si-emerald">
                         <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500 rounded-full mix-blend-screen filter blur-[90px] opacity-10 pointer-events-none"></div>
                         <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10 text-emerald-400">
                             <i className="fa-solid fa-chart-line"></i> فخ العادات (كسر الحاجز)
@@ -401,18 +401,9 @@ const ConfettiOnce = () => { useEffect(() => { burst(['#fbbf24', '#f59e0b', '#d9
                         </div>
 
                         <div className="w-full space-y-6 mb-6">
-                            <div className="my-2 p-6 md:p-10 border-t-2 border-b-2 border-double border-amber-500/40 bg-stone-900/60 relative">
-                                <div className="text-center text-amber-500/70 text-xs tracking-[0.4em] mb-5 font-bold">❋ مِن أقوالِ أهلِ البيت ❋</div>
-                                <p style={{fontFamily: "'Amiri', serif"}} className="text-xl md:text-2xl leading-loose text-center text-amber-100 mb-5">
-                                    «الفضيلة غلبة العادة، وقال: أفضل العبادة غلبة العادة.»
-                                </p>
-                                <p className="text-center text-sm md:text-base font-bold text-amber-400 mb-1">عن الإمام علي (عليه السلام)</p>
-                                <p className="text-center text-xs md:text-sm text-slate-400 mb-5">(تصنيف غرر الحكم ودرر الكلم، ح٧٤٧٦ وح٣٩٤٧)</p>
-                                <p className="text-xs text-amber-500 font-bold text-center mb-2">📖 من الشروح: آية الله السيد هادي المدرسي</p>
-                                <p className="text-sm md:text-base text-slate-300 leading-relaxed border-t border-amber-500/20 pt-5 text-center">
-                                    في مقالته "تدرّب على التحكّم بعاداتك" (بخصوص الشطر الأول من الحكمة فقط): "من الطبيعي أن نترك ما تعودنا عليه من سوء، غير أن الأمر بحاجة إلى تدريب، يقول أمير المؤمنين عليه السلام: 'الفضيلة غلبة العادة'."
-                                </p>
-                            </div>
+                            <Hadith text={"«الفضيلة غلبة العادة، وقال: أفضل العبادة غلبة العادة.»"} speaker={"عن الإمام علي (عليه السلام)"} source={"تصنيف غرر الحكم ودرر الكلم، ح٧٤٧٦ وح٣٩٤٧"} dark noteLabel={"📖 من الشروح: آية الله السيد هادي المدرسي"}>
+                                في مقالته "تدرّب على التحكّم بعاداتك" (بخصوص الشطر الأول من الحكمة فقط): "من الطبيعي أن نترك ما تعودنا عليه من سوء، غير أن الأمر بحاجة إلى تدريب، يقول أمير المؤمنين عليه السلام: 'الفضيلة غلبة العادة'."
+                            </Hadith>
                         </div>
 
                         <div className="no-print w-full bg-slate-900 border-r-4 border-emerald-500 p-5 rounded-2xl flex gap-4 items-center mt-4 text-right shadow-sm">
@@ -428,7 +419,7 @@ const ConfettiOnce = () => { useEffect(() => { burst(['#fbbf24', '#f59e0b', '#d9
 
             const renderModule4 = () => (
                 <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="bg-slate-800 text-white p-6 md:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-slate-700">
+                    <div className="step-intro si-cyan">
                         <div className="absolute top-0 left-0 w-64 h-64 bg-cyan-500 rounded-full mix-blend-screen filter blur-[90px] opacity-10 pointer-events-none"></div>
                         <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10 text-cyan-400">
                             <i className="fa-solid fa-terminal"></i> ترمينال المراجعة (نظف نظامك)
@@ -495,18 +486,9 @@ const ConfettiOnce = () => { useEffect(() => { burst(['#fbbf24', '#f59e0b', '#d9
                         </div>
 
                         {purgeDone && (
-                            <div className="w-full my-2 mb-6 p-6 md:p-10 border-t-2 border-b-2 border-double border-amber-500/40 bg-stone-900/60 relative animate-in zoom-in">
-                                <div className="text-center text-amber-500/70 text-xs tracking-[0.4em] mb-5 font-bold">❋ مِن أقوالِ أهلِ البيت ❋</div>
-                                <p style={{fontFamily: "'Amiri', serif"}} className="text-xl md:text-2xl leading-loose text-center text-amber-100 mb-5">
-                                    «غَالِبُوا أَنْفُسَكُمْ عَلَى تَرْكِ الْعَادَاتِ تَغْلِبُوهَا، وَجَاهِدُوا أَهْوَاءَكُمْ تَمْلِكُوهَا.»
-                                </p>
-                                <p className="text-center text-sm md:text-base font-bold text-amber-400 mb-1">قال أمير المؤمنين الإمام علي (عليه السلام)</p>
-                                <p className="text-center text-xs md:text-sm text-slate-400 mb-5">(تصنيف غرر الحكم ودرر الكلم، ح٤٩٣٤)</p>
-                                <p className="text-xs text-amber-500 font-bold text-center mb-2">📖 من الشروح: آية الله السيد هادي المدرسي</p>
-                                <p className="text-sm md:text-base text-slate-300 leading-relaxed border-t border-amber-500/20 pt-5 text-center">
-                                    في مقالته "تدرّب على التحكّم بعاداتك" (al-hodaonline.com)، يقول: "غالبوا أنفسكم على ترك العادات تغلبوها، وجاهدوا أهواءكم تملكوها."
-                                </p>
-                            </div>
+                            <Hadith text={"«غَالِبُوا أَنْفُسَكُمْ عَلَى تَرْكِ الْعَادَاتِ تَغْلِبُوهَا، وَجَاهِدُوا أَهْوَاءَكُمْ تَمْلِكُوهَا.»"} speaker={"قال أمير المؤمنين الإمام علي (عليه السلام)"} source={"تصنيف غرر الحكم ودرر الكلم، ح٤٩٣٤"} dark noteLabel={"📖 من الشروح: آية الله السيد هادي المدرسي"}>
+                                في مقالته "تدرّب على التحكّم بعاداتك" (al-hodaonline.com)، يقول: "غالبوا أنفسكم على ترك العادات تغلبوها، وجاهدوا أهواءكم تملكوها."
+                            </Hadith>
                         )}
 
                         {purgeDone && (

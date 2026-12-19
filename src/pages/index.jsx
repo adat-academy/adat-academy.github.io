@@ -58,7 +58,7 @@ const App = () => {
 
     const renderModule1 = () => (
         <div className="animate-in space-y-6 md:space-y-8">
-            <div className="bg-slate-900 text-white p-6 md:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-slate-800">
+            <div className="step-intro si-amber">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500 rounded-full mix-blend-screen filter blur-[90px] opacity-20"></div>
                 <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
                     <i className="fa-solid fa-book-open-reader text-amber-400" aria-hidden="true"></i> شلون بدت السالفة؟ (قصة الكاتب)
@@ -134,7 +134,7 @@ const App = () => {
 
     const renderModule2 = () => (
         <div className="animate-in space-y-6 md:space-y-8">
-            <div className="bg-indigo-900 text-white p-6 md:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-indigo-800">
+            <div className="step-intro si-indigo">
                 <div className="absolute top-0 left-0 w-64 h-64 bg-indigo-500 rounded-full mix-blend-screen filter blur-[80px] opacity-20"></div>
                 <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
                     <i className="fa-solid fa-arrow-trend-up text-indigo-400" aria-hidden="true"></i> حسبة النجاح (سحر الـ 1%)
@@ -214,7 +214,7 @@ const App = () => {
 
     const renderModule3 = () => (
         <div className="animate-in space-y-6 md:space-y-8">
-            <div className="bg-cyan-900 text-white p-6 md:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-cyan-800">
+            <div className="step-intro si-cyan">
                 <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
                     <i className="fa-solid fa-snowflake text-cyan-400" aria-hidden="true"></i> ليش نتحبط بسرعة؟
                 </h2>
@@ -279,7 +279,7 @@ const App = () => {
 
     const renderModule4 = () => (
         <div className="animate-in space-y-6 md:space-y-8">
-            <div className="bg-amber-600 text-white p-6 md:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-amber-700">
+            <div className="step-intro si-amber">
                 <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
                     <i className="fa-solid fa-bullseye text-amber-200" aria-hidden="true"></i> انسى الهدف، وركز عالنظام
                 </h2>
@@ -344,7 +344,7 @@ const App = () => {
 
     const renderModule5 = () => (
         <div className="animate-in space-y-6 md:space-y-8">
-            <div className="bg-emerald-900 text-white p-6 md:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-emerald-800">
+            <div className="step-intro si-emerald">
                 <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
                     <i className="fa-solid fa-fingerprint text-emerald-300" aria-hidden="true"></i> منو تبي تصير؟ (تغيير الشخصية)
                 </h2>
@@ -451,7 +451,7 @@ const App = () => {
 
     const renderModule6 = () => (
         <div className="animate-in space-y-6 md:space-y-8">
-            <div className="bg-slate-900 text-white p-6 md:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-slate-800">
+            <div className="step-intro si-purple">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-purple-600 rounded-full mix-blend-screen filter blur-[90px] opacity-30"></div>
                 <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
                     <i className="fa-solid fa-repeat text-purple-400" aria-hidden="true"></i> شلون ينقص علينا؟ (برمجة المخ)

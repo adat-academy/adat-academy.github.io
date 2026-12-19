@@ -70,7 +70,7 @@ const useP = makePersist('first-law');
 
             const renderModule1 = () => (
                 <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="bg-indigo-900 text-white p-6 md:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-indigo-800">
+                    <div className="step-intro si-indigo">
                         <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500 rounded-full mix-blend-screen filter blur-[80px] opacity-20 pointer-events-none"></div>
                         <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
                             <i className="fa-solid fa-user-secret text-indigo-400"></i> صيد روحك! (رادار العادات)
@@ -157,18 +157,9 @@ const useP = makePersist('first-law');
                         </div>
                     </div>
 
-                    <div className="my-2 p-6 md:p-10 border-t-2 border-b-2 border-double border-amber-700/40 bg-[#fbf6ea] relative">
-                        <div className="text-center text-amber-700/70 text-xs tracking-[0.4em] mb-5 font-bold">❋ مِن أقوالِ أهلِ البيت ❋</div>
-                        <p style={{fontFamily: "'Amiri', serif"}} className="text-xl md:text-2xl leading-loose text-center text-stone-800 mb-5">
-                            «العادة طبع ثان.»
-                        </p>
-                        <p className="text-center text-sm md:text-base font-bold text-amber-800 mb-1">عن الإمام علي (عليه السلام)</p>
-                        <p className="text-center text-xs md:text-sm text-stone-500 mb-5">(تصنيف غرر الحكم ودرر الكلم، ح٧٤٧٧)</p>
-                        <p className="text-xs text-amber-700 font-bold text-center mb-2">📖 من الشروح: الشيخ صالح الكرباسي</p>
-                        <p className="text-sm md:text-base text-stone-600 leading-relaxed border-t border-amber-700/20 pt-5 text-center">
-                            استشهد الشيخ صالح الكرباسي بهذه الحكمة (إلى جانب قول الإمام العسكري عليه السلام: "رياضة الجاهل وردّ المعتاد عن عادته كالمعجز") في جوابه عن سؤال "ما هي الوسيلة الناجعة لترك العادات السيئة والقبيحة؟"، مبيّناً إن ترك العادة يحتاج مجاهدة للنفس.
-                        </p>
-                    </div>
+                    <Hadith text={"«العادة طبع ثان.»"} speaker={"عن الإمام علي (عليه السلام)"} source={"تصنيف غرر الحكم ودرر الكلم، ح٧٤٧٧"} noteLabel={"📖 من الشروح: الشيخ صالح الكرباسي"}>
+                        استشهد الشيخ صالح الكرباسي بهذه الحكمة (إلى جانب قول الإمام العسكري عليه السلام: "رياضة الجاهل وردّ المعتاد عن عادته كالمعجز") في جوابه عن سؤال "ما هي الوسيلة الناجعة لترك العادات السيئة والقبيحة؟"، مبيّناً إن ترك العادة يحتاج مجاهدة للنفس.
+                    </Hadith>
 
                     <div className="bg-indigo-50 border-r-4 border-indigo-500 p-5 md:p-6 rounded-2xl flex gap-4 items-center shadow-sm">
                         <i className="fa-solid fa-link text-indigo-500 text-3xl"></i>
@@ -182,7 +173,7 @@ const useP = makePersist('first-law');
 
             const renderModule2 = () => (
                 <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="bg-cyan-900 text-white p-6 md:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-cyan-800">
+                    <div className="step-intro si-cyan">
                         <div className="absolute top-0 left-0 w-64 h-64 bg-cyan-500 rounded-full mix-blend-screen filter blur-[80px] opacity-20 pointer-events-none"></div>
                         <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
                             <i className="fa-solid fa-terminal text-cyan-400"></i> عط مخك أوامر! (نية التنفيذ)
@@ -231,18 +222,9 @@ const useP = makePersist('first-law');
                             </p>
                         </div>
 
-                        <div className="my-2 p-6 md:p-10 border-t-2 border-b-2 border-double border-amber-700/40 bg-[#fbf6ea] relative">
-                            <div className="text-center text-amber-700/70 text-xs tracking-[0.4em] mb-5 font-bold">❋ مِن أقوالِ أهلِ البيت ❋</div>
-                            <p style={{fontFamily: "'Amiri', serif"}} className="text-xl md:text-2xl leading-loose text-center text-stone-800 mb-5">
-                                «عوّد نفسك حسن النيّة وجميل المقصد تدرك في مباغيك النجاح.»
-                            </p>
-                            <p className="text-center text-sm md:text-base font-bold text-amber-800 mb-1">عن الإمام علي (عليه السلام)</p>
-                            <p className="text-center text-xs md:text-sm text-stone-500 mb-5">(تصنيف غرر الحكم ودرر الكلم، ح١٦٠٢)</p>
-                            <p className="text-xs text-amber-700 font-bold text-center mb-2">المعنى الظاهر:</p>
-                            <p className="text-sm md:text-base text-stone-600 leading-relaxed border-t border-amber-700/20 pt-5 text-center">
-                                يعني خل النية الزينة والقصد الحلو عادة ثابتة فيك، وإذا سويت جذي بتوصل للنجاح باللي تبيه، لأن النية الزينة تمهّد الطريق للنهاية الزينة.
-                            </p>
-                        </div>
+                        <Hadith text={"«عوّد نفسك حسن النيّة وجميل المقصد تدرك في مباغيك النجاح.»"} speaker={"عن الإمام علي (عليه السلام)"} source={"تصنيف غرر الحكم ودرر الكلم، ح١٦٠٢"}>
+                            يعني خل النية الزينة والقصد الحلو عادة ثابتة فيك، وإذا سويت جذي بتوصل للنجاح باللي تبيه، لأن النية الزينة تمهّد الطريق للنهاية الزينة.
+                        </Hadith>
 
                         <div className="mt-8 bg-cyan-50 border-r-4 border-cyan-500 p-5 md:p-6 rounded-2xl flex gap-4 items-center shadow-sm">
                             <i className="fa-solid fa-link text-cyan-500 text-3xl"></i>
@@ -257,7 +239,7 @@ const useP = makePersist('first-law');
 
             const renderModule3 = () => (
                 <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="bg-amber-600 text-white p-6 md:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-amber-700">
+                    <div className="step-intro si-amber">
                         <div className="absolute top-0 right-0 w-64 h-64 bg-amber-400 rounded-full mix-blend-screen filter blur-[80px] opacity-30 pointer-events-none"></div>
                         <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
                             <i className="fa-solid fa-magnet text-amber-200"></i> نظام اللزقة (المغناطيس)
@@ -316,7 +298,7 @@ const useP = makePersist('first-law');
 
             const renderModule4 = () => (
                 <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="bg-emerald-900 text-white p-6 md:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-emerald-800">
+                    <div className="step-intro si-emerald">
                         <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500 rounded-full mix-blend-screen filter blur-[80px] opacity-20 pointer-events-none"></div>
                         <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
                             <i className="fa-solid fa-couch text-emerald-400"></i> هندسة الدار (البيئة تغلب الإرادة!)
@@ -372,18 +354,9 @@ const useP = makePersist('first-law');
                         </div>
                     </div>
 
-                    <div className="my-2 p-6 md:p-10 border-t-2 border-b-2 border-double border-amber-700/40 bg-[#fbf6ea] relative">
-                        <div className="text-center text-amber-700/70 text-xs tracking-[0.4em] mb-5 font-bold">❋ مِن أقوالِ أهلِ البيت ❋</div>
-                        <p style={{fontFamily: "'Amiri', serif"}} className="text-xl md:text-2xl leading-loose text-center text-stone-800 mb-5">
-                            «للعادة على كل إنسان سلطان.»
-                        </p>
-                        <p className="text-center text-sm md:text-base font-bold text-amber-800 mb-1">عن الإمام علي (عليه السلام)</p>
-                        <p className="text-center text-xs md:text-sm text-stone-500 mb-5">(تصنيف غرر الحكم ودرر الكلم، ح٧٤٨٤)</p>
-                        <p className="text-xs text-amber-700 font-bold text-center mb-2">📖 من الشروح: آية الله السيد هادي المدرسي</p>
-                        <p className="text-sm md:text-base text-stone-600 leading-relaxed border-t border-amber-700/20 pt-5 text-center">
-                            في مقالته "تدرّب على التحكّم بعاداتك": "العادات لها سيطرة كبيرة علينا وان لم نشعر بها، يقول أمير المؤمنين، عليه السلام: 'للعادة على كل إنسان سلطان'."
-                        </p>
-                    </div>
+                    <Hadith text={"«للعادة على كل إنسان سلطان.»"} speaker={"عن الإمام علي (عليه السلام)"} source={"تصنيف غرر الحكم ودرر الكلم، ح٧٤٨٤"} noteLabel={"📖 من الشروح: آية الله السيد هادي المدرسي"}>
+                        في مقالته "تدرّب على التحكّم بعاداتك": "العادات لها سيطرة كبيرة علينا وان لم نشعر بها، يقول أمير المؤمنين، عليه السلام: 'للعادة على كل إنسان سلطان'."
+                    </Hadith>
 
                     <div className="mt-8 bg-emerald-50 border-r-4 border-emerald-500 p-5 md:p-6 rounded-2xl flex gap-4 items-center shadow-sm">
                         <i className="fa-solid fa-link text-emerald-500 text-3xl"></i>
