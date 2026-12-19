@@ -42,7 +42,7 @@ const daysLabel = (days) => {
 const fmtTime = (t) => {
     if (!t) return '';
     const [h, m] = t.split(':').map(Number);
-    const ap = h < 12 ? 'الصبح' : h < 16 ? 'الظهر' : h < 19 ? 'العصر' : 'بالليل';
+    const ap = h < 4 ? 'بالليل' : h < 12 ? 'الصبح' : h < 16 ? 'الظهر' : h < 19 ? 'العصر' : 'بالليل';
     return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${ap}`;
 };
 const EMOJIS = ['⭐', '📖', '🏃', '💧', '🤲', '🧘', '🥗', '💪', '😴', '📵', '✍️', '🧠'];
@@ -56,17 +56,24 @@ const nextStart = (days, time) => {
 };
 const rrule = (days) => (days.length === 7 ? 'FREQ=DAILY' : `FREQ=WEEKLY;BYDAY=${[...days].sort().map((i) => DAYS[i].ics).join(',')}`);
 const stamp = (d, t) => `${d.replace(/-/g, '')}T${t.replace(':', '')}00`;
-const plusMin = (t, add) => { const [h, m] = t.split(':').map(Number); const x = (h * 60 + m + add) % 1440; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
+const tz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kuwait'; } catch { return 'Asia/Kuwait'; } };
+// الوقت المحلي (تاريخ + ساعة) كتاريخ حقيقي، عشان نحسب UTC وفرق التوقيت صح
+const localDate = (d, t, add = 0) => { const [y, mo, da] = d.split('-').map(Number); const [h, m] = t.split(':').map(Number); return new Date(y, mo - 1, da, h, m + add); };
+const utcStamp = (d, t, add = 0) => localDate(d, t, add).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+const tzOffset = (d, t) => { let o = -localDate(d, t).getTimezoneOffset(); const g = o < 0 ? '-' : '+'; o = Math.abs(o); return g + String(Math.floor(o / 60)).padStart(2, '0') + String(o % 60).padStart(2, '0'); };
 const REMIND_TEXT = 'وقت عادتك! بعد ما تخلص سجّلها بصفحة عاداتي: https://adat-academy.github.io/my-habits.html';
 export const downloadIcs = (habit, { time, days, lead }) => {
     const start = nextStart(days, time);
     const now = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
     const lines = [
         'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Adat Academy//AR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+        // المنطقة الزمنية صريحة، عشان التقويم ما يحسب الوقت بتوقيت غرينتش ويزيد عليه
+        `X-WR-TIMEZONE:${tz()}`, 'BEGIN:VTIMEZONE', `TZID:${tz()}`, 'BEGIN:STANDARD', 'DTSTART:19700101T000000',
+        `TZOFFSETFROM:${tzOffset(start, time)}`, `TZOFFSETTO:${tzOffset(start, time)}`, 'END:STANDARD', 'END:VTIMEZONE',
         'BEGIN:VEVENT', `UID:habit-${habit.id}-${Date.now().toString(36)}@adat-academy.github.io`, `DTSTAMP:${now}`,
-        `DTSTART:${stamp(start, time)}`, 'DURATION:PT15M', `RRULE:${rrule(days)}`,
+        `DTSTART;TZID=${tz()}:${stamp(start, time)}`, 'DURATION:PT15M', `RRULE:${rrule(days)}`,
         `SUMMARY:${icsEscape(`${habit.emoji || '⭐'} ${habit.name}`)}`,
-        `DESCRIPTION:${icsEscape((habit.twoMin ? `نسخة الدقيقتين: ${habit.twoMin}\n` : '') + REMIND_TEXT)}`,
+        `DESCRIPTION:${icsEscape((PRAYERS[habit.prayer] ? `بعد صلاة ${PRAYERS[habit.prayer]}\n` : '') + (habit.twoMin ? `نسخة الدقيقتين: ${habit.twoMin}\n` : '') + REMIND_TEXT)}`,
         ...(lead > 0 ? ['BEGIN:VALARM', `TRIGGER:-PT${lead}M`, 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape(habit.name)}`, 'END:VALARM'] : ['BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape(habit.name)}`, 'END:VALARM']),
         'END:VEVENT', 'END:VCALENDAR',
     ];
@@ -79,9 +86,10 @@ const googleUrl = (habit, { time, days }) => {
     const start = nextStart(days, time);
     const q = new URLSearchParams({
         action: 'TEMPLATE', text: `${habit.emoji || '⭐'} ${habit.name}`,
-        dates: `${stamp(start, time)}/${stamp(start, plusMin(time, 15))}`,
-        details: (habit.twoMin ? `نسخة الدقيقتين: ${habit.twoMin}\n` : '') + REMIND_TEXT,
-        recur: `RRULE:${rrule(days)}`, ctz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kuwait',
+        // بتوقيت UTC (Z) عشان ما يصير فرق ساعات، والنهاية تنحسب بتاريخها الصح حتى لو قبل نص الليل
+        dates: `${utcStamp(start, time)}/${utcStamp(start, time, 15)}`,
+        details: (PRAYERS[habit.prayer] ? `بعد صلاة ${PRAYERS[habit.prayer]}\n` : '') + (habit.twoMin ? `نسخة الدقيقتين: ${habit.twoMin}\n` : '') + REMIND_TEXT,
+        recur: `RRULE:${rrule(days)}`, ctz: tz(),
     });
     return `https://calendar.google.com/calendar/render?${q.toString()}`;
 };
@@ -204,6 +212,8 @@ const DayPicker = ({ value, onChange }) => (
     </div>
 );
 
+// «بعد أي صلاة»: اسم بس، والوقت يحطه المستخدم
+export const PRAYERS = { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
 const LEADS = [[0, 'وقتها بالضبط'], [5, 'قبل ٥ دقايق'], [15, 'قبل ربع ساعة'], [30, 'قبل نص ساعة']];
 
 // ---------- إضافة / تعديل عادة ----------
@@ -239,6 +249,13 @@ const HabitSheet = ({ initial, onSave, onClose, onDelete }) => {
                     <div className="flex gap-2 items-center">
                         <input id="hs-time" type="time" value={f.time} onChange={(e) => up('time', e.target.value)} className="p-3 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none font-bold text-lg" />
                         {f.time && <button type="button" onClick={() => up('time', '')} className="text-sm font-bold text-slate-400 hover:text-rose-600 px-2">بدون وقت</button>}
+                    </div>
+                </div>
+                <div>
+                    <span className="block font-black text-slate-700 mb-1">🕌 بعد أي صلاة؟ <span className="text-slate-400 font-bold text-sm">(اختياري)</span></span>
+                    <p className="text-xs text-slate-500 font-medium mb-2">اربط العادة بصلاة عشان تتذكرها. مثال: «بعد صلاة المغرب أقرأ صفحتين». والوقت حطه أنت فوق.</p>
+                    <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="بعد أي صلاة">
+                        {Object.keys(PRAYERS).map((p) => <button key={p} type="button" role="radio" aria-checked={f.prayer === p} onClick={() => up('prayer', f.prayer === p ? '' : p)} className={`px-3 py-2 rounded-xl text-sm font-bold border-2 transition-colors ${f.prayer === p ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200 text-slate-600 hover:border-indigo-300'}`}>{PRAYERS[p]}</button>)}
                     </div>
                 </div>
                 <div className="flex gap-2 pt-1">
@@ -316,7 +333,7 @@ const ReminderSheet = ({ habit, onClose, onSaveTime }) => {
 const Ring = ({ value, total, size = 92 }) => {
     const r = size / 2 - 8, c = 2 * Math.PI * r, p = total ? value / total : 0;
     return (
-        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" className="shrink-0">
+        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" className="shrink-0" dir="ltr">
             <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,.2)" strokeWidth="9" />
             <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#fcd34d" strokeWidth="9" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - p)} transform={`rotate(-90 ${size / 2} ${size / 2})`} style={{ transition: 'stroke-dashoffset .6s' }} />
             <text x="50%" y="54%" textAnchor="middle" dominantBaseline="middle" fill="#fff" fontWeight="900" fontSize={size / 4}>{total ? `${value}/${total}` : '—'}</text>
@@ -353,6 +370,7 @@ export const designSentence = (h) => {
     const parts = [];
     if (S(h.stack)) parts.push(`بعد ما ${S(h.stack)}`);
     let core = `راح ${h.name}`;
+    if (PRAYERS[h.prayer]) core += ` بعد صلاة ${PRAYERS[h.prayer]}`;
     if (h.time) core += ` الساعة ${fmtTime(h.time)}`;
     if (S(h.place)) core += /^(في|على|عند|داخل|برا|ب)/.test(S(h.place)) ? ` ${S(h.place)}` : ` في ${S(h.place)}`;
     parts.push(core);
@@ -894,6 +912,56 @@ const Review = () => {
 };
 
 // ================= الصفحة =================
+// ---------- تفاصيل العادة (لما تضغط على الكرت) ----------
+const HabitDetail = ({ h, checks, today, onToggle, onRemind, onDesign, onWhy, onEdit, why, defIdentity, onClose }) => {
+    const c = checks[h.id] || {};
+    const info = streakInfo(c, h);
+    const off = !info.dueToday;
+    const last7 = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
+    const idn = S(h.identity) || defIdentity;
+    const meta = [PRAYERS[h.prayer] ? `بعد صلاة ${PRAYERS[h.prayer]}` : '', h.time ? fmtTime(h.time) : '', daysLabel(daysOf(h))].filter(Boolean).join(' · ');
+    return (
+        <Sheet title={<span className="flex items-center gap-2"><span aria-hidden="true">{h.emoji || '⭐'}</span>{h.name}</span>} onClose={onClose} labelId="habit-detail-t">
+            <p className="text-slate-500 font-bold text-sm -mt-2 mb-4">{meta}</p>
+            <div className="grid grid-cols-3 gap-2 mb-4 text-center">
+                <div className="bg-orange-50 rounded-2xl py-3"><p key={info.cur} className="hc-pop text-2xl font-black text-orange-600 tabular-nums">{info.cur}</p><p className="text-[11px] font-bold text-orange-700">🔥 السلسلة</p></div>
+                <div className="bg-violet-50 rounded-2xl py-3"><p className="text-2xl font-black text-violet-700 tabular-nums">{info.best}</p><p className="text-[11px] font-bold text-violet-700">🏆 أطول سلسلة</p></div>
+                <div className="bg-amber-50 rounded-2xl py-3"><p className="text-2xl font-black text-amber-700 tabular-nums">{info.total}</p><p className="text-[11px] font-bold text-amber-800 truncate px-1">{idn ? `🗳️ صوت لإنك ${idn}` : '✅ المجموع'}</p></div>
+            </div>
+            <button type="button" onClick={() => onToggle(today)} aria-pressed={info.doneToday} disabled={off && !info.doneToday}
+                className={`hc-check relative w-full min-h-[52px] flex items-center justify-center gap-3 rounded-2xl font-black text-base transition-all duration-300 ${info.doneToday ? 'is-done bg-emerald-50 text-emerald-700 border-2 border-emerald-300' : off ? 'bg-slate-50 text-slate-400 border-2 border-dashed border-slate-200 cursor-default' : 'bg-violet-600 text-white hover:bg-violet-700 active:scale-[.98]'}`}>
+                <span className={`hc-tick w-7 h-7 rounded-full flex items-center justify-center text-xs ${info.doneToday ? 'bg-emerald-500 text-white' : off ? 'bg-slate-200 text-white' : 'bg-white/20 text-white'}`}><i className="fa-solid fa-check" aria-hidden="true"></i></span>
+                {info.doneToday ? 'سويتها اليوم 👏' : off ? 'مو من أيامها اليوم' : 'سويتها اليوم'}
+            </button>
+            <p className="text-xs font-black text-slate-500 mt-5 mb-2">آخر ٧ أيام <span className="font-bold">(نسيت تسجل يوم؟ اضغط عليه)</span></p>
+            <div className="grid grid-cols-7 gap-1.5" role="group" aria-label="آخر ٧ أيام">
+                {last7.map((d, k) => {
+                    const isT = d === today, due = isDue(h, d), on = !!c[d];
+                    const label = `${DAYS[wd(d)].long}${isT ? ' (اليوم)' : ''}: ${on ? 'مسجّلة' : due ? 'مو مسجّلة' : 'مو من أيامها'}`;
+                    return (
+                        <button key={d} type="button" onClick={() => onToggle(d)} aria-pressed={on} aria-label={label} title={label} style={{ '--k': k }}
+                            className={`hc-day h-12 rounded-xl flex flex-col items-center justify-center text-[10px] font-black leading-none transition-all ${on ? 'bg-gradient-to-b from-violet-500 to-fuchsia-500 text-white shadow-[0_6px_14px_-6px_rgba(139,92,246,.9)]' : due ? (isT ? 'bg-white border-2 border-violet-400 text-violet-600' : 'bg-violet-50 text-violet-500') : 'bg-slate-50 text-slate-300'}`}>
+                            <span>{DAYS[wd(d)].short.slice(0, 2)}</span><span className="mt-1 text-xs">{on ? '✓' : due ? '•' : '–'}</span>
+                        </button>
+                    );
+                })}
+            </div>
+            {(h.twoMin || S(h.stack) || S(h.place)) && (
+                <div className="mt-4 space-y-2">
+                    {h.twoMin && <p className="text-sm font-bold text-violet-800 bg-violet-50 rounded-xl px-3 py-2.5">⚡ يومك زحمة؟ سوّ نسخة الدقيقتين: {h.twoMin}</p>}
+                    {(S(h.stack) || S(h.place)) && <p className="text-sm font-bold text-slate-700 bg-slate-50 rounded-xl px-3 py-2.5">🧩 «{designSentence(h)}»</p>}
+                </div>
+            )}
+            <div className="grid grid-cols-4 gap-2 mt-5 text-xs font-black">
+                <button type="button" onClick={onRemind} className="min-h-[64px] rounded-2xl bg-slate-50 hover:bg-violet-50 text-violet-700 flex flex-col items-center justify-center gap-1.5"><i className="fa-solid fa-bell text-base" aria-hidden="true"></i>تذكير</button>
+                <button type="button" onClick={onDesign} className={`min-h-[64px] rounded-2xl bg-slate-50 hover:bg-violet-50 flex flex-col items-center justify-center gap-1.5 ${designScore(h) >= 4 ? 'text-violet-700' : 'text-fuchsia-600'}`}><i className="fa-solid fa-puzzle-piece text-base" aria-hidden="true"></i>{designScore(h) >= 4 ? 'التصميم' : 'صمّمها'}</button>
+                <button type="button" onClick={onWhy} className={`min-h-[64px] rounded-2xl flex flex-col items-center justify-center gap-1.5 ${why ? 'bg-amber-50 text-amber-700 ring-2 ring-amber-300' : 'bg-slate-50 hover:bg-violet-50 text-violet-700'}`}><i className="fa-solid fa-stethoscope text-base" aria-hidden="true"></i>ليش وقفت؟</button>
+                <button type="button" onClick={onEdit} className="min-h-[64px] rounded-2xl bg-slate-50 hover:bg-violet-50 text-violet-700 flex flex-col items-center justify-center gap-1.5"><i className="fa-solid fa-pen text-base" aria-hidden="true"></i>تعديل</button>
+            </div>
+        </Sheet>
+    );
+};
+
 const App = () => {
     const [habits, setHabits] = useP('habits', []);
     const [checks, setChecks] = useP('checks', {});
@@ -907,7 +975,11 @@ const App = () => {
     const [muhTime, setMuhTime] = useP('muhTime', '22:30');
     const [reviews, setReviews] = useP('weekly', {});
     const [prog, setProg] = useP('program', {});
-    const TABS = [['today', '✅', 'اليوم'], ['bad', '🚫', 'أتركها'], ['program', '🗓️', '٣٠ يوم'], ['review', '🧠', 'مراجعتي'], ['plan', '🗺️', 'خطتي']];
+    const MAIN_TABS = [['today', 'اليوم'], ['bad', 'أتركها'], ['program', '٣٠ يوم']];
+    const MORE_TABS = [['review', 'مراجعتي', 'الأسبوع والبطاقات'], ['plan', 'خطتي', 'خطتك وشهادتك والحفظ']];
+    const TABS = [...MAIN_TABS, ...MORE_TABS];
+    const [moreOpen, setMoreOpen] = useState(false);
+    const [detailId, setDetailId] = useState(null);
     const [tab, setTabState] = useState(() => { const m = /tab=(\w+)/.exec(window.location.hash || ''); return m && TABS.some((t) => t[0] === m[1]) ? m[1] : 'today'; });
     const setTab = (t) => { setTabState(t); try { history.replaceState(null, '', `#tab=${t}`); } catch (e) {} window.scrollTo({ top: 0, behavior: 'smooth' }); };
     const [toast, setToast] = useState('');
@@ -985,6 +1057,9 @@ const App = () => {
         else if (t === 'weekly') setTab('review');
     };
     const weekReviewDue = !reviews[weekStart(today)] && [4, 5, 6].includes(wd(today));
+    const moreTab = MORE_TABS.find((x) => x[0] === tab);
+    const bestCur = habits.reduce((m, h) => Math.max(m, streakInfo(checks[h.id] || {}, h).cur), 0);
+    const detailHabit = habits.find((h) => h.id === detailId);
     const sorted = [...habits].sort((x, y) => (isDue(y, today) - isDue(x, today)) || ((x.time || '99') < (y.time || '99') ? -1 : 1));
     const last7 = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
 
@@ -1058,7 +1133,7 @@ const App = () => {
         );
     }
     return (
-        <div className="max-w-4xl mx-auto p-4 md:p-8 space-y-6 md:space-y-8 pb-20">
+        <div className="max-w-3xl mx-auto px-4 md:px-8 pt-4 md:pt-8 space-y-4 md:space-y-6 pb-12">
             <style>{`
                 @keyframes hcRise{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
                 .hc-card{animation:hcRise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*90ms)}
@@ -1070,70 +1145,78 @@ const App = () => {
                 @keyframes hcPop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
                 .hc-pop{animation:hcPop .55s cubic-bezier(.2,.9,.3,1.4) both}
                 .hc-check.is-done .hc-tick{animation:hcPop .5s cubic-bezier(.2,.9,.3,1.4) both}
-                .hc-ring{position:absolute;inset:-2px;border-radius:1rem;border:3px solid #34d399;animation:hcRing .9s ease-out forwards;pointer-events:none}
-                @keyframes hcRing{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.08,1.5)}}
+                .hc-ring{position:absolute;inset:-3px;border-radius:9999px;border:3px solid #34d399;animation:hcRing .9s ease-out forwards;pointer-events:none}
+                @keyframes hcRing{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.5)}}
                 .hc-day{animation:hcRise .45s ease both;animation-delay:calc(var(--i,0)*90ms + var(--k)*45ms + .25s)}
                 .hc-day:hover{transform:translateY(-2px)}
                 .bd-card{animation:hcRise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*90ms)}
                 @media (prefers-reduced-motion:reduce){.hc-card,.hc-day,.bd-card,.hc-pop,.hc-check .hc-tick{animation:none!important;opacity:1}.hc-shine,.hc-emoji,.hc-ring{animation:none!important;display:none}}
             `}</style>
             {/* الترحيب والتقدم */}
-            <header className="bg-gradient-to-br from-indigo-700 via-purple-700 to-fuchsia-700 text-white p-6 md:p-10 rounded-[2rem] shadow-xl relative overflow-hidden">
-                <div className="absolute -top-20 -left-20 w-72 h-72 bg-amber-400 rounded-full mix-blend-screen filter blur-[100px] opacity-30 pointer-events-none"></div>
-                <p className="text-indigo-200 font-bold mb-2 relative z-10">{dateLabel}</p>
-                <h1 className="text-3xl md:text-5xl font-black mb-3 relative z-10">عاداتي ⭐</h1>
-                <p className="text-indigo-100 text-base md:text-lg font-medium mb-6 relative z-10">مكانك اليومي: سجّل عاداتك، راجع اللي تعلمته، وشوف خطتك كاملة. كل يوم تسجل فيه = صوت للشخص اللي تبي تصيره.</p>
-                <div className="relative z-10 mb-4"><PrivacyNote dark /></div>
-                {habits.length > 0 && (
-                    <a href="#today" className="relative z-10 flex items-center gap-4 bg-white/10 border border-white/20 rounded-2xl p-4 mb-4 hover:bg-white/15">
-                        <Ring value={doneTodayN} total={dueToday.length} size={84} />
-                        <div>
-                            <p className="font-black text-lg">{dueToday.length === 0 ? 'يوم راحة اليوم' : doneTodayN === dueToday.length ? 'يومك كامل! 🎉' : 'عادات اليوم'}</p>
-                            <p className="text-indigo-100 text-sm font-medium">{dueToday.length === 0 ? 'ما عليك عادات مجدولة اليوم.' : `خلصت ${doneTodayN} من ${dueToday.length}`}</p>
-                        </div>
-                    </a>
-                )}
-                {identityVotes.length > 0 && (
-                    <div className="relative z-10 flex flex-wrap gap-2 mb-4">{identityVotes.map(([id, n]) => <span key={id} className="bg-amber-300 text-slate-900 font-black text-sm px-3 py-1.5 rounded-full">🗳️ {n} صوت لإنك {id}</span>)}</div>
-                )}
-                <div className="relative z-10 bg-white/10 border border-white/20 rounded-2xl p-4 md:p-5">
-                    <div className="flex justify-between items-center mb-2 font-bold"><span>تقدمك بالدورة</span><span>{doneCount} من {LESSONS.length} دروس</span></div>
-                    <div className="h-3 bg-white/20 rounded-full overflow-hidden mb-4"><div className="h-full bg-amber-300 transition-all duration-700" style={{ width: `${(doneCount / LESSONS.length) * 100}%` }}></div></div>
-                    {nextLesson ? (
-                        <a href={pageHref(nextLesson.page)} className="inline-flex items-center gap-2 bg-white text-purple-900 font-black px-5 py-3 rounded-xl hover:bg-purple-50">كمّل: {nextLesson.title} <i className="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
-                    ) : (
-                        <a href="#certificate" className="inline-flex items-center gap-2 bg-amber-300 text-slate-900 font-black px-5 py-3 rounded-xl">خلصت الدورة! شوف شهادتك 🎓</a>
-                    )}
+            <header className="hc-hero relative overflow-hidden rounded-[1.75rem] text-white p-5 md:p-7 bg-gradient-to-br from-indigo-700 via-violet-700 to-fuchsia-700 shadow-[0_24px_50px_-26px_rgba(91,33,182,.9)]">
+                <div className="absolute -top-24 -left-16 w-64 h-64 bg-amber-300 rounded-full filter blur-[90px] opacity-25 pointer-events-none" aria-hidden="true"></div>
+                <div className="relative flex items-center gap-4">
+                    <div className="flex-1 min-w-0">
+                        <p className="text-violet-200 font-bold text-sm">{dateLabel}</p>
+                        <h1 className="text-3xl md:text-4xl font-black mt-0.5">عاداتي</h1>
+                        {bestCur > 0 ? <p className="text-violet-100 font-bold text-sm mt-1">🔥 أطول سلسلة عندك الحين: <span className="tabular-nums">{bestCur}</span> {bestCur === 1 ? 'يوم' : bestCur === 2 ? 'يومين' : bestCur <= 10 ? 'أيام' : 'يوم'}</p>
+                            : <p className="text-violet-100 font-bold text-sm mt-1">كل يوم تسجل فيه = صوت للشخص اللي تبي تصيره.</p>}
+                    </div>
+                    {habits.length > 0 && <Ring value={doneTodayN} total={dueToday.length} size={76} />}
                 </div>
+                {identityVotes.length > 0 && <p className="relative mt-3 inline-flex bg-white/15 border border-white/20 font-black text-xs px-3 py-1.5 rounded-full">🗳️ {identityVotes[0][1]} صوت لإنك {identityVotes[0][0]}</p>}
+                {nextLesson ? (
+                    <a href={pageHref(nextLesson.page)} className="relative mt-4 flex items-center gap-3 bg-white/12 hover:bg-white/20 border border-white/20 rounded-2xl px-4 py-3 transition-colors">
+                        <span className="flex-1 min-w-0">
+                            <span className="flex justify-between text-xs font-bold text-violet-100 mb-1.5"><span>تقدمك بالدورة</span><span>{doneCount} من {LESSONS.length} دروس</span></span>
+                            <span className="block h-1.5 bg-white/20 rounded-full overflow-hidden"><span className="block h-full bg-amber-300 rounded-full transition-all duration-700" style={{ width: `${(doneCount / LESSONS.length) * 100}%` }}></span></span>
+                        </span>
+                        <span className="shrink-0 font-black text-sm flex items-center gap-1">كمّل <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></span>
+                    </a>
+                ) : (
+                    <button type="button" onClick={() => setTab('plan')} className="relative mt-4 inline-flex items-center gap-2 bg-amber-300 text-slate-900 font-black px-4 py-2.5 rounded-xl text-sm">خلصت الدورة! شوف شهادتك 🎓</button>
+                )}
             </header>
 
             {/* التبويبات */}
-            <nav className="sticky top-[52px] z-30 -mx-4 md:mx-0 px-4 md:px-0 py-2 bg-slate-50/90 backdrop-blur" aria-label="أقسام عاداتي">
-                <div className="flex gap-1.5 overflow-x-auto no-scrollbar bg-white border border-slate-200 rounded-2xl p-1.5 shadow-sm" role="tablist">
-                    {TABS.map(([k, i, l]) => (
-                        <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`relative flex-1 shrink-0 min-w-[4.5rem] px-3 py-2.5 rounded-xl font-black text-sm whitespace-nowrap transition-colors ${tab === k ? 'bg-indigo-600 text-white shadow' : 'text-slate-600 hover:bg-slate-100'}`}>
-                            <span aria-hidden="true" className="ml-1">{i}</span>{l}
-                            {k === 'review' && weekReviewDue && <span className="absolute top-1 left-1 w-2.5 h-2.5 rounded-full bg-rose-500" aria-label="عندك مراجعة"></span>}
-                        </button>
+            <nav className="mh-tabs sticky top-0 lg:top-16 z-30 -mx-4 md:mx-0 px-4 md:px-0 py-2 backdrop-blur" aria-label="أقسام عاداتي">
+                <div className="relative flex gap-1 bg-white border border-slate-200 rounded-2xl p-1 shadow-sm" role="tablist">
+                    {MAIN_TABS.map(([k, l]) => (
+                        <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`flex-1 min-h-[44px] px-2 rounded-xl font-black text-sm whitespace-nowrap transition-colors ${tab === k ? 'bg-indigo-600 text-white shadow' : 'text-slate-600 hover:bg-slate-100'}`}>{l}</button>
                     ))}
+                    <button type="button" aria-haspopup="menu" aria-expanded={moreOpen} onClick={() => setMoreOpen(!moreOpen)} aria-label={moreTab ? `${moreTab[1]}، أقسام ثانية` : 'أقسام ثانية: مراجعتي وخطتي'}
+                        className={`relative flex-1 min-h-[44px] px-2 rounded-xl font-black text-sm whitespace-nowrap transition-colors ${moreTab ? 'bg-indigo-600 text-white shadow' : 'text-slate-600 hover:bg-slate-100'}`}>
+                        {moreTab ? moreTab[1] : <i className="fa-solid fa-ellipsis text-base" aria-hidden="true"></i>}
+                        {!moreTab && weekReviewDue && <span className="absolute top-2 left-3 w-2.5 h-2.5 rounded-full bg-rose-500" aria-hidden="true"></span>}
+                    </button>
+                    {moreOpen && (
+                        <div role="menu" className="absolute left-1 top-[calc(100%+6px)] w-52 bg-white border border-slate-200 rounded-2xl shadow-xl p-1.5 z-40 animate-in">
+                            {MORE_TABS.map(([k, l, sub]) => (
+                                <button key={k} type="button" role="menuitem" onClick={() => { setMoreOpen(false); setTab(k); }} className={`w-full text-right flex items-center justify-between gap-2 px-3 py-3 rounded-xl font-black text-sm ${tab === k ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-slate-50'}`}>
+                                    <span>{l}<span className="block text-xs font-bold text-slate-500 mt-0.5">{sub}</span></span>
+                                    {k === 'review' && weekReviewDue && <span className="w-2.5 h-2.5 rounded-full bg-rose-500" aria-label="عندك مراجعة"></span>}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </nav>
 
             {tab === 'today' && (<>
             {/* عادات اليوم */}
-            <section id="today" className="bg-white p-5 md:p-8 rounded-3xl border border-slate-200 shadow-sm">
-                <div className="flex items-center justify-between gap-3 mb-5 flex-wrap">
-                    <div>
-                        <h2 className="text-xl md:text-2xl font-black text-slate-800 flex items-center gap-2"><i className="fa-solid fa-calendar-check text-indigo-500" aria-hidden="true"></i> عادات اليوم</h2>
-                        <p className="text-slate-500 font-medium text-sm md:text-base mt-1">{habits.length === 0 ? 'ابدأ بعادة وحدة أو ثنتين بس، وزيد بعدين.' : dueToday.length === 0 ? 'ما عليك عادات اليوم. استانس 😌' : doneTodayN === dueToday.length ? 'خلصت كل عادات اليوم! 🎉' : `باقيلك ${dueToday.length - doneTodayN} من ${dueToday.length} اليوم`}</p>
+            <section id="today" aria-labelledby="today-t">
+                <div className="flex items-center justify-between gap-3 mb-4">
+                    <div className="min-w-0">
+                        <h2 id="today-t" className="text-xl md:text-2xl font-black text-slate-800">{habits.length === 0 ? 'عادات اليوم' : dueToday.length === 0 ? 'يوم راحة 😌' : doneTodayN === dueToday.length ? 'يومك كامل! 🎉' : `باقيلك ${dueToday.length - doneTodayN} اليوم`}</h2>
+                        <p className="text-slate-500 font-bold text-sm mt-0.5">{habits.length === 0 ? 'ابدأ بعادة وحدة أو ثنتين بس، وزيد بعدين.' : dueToday.length === 0 ? 'ما عليك عادات مجدولة اليوم.' : `خلصت ${doneTodayN} من ${dueToday.length}`}</p>
                     </div>
-                    {habits.length < 5 && (
-                        <button type="button" onClick={() => setEditing({})} className="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-5 py-3 rounded-2xl shadow-md flex items-center gap-2"><i className="fa-solid fa-plus" aria-hidden="true"></i> عادة يديدة</button>
+                    {habits.length < 5 && habits.length > 0 && (
+                        <button type="button" onClick={() => setEditing({})} className="shrink-0 min-h-[44px] bg-indigo-600 hover:bg-indigo-700 text-white font-black px-4 rounded-2xl shadow-md flex items-center gap-2 text-sm"><i className="fa-solid fa-plus" aria-hidden="true"></i> عادة يديدة</button>
                     )}
                 </div>
 
                 {habits.length === 0 && (
-                    <div className="text-center bg-slate-50 border-2 border-dashed border-slate-300 rounded-3xl p-8">
+                    <div className="text-center bg-white border-2 border-dashed border-slate-300 rounded-3xl p-8">
                         <div className="text-5xl mb-3">🌱</div>
                         <p className="font-black text-slate-700 text-lg mb-1">ما عندك عادات للحين</p>
                         <p className="text-slate-500 font-medium mb-5">ضيف أول عادة، واختار أيامها ووقتها، وتقدر تعدلهم بأي وقت.</p>
@@ -1141,74 +1224,35 @@ const App = () => {
                     </div>
                 )}
 
-                <div className="space-y-5">
+                <div className="space-y-3">
                     {sorted.map((h, idx) => {
                         const c = checks[h.id] || {};
                         const info = streakInfo(c, h);
                         const off = !info.dueToday;
+                        const why = needsWhy(h, info);
                         return (
-                            <article key={h.id} style={{ '--i': idx }} className={`hc-card relative rounded-[1.75rem] overflow-hidden bg-white shadow-[0_18px_40px_-24px_rgba(76,29,149,.55)] border ${info.doneToday ? 'border-emerald-200' : 'border-violet-100'}`}>
-                                {/* الرأس */}
-                                <div className={`hc-head relative text-white p-4 md:p-5 bg-gradient-to-l ${info.doneToday ? 'from-emerald-500 via-emerald-600 to-teal-600' : off ? 'from-slate-400 to-slate-500' : 'from-violet-700 via-violet-600 to-fuchsia-600'}`}>
-                                    <span className="hc-shine" aria-hidden="true"></span>
-                                    <div className="relative flex items-center gap-3 md:gap-4">
-                                        <span className="hc-emoji w-14 h-14 md:w-16 md:h-16 shrink-0 rounded-2xl bg-white/15 border border-white/25 backdrop-blur flex items-center justify-center text-3xl md:text-4xl" aria-hidden="true">{h.emoji || '⭐'}</span>
-                                        <div className="flex-1 min-w-0">
-                                            <p className="font-black text-lg md:text-xl leading-snug">{h.name}</p>
-                                            <p className="text-white/80 text-xs md:text-sm font-bold mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
-                                                {h.time ? <span>⏰ {fmtTime(h.time)}</span> : null}
-                                                <span>📅 {daysLabel(daysOf(h))}</span>
-                                                {off && <span>· مو اليوم</span>}
-                                            </p>
-                                        </div>
-                                        <div className="text-center shrink-0" title="السلسلة الحالية">
-                                            <p key={info.cur} className="hc-pop text-4xl md:text-5xl font-black leading-none tabular-nums">{info.cur}</p>
-                                            <p className="text-[11px] font-bold text-white/80 mt-1">{info.cur ? '🔥 يوم ورا بعض' : 'ابدأ السلسلة'}</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* زر اليوم */}
-                                <div className="px-4 md:px-5 pt-4">
+                            <article key={h.id} style={{ '--i': idx }} className={`hc-card relative rounded-3xl bg-white border p-3 md:p-4 shadow-[0_12px_30px_-22px_rgba(76,29,149,.55)] ${info.doneToday ? 'border-emerald-200' : 'border-slate-200'} ${off ? 'opacity-75' : ''}`}>
+                                <div className="flex items-center gap-3">
+                                    <button type="button" onClick={() => setDetailId(h.id)} aria-label={`افتح ${h.name}: الأسبوع والأدوات`} className="flex-1 min-w-0 flex items-center gap-3 text-right rounded-2xl">
+                                        <span className="relative shrink-0">
+                                            <span className={`hc-emoji w-12 h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center text-2xl md:text-3xl ${info.doneToday ? 'bg-emerald-50' : 'bg-violet-50'}`} aria-hidden="true">{h.emoji || '⭐'}</span>
+                                            {why && <span className="absolute -top-1 -left-1 w-3.5 h-3.5 rounded-full bg-amber-400 border-2 border-white" aria-hidden="true"></span>}
+                                        </span>
+                                        <span className="flex-1 min-w-0">
+                                            <span className="block font-black text-slate-900 text-base md:text-lg leading-snug truncate">{h.name}</span>
+                                            <span className="block text-slate-500 text-xs md:text-sm font-bold mt-0.5 truncate">
+                                                {[PRAYERS[h.prayer] ? `بعد ${PRAYERS[h.prayer]}` : '', h.time ? fmtTime(h.time) : '', daysOf(h).length < 7 ? daysLabel(daysOf(h)) : '', off ? 'مو اليوم' : ''].filter(Boolean).join(' · ') || 'كل يوم'}
+                                            </span>
+                                            {info.cur > 0 && <span key={info.cur} className="hc-pop inline-block text-xs font-black text-orange-600 mt-0.5 tabular-nums">🔥 {info.cur} {info.cur === 1 ? 'يوم' : 'ورا بعض'}</span>}
+                                        </span>
+                                    </button>
                                     <button type="button" onClick={() => toggleDay(h.id, today)} aria-pressed={info.doneToday} disabled={off && !info.doneToday} aria-label={`${info.doneToday ? 'شيل تسجيل' : 'سجّل'} ${h.name} لليوم`}
-                                        className={`hc-check relative w-full flex items-center justify-center gap-3 py-3.5 rounded-2xl font-black text-base md:text-lg transition-all duration-300 ${info.doneToday ? 'is-done bg-emerald-50 text-emerald-700 border-2 border-emerald-300' : off ? 'bg-slate-50 text-slate-400 border-2 border-dashed border-slate-200 cursor-default' : 'bg-violet-50 text-violet-800 border-2 border-violet-200 hover:bg-violet-100 hover:border-violet-400 active:scale-[.98]'}`}>
-                                        <span className={`hc-tick w-8 h-8 rounded-full flex items-center justify-center text-sm ${info.doneToday ? 'bg-emerald-500 text-white' : off ? 'bg-slate-200 text-white' : 'bg-white border-2 border-violet-300 text-violet-300'}`}><i className="fa-solid fa-check" aria-hidden="true"></i></span>
-                                        {info.doneToday ? 'سويتها اليوم 👏' : off ? 'مو من أيامها اليوم' : 'سويتها اليوم؟ اضغط هني'}
-                                        {info.doneToday && <span className="hc-ring" aria-hidden="true"></span>}
+                                        className={`hc-check relative shrink-0 w-14 h-14 rounded-full flex items-center justify-center text-xl transition-all duration-300 ${info.doneToday ? 'is-done bg-emerald-500 text-white shadow-[0_10px_20px_-8px_rgba(16,185,129,.8)]' : off ? 'border-2 border-dashed border-slate-200 text-slate-300 cursor-default' : 'border-[3px] border-violet-300 text-violet-300 hover:border-violet-500 hover:text-violet-500 active:scale-95 bg-white'}`}>
+                                        <i className="hc-tick fa-solid fa-check" aria-hidden="true"></i>
+                                        {info.doneToday && <span className="hc-ring rounded-full" aria-hidden="true"></span>}
                                     </button>
                                 </div>
-
-                                {h.twoMin && !info.doneToday && !off && <p className="mx-4 md:mx-5 mt-3 text-xs md:text-sm font-bold text-violet-800 bg-violet-50 rounded-xl px-3 py-2">⚡ يومك زحمة؟ سوّ نسخة الدقيقتين: {h.twoMin}</p>}
-                                {info.warn && <p className="mx-4 md:mx-5 mt-3 bg-amber-50 border border-amber-200 text-amber-800 font-bold text-sm rounded-xl p-3">⚠️ آخر مرة طافتك. عادي، بس لا تخليها تطوف مرتين ورا بعض!{h.twoMin ? ` سوّ «${h.twoMin}» بس.` : ' سوّ نسخة صغيرة اليوم بس.'}</p>}
-                                {(S(h.stack) || S(h.place)) && <p className="mx-4 md:mx-5 mt-3 text-xs md:text-sm font-bold text-violet-700">🧩 «{designSentence(h)}»</p>}
-
-                                {/* الأسبوع */}
-                                <div className="px-4 md:px-5 pt-4">
-                                    <div className="grid grid-cols-7 gap-1.5" role="group" aria-label="آخر ٧ أيام: اضغط على يوم عشان تسجله إذا نسيت">
-                                        {last7.map((d, k) => {
-                                            const isT = d === today, due = isDue(h, d), on = !!c[d];
-                                            const label = `${DAYS[wd(d)].long}${isT ? ' (اليوم)' : ''}: ${on ? 'مسجّلة' : due ? 'مو مسجّلة' : 'مو من أيامها'}`;
-                                            return (
-                                                <button key={d} type="button" onClick={() => toggleDay(h.id, d)} aria-pressed={on} aria-label={label} title={label} style={{ '--k': k }}
-                                                    className={`hc-day h-11 rounded-xl flex flex-col items-center justify-center text-[10px] font-black leading-none transition-all ${on ? 'bg-gradient-to-b from-violet-500 to-fuchsia-500 text-white shadow-[0_6px_14px_-6px_rgba(139,92,246,.9)]' : due ? (isT ? 'bg-white border-2 border-violet-400 text-violet-600' : 'bg-violet-50/60 text-violet-400') : 'bg-slate-50 text-slate-300'}`}>
-                                                    <span>{DAYS[wd(d)].short.slice(0, 2)}</span><span className="mt-1 text-xs">{on ? '✓' : due ? '•' : '–'}</span>
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-
-                                {/* الأرقام والأزرار */}
-                                <div className="px-4 md:px-5 pt-3 pb-4 flex flex-wrap items-center gap-2">
-                                    <span className="text-[11px] font-black text-violet-700 bg-violet-50 rounded-full px-2.5 py-1">🏆 أطول سلسلة {info.best}</span>
-                                    {(S(h.identity) || defIdentity) ? <span className="text-[11px] font-black text-amber-700 bg-amber-50 rounded-full px-2.5 py-1">🗳️ {info.total} صوت لإنك {S(h.identity) || defIdentity}</span> : <span className="text-[11px] font-black text-slate-600 bg-slate-100 rounded-full px-2.5 py-1">✅ المجموع {info.total}</span>}
-                                </div>
-                                <div className="grid grid-cols-4 border-t border-violet-100 text-[11px] md:text-xs font-black">
-                                    <button type="button" onClick={() => setReminding(h)} className="py-3 text-violet-700 hover:bg-violet-50 flex flex-col items-center gap-1"><i className="fa-solid fa-bell text-sm" aria-hidden="true"></i>تذكير</button>
-                                    <button type="button" onClick={() => setDesigning({ habit: h })} className={`py-3 hover:bg-violet-50 flex flex-col items-center gap-1 border-r border-violet-100 ${designScore(h) >= 4 ? 'text-violet-700' : 'text-fuchsia-600'}`}><i className="fa-solid fa-puzzle-piece text-sm" aria-hidden="true"></i>{designScore(h) >= 4 ? 'التصميم' : 'صمّمها'}</button>
-                                    <button type="button" onClick={() => setWhyFor(h)} className={`py-3 flex flex-col items-center gap-1 border-r border-violet-100 ${needsWhy(h, info) ? 'bg-amber-50 text-amber-700 animate-pulse' : 'text-violet-700 hover:bg-violet-50'}`}><i className="fa-solid fa-stethoscope text-sm" aria-hidden="true"></i>ليش وقفت؟</button>
-                                    <button type="button" onClick={() => setEditing(h)} aria-label={`عدّل ${h.name}`} className="py-3 text-violet-700 hover:bg-violet-50 flex flex-col items-center gap-1 border-r border-violet-100"><i className="fa-solid fa-pen text-sm" aria-hidden="true"></i>تعديل</button>
-                                </div>
+                                {info.warn && <p role="status" className="mt-3 bg-amber-50 border border-amber-300 text-amber-800 font-bold text-sm rounded-2xl px-3 py-2.5">⚠️ آخر مرة طافتك. لا تخليها تطوف مرتين ورا بعض!{h.twoMin ? ` سوّ «${h.twoMin}» بس.` : ' سوّ نسخة صغيرة اليوم بس.'}</p>}
                             </article>
                         );
                     })}
@@ -1222,7 +1266,7 @@ const App = () => {
                             <p className={`font-black text-base md:text-lg ${muhDone ? 'text-indigo-900' : ''}`}>محاسبة النفس قبل النوم</p>
                             <p className={`text-xs md:text-sm font-bold mt-1 ${muhDone ? 'text-indigo-700' : 'text-indigo-200'}`}>{muhDone ? 'حاسبت نفسك الليلة ✓ تصبح على خير' : 'دقيقة وحدة: شنو سويت زين، شنو قصّرت، وشنو أحسن باجر'}{muhTime ? ` · ⏰ ${fmtTime(muhTime)}` : ''}</p>
                         </div>
-                        <div className="text-center shrink-0 px-1"><p className={`text-xl md:text-2xl font-black leading-none ${muhStreak ? 'text-amber-400' : muhDone ? 'text-indigo-300' : 'text-white/30'}`}>🔥{muhStreak}</p><p className={`text-[10px] font-bold mt-1 ${muhDone ? 'text-indigo-400' : 'text-indigo-300'}`}>ليلة</p></div>
+                        <div className="text-center shrink-0 px-1"><p className={`text-xl md:text-2xl font-black leading-none ${muhStreak ? 'text-amber-400' : muhDone ? 'text-indigo-300' : 'text-white/60'}`}>🔥{muhStreak}</p><p className={`text-[10px] font-bold mt-1 ${muhDone ? 'text-indigo-400' : 'text-indigo-300'}`}>ليلة</p></div>
                     </div>
                     <div className="flex gap-2 mt-3">
                         <button type="button" onClick={() => setMuhOpen(true)} className={`flex-1 font-black py-2.5 rounded-xl text-sm ${muhDone ? 'bg-white border border-indigo-200 text-indigo-700' : 'bg-amber-400 text-slate-900 hover:bg-amber-300'}`}>{muhDone ? 'شوف / عدّل محاسبتي' : 'حاسب نفسك الحين'}</button>
@@ -1233,7 +1277,7 @@ const App = () => {
                 {habits.length > 0 && !(syncMeta() || {}).key && /^https?:$/.test(window.location.protocol) && (
                     <button type="button" onClick={() => setTab('plan')} className="mt-3 w-full text-right bg-sky-50 border border-sky-200 text-sky-800 rounded-2xl p-3 text-sm font-bold">☁️ لا تضيّع عاداتك لو بدلت تلفونك: احفظها بكود ←</button>
                 )}
-                {habits.length > 0 && <p className="mt-4 text-xs font-bold text-slate-400 text-center">💡 نسيت تسجل يوم؟ اضغط عليه بالمربعات الصغيرة.</p>}
+                {habits.length > 0 && <p className="mt-4 text-xs font-bold text-slate-500 text-center">💡 اضغط على العادة عشان تشوف أسبوعها وتسجل يوم نسيته.</p>}
                 {habits.length >= 5 && <p className="mt-2 text-slate-500 font-bold text-sm text-center">وصلت ٥ عادات. ركّز عليهم أول قبل لا تزيد 💪</p>}
                 {habits.length < 5 && suggestions.length > 0 && (
                     <div className="mt-5 flex flex-wrap gap-2 items-center">
@@ -1241,8 +1285,16 @@ const App = () => {
                         {suggestions.map((sg) => <button key={sg} type="button" onClick={() => setEditing({ name: sg })} className="text-xs bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-slate-700 px-3 py-1.5 rounded-lg font-bold">+ {sg}</button>)}
                     </div>
                 )}
+                <div className="mt-6"><PrivacyNote /></div>
             </section>
 
+            {detailHabit && <HabitDetail h={detailHabit} checks={checks} today={today} defIdentity={defIdentity} onClose={() => setDetailId(null)}
+                why={needsWhy(detailHabit, streakInfo(checks[detailHabit.id] || {}, detailHabit))}
+                onToggle={(d) => toggleDay(detailHabit.id, d)}
+                onRemind={() => { setDetailId(null); setReminding(detailHabit); }}
+                onDesign={() => { setDetailId(null); setDesigning({ habit: detailHabit }); }}
+                onWhy={() => { setDetailId(null); setWhyFor(detailHabit); }}
+                onEdit={() => { setDetailId(null); setEditing(detailHabit); }} />}
             {editing && <HabitSheet initial={editing} onClose={() => setEditing(null)} onSave={saveHabit} onDelete={editing.id ? () => removeHabit(editing.id) : null} />}
             {reminding && <ReminderSheet habit={reminding} onClose={() => setReminding(null)} onSaveTime={(v) => (reminding.isMuh ? setMuhTime(v.time) : setHabits(habits.map((h) => (h.id === reminding.id ? { ...h, ...v } : h))))} />}
             {designing && <DesignSheet habit={designing.habit} focus={designing.focus} defIdentity={defIdentity} onClose={() => setDesigning(null)} onSave={(f) => { setHabits(habits.map((h) => (h.id === f.id ? { ...h, ...f, identity: S(f.identity), stack: S(f.stack), place: S(f.place), env: S(f.env), bundle: S(f.bundle), twoMin: S(f.twoMin), reward: S(f.reward) } : h))); setDesigning(null); flash('انحفظ التصميم 🧩'); }} />}
@@ -1256,7 +1308,7 @@ const App = () => {
                     else if (kind === 'two') { setHabits(habits.map((x) => (x.id === h.id ? { ...x, twoMin: arg } : x))); setWhyFor(null); flash('صارت عندك نسخة الدقيقتين ⚡'); }
                 }} />}
             {muhOpen && <MuhasabaSheet day={nd} entry={muh[nd]} summary={muhSummary} onClose={() => setMuhOpen(false)} onSave={(e) => { setMuh({ ...muh, [nd]: e }); setMuhOpen(false); burst(['#6366f1', '#fbbf24']); flash('الله يتقبل 🤲 تصبح على خير'); }} />}
-            {toast && <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[10002] bg-slate-900 text-white font-bold px-5 py-3 rounded-2xl shadow-xl animate-in" role="status">{toast}</div>}
+            {toast && <div className="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-[10002] bg-slate-900 text-white font-bold px-5 py-3 rounded-2xl shadow-xl animate-in" role="status">{toast}</div>}
 
             </>)}
 

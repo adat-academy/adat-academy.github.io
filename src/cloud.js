@@ -55,17 +55,10 @@ const unseal = async (code, box) => {
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, await cryptoKey(code), unb64(box.ct));
     return JSON.parse(new TextDecoder().decode(pt));
 };
-// يجيب البيانات؛ وإذا لقاها بالشكل القديم (غير مشفّر) يحولها للمشفّر ويمسح القديم
+// يجيب البيانات المشفّرة. الكود نفسه ما يطلع من الجهاز أبداً، اللي يروح للسيرفر بصمته بس
 const fetchRemote = async (code) => {
     const rows = await rpc('sync_load', { p_key: await lookupId(code) });
     if (rows && rows.length) return { data: await unseal(code, rows[0].data), at: Date.parse(rows[0].updated_at) };
-    const old = await rpc('sync_load', { p_key: code });
-    if (old && old.length) {
-        const data = old[0].data;
-        const ts = await rpc('sync_save', { p_key: await lookupId(code), p_data: await seal(code, data) });
-        await rpc('sync_delete', { p_key: code }).catch(() => {});
-        return { data, at: Date.parse(ts) };
-    }
     return null;
 };
 
