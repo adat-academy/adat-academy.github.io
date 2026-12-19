@@ -282,9 +282,9 @@ def page_html(slug, title, desc, theme, css, js):
     <meta name="twitter:title" content="{t}">
     <meta name="twitter:description" content="{d}">
     <meta name="twitter:image" content="{SITE}/og.jpg">
-    <link rel="icon" href="{FAVICON}">
+    <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-512.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="العادات">
