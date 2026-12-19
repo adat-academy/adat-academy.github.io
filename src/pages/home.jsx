@@ -59,7 +59,7 @@ const readData = () => {
     const identity = ((store.get('index:identityData', {}) || {}).identity || '').trim();
     const lessonsDone = lessons.filter((l) => l.done).length;
     const started = habits.length > 0 || bads.length > 0 || !!prog.start; // اللي بدا عاداته قبل لا ننقفلها
-    const unlocked = lessonsDone === LESSONS.length || started;
+    const unlocked = !!(lessons.find((l) => l.page === 'first-law') || {}).done || started; // تنفتح بعد القانون الأول
     const touched = lessons.some((l) => l.done || l.seen > 1) || !!store.get('index:active', null);
     const votes = habits.reduce((n, h) => n + Object.values(checks[h.id] || {}).filter(Boolean).length, 0);
     const progDone = Object.keys(prog.done || {}).length;
@@ -219,6 +219,73 @@ const Quote = ({ i }) => (
     </figure>
 );
 
+
+// ===== جربها: جملة اللصقة تصير كرت عادة =====
+const TryStack = ({ i = 1, wide = false }) => {
+    const hid = wide ? 'stack-t2' : 'stack-t';
+    const [after, setAfter] = useState('');
+    const [act, setAct] = useState('');
+    const [on, setOn] = useState(false);
+    const A = after.trim() || 'أصلي الفجر', B = act.trim() || 'أقرا صفحتين';
+    const go = () => {
+        try {
+            const st = store.get('first-law:stacking', null);
+            if ((after.trim() || act.trim()) && !(st && (st.current || st.newAction))) store.set('first-law:stacking', { current: after.trim(), newAction: act.trim() });
+        } catch (e) { /* عادي */ }
+        window.location.href = START;
+    };
+    const tick = () => { setOn(!on); if (!on) burst(['#6366f1', '#fbbf24', '#10b981']); };
+    return (
+        <section className={`hm-rise bg-white rounded-3xl border border-slate-200 p-5 ${wide ? 'md:p-8' : ''}`} style={{ '--i': i }} aria-labelledby={hid}>
+            <p className="text-xs font-black text-violet-700">جربها بـ 20 ثانية</p>
+            <h2 id={hid} className={`hm-kufi text-slate-900 mt-1 ${wide ? 'text-3xl' : 'text-2xl'}`}>صمّم أول عادة لك</h2>
+            <p className="text-slate-500 font-bold text-sm mt-1 mb-4">الصق عادة يديدة بشي أصلاً تسويه كل يوم.</p>
+            <div className={wide ? 'grid grid-cols-2 gap-8 items-start' : ''}>
+                <div className="space-y-3">
+                    <label className="block"><span className="block text-sm font-black text-slate-700 mb-1.5">بعد ما...</span>
+                        <input type="text" maxLength={40} value={after} onChange={(e) => setAfter(e.target.value)} placeholder="أصلي الفجر" className="w-full min-h-[52px] px-4 rounded-2xl border-2 border-slate-200 bg-slate-50 font-bold text-slate-900 outline-none focus:border-violet-500" /></label>
+                    <label className="block"><span className="block text-sm font-black text-slate-700 mb-1.5">راح...</span>
+                        <input type="text" maxLength={40} value={act} onChange={(e) => setAct(e.target.value)} placeholder="أقرا صفحتين" className="w-full min-h-[52px] px-4 rounded-2xl border-2 border-slate-200 bg-slate-50 font-bold text-slate-900 outline-none focus:border-violet-500" /></label>
+                </div>
+                <div className={wide ? '' : 'mt-4'}>
+                    <div className="rounded-2xl border border-slate-200 p-4 flex items-center gap-3 shadow-[0_18px_36px_-28px_rgba(30,27,58,.5)]" aria-live="polite">
+                        <button type="button" onClick={tick} aria-pressed={on} aria-label={`${on ? 'شيل تسجيل' : 'سجّل'} ${B}`}
+                            className={`relative shrink-0 w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 ${on ? 'bg-indigo-600 text-white' : 'border-[3px] border-slate-300 text-transparent'}`}>
+                            <i className={`fa-solid fa-check ${on ? 'hc-pop' : ''}`} aria-hidden="true"></i>
+                        </button>
+                        <span className="flex-1 min-w-0"><span className="block font-black text-slate-900 truncate">{B}</span><span className="block text-xs font-bold text-slate-500 truncate">بعد ما {A}</span></span>
+                        <span className={`text-sm font-black ${on ? 'text-amber-700' : 'text-slate-500'}`}>{on ? 'أول يوم' : 'اليوم'}</span>
+                    </div>
+                    <p className="text-sm font-bold text-slate-600 mt-3 leading-relaxed">«بعد ما <span className="text-violet-700">{A}</span>، راح <span className="text-violet-700">{B}</span>.»</p>
+                    <button type="button" onClick={go} className="mt-4 w-full min-h-[56px] bg-violet-600 hover:bg-violet-700 text-white font-black text-base rounded-2xl">كمّل الدورة وخل هالعادة تصير صج</button>
+                </div>
+            </div>
+        </section>
+    );
+};
+
+// ===== حقايق تخليه ما يفوت الموقع =====
+const FACTS = [
+    ['fa-gift', 'مجاني بالكامل', 'كل الدروس والأدوات'],
+    ['fa-user-slash', 'بدون تسجيل', 'لا إيميل ولا رقم'],
+    ['fa-comments', 'باللهجة الكويتية', 'كأن واحد من ربعك يشرح'],
+    ['fa-mobile-screen', 'مثل التطبيق', 'تحطه بشاشة التلفون'],
+];
+const Facts = ({ i = 1, wide = false }) => (
+    <section className="hm-rise" style={{ '--i': i }} aria-label="ليش هالموقع">
+        <ul className={`grid gap-3 ${wide ? 'grid-cols-4' : 'grid-cols-2'}`}>
+            {FACTS.map(([ic, t, s]) => (
+                <li key={t} className="bg-white border border-slate-200 rounded-2xl p-4">
+                    <i className={`fa-solid ${ic} text-violet-600 text-lg`} aria-hidden="true"></i>
+                    <span className="block font-black text-slate-900 mt-2">{t}</span>
+                    <span className="block text-xs font-bold text-slate-500 mt-0.5">{s}</span>
+                </li>
+            ))}
+        </ul>
+        <p className={`text-slate-600 font-bold text-sm leading-relaxed mt-3 ${wide ? 'text-center' : ''}`}>مبني على كتاب «العادات الذرية»، من أكثر كتب العادات مبيعاً بالعالم، مع أقوال أهل البيت (عليهم السلام).</p>
+    </section>
+);
+
 const Landing = () => (
     <>
         {/* ===== التلفون والآيباد: بسيطة ===== */}
@@ -229,8 +296,11 @@ const Landing = () => (
                 <h1 className="hm-kufi text-[2.15rem] sm:text-5xl leading-[1.25] mt-4">شلون تبني عادات تغيّر حياتك.. <span className="text-amber-300 whitespace-nowrap">١٪ كل يوم</span></h1>
                 <p className="text-violet-100 font-bold text-base leading-relaxed mt-3">منهج العادات الذرية خطوة خطوة، مع تمارين تطبقها على نفسك، وأداة تتابع فيها عاداتك كل يوم.</p>
                 <a href={START} className="mt-6 flex items-center justify-center gap-2 min-h-[56px] bg-white text-violet-900 font-black text-lg rounded-2xl hover:bg-violet-50">ابدأ الدورة <i className="fa-solid fa-chevron-left text-sm" aria-hidden="true"></i></a>
-                <p className="text-center text-violet-100 text-sm font-bold mt-3"><i className="fa-solid fa-lock text-xs ml-1" aria-hidden="true"></i> بدون تسجيل · كل شي محفوظ بجهازك</p>
+                <p className="text-center text-violet-100 text-sm font-bold mt-3"><i className="fa-solid fa-lock text-xs ml-1" aria-hidden="true"></i> كل شي محفوظ بجهازك</p>
             </header>
+
+            <TryStack i={1} />
+            <Facts i={1} />
 
             <section className="hm-rise bg-white rounded-3xl border border-slate-200 p-5" style={{ '--i': 1 }} aria-labelledby="why-t">
                 <h2 id="why-t" className="hm-kufi text-violet-950 text-2xl">ليش ١٪؟</h2>
@@ -277,15 +347,9 @@ const Landing = () => (
                 <h1 className="relative hm-kufi text-5xl xl:text-6xl leading-[1.25] mt-6">شلون تبني عادات تغيّر حياتك..<br /><span className="text-amber-300 whitespace-nowrap text-6xl xl:text-7xl">١٪ كل يوم</span></h1>
                 <p className="relative text-violet-100 font-bold text-xl leading-relaxed mt-5 max-w-2xl mx-auto">منهج العادات الذرية خطوة خطوة، مع تمارين تطبقها على نفسك، وأداة تتابع فيها عاداتك كل يوم.</p>
                 <a href={START} className="relative mt-8 inline-flex items-center gap-3 min-h-[60px] px-10 bg-white text-violet-900 font-black text-xl rounded-2xl hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,.5)] transition-all">ابدأ الدورة <i className="fa-solid fa-chevron-left text-base" aria-hidden="true"></i></a>
-                <div className="relative mt-10 flex flex-col items-center gap-3">
-                    <DemoHabit />
-                    <p className="text-violet-100/90 text-sm font-bold">👆 جرّبها: سجّل العادة وشوف السلسلة تكبر</p>
-                </div>
             </header>
 
-            <ul className="hm-rise flex justify-center gap-3 -mt-8" style={{ '--i': 2 }} aria-label="عن الدورة">
-                {[['📚', '6 دروس'], ['🧭', '4 قوانين'], ['🔒', 'بدون تسجيل'], ['📱', 'تشتغل على التلفون']].map(([e, t]) => <li key={t} className="bg-white border border-slate-200 rounded-full px-4 py-2 font-black text-slate-700 text-sm"><span aria-hidden="true">{e}</span> {t}</li>)}
-            </ul>
+            <div className="max-w-4xl mx-auto space-y-6 -mt-8"><Facts i={2} wide /><TryStack i={3} wide /></div>
 
             <div className="max-w-4xl mx-auto"><TryCurve /></div>
 
@@ -322,7 +386,7 @@ const Landing = () => (
             <div className="max-w-4xl mx-auto"><Quote i={12} /></div>
             <div className="text-center">
                 <a href={START} className="inline-flex items-center gap-3 min-h-[60px] px-12 bg-violet-600 hover:bg-violet-700 text-white font-black text-xl rounded-2xl shadow-[0_20px_40px_-18px_rgba(109,40,217,.9)] transition-colors">ابدأ الدورة <i className="fa-solid fa-chevron-left text-base" aria-hidden="true"></i></a>
-                <p className="text-slate-500 font-bold text-sm mt-3"><i className="fa-solid fa-lock text-xs ml-1" aria-hidden="true"></i> بدون تسجيل · كل شي محفوظ بجهازك</p>
+                <p className="text-slate-500 font-bold text-sm mt-3"><i className="fa-solid fa-lock text-xs ml-1" aria-hidden="true"></i> كل شي محفوظ بجهازك</p>
             </div>
         </div>
     </>
@@ -478,7 +542,7 @@ const Dashboard = ({ d0 }) => {
                     ) : (
                         <a href="my-habits.html" className="hm-rise flex items-center gap-3 bg-white rounded-3xl border border-dashed border-slate-300 p-4" style={{ '--i': 2 }}>
                             <span className="w-11 h-11 shrink-0 rounded-2xl bg-slate-100 flex items-center justify-center" aria-hidden="true"><i className="fa-solid fa-lock text-slate-500"></i></span>
-                            <span className="flex-1"><span className="block font-black text-slate-800">عاداتي تنفتح بعد الدورة</span><span className="block text-slate-500 font-bold text-sm">باقيلك {LESSONS.length - d.lessonsDone} {LESSONS.length - d.lessonsDone === 1 ? 'درس' : 'دروس'}، وبعدها تطبق كل اللي تعلمته</span></span>
+                            <span className="flex-1"><span className="block font-black text-slate-800">عاداتي تنفتح بعد القانون الأول</span><span className="block text-slate-500 font-bold text-sm">خلصه وحط أول عادة وسجلها من نفس اليوم</span></span>
                         </a>
                     )}
 

@@ -384,6 +384,39 @@ export const Quiz = ({ questions, answers, setAnswers, extra = {}, setExtra = ()
 };
 
 // ================= شاشة المبروك والانتقال =================
+// ================= لحظة انفتاح عاداتي (بعد القانون الأول) =================
+const S0 = (v) => (typeof v === 'string' ? v.trim() : '');
+export const firstHabitDraft = () => {
+    const it = store.get('first-law:intention', {}) || {}, st = store.get('first-law:stacking', {}) || {};
+    const name = S0(st.newAction) || S0(it.action);
+    if (!name) return null;
+    return { name, place: S0(it.location), stack: S0(st.current) ? `بعد ما ${S0(st.current)}` : '', when: S0(it.time) };
+};
+const UnlockHabits = ({ next, onClose }) => {
+    const d = firstHabitDraft();
+    useEffect(() => { burst(['#fbbf24', '#10b981', '#6366f1', '#f43f5e']); }, []);
+    return (
+        <div className="fixed inset-0 z-[10000] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="unlock-title">
+            <div className="bg-white text-slate-900 rounded-[2rem] p-6 md:p-8 max-w-md w-full text-center zoom-in-95">
+                <div className="w-[72px] h-[72px] mx-auto rounded-full bg-indigo-600 text-white flex items-center justify-center text-3xl mb-4" aria-hidden="true"><i className="fa-solid fa-lock-open"></i></div>
+                <p className="text-sm font-black text-amber-700 mb-1">خلصت القانون الأول</p>
+                <h2 id="unlock-title" className="text-3xl font-black mb-3">انفتحت عاداتي!</h2>
+                <p className="text-slate-600 font-medium leading-relaxed mb-5">{d ? 'جهزنا لك أول عادة من خطتك. حطها الحين وسجل أول يوم.' : 'الحين تقدر تحط عاداتك وتسجلها كل يوم.'}</p>
+                {d && (
+                    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-right mb-5">
+                        <p className="font-black text-lg">{d.name}</p>
+                        {(d.when || d.place) && <p className="text-sm font-bold text-slate-600">{[d.when, d.place].filter(Boolean).join(' · ')}</p>}
+                        {d.stack && <p className="text-sm font-bold text-indigo-700">اللصقة: {d.stack}</p>}
+                    </div>
+                )}
+                <a href="my-habits.html#do=firstHabit" className="w-full min-h-[56px] bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl flex items-center justify-center text-lg">{d ? 'ضيفها لعاداتي' : 'روح لعاداتي'}</a>
+                {next && <a href={next.href} className="mt-2 min-h-[48px] text-indigo-700 font-black flex items-center justify-center">بعدين، وديني لـ{next.label}</a>}
+                <button type="button" onClick={onClose} className="min-h-[44px] text-slate-500 font-bold text-sm">خلني أراجع الدرس</button>
+            </div>
+        </div>
+    );
+};
+
 const Celebration = ({ title, next, score, total, onClose }) => {
     const [count, setCount] = useState(next ? 6 : 0);
     useEffect(() => {
@@ -423,7 +456,7 @@ const Celebration = ({ title, next, score, total, onClose }) => {
 };
 
 // ================= هيكل الدرس (الخطوات + التنقل) =================
-const StepsSheet = ({ open, onClose, all, current, visited, stepWord, badge, onPick, dark }) => {
+const StepsSheet = ({ open, onClose, all, current, visited, stepWord, badge, onPick, dark, tldr = [], mins }) => {
     const ref = useRef(null);
     const [shown, setShown] = useState(false);
     useEffect(() => {
@@ -443,7 +476,7 @@ const StepsSheet = ({ open, onClose, all, current, visited, stepWord, badge, onP
             onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === ref.current) onClose(); }}>
             <div className="ns-in">
                 <div className="ns-head">
-                    <div><h2 id="steps-t">خطوات الدرس</h2><p className="ns-sum">{badge}</p></div>
+                    <div><h2 id="steps-t">خطوات الدرس</h2><p className="ns-sum">{badge}{mins ? ` · ${all.length} خطوات · ${mins} دقيقة قراية` : ''}</p></div>
                     <button type="button" className="ns-x" aria-label="سكّر" onClick={onClose}><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
                 </div>
                 <ol className="ls-list">
@@ -457,7 +490,7 @@ const StepsSheet = ({ open, onClose, all, current, visited, stepWord, badge, onP
                                     <span className="ls-txt">
                                         <span className="ls-eb">{mod.isQuiz ? 'الختام' : `${stepWord} ${mod.id}`}</span>
                                         <span className="ls-t">{mod.title}</span>
-                                        {mod.subtitle && <span className="ls-sub">{mod.subtitle}</span>}
+                                        {!mod.isQuiz && tldr[mod.id - 1] ? <span className="ls-tl">{tldr[mod.id - 1]}</span> : mod.subtitle && <span className="ls-sub">{mod.subtitle}</span>}
                                     </span>
                                     <span className="ls-st">{isCur ? 'أنت هني' : can ? '' : <i className="fa-solid fa-lock" aria-label="تنفتح لما توصلها"></i>}</span>
                                 </button>
@@ -470,6 +503,57 @@ const StepsSheet = ({ open, onClose, all, current, visited, stepWord, badge, onP
         </dialog>
     );
 };
+
+
+// ================= الزبدة: سطر واحد فوق كل خطوة =================
+export const TLDR = {
+    index: [
+        'جيمس كلير رجع من إصابة خطيرة بعادات صغيرة، مو بقفزة وحدة.',
+        '1% أحسن كل يوم يصير 37 مرة أحسن بعد سنة.',
+        'تعبك ما راح، قاعد يتخزن. النتيجة تبين مرة وحدة.',
+        'الهدف يحدد وين رايح، والنظام اليومي هو اللي يوصلك.',
+        'لا تبدأ بشنو تبي توصل له، ابدأ بمنو تبي تصير.',
+        'كل عادة تمشي بأربع خطوات: إشارة، رغبة، فعل، مكافأة.',
+    ],
+    'first-law': [
+        'أول خطوة إنك تنتبه، نص يومك تسويه بدون لا تحس.',
+        'لا تقول "بسوي". قول بسوي كذا، الساعة كذا، بالمكان كذا.',
+        'لا تدور وقت يديد، ألصق العادة اليديدة بشي أصلاً تسويه كل يوم.',
+        'البيئة أقوى من الإرادة، خل إشارة الزين قدام عينك.',
+        'شيل إشارة العادة الشينة من قدامك، اللي ما تشوفه ما تشتهيه.',
+    ],
+    'second-law': [
+        'الحماس يجي قبل الشي الحلو، مو بعده.',
+        'اربط الشي اللي لازم تسويه بشي تحبه.',
+        'عاداتك تشبه عادات اللي تقعد معاهم.',
+        'بدال "لازم أسوي" قول "عندي فرصة أسوي".',
+        'ركز على اللي تخسره من العادة الشينة لين تنفر منها.',
+    ],
+    'third-law': [
+        'التخطيط مو إنجاز، اللي يفرق إنك تبدأ.',
+        'سهّل خطوات الزين، وصعّب خطوات الشين.',
+        'صغّر أي عادة يديدة لين تاخذ دقيقتين بس.',
+        'خل قرار واحد أو تطبيق يلتزم عنك بدال إرادتك.',
+        'حط حاجز بينك وبين العادة الشينة قبل لا تضعف.',
+    ],
+    'fourth-law': [
+        'اللي مكافأته فورية يتكرر، عط نفسك شي حلو على طول.',
+        'سجل كل يوم ولا تكسر السلسلة.',
+        'عادي تطيح مرة، المهم لا تفوتها مرتين ورا بعض.',
+        'خل أحد يحاسبك، وخل الغلط يكلفك شي.',
+        'احسب شكثر تخسر من العادة الشينة بالفلوس والوقت.',
+    ],
+    'advanced-tactics': [
+        'اختار عادات تناسب طبيعتك، لا تقلد غيرك.',
+        'خل التحدي أصعب من مستواك بشعرة بس.',
+        'التكرار يثبتك، بس اللي يطورك إنك تصلح أغلاطك.',
+        'راجع عاداتك كل فترة، خل اللي يخدمك وشيل الباقي.',
+    ],
+};
+export const READ_MIN = { index: 10, 'first-law': 15, 'second-law': 13, 'third-law': 10, 'fourth-law': 15, 'advanced-tactics': 12 };
+const Tldr = ({ text, dark }) => (text ? (
+    <div className={`tldr${dark ? ' tldr-dark' : ''}`}><span className="tldr-eb">الزبدة</span><p>{text}</p></div>
+) : null);
 
 export const LessonShell = ({ page, badge, modules, render, quiz, next, finishTitle, stepWord = 'خطوة', dark = false }) => {
     const useP = makePersist(page);
@@ -549,7 +633,8 @@ export const LessonShell = ({ page, badge, modules, render, quiz, next, finishTi
                                 </button>
                             </div>
                         )}
-                                                {render(current)}
+                        <Tldr text={(TLDR[page] || [])[current - 1]} dark={dark} />
+                        {render(current)}
                     </>
                 )}
 
@@ -572,9 +657,9 @@ export const LessonShell = ({ page, badge, modules, render, quiz, next, finishTi
                 </div>
             </main>
 
-            <StepsSheet open={sheet} onClose={() => setSheet(false)} all={all} current={current} visited={visited} stepWord={stepWord} badge={title} dark={dark}
+            <StepsSheet open={sheet} onClose={() => setSheet(false)} all={all} current={current} visited={visited} stepWord={stepWord} badge={title} dark={dark} tldr={TLDR[page] || []} mins={READ_MIN[page]}
                 onPick={(id) => { setSheet(false); goTo(id); }} />
-            {celebrate && <Celebration title={finishTitle} next={next} score={score} total={Object.keys(answers).length === quiz.length ? quiz.length : 0} onClose={() => setCelebrate(false)} />}
+            {celebrate && page === 'first-law' && !(store.get('my-habits:habits', []) || []).length ? <UnlockHabits next={next} onClose={() => setCelebrate(false)} /> : celebrate && <Celebration title={finishTitle} next={next} score={score} total={Object.keys(answers).length === quiz.length ? quiz.length : 0} onClose={() => setCelebrate(false)} />}
         </div>
     );
 };

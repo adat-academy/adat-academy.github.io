@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { makePersist, store, ShareCard, dayStr, addDays, REVIEW_GAPS, shuffleOrder, burst } from '../shared.jsx';
+import { makePersist, store, ShareCard, dayStr, addDays, REVIEW_GAPS, shuffleOrder, burst, firstHabitDraft } from '../shared.jsx';
 import { QUIZ as Q0 } from './quiz-index.js';
 import { QUIZ as Q1 } from './quiz-first-law.js';
 import { QUIZ as Q2 } from './quiz-second-law.js';
@@ -991,6 +991,12 @@ const App = () => {
     const today = dayStr();
 
     useEffect(() => {
+        if (!/do=firstHabit/.test(window.location.hash || '')) return;
+        history.replaceState(null, '', window.location.pathname);
+        const d = firstHabitDraft();
+        if (habits.length < 5) setEditing(d ? { name: d.name, place: d.place, stack: d.stack } : {});
+    }, []);
+    useEffect(() => {
         const h = (e) => { e.preventDefault(); setInstallEvt(e); };
         window.addEventListener('beforeinstallprompt', h);
         window.addEventListener('appinstalled', () => setInstalled(true));
@@ -1112,18 +1118,20 @@ const App = () => {
     const dateLabel = new Date().toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' });
 
     const started = habits.length > 0 || bads.length > 0 || !!prog.start;
-    if (doneCount < LESSONS.length && !started) {
+    const gate = LESSONS.slice(0, 2); // المقدمة + القانون الأول
+    const gateDone = done.slice(0, 2).filter(Boolean).length;
+    if (!done[1] && !started) {
         return (
             <div className="max-w-2xl mx-auto p-4 md:p-8 pb-20">
                 <div className="bg-gradient-to-br from-violet-700 via-violet-600 to-fuchsia-600 text-white rounded-[2rem] p-6 md:p-10 text-center shadow-[0_30px_60px_-30px_rgba(109,40,217,.9)]">
                     <div className="w-20 h-20 mx-auto rounded-3xl bg-white/15 border border-white/25 flex items-center justify-center text-4xl mb-5" aria-hidden="true">🔒</div>
-                    <h1 className="text-3xl md:text-4xl font-black mb-3">عاداتي تنفتح بعد الدورة</h1>
-                    <p className="text-violet-100 font-bold text-base md:text-lg leading-relaxed mb-6">هني بتطبق كل اللي تعلمته: عاداتك اليومية، ومحاسبة النفس، وترك العادات الشينة، وبرنامج 30 يوم. خلص الدروس أول عشان تبني عاداتك على أساس صح.</p>
+                    <h1 className="text-3xl md:text-4xl font-black mb-3">عاداتي تنفتح بعد القانون الأول</h1>
+                    <p className="text-violet-100 font-bold text-base md:text-lg leading-relaxed mb-6">بالقانون الأول بتحدد عادتك ووقتها ومكانها. أول ما تخلصه تحطها هني وتبدأ تسجل من نفس اليوم.</p>
                     <div className="bg-white/10 border border-white/20 rounded-2xl p-4 mb-6 text-right">
-                        <div className="flex justify-between font-black mb-2"><span>تقدمك بالدورة</span><span>{doneCount} من {LESSONS.length}</span></div>
-                        <div className="h-3 bg-white/20 rounded-full overflow-hidden"><div className="h-full bg-amber-300 transition-all duration-700" style={{ width: `${(doneCount / LESSONS.length) * 100}%` }}></div></div>
+                        <div className="flex justify-between font-black mb-2"><span>الطريق لين تنفتح</span><span>{gateDone} من {gate.length}</span></div>
+                        <div className="h-3 bg-white/20 rounded-full overflow-hidden"><div className="h-full bg-amber-300 transition-all duration-700" style={{ width: `${(gateDone / gate.length) * 100}%` }}></div></div>
                         <ul className="grid grid-cols-2 gap-2 mt-4 text-sm font-bold">
-                            {LESSONS.map((l, i) => <li key={l.page} className={done[i] ? 'text-amber-200' : 'text-violet-100/70'}>{done[i] ? '✓' : '○'} {l.title}</li>)}
+                            {gate.map((l, i) => <li key={l.page} className={done[i] ? 'text-amber-200' : 'text-white'}>{done[i] ? '✓' : '○'} {l.title}</li>)}
                         </ul>
                     </div>
                     {nextLesson && <a href={pageHref(nextLesson.page)} className="inline-flex items-center gap-2 bg-white text-violet-800 font-black px-6 py-4 rounded-2xl text-lg hover:bg-violet-50">كمّل: {nextLesson.title} <i className="fa-solid fa-arrow-left" aria-hidden="true"></i></a>}
