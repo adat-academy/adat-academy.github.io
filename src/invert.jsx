@@ -216,7 +216,7 @@ export const Invert4 = ({ inv, setInv }) => {
 export const DiderotCard = () => (
     <div className="bg-indigo-50 border-2 border-indigo-200 p-5 md:p-6 rounded-2xl">
         <h4 className="font-black text-indigo-800 text-lg mb-2"><i className="fa-solid fa-shirt ml-2" aria-hidden="true"></i> تأثير ديدرو 🧩</h4>
-        <p className="text-slate-700 font-medium leading-relaxed text-sm md:text-base">الفيلسوف دينيس ديدرو انهدى روب فخم، فحس إن أغراضه القديمة ما تناسبه، وصار يشتري وحدة ورا الثانية لين غيّر كل شي! يعني شي واحد يجر الثاني. ونظام اللزقة يستغل نفس الفكرة بس للزين: عادة تجر عادة.</p>
+        <p className="text-slate-700 font-medium leading-relaxed text-sm md:text-base">الفيلسوف دينيس ديدرو انهدى روب فخم، فحس إن أغراضه القديمة ما تناسبه، وصار يشتري وحدة ورا الثانية لين غيّر كل شي! يعني شي واحد يجر الثاني. ونظام اللصقة يستغل نفس الفكرة بس للزين: عادة تجر عادة.</p>
     </div>
 );
 

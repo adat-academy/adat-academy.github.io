@@ -5,7 +5,7 @@ import { store, dayStr, addDays, burst } from '../shared.jsx';
 // ===== بيانات المستخدم (كلها من جهازه) =====
 const LESSONS = [
     { page: 'index', href: 'intro.html', eyebrow: 'البداية', title: 'المقدمة', sub: 'سحر الـ ١٪ والهوية', icon: 'fa-seedling', steps: 7, tone: 'violet' },
-    { page: 'first-law', href: 'first-law.html', eyebrow: 'القانون الأول', title: 'خلها واضحة', sub: 'صيد روحك، برمجة المخ، اللزقة', icon: 'fa-eye', steps: 7, tone: 'sky' },
+    { page: 'first-law', href: 'first-law.html', eyebrow: 'القانون الأول', title: 'خلها واضحة', sub: 'صيد روحك، برمجة المخ، اللصقة', icon: 'fa-eye', steps: 7, tone: 'sky' },
     { page: 'second-law', href: 'second-law.html', eyebrow: 'القانون الثاني', title: 'خلها جذابة', sub: 'الدوبامين، الإغراءات، الشلة', icon: 'fa-wand-magic-sparkles', steps: 7, tone: 'rose' },
     { page: 'third-law', href: 'third-law.html', eyebrow: 'القانون الثالث', title: 'خلها سهلة', sub: 'الفعل، الاحتكاك، الدقيقتين', icon: 'fa-bolt', steps: 7, tone: 'emerald' },
     { page: 'fourth-law', href: 'fourth-law.html', eyebrow: 'القانون الرابع', title: 'خلها مشبعة', sub: 'المكافأة، السلسلة، العقد', icon: 'fa-gift', steps: 7, tone: 'amber' },

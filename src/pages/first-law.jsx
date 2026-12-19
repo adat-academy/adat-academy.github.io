@@ -62,7 +62,7 @@ const useP = makePersist('first-law');
             const modules = [
                 { id: 1, title: 'صيد روحك!', subtitle: 'الطيار الآلي', icon: 'fa-user-secret' },
                 { id: 2, title: 'برمجة المخ', subtitle: 'أوامر واضحة', icon: 'fa-terminal' },
-                { id: 3, title: 'نظام اللزقة', subtitle: 'المغناطيس', icon: 'fa-magnet' },
+                { id: 3, title: 'نظام اللصقة', subtitle: 'المغناطيس', icon: 'fa-magnet' },
                 { id: 4, title: 'هندسة الدار', subtitle: 'البيئة تغلب', icon: 'fa-couch' },
                 { id: 5, title: 'اقلب القانون', subtitle: 'خلها مخفية', icon: 'fa-eye-slash' },
                 { id: 6, title: 'وثيقة التغيير', subtitle: 'الخلاصة', icon: 'fa-file-signature' },
@@ -228,7 +228,7 @@ const useP = makePersist('first-law');
                         <div className="next-link">
                             <div>
                             <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">صرنا محددين! بس مرات ننسى الوقت أو نلتهي بالتلفون وتطوفنا السالفة. في طريقة ذكية ثانية عشان تلزق العادة اليديدة بروتينك غصب بدون لا تنساها.. خل نشوف (نظام اللزقة)!</p>
+                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">صرنا محددين! بس مرات ننسى الوقت أو نلتهي بالتلفون وتطوفنا السالفة. في طريقة ذكية ثانية عشان تلصق العادة اليديدة بروتينك غصب بدون لا تنساها.. خل نشوف (نظام اللصقة)!</p>
                             </div>
                         </div>
                     </div>
@@ -240,12 +240,12 @@ const useP = makePersist('first-law');
                     <div className="step-intro si-amber">
                         <div className="absolute top-0 right-0 w-64 h-64 bg-amber-400 rounded-full mix-blend-screen filter blur-[80px] opacity-30 pointer-events-none"></div>
                         <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
-                            <i className="fa-solid fa-magnet text-amber-200"></i> نظام اللزقة (المغناطيس)
+                            <i className="fa-solid fa-magnet text-amber-200"></i> نظام اللصقة (المغناطيس)
                         </h2>
                         <div className="bg-white/10 p-5 rounded-2xl border border-white/20 relative z-10 flex gap-4 items-start backdrop-blur-sm">
                             <i className="fa-solid fa-link text-amber-200 text-3xl mt-1"></i>
                             <p className="text-amber-50 text-base md:text-lg leading-relaxed font-medium">
-                                ليش تتعب وتخلق وقت يديد من الصفر؟ استغل الشغلات اللي أنت أصلاً تسويها كل يوم (مثل شرب القهوة، أو أول ما تركب السيارة) و<strong className="text-white bg-amber-500/40 px-2 py-0.5 rounded">الزق</strong> فيها العادة اليديدة كأنهم مغناطيس، عشان تصير ردة فعل طبيعية!
+                                ليش تتعب وتخلق وقت يديد من الصفر؟ استغل الشغلات اللي أنت أصلاً تسويها كل يوم (مثل شرب القهوة، أو أول ما تركب السيارة) و<strong className="text-white bg-amber-500/40 px-2 py-0.5 rounded">ألصق</strong> فيها العادة اليديدة كأنهم مغناطيس، عشان تصير ردة فعل طبيعية!
                             </p>
                         </div>
                     </div>
@@ -266,7 +266,7 @@ const useP = makePersist('first-law');
 
                             {/* Block 2 */}
                             <div className="w-full bg-amber-50 p-6 rounded-3xl border-2 border-amber-300 shadow-sm hover:border-amber-400 transition-colors z-10 relative">
-                                <label className="block text-sm font-bold text-amber-800 mb-2">2. شنو العادة اليديدة اللي بتلزقها فيها؟</label>
+                                <label className="block text-sm font-bold text-amber-800 mb-2">2. شنو العادة اليديدة اللي بتلصقها فيها؟</label>
                                 <input type="text" placeholder="مثال: راح أقرا زيارة عاشوراء / راح أصلي على محمد وآل محمد" value={stacking.newAction} onChange={e => setStacking({...stacking, newAction: e.target.value})} className="w-full p-4 rounded-xl border border-amber-200 bg-white outline-none focus:border-amber-500 font-bold text-base md:text-lg text-amber-900 transition-colors"/>
                             </div>
                         </div>
@@ -274,7 +274,7 @@ const useP = makePersist('first-law');
                         {(stacking.current || stacking.newAction) && (
                             <div className="bg-slate-900 border-2 border-amber-500/50 p-6 md:p-8 rounded-3xl text-center zoom-in-95 shadow-2xl relative overflow-hidden">
                                 <i className="fa-solid fa-link absolute -right-4 -bottom-4 text-8xl text-amber-500 opacity-10 pointer-events-none"></i>
-                                <h4 className="text-sm font-bold text-amber-400 mb-4 uppercase tracking-widest relative z-10">معادلة اللزقة تبرمجت:</h4>
+                                <h4 className="text-sm font-bold text-amber-400 mb-4 uppercase tracking-widest relative z-10">معادلة اللصقة تبرمجت:</h4>
                                 <p className="text-lg md:text-2xl font-black text-white leading-loose relative z-10">
                                     "مباشرة بعد ما <strong className="text-amber-300 underline decoration-amber-500 decoration-2 underline-offset-8 mx-1">{stacking.current || '[عادتك القديمة]'}</strong>...<br className="hidden md:block"/><br className="hidden md:block"/> سيدة بدون تفكير راح <strong className="text-emerald-400 underline decoration-emerald-500 decoration-2 underline-offset-8 mx-1">{stacking.newAction || '[عادتك اليديدة]'}</strong>."
                                 </p>
@@ -358,7 +358,7 @@ const useP = makePersist('first-law');
                     <div className="next-link">
                         <div>
                         <h5 className="next-link-h">الياي</h5>
-                            <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">كفو! الحين إنت صرت واعي بعاداتك، عطيت مخك أوامر برمجة، لزقتها بعادة قديمة، وهندست دارك صح. بس قبل لا نجمع الشغل بالوثيقة، تعال نقلب القانون عشان نكسر العادات الشينة!</p>
+                            <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">كفو! الحين إنت صرت واعي بعاداتك، عطيت مخك أوامر برمجة، لصقتها بعادة قديمة، وهندست دارك صح. بس قبل لا نجمع الشغل بالوثيقة، تعال نقلب القانون عشان نكسر العادات الشينة!</p>
                         </div>
                     </div>
                 </div>
@@ -385,7 +385,7 @@ const useP = makePersist('first-law');
                             </div>
                             
                             <div className="bg-slate-900/60 backdrop-blur-md border border-amber-500/30 p-6 md:p-8 rounded-2xl hover:bg-slate-800/80 transition-colors shadow-lg">
-                                <h4 className="text-amber-300 font-bold mb-4 flex items-center gap-2 text-xl"><i className="fa-solid fa-magnet"></i> نظام اللزقة:</h4>
+                                <h4 className="text-amber-300 font-bold mb-4 flex items-center gap-2 text-xl"><i className="fa-solid fa-magnet"></i> نظام اللصقة:</h4>
                                 <p className="text-white text-base md:text-lg leading-relaxed font-medium">بعد ما أخلص من <strong className="text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded">"{stacking.current || '[عادتي القديمة]'}"</strong>، سيدة راح <strong className="text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded">"{stacking.newAction || '[عادتي اليديدة]'}"</strong>.</p>
                             </div>
 
@@ -407,7 +407,7 @@ const useP = makePersist('first-law');
                             <ShareCard theme="indigo" fileName="wathiqat-al-taghyeer" title="وثيقة التغيير 📜" subtitle="القانون الأول: خلها واضحة"
                                 lines={[
                                     { label: 'أمر البرمجة', value: intention.action ? `راح ${intention.action}${intention.time ? ` الساعة ${intention.time}` : ''}${intention.location ? ` في ${intention.location}` : ''}` : '' },
-                                    { label: 'نظام اللزقة', value: stacking.current && stacking.newAction ? `بعد ما ${stacking.current}، سيدة راح ${stacking.newAction}` : '' },
+                                    { label: 'نظام اللصقة', value: stacking.current && stacking.newAction ? `بعد ما ${stacking.current}، سيدة راح ${stacking.newAction}` : '' },
                                     { label: 'العادة الزينة (واضحة وبارزة)', value: env.goodCue },
                                     { label: 'العادة الشينة (مخفية وصعبة)', value: env.badCue },
                                     { label: 'خطة الكسر (خلها مخفية)', value: inv.habit && inv.hide ? `${inv.habit}: ${inv.hide}` : '' },

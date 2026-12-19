@@ -35,7 +35,7 @@ const GOOD_Q = [
     ['time', 'متى؟', 'الوقت بالضبط.', 'مثال: 5 العصر', false],
     ['location', 'وين؟', 'المكان بالضبط.', 'مثال: النادي / غرفتي', false],
     ['env', 'شلون تجهز بيئتك؟', 'عشان العادة تذكرك بروحها.', 'مثال: أجهز ملابس النادي من بالليل وأحطها عند باب الغرفة', true],
-    ['anchor', 'بعد أي عادة قديمة؟', 'اللزقة: عادة تسويها كل يوم وتلزق فيها اليديدة.', 'مثال: أول ما أشرب قهوتي / بعد صلاة العصر', false],
+    ['anchor', 'بعد أي عادة قديمة؟', 'اللصقة: عادة تسويها كل يوم وتلصق فيها اليديدة.', 'مثال: أول ما أشرب قهوتي / بعد صلاة العصر', false],
     ['twoMin', 'نسخة الدقيقتين؟', 'عشان إذا مالك خلق ما تسحب.', 'مثال: ألبس الجوتي بس وأوقف عند الباب', true],
     ['reward', 'مكافأتك الفورية؟', 'عط مخك كاش على طول.', 'مثال: ألعب جيم فيفا / أحط دينار بحصالة السفر', false],
 ];
@@ -270,14 +270,14 @@ const App = () => {
                         <ul className="space-y-2 text-[16px] leading-loose text-slate-700 font-medium list-none p-0 m-0">
                             <li><strong className="text-slate-900">الهوية:</strong> راح أثبت هويتي كـ ({good.identity}).</li>
                             <li><strong className="text-slate-900">النية:</strong> التنفيذ الساعة ({good.time}) في ({good.location}).</li>
-                            <li><strong className="text-slate-900">اللزقة والبيئة:</strong> بعد ({good.anchor}) راح أبدأ. ومجهز بيئتي بـ ({good.env}).</li>
+                            <li><strong className="text-slate-900">اللصقة والبيئة:</strong> بعد ({good.anchor}) راح أبدأ. ومجهز بيئتي بـ ({good.env}).</li>
                             <li><strong className="text-slate-900">التسهيل والمكافأة:</strong> النسخة المصغرة هي ({good.twoMin}). والمكافأة ({good.reward}).</li>
                         </ul>
                         <div className="no-print mt-4 flex flex-col gap-2">
                             <ShareCard theme="emerald" fileName="ahd-al-binaa" title="عهدي لبناء عادة 💪" subtitle={`أنا ${good.identity}`}
                                 lines={[
                                     { label: 'العادة', value: `${good.target}، الساعة ${good.time} في ${good.location}` },
-                                    { label: 'اللزقة', value: `بعد ما ${good.anchor}` },
+                                    { label: 'اللصقة', value: `بعد ما ${good.anchor}` },
                                     { label: 'نسخة الدقيقتين', value: good.twoMin },
                                     { label: 'البيئة', value: good.env },
                                     { label: 'المكافأة', value: good.reward },

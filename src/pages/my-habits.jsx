@@ -390,7 +390,7 @@ const DesignSheet = ({ habit, focus, defIdentity, onSave, onClose }) => {
                 </div>
                 <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[0]}`}>
                     <p className="font-black text-sky-800">1. خلها واضحة 👀</p>
-                    <Field id="d-stack" label="نظام اللزقة: بعد ما ..." hint="عادة ثابتة تسويها كل يوم، تكون إشارة لعادتك." value={f.stack} onChange={up('stack')} ph="أصلي الفجر / أشرب قهوتي / أوصل البيت" autoFocus={focus === 'stack'} />
+                    <Field id="d-stack" label="نظام اللصقة: بعد ما ..." hint="عادة ثابتة تسويها كل يوم، تكون إشارة لعادتك." value={f.stack} onChange={up('stack')} ph="أصلي الفجر / أشرب قهوتي / أوصل البيت" autoFocus={focus === 'stack'} />
                     <Field id="d-place" label="وين بالضبط؟" value={f.place} onChange={up('place')} ph="على مكتبي / بالصالة" autoFocus={focus === 'place'} />
                     <Field id="d-env" label="شنو بتحط قدام عينك عشان تتذكرها؟" value={f.env} onChange={up('env')} ph="الكتاب على المخدة" autoFocus={focus === 'env'} />
                 </div>
@@ -422,7 +422,7 @@ const DesignSheet = ({ habit, focus, defIdentity, onSave, onClose }) => {
 
 // ================= ليش وقفت؟ =================
 const REASONS = [
-    { k: 'forgot', icon: '🤔', t: 'نسيتها', law: 0, title: 'القانون الأول: خلها واضحة', why: 'إذا نسيتها، معناه ما فيه إشارة واضحة تذكرك. المشكلة مو فيك، بالتصميم.', fixes: [['design', 'stack', '🔗 اربطها بعادة ثابتة (نظام اللزقة)'], ['design', 'env', '👀 حط شي يذكرك قدام عينك'], ['remind', null, '🔔 حط لها تذكير بالكالندر']] },
+    { k: 'forgot', icon: '🤔', t: 'نسيتها', law: 0, title: 'القانون الأول: خلها واضحة', why: 'إذا نسيتها، معناه ما فيه إشارة واضحة تذكرك. المشكلة مو فيك، بالتصميم.', fixes: [['design', 'stack', '🔗 اربطها بعادة ثابتة (نظام اللصقة)'], ['design', 'env', '👀 حط شي يذكرك قدام عينك'], ['remind', null, '🔔 حط لها تذكير بالكالندر']] },
     { k: 'nomood', icon: '😒', t: 'ما كان لي خاطر', law: 1, title: 'القانون الثاني: خلها جذابة', why: 'إذا ما تشتهيها، اربطها بشي تحبه، وغير نظرتك لها.', fixes: [['design', 'bundle', '✨ سوّ لها خلطة إغراءات'], ['design', 'identity', '🪪 ذكّر نفسك منو تبي تصير'], ['tip', 'قول لنفسك «عندي فرصة أسويها» بدال «لازم أسويها».', '💬 غيّر الكلام اللي تقوله لنفسك']] },
     { k: 'hard', icon: '😩', t: 'صعبة / ما عندي وقت', law: 2, title: 'القانون الثالث: خلها سهلة', why: 'العادة الكبيرة ثقيلة على المخ. صغّرها لين تصير سهلة لدرجة ما تقدر تقول لا.', fixes: [['two', null, '⚡ صغّرها لنسخة الدقيقتين'], ['tip', 'جهّز اللي تحتاجه من الليلة اللي قبل، عشان أول خطوة تكون جاهزة.', '🧰 قلل الخطوات قبلها']] },
     { k: 'boring', icon: '🥱', t: 'مملة / ما شفت فايدة', law: 3, title: 'القانون الرابع: خلها مشبعة', why: 'نتيجة العادات الزينة بعيدة، والمخ يبي شي الحين. عطه مكافأة فورية.', fixes: [['design', 'reward', '🎁 حط مكافأة صغيرة بعدها'], ['tip', 'سجّل كل مرة هني وشوف السلسلة وعداد الأصوات يكبرون. هذا بحد ذاته مكافأة.', '🔥 تابع سلسلتك']] },
@@ -1096,7 +1096,7 @@ const App = () => {
     const plan = [
         { t: 'هويتي', v: S(idx.identity) && `أنا ${S(idx.identity)}`, href: 'intro.html' },
         { t: 'نيتي (الوقت والمكان)', v: S(intention.action) && `راح ${S(intention.action)}${S(intention.time) ? ` الساعة ${S(intention.time)}` : ''}${S(intention.location) ? ` في ${S(intention.location)}` : ''}`, href: 'first-law.html' },
-        { t: 'نظام اللزقة', v: S(stacking.current) && S(stacking.newAction) && `بعد ما ${S(stacking.current)}، راح ${S(stacking.newAction)}`, href: 'first-law.html' },
+        { t: 'نظام اللصقة', v: S(stacking.current) && S(stacking.newAction) && `بعد ما ${S(stacking.current)}، راح ${S(stacking.newAction)}`, href: 'first-law.html' },
         { t: 'بيئتي', v: [S(env.goodCue) && `بارز: ${S(env.goodCue)}`, S(env.badCue) && `مخفي: ${S(env.badCue)}`].filter(Boolean).join(' • '), href: 'first-law.html' },
         { t: 'خلطة الإغراءات', v: S(bundle.need) && `${S(bundle.need)}${S(bundle.want) ? ` ← وبعدها ${S(bundle.want)}` : ''}`, href: 'second-law.html' },
         { t: 'نظرتي اليديدة', v: S(mindset.benefit) && `مو مجبور، عندي فرصة ${S(mindset.benefit)}`, href: 'second-law.html' },
