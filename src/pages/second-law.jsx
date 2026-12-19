@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { makePersist, LessonShell, ShareCard, Hadith, burst } from '../shared.jsx';
+import { makePersist, LessonShell, Hadith, burst } from '../shared.jsx';
 import { Invert2, DiderotCard, PaperClipCard } from '../invert.jsx';
 import { QUIZ } from './quiz-second-law.js';
 
@@ -381,19 +381,7 @@ const useP = makePersist('second-law');
                             </div>
                         </div>
 
-                        <div className="no-print mt-12 relative z-10">
-
-                            <ShareCard theme="pink" fileName="methaq-al-jathbiya" title="ميثاق الجاذبية 📜" subtitle="القانون الثاني: خلها جذابة"
-                                lines={[
-                                    { label: 'خلطة الدوبامين', value: bundle.need ? `راح أخلص ${bundle.need}${bundle.want ? ` وبعدها أكافئ نفسي بـ ${bundle.want}` : ''}` : '' },
-                                    { label: 'درع الشلة', value: 'بقعد أكثر مع الناس اللي يخلون العادات الزينة شي طبيعي' },
-                                    { label: 'خطة الكسر (خلها منفّرة)', value: inv.habit && inv.c1 ? `${inv.habit} تخسرني: ${[inv.c1, inv.c2, inv.c3].filter(Boolean).join('، ')}` : '' },
-                                    { label: 'غسيل المخ الإيجابي', value: mindset.chore && mindset.benefit ? `أنا مو مجبور ${mindset.chore}، أنا عندي فرصة ${mindset.benefit}` : '' },
-                                ]}
-                                disabled={!bundle.need && !mindset.chore}
-                                disabledHint="عبّ خلطتك وماكينة الأفكار عشان تطلع بطاقتك." />
-
-                        </div>
+                        
                     </div>
                 </div>
             );

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { makePersist, LessonShell, ShareCard, Hadith, burst } from '../shared.jsx';
+import { makePersist, LessonShell, Hadith, burst } from '../shared.jsx';
 import { Invert4, DiderotCard, PaperClipCard } from '../invert.jsx';
 import { QUIZ } from './quiz-fourth-law.js';
 
@@ -459,19 +459,7 @@ const useP = makePersist('fourth-law');
                             يعني أصعب شي تديره هو إنك تنقل عادة أو تغيّرها، لأن العادة إذا ثبتت صارت مثل الطبع. عشان جذي تغييرها يبيله صبر وجهاد وتدرّج، واللي ينجح فيه سوّى أصعب شي.
                         </Hadith>
 
-                        <div className="no-print mt-12 relative z-10">
-
-                            <ShareCard theme="rose" fileName="wathiqat-al-khitam" title="وثيقة الختام الذهبية 🏆" subtitle="القانون الرابع: خلها مشبعة"
-                                lines={[
-                                    { label: 'تحدي الـ 30 يوم', value: trackerName ? `${trackerName} — أنجزت ${streakCount} من 30 يوم` : '' },
-                                    { label: 'قاعدتي', value: 'عادي أطيح مرة، بس مستحيل أخربها مرتين ورا بعض' },
-                                    { label: 'خطة الكسر (خلها مو مشبعة)', value: inv.habit && Number(inv.times) > 0 ? `${inv.habit} تكلفني ${Math.round((Number(inv.kd) || 0) * Number(inv.times) * 52)} د.ك بالسنة` : '' },
-                                    { label: 'عقد التوريط', value: contract.habit && contract.partner ? `ألتزم بـ ${contract.habit}، وإذا ما التزمت أدفع ${contract.amount} د.ك حق ${contract.partner}` : '' },
-                                ]}
-                                disabled={!trackerName && !contract.habit}
-                                disabledHint="عبّ التحدي والعقد عشان تطلع بطاقتك." />
-
-                        </div>
+                        
                     </div>
                 </div>
             );

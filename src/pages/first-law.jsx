@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { makePersist, LessonShell, ShareCard, Hadith, burst } from '../shared.jsx';
+import { makePersist, LessonShell, Hadith, burst } from '../shared.jsx';
 import { Invert1, DiderotCard, PaperClipCard } from '../invert.jsx';
 import { QUIZ } from './quiz-first-law.js';
 
@@ -402,20 +402,7 @@ const useP = makePersist('first-law');
                             </div>
                         </div>
 
-                        <div className="no-print mt-12 relative z-10">
-
-                            <ShareCard theme="indigo" fileName="wathiqat-al-taghyeer" title="وثيقة التغيير 📜" subtitle="القانون الأول: خلها واضحة"
-                                lines={[
-                                    { label: 'أمر البرمجة', value: intention.action ? `راح ${intention.action}${intention.time ? ` الساعة ${intention.time}` : ''}${intention.location ? ` في ${intention.location}` : ''}` : '' },
-                                    { label: 'نظام اللصقة', value: stacking.current && stacking.newAction ? `بعد ما ${stacking.current}، سيدة راح ${stacking.newAction}` : '' },
-                                    { label: 'العادة الزينة (واضحة وبارزة)', value: env.goodCue },
-                                    { label: 'العادة الشينة (مخفية وصعبة)', value: env.badCue },
-                                    { label: 'خطة الكسر (خلها مخفية)', value: inv.habit && inv.hide ? `${inv.habit}: ${inv.hide}` : '' },
-                                ]}
-                                disabled={!intention.action && !stacking.newAction && !env.goodCue && !env.badCue}
-                                disabledHint="عبّ الخانات بالخطوات اللي طافت عشان تطلع بطاقتك." />
-
-                        </div>
+                        
                     </div>
                 </div>
             );

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { makePersist, LessonShell, ShareCard, Hadith, burst } from '../shared.jsx';
+import { makePersist, LessonShell, Hadith, burst } from '../shared.jsx';
 import { Invert3, DiderotCard, PaperClipCard } from '../invert.jsx';
 import { QUIZ } from './quiz-third-law.js';
 
@@ -464,20 +464,7 @@ const useP = makePersist('third-law');
                             </div>
                         </div>
 
-                        <div className="no-print mt-12 relative z-10">
-
-                            <ShareCard theme="sky" fileName="wathiqat-al-suhoola" title="وثيقة السهولة 📜" subtitle="القانون الثالث: خلها سهلة"
-                                lines={[
-                                    { label: 'بسهّل العادة الزينة', value: friction.good },
-                                    { label: 'وبصعّب العادة الشينة', value: friction.bad },
-                                    { label: 'قاعدة الدقيقتين', value: smallGoal },
-                                    { label: 'أجهزة التزامي (خلها صعبة)', value: [...(inv.devices || []), inv.own].filter(Boolean).join(' • ') },
-                                    { label: `رتبتي كهكر: ${rank.label}`, value: autoTools.filter(t => t.checked).map(t => t.text.replace(/\s*\S+$/, '')).join(' • ') },
-                                ]}
-                                disabled={!friction.good && !friction.bad && !smallGoal && autoScore === 0}
-                                disabledHint="عبّ الخطوات اللي طافت عشان تطلع بطاقتك." />
-
-                        </div>
+                        
                     </div>
                 </div>
             );

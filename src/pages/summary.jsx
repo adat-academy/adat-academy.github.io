@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { makePersist, ShareCard, burst, Hadith } from '../shared.jsx';
+import { makePersist, burst, Hadith } from '../shared.jsx';
 
 const useP = makePersist('summary');
 const confetti = (opts) => burst(opts && opts.colors);
@@ -274,14 +274,7 @@ const App = () => {
                             <li><strong className="text-slate-900">التسهيل والمكافأة:</strong> النسخة المصغرة هي ({good.twoMin}). والمكافأة ({good.reward}).</li>
                         </ul>
                         <div className="no-print mt-4 flex flex-col gap-2">
-                            <ShareCard theme="emerald" fileName="ahd-al-binaa" title="عهدي لبناء عادة 💪" subtitle={`أنا ${good.identity}`}
-                                lines={[
-                                    { label: 'العادة', value: `${good.target}، الساعة ${good.time} في ${good.location}` },
-                                    { label: 'اللصقة', value: `بعد ما ${good.anchor}` },
-                                    { label: 'نسخة الدقيقتين', value: good.twoMin },
-                                    { label: 'البيئة', value: good.env },
-                                    { label: 'المكافأة', value: good.reward },
-                                ]} />
+                            
                             <button type="button" onClick={() => copy(goodText, 'good')} className="min-h-[48px] rounded-2xl border-2 border-emerald-300 text-emerald-800 font-black">{copyMsg === 'good' ? 'انسخت ✓' : 'انسخ النص للواتساب'}</button>
                         </div>
                     </div>
@@ -296,13 +289,7 @@ const App = () => {
                             <li><strong className="text-slate-900">عقد التوريط:</strong> إذا فشلت، راح أدفع <strong className="text-rose-700">{bad.penalty} د.ك</strong> فوراً لـ ({bad.partner}).</li>
                         </ul>
                         <div className="no-print mt-4 flex flex-col gap-2">
-                            <ShareCard theme="rose" fileName="brotocol-al-tadmeer" title="بروتوكول التدمير 💣" subtitle={`بنسف عادة: ${bad.target}`}
-                                lines={[
-                                    { label: 'بخفيها', value: bad.hide },
-                                    { label: 'تركي لها فرصة عشان', value: bad.mindset },
-                                    { label: 'بصعّبها', value: bad.hard },
-                                    { label: 'عقد التوريط', value: `إذا سويتها أدفع ${bad.penalty} د.ك حق ${bad.partner}` },
-                                ]} />
+                            
                             <button type="button" onClick={() => copy(badText, 'bad')} className="min-h-[48px] rounded-2xl border-2 border-rose-300 text-rose-800 font-black">{copyMsg === 'bad' ? 'انسخت ✓' : 'انسخ النص للواتساب'}</button>
                         </div>
                     </div>
