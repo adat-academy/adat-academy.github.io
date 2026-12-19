@@ -941,7 +941,7 @@ const HabitDetail = ({ h, checks, today, onToggle, onRemind, onDesign, onWhy, on
                     return (
                         <button key={d} type="button" onClick={() => onToggle(d)} aria-pressed={on} aria-label={label} title={label} style={{ '--k': k }}
                             className={`hc-day h-12 rounded-xl flex flex-col items-center justify-center text-[10px] font-black leading-none transition-all ${on ? 'bg-gradient-to-b from-violet-500 to-fuchsia-500 text-white shadow-[0_6px_14px_-6px_rgba(139,92,246,.9)]' : due ? (isT ? 'bg-white border-2 border-violet-400 text-violet-600' : 'bg-violet-50 text-violet-500') : 'bg-slate-50 text-slate-300'}`}>
-                            <span>{DAYS[wd(d)].short.slice(0, 2)}</span><span className="mt-1 text-xs">{on ? '✓' : due ? '•' : '–'}</span>
+                            <span className="text-[10px] tracking-tight">{DAYS[wd(d)].short}</span><span className="mt-1 text-xs">{on ? '✓' : due ? '•' : '–'}</span>
                         </button>
                     );
                 })}

@@ -10,12 +10,12 @@ SITE = 'https://adat-academy.github.io'
 PAGES = [
     # slug, nav label, title, description, theme
     ('home', '🏠 الرئيسية', 'أكاديمية العادات | ١٪ كل يوم', 'أكاديمية العادات: دورة تفاعلية باللهجة الكويتية لكتاب العادات الذرية مع أقوال أهل البيت، ولوحة يومية لعاداتك ومحاسبة نفسك.', 'light'),
-    ('index', 'المقدمة', 'أكاديمية العادات للشباب | الأساسيات', 'دورة تفاعلية باللهجة الكويتية عن بناء العادات: قصة جيمس كلير، سحر الـ 1%، مكعب الثلج، النظام بدل الهدف، الهوية، ودورة العادة — مع أقوال أهل البيت عليهم السلام.', 'light'),
+    ('index', 'المقدمة', 'أكاديمية العادات للشباب | الأساسيات', 'دورة تفاعلية باللهجة الكويتية عن بناء العادات: قصة جيمس كلير، سحر الـ 1%، مكعب الثلج، النظام بدل الهدف، الهوية، ودورة العادة مع أقوال أهل البيت عليهم السلام.', 'light'),
     ('first-law', 'القانون الأول', 'القانون الأول: خلها واضحة | أكاديمية العادات', 'صيد عاداتك، برمج مخك بالوقت والمكان، لزّق العادة اليديدة بالقديمة، وهندس دارك عشان الزين يصير بارز.', 'light'),
     ('second-law', 'القانون الثاني', 'القانون الثاني: خلها جذابة | أكاديمية العادات', 'لعبة الدوبامين، خلطة الإغراءات، تأثير الشلة، وغسيل المخ الإيجابي.', 'light'),
     ('third-law', 'القانون الثالث', 'القانون الثالث: خلها سهلة | أكاديمية العادات', 'الفعل مو التخطيط، قانون الكسل، قاعدة الدقيقتين، وأتمتة حياتك.', 'light'),
     ('fourth-law', 'القانون الرابع', 'القانون الرابع: خلها مشبعة | أكاديمية العادات', 'المكافأة الفورية، تحدي الـ 30 يوم، لا تغلط مرتين، وعقد التوريط.', 'light'),
-    ('advanced-tactics', 'التكتيكات المتقدمة', 'التكتيكات المتقدمة | أكاديمية العادات', 'العب بملعبك، قاعدة جولديلوكس، الممارسة المتعمدة، ومراجعة نظامك — وشهادة الماستر.', 'dark'),
+    ('advanced-tactics', 'التكتيكات المتقدمة', 'التكتيكات المتقدمة | أكاديمية العادات', 'العب بملعبك، قاعدة جولديلوكس، الممارسة المتعمدة، ومراجعة نظامك، وشهادة الماستر.', 'dark'),
     ('summary', '📖 الملخص', 'الملخص ومختبر العادات | أكاديمية العادات', 'جواهر الكتاب، الخريطة الذرية، جواهر أهل البيت، ومحركات بناء وتدمير العادات مع ميثاقك الشخصي.', 'dark'),
     ('my-habits', '⭐ عاداتي', 'عاداتي | أكاديمية العادات', 'لوحتك اليومية: سجّل عاداتك وسلسلتك، راجع اللي تعلمته، شوف خطتك كاملة، وطلّع شهادة إتمام الدورة.', 'light'),
     ('about', 'ℹ️ المراجع', 'عن الموقع والمراجع | أكاديمية العادات', 'عن أكاديمية العادات، منهجنا بالأحاديث ومصادرها، والكتاب، وخصوصية بياناتك.', 'light'),
@@ -195,6 +195,7 @@ NAV_SCRIPT = """<script>
         var t=document.getElementById(a==='fb'?'fb-open':'theme-toggle');if(t)t.click();
     });});
     window.adatOpenSheet=open;
+    window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.adatInstall=e;window.dispatchEvent(new Event('adat-install'));});
     if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
     var t=document.getElementById('theme-toggle');
     if(t){
@@ -269,11 +270,16 @@ def page_html(slug, title, desc, theme, css, js):
     <meta property="og:title" content="{t}">
     <meta property="og:description" content="{d}">
     <meta property="og:url" content="{url}">
-    <meta property="og:image" content="{SITE}/og.png">
+    <link rel="canonical" href="{url}">
+    <meta property="og:image" content="{SITE}/og.jpg">
+    <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="أكاديمية العادات: شلون تبني عادات تغيّر حياتك، ١٪ كل يوم">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="{SITE}/og.png">
+    <meta name="twitter:title" content="{t}">
+    <meta name="twitter:description" content="{d}">
+    <meta name="twitter:image" content="{SITE}/og.jpg">
     <link rel="icon" href="{FAVICON}">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="icon-192.png">
@@ -341,6 +347,19 @@ for slug, label, title, desc, theme in PAGES + HIDDEN:
 import shutil as _sh
 for _f in os.listdir(f'{ROOT}/src/static'):
     _sh.copy(f'{ROOT}/src/static/{_f}', f'{OUT}/{_f}')
+
+# ---------- robots.txt + sitemap.xml (عشان قوقل يلقى الصفحات) ----------
+import datetime as _dt
+_today = _dt.date.today().isoformat()
+_urls = [(f'{SITE}/' if p[0] == 'home' else f'{SITE}/{fname(p[0])}') for p in PAGES]
+with open(f'{OUT}/sitemap.xml', 'w', encoding='utf-8') as _f:
+    _f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+    for _u in _urls:
+        _f.write(f'  <url><loc>{_u}</loc><lastmod>{_today}</lastmod></url>\n')
+    _f.write('</urlset>\n')
+with open(f'{OUT}/robots.txt', 'w', encoding='utf-8') as _f:
+    _f.write(f'User-agent: *\nAllow: /\nDisallow: /admin.html\n\nSitemap: {SITE}/sitemap.xml\n')
+
 
 # ---------- PWA files ----------
 import shutil

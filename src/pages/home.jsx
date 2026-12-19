@@ -328,6 +328,56 @@ const Landing = () => (
     </>
 );
 
+
+// ===== «ضيفه على شاشتك» =====
+const isStandalone = () => { try { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) { return false; } };
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const InstallHint = ({ i }) => {
+    const [prompt, setPrompt] = useState(() => (typeof window !== 'undefined' ? window.adatInstall || null : null));
+    const [hidden, setHidden] = useState(() => {
+        if (isStandalone()) return true;
+        const until = store.get('installHint', 0);
+        return typeof until === 'number' && until > Date.now();
+    });
+    const [howTo, setHowTo] = useState(false);
+    React.useEffect(() => {
+        const on = () => setPrompt(window.adatInstall || null);
+        window.addEventListener('adat-install', on);
+        const done = () => { setHidden(true); store.set('installHint', Date.now() + 3650 * 864e5); };
+        window.addEventListener('appinstalled', done);
+        return () => { window.removeEventListener('adat-install', on); window.removeEventListener('appinstalled', done); };
+    }, []);
+    const ios = isIOS();
+    if (hidden || (!prompt && !ios)) return null;
+    const later = () => { setHidden(true); store.set('installHint', Date.now() + 30 * 864e5); };
+    const add = async () => {
+        if (prompt) { prompt.prompt(); try { const r = await prompt.userChoice; if (r && r.outcome === 'accepted') { setHidden(true); store.set('installHint', Date.now() + 3650 * 864e5); } } catch (e) { /* */ } window.adatInstall = null; setPrompt(null); }
+        else setHowTo(!howTo);
+    };
+    return (
+        <section className="hm-rise lg:hidden bg-white rounded-3xl border border-violet-200 p-4" style={{ '--i': i }} aria-labelledby="inst-t">
+            <div className="flex items-center gap-3">
+                <img src="icon-192.png" alt="" width="44" height="44" className="w-11 h-11 rounded-xl shrink-0" />
+                <div className="flex-1 min-w-0">
+                    <h2 id="inst-t" className="font-black text-slate-900">حطه على شاشة تلفونك</h2>
+                    <p className="text-slate-500 font-bold text-xs">يفتح مثل التطبيق، وترجع لعاداتك بضغطة.</p>
+                </div>
+                <button type="button" onClick={later} className="shrink-0 w-11 h-11 rounded-xl text-slate-500 hover:bg-slate-100" aria-label="مو الحين"><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </div>
+            <button type="button" onClick={add} aria-expanded={prompt ? undefined : howTo} className="mt-3 w-full min-h-[48px] rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-black flex items-center justify-center gap-2">
+                <i className="fa-solid fa-mobile-screen-button" aria-hidden="true"></i> {prompt ? 'ضيفه على الشاشة' : 'شلون أضيفه؟'}
+            </button>
+            {howTo && !prompt && (
+                <ol className="mt-3 space-y-2 text-sm font-bold text-slate-700">
+                    <li className="flex items-center gap-2"><span className="w-6 h-6 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center text-xs shrink-0">1</span>افتح الموقع من سفاري</li>
+                    <li className="flex items-center gap-2"><span className="w-6 h-6 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center text-xs shrink-0">2</span>اضغط زر المشاركة <i className="fa-solid fa-arrow-up-from-bracket text-violet-600" aria-label="(المربع اللي فيه سهم لفوق)"></i> تحت</li>
+                    <li className="flex items-center gap-2"><span className="w-6 h-6 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center text-xs shrink-0">3</span>اختار «إضافة إلى الشاشة الرئيسية»</li>
+                </ol>
+            )}
+        </section>
+    );
+};
+
 // ===================================================================
 // اللي راجع
 // ===================================================================
@@ -431,6 +481,8 @@ const Dashboard = ({ d0 }) => {
                             <span className="flex-1"><span className="block font-black text-slate-800">عاداتي تنفتح بعد الدورة</span><span className="block text-slate-500 font-bold text-sm">باقيلك {LESSONS.length - d.lessonsDone} {LESSONS.length - d.lessonsDone === 1 ? 'درس' : 'دروس'}، وبعدها تطبق كل اللي تعلمته</span></span>
                         </a>
                     )}
+
+                    <InstallHint i={3 + nudges.length} />
 
                     {nudges.map((n, i) => (
                         <a key={n.t} href={n.href} className="hm-rise flex items-center gap-3 bg-white rounded-2xl border border-slate-200 p-4 hover:border-violet-300" style={{ '--i': 3 + i }}>
