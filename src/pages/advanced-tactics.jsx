@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { makePersist, LessonShell, ShareCard, Hadith, burst } from '../shared.jsx';
+import { makePersist, LessonShell, Hadith, burst } from '../shared.jsx';
 import { QUIZ } from './quiz-advanced-tactics.js';
 
 const useP = makePersist('advanced-tactics');
 
-const ConfettiOnce = () => { useEffect(() => { burst(['#fbbf24', '#f59e0b', '#d97706']); }, []); return null; };
 
         
 
@@ -68,15 +67,13 @@ const ConfettiOnce = () => { useEffect(() => { burst(['#fbbf24', '#f59e0b', '#d9
             const runPurge = () => { setPurgeDone(true); burst(['#06b6d4', '#10b981', '#fbbf24']); };
 
             // --- Module 5 (Dynamic Date) ---
-            const today = new Date().toLocaleDateString('ar-KW-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' });
-            const [certName, setCertName] = useP('certName', '');
 
             const modules = [
                 { id: 1, title: 'رادار الجينات', subtitle: 'العب بملعبك', icon: 'fa-dna' },
                 { id: 2, title: 'وزنية الحماس', subtitle: 'جولديلوكس', icon: 'fa-scale-unbalanced' },
                 { id: 3, title: 'فخ العادات', subtitle: 'حاجز الاحتراف', icon: 'fa-chart-line' },
                 { id: 4, title: 'مراجعة السنة', subtitle: 'نظف نظامك', icon: 'fa-clipboard-check' },
-                { id: 5, title: 'شهادة الماستر', subtitle: 'ختام الأساطير', icon: 'fa-crown' },
+                { id: 5, title: 'الخلاصة', subtitle: 'اللي تطلع فيه', icon: 'fa-crown' },
             ];
 
             const renderModule1 = () => (
@@ -453,7 +450,7 @@ const ConfettiOnce = () => { useEffect(() => { burst(['#fbbf24', '#f59e0b', '#d9
                                 <i className="fa-solid fa-forward-step text-cyan-500 text-4xl"></i>
                                 <div>
                                     <h5 className="font-black text-cyan-400 mb-1 text-xl">الخطوة الياية (الأخيرة):</h5>
-                                    <p className="text-slate-300 text-base md:text-lg font-medium leading-relaxed">بطل! الحين إنت مو بس عرفت تبني عادات، إنت عرفت شلون تختار العادة الصح لجيناتك، وشلون توازن الحماس، وشلون تطورها لي مرحلة الاحتراف، وشلون تنظف نظامك. أنت جاهز تستلم (شهادة الماستر) من أكاديمية العادات وتختم الرحلة!</p>
+                                    <p className="text-slate-300 text-base md:text-lg font-medium leading-relaxed">بطل! الحين إنت مو بس عرفت تبني عادات، إنت عرفت شلون تختار العادة الصح لجيناتك، وشلون توازن الحماس، وشلون تطورها لي مرحلة الاحتراف، وشلون تنظف نظامك. باقي نجمع هالأربع بالخلاصة، وبعدها تستلم شهادتك.</p>
                                 </div>
                             </div>
                         )}
@@ -463,94 +460,57 @@ const ConfettiOnce = () => { useEffect(() => { burst(['#fbbf24', '#f59e0b', '#d9
 
             const renderModule5 = () => (
                 <div className="animate-in zoom-in-95 duration-700 space-y-6 print-container">
-                    <ConfettiOnce />
-                    <div className="bg-gradient-to-br from-slate-900 via-yellow-900 to-amber-900 text-white p-8 md:p-12 rounded-3xl shadow-[0_0_50px_rgba(245,158,11,0.2)] relative overflow-hidden border-2 border-amber-500/50 print-border">
-                        <div className="absolute top-0 right-0 w-full h-1 bg-gradient-to-r from-transparent via-white to-transparent opacity-30 pointer-events-none"></div>
-                        <div className="absolute inset-0 opacity-0 pointer-events-none"></div>
-                        
-                        {/* Super Glow effects */}
+                    <div className="bg-gradient-to-br from-slate-900 via-yellow-900 to-amber-900 text-white p-5 md:p-12 rounded-3xl shadow-[0_0_50px_rgba(245,158,11,0.2)] relative overflow-hidden border-2 border-amber-500/50 print-border">
                         <div className="absolute top-[-20%] right-[-10%] w-96 h-96 bg-amber-500 rounded-full mix-blend-screen filter blur-[120px] opacity-40 pointer-events-none"></div>
-                        <div className="absolute bottom-[-20%] left-[-10%] w-96 h-96 bg-yellow-300 rounded-full mix-blend-screen filter blur-[120px] opacity-20 pointer-events-none float-anim"></div>
-                        
-                        <div className="text-center relative z-10 mb-14">
-                            <div className="inline-flex bg-slate-900/50 p-6 md:p-8 rounded-full mb-6 shadow-[0_0_50px_rgba(250,204,21,0.4)] backdrop-blur-md border-2 border-amber-400 glow-gold">
-                                <i className="fa-solid fa-graduation-cap text-7xl md:text-8xl text-amber-400 drop-shadow-lg"></i>
+                        <div className="absolute bottom-[-20%] left-[-10%] w-96 h-96 bg-yellow-300 rounded-full mix-blend-screen filter blur-[120px] opacity-20 pointer-events-none"></div>
+
+                        <div className="text-center relative z-10 mb-10">
+                            <div className="inline-flex bg-slate-900/50 p-5 md:p-6 rounded-full mb-5 backdrop-blur-md border-2 border-amber-400/70">
+                                <i className="fa-solid fa-crown text-5xl md:text-6xl text-amber-400" aria-hidden="true"></i>
                             </div>
-                            <h2 className="text-4xl md:text-6xl font-black mb-6 text-transparent bg-clip-text bg-gradient-to-b from-yellow-100 to-amber-500 py-2 leading-relaxed drop-shadow-lg tracking-wider">شهادة الماستر! 🎓</h2>
-                            <p className="text-amber-100/90 text-lg md:text-2xl font-bold max-w-3xl mx-auto leading-loose bg-black/30 p-4 rounded-2xl border border-white/10 backdrop-blur-sm">
-                                رسمياً، أنت ختمت "مرحلة الوحش" وتخرجت من أكاديمية العادات (العادات الذرية). أنت الحين جاهز تنضم لأفضل 1% من الناس اللي يتحكمون بحياتهم!
+                            <h2 className="text-4xl md:text-5xl font-black mb-5 text-transparent bg-clip-text bg-gradient-to-b from-yellow-100 to-amber-500 py-2 leading-relaxed">الخلاصة</h2>
+                            <p className="text-amber-100/90 text-lg md:text-xl font-bold max-w-2xl mx-auto leading-loose">
+                                أنت الحين تعرف شلون تبني عاداتك وتحافظ عليها. اللي باقي إنك تكمل.
                             </p>
                         </div>
 
-                        <div className="bg-slate-900/70 backdrop-blur-2xl border-2 border-amber-500/40 p-8 md:p-12 rounded-[2.5rem] shadow-2xl relative z-10 max-w-4xl mx-auto overflow-hidden">
-                            {/* Certificate Corners */}
-                            <div className="absolute right-0 top-0 w-32 h-32 border-t-8 border-r-8 border-amber-500/40 rounded-tr-[2.5rem]"></div>
-                            <div className="absolute left-0 bottom-0 w-32 h-32 border-b-8 border-l-8 border-amber-500/40 rounded-bl-[2.5rem]"></div>
-                            
-                            <div className="text-center mb-10">
-                                <label htmlFor="certName" className="block text-amber-300 font-bold mb-3">اكتب اسمك عشان ينطبع على الشهادة:</label>
-                                <input id="certName" type="text" maxLength={40} placeholder="اسمك هني..." value={certName} onChange={e => setCertName(e.target.value)} className="w-full max-w-md mx-auto block p-4 rounded-xl border-2 border-amber-500/40 bg-slate-950/60 text-center text-white font-black text-xl outline-none focus:border-amber-400" />
-                                {certName && <p className="mt-4 text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-b from-yellow-100 to-amber-400">{certName}</p>}
-                            </div>
-                            <div className="text-center mb-12">
-                                <h3 className="font-black text-3xl md:text-4xl text-white mb-4 tracking-wide drop-shadow-md">الخلاصة الذهبية للماستر:</h3>
-                                <div className="w-32 h-2 bg-gradient-to-r from-transparent via-amber-500 to-transparent mx-auto rounded-full"></div>
-                            </div>
-
-                            <div className="grid md:grid-cols-2 gap-8 md:gap-10 relative z-10">
-                                <div className="flex gap-5 items-start p-4 bg-slate-800/50 rounded-2xl border border-slate-700/50 hover:bg-slate-800 transition-colors">
-                                    <div className="w-14 h-14 bg-indigo-900/80 text-indigo-400 rounded-2xl flex items-center justify-center shrink-0 border border-indigo-500/50 text-2xl shadow-inner"><i className="fa-solid fa-dna"></i></div>
+                        <div className="bg-slate-900/70 backdrop-blur-2xl border-2 border-amber-500/40 p-3 md:p-10 rounded-[2rem] shadow-2xl relative z-10 max-w-4xl mx-auto">
+                            <div className="grid md:grid-cols-2 gap-3 md:gap-10 relative z-10">
+                                <div className="flex gap-4 items-start p-4 bg-slate-800/50 rounded-2xl border border-slate-700/50 hover:bg-slate-800 transition-colors">
+                                    <div className="w-11 h-11 md:w-14 md:h-14 bg-indigo-900/80 text-indigo-400 rounded-2xl flex items-center justify-center shrink-0 border border-indigo-500/50 text-xl md:text-2xl shadow-inner"><i className="fa-solid fa-dna"></i></div>
                                     <div>
                                         <h4 className="text-indigo-300 font-black text-xl mb-2">العب بملعبك</h4>
                                         <p className="text-slate-300 text-base leading-relaxed font-medium">ما راح أقلد غيري، بختار العادات اللي تناسب جيناتي وطبيعتي عشان أسبق الكل بسهولة.</p>
                                     </div>
                                 </div>
-                                <div className="flex gap-5 items-start p-4 bg-slate-800/50 rounded-2xl border border-slate-700/50 hover:bg-slate-800 transition-colors">
-                                    <div className="w-14 h-14 bg-amber-900/80 text-amber-400 rounded-2xl flex items-center justify-center shrink-0 border border-amber-500/50 text-2xl shadow-inner"><i className="fa-solid fa-scale-unbalanced"></i></div>
+                                <div className="flex gap-4 items-start p-4 bg-slate-800/50 rounded-2xl border border-slate-700/50 hover:bg-slate-800 transition-colors">
+                                    <div className="w-11 h-11 md:w-14 md:h-14 bg-amber-900/80 text-amber-400 rounded-2xl flex items-center justify-center shrink-0 border border-amber-500/50 text-xl md:text-2xl shadow-inner"><i className="fa-solid fa-scale-unbalanced"></i></div>
                                     <div>
                                         <h4 className="text-amber-300 font-black text-xl mb-2">وزنية جولديلوكس</h4>
                                         <p className="text-slate-300 text-base leading-relaxed font-medium">دايماً بخلي تحدياتي على (حافة قدراتي)، لا صعبة حيل تحبطني ولا سهلة تمللني.</p>
                                     </div>
                                 </div>
-                                <div className="flex gap-5 items-start p-4 bg-slate-800/50 rounded-2xl border border-slate-700/50 hover:bg-slate-800 transition-colors">
-                                    <div className="w-14 h-14 bg-emerald-900/80 text-emerald-400 rounded-2xl flex items-center justify-center shrink-0 border border-emerald-500/50 text-2xl shadow-inner"><i className="fa-solid fa-chart-line"></i></div>
+                                <div className="flex gap-4 items-start p-4 bg-slate-800/50 rounded-2xl border border-slate-700/50 hover:bg-slate-800 transition-colors">
+                                    <div className="w-11 h-11 md:w-14 md:h-14 bg-emerald-900/80 text-emerald-400 rounded-2xl flex items-center justify-center shrink-0 border border-emerald-500/50 text-xl md:text-2xl shadow-inner"><i className="fa-solid fa-chart-line"></i></div>
                                     <div>
                                         <h4 className="text-emerald-300 font-black text-xl mb-2">الممارسة المتعمدة</h4>
                                         <p className="text-slate-300 text-base leading-relaxed font-medium">العادات بروحها تخليني بالطيار الآلي. عشان أحترف، براجع أخطائي وأعدلها بتركيز ذهني.</p>
                                     </div>
                                 </div>
-                                <div className="flex gap-5 items-start p-4 bg-slate-800/50 rounded-2xl border border-slate-700/50 hover:bg-slate-800 transition-colors">
-                                    <div className="w-14 h-14 bg-cyan-900/80 text-cyan-400 rounded-2xl flex items-center justify-center shrink-0 border border-cyan-500/50 text-2xl shadow-inner"><i className="fa-solid fa-folder-tree"></i></div>
+                                <div className="flex gap-4 items-start p-4 bg-slate-800/50 rounded-2xl border border-slate-700/50 hover:bg-slate-800 transition-colors">
+                                    <div className="w-11 h-11 md:w-14 md:h-14 bg-cyan-900/80 text-cyan-400 rounded-2xl flex items-center justify-center shrink-0 border border-cyan-500/50 text-xl md:text-2xl shadow-inner"><i className="fa-solid fa-folder-tree"></i></div>
                                     <div>
                                         <h4 className="text-cyan-300 font-black text-xl mb-2">نظف نظامك</h4>
                                         <p className="text-slate-300 text-base leading-relaxed font-medium">كل فترة بسوي جرد حق عاداتي، اللي يفيد هويتي أطوره، واللي يضر أحذفه فوراً.</p>
                                     </div>
                                 </div>
                             </div>
-                            
-                            <div className="mt-14 flex flex-col md:flex-row items-center justify-between border-t-2 border-slate-700/50 pt-10">
-                                <div className="text-center md:text-right mb-8 md:mb-0 relative">
-                                    <div className="absolute -inset-4 bg-amber-500/10 blur-xl rounded-full"></div>
-                                    <p className="text-amber-500 font-black text-3xl tracking-widest stamp-anim drop-shadow-md relative z-10">عـتيــــــق</p>
-                                    <p className="text-slate-400 text-sm mt-2 font-bold uppercase tracking-widest relative z-10">Master Certified • {today}</p>
-                                </div>
-                                <div className="text-slate-300 text-lg font-black bg-slate-900 px-8 py-5 rounded-2xl border border-slate-600 shadow-inner max-w-sm text-center italic">
-                                    "النجاح مو وجهة توصلها، النجاح نظام تعيش فيه طول عمرك."
-                                </div>
-                            </div>
+                            <p className="mt-10 text-center text-slate-300 text-lg font-black">"النجاح مو وجهة توصلها، النجاح نظام تعيش فيه طول عمرك."</p>
                         </div>
 
-                        <div className="no-print mt-12 relative z-10">
-
-                            <ShareCard theme="amber" fileName="shahadat-al-master" title={certName ? `شهادة الماستر 🎓 — ${certName}` : 'شهادة الماستر 🎓'} subtitle={`تخرج من أكاديمية العادات • ${today}`}
-                                label="صوّر شهادتك وشاركها 🎓"
-                                lines={[
-                                    { label: 'العب بملعبك', value: 'بختار العادات اللي تناسب طبيعتي' },
-                                    { label: 'وزنية جولديلوكس', value: 'تحدياتي دايماً على حافة قدراتي' },
-                                    { label: 'الممارسة المتعمدة', value: 'براجع أخطائي وأعدلها بتركيز' },
-                                    { label: 'نظف نظامك', value: review.drop ? `بحذف: ${review.drop}` : 'كل فترة بسوي جرد حق عاداتي' },
-                                ]} />
-
+                        <div className="no-print mt-10 relative z-10 flex flex-col items-center gap-3 text-center">
+                            <a href="my-habits.html#tab=plan" className="inline-flex items-center gap-2 min-h-[48px] px-6 rounded-2xl border-2 border-amber-400/70 hover:bg-amber-400/10 text-amber-200 font-black transition-colors">استلم شهادتك <i className="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+                            <p className="text-amber-100/70 text-sm font-bold">تنفتح بصفحة عاداتي لما تخلص كل الدروس.</p>
                         </div>
                     </div>
                 </div>
