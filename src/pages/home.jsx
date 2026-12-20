@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { store, dayStr, addDays, burst } from '../shared.jsx';
+import { store, dayStr, addDays, burst, sparkle, CelLogo } from '../shared.jsx';
 
 // ===== بيانات المستخدم (كلها من جهازه) =====
 const LESSONS = [
@@ -107,6 +107,8 @@ const Ring = ({ value, total, size = 76 }) => {
 };
 
 const greet = () => { const h = new Date().getHours(); return h < 4 ? 'سهرانين؟' : h < 12 ? 'صباح الخير' : h < 17 ? 'هلا والله' : 'مساء الخير'; };
+const Gem = ({ on = true, s = 14, c = '#FCD34D' }) => <svg width={s} height={Math.round(s * 1.3)} viewBox="0 0 30 39" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-2px' }}><path d="M15 2 L28 19.5 L15 37 L2 19.5 Z" fill={on ? c : 'none'} stroke={on ? c : '#fff'} strokeWidth="2.6" strokeLinejoin="round" opacity={on ? 1 : 0.35} /></svg>;
+const daysWord = (n) => (n === 1 ? 'يوم' : n === 2 ? 'يومين' : n <= 10 ? 'أيام' : 'يوم');
 const STYLE = `
     .hm{--hm-dot:#fff;background:radial-gradient(1100px 480px at 85% -10%,#F3EEFF 0%,rgba(255,255,255,0) 60%),#F8F7FC}
     html.dark .hm{--hm-dot:#1e1b4b;background:radial-gradient(1100px 480px at 85% -10%,rgba(76,29,149,.35) 0%,rgba(2,6,23,0) 60%),#020617}
@@ -123,7 +125,7 @@ const STYLE = `
     .hc-pulse{animation:hcPulse 2.2s ease-in-out infinite 1.8s}
     @keyframes hmFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(-6deg)}}
     .hm-float{animation:hmFloat 6s ease-in-out infinite}
-    .hc-ring{position:absolute;inset:-3px;border-radius:9999px;border:3px solid #34d399;animation:hcRing .9s ease-out forwards;pointer-events:none}
+    .hc-ring{position:absolute;inset:-3px;border-radius:9999px;border:3px solid #A78BFA;animation:hcRing .9s ease-out forwards;pointer-events:none}
     @keyframes hcRing{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.5)}}
     .hm-range{accent-color:#7C3AED}
     @media (prefers-reduced-motion:reduce){.hm-rise,.hc-dot{opacity:1;animation:none}.hc-path{stroke-dashoffset:0;animation:none}.hc-pulse,.hm-float,.hc-ring,.hc-pop{animation:none}}
@@ -228,7 +230,7 @@ const TryStack = ({ i = 1, wide = false }) => {
         } catch (e) { /* عادي */ }
         window.location.href = START;
     };
-    const tick = () => { setOn(!on); if (!on) burst(['#6366f1', '#fbbf24', '#10b981']); };
+    const tick = () => setOn(!on);
     return (
         <section className={`hm-rise bg-white rounded-3xl border border-slate-200 p-5 ${wide ? 'md:p-8' : ''}`} style={{ '--i': i }} aria-labelledby={hid}>
             <p className="text-xs font-black text-violet-700">تمرين من القانون الأول</p>
@@ -285,6 +287,7 @@ const Landing = () => (
         {/* ===== التلفون والآيباد: بسيطة ===== */}
         <div className="lg:hidden max-w-xl mx-auto px-4 pt-4 pb-10 space-y-5">
             <header className="hm-rise relative overflow-hidden rounded-[2rem] p-6 sm:p-8 text-white shadow-[0_30px_60px_-30px_rgba(46,16,101,.9)]" style={{ '--i': 0, background: HERO_BG }}>
+                <span className="cel-solo absolute top-5 left-5" aria-hidden="true"><CelLogo size={64} /></span>
                 <p className="inline-flex text-xs font-black bg-white/15 border border-white/20 rounded-full px-3 py-1">دورة تفاعلية باللهجة الكويتية</p>
                 <h1 className="hm-kufi text-[2.15rem] sm:text-5xl leading-[1.25] mt-4">شلون تبني عادات تغيّر حياتك.. <span className="text-amber-300 whitespace-nowrap"><bdi dir="ltr">1%</bdi> كل يوم</span></h1>
                 <p className="text-violet-100 font-bold text-base leading-relaxed mt-3">منهج العادات الذرية خطوة خطوة، مع تمارين تطبقها على نفسك، وأداة تتابع فيها عاداتك كل يوم.</p>
@@ -326,6 +329,7 @@ const Landing = () => (
         {/* ===== الكمبيوتر: غنية ===== */}
         <div className="hidden lg:block max-w-6xl mx-auto px-8 pt-8 pb-16 space-y-16">
             <header className="hm-rise relative overflow-hidden rounded-[2.5rem] px-16 pt-16 pb-14 text-center text-white shadow-[0_40px_80px_-40px_rgba(46,16,101,.9)]" style={{ '--i': 0, background: HERO_BG }}>
+                <span className="cel-solo relative mx-auto mb-5" style={{ width: 96 }} aria-hidden="true"><CelLogo size={96} /></span>
                 <p className="relative inline-flex text-sm font-black bg-white/15 border border-white/20 rounded-full px-4 py-1.5">دورة تفاعلية باللهجة الكويتية</p>
                 <h1 className="relative hm-kufi text-5xl xl:text-6xl leading-[1.25] mt-6">شلون تبني عادات تغيّر حياتك..<br /><span className="text-amber-300 whitespace-nowrap text-6xl xl:text-7xl"><bdi dir="ltr">1%</bdi> كل يوم</span></h1>
                 <p className="relative text-violet-100 font-bold text-xl leading-relaxed mt-5 max-w-2xl mx-auto">منهج العادات الذرية خطوة خطوة، مع تمارين تطبقها على نفسك، وأداة تتابع فيها عاداتك كل يوم.</p>
@@ -439,32 +443,39 @@ const Dashboard = ({ d0 }) => {
     const hour = new Date().getHours();
     const toggle = (h) => {
         const hc = { ...(checks[h.id] || {}) };
-        if (hc[today]) delete hc[today]; else { hc[today] = true; burst(['#10b981', '#fbbf24']); }
+        if (hc[today]) delete hc[today]; else hc[today] = true;
         const nc = { ...checks, [h.id]: hc };
+        if (hc[today] && due.every((x) => (nc[x.id] || {})[today])) sparkle();
         setChecksState(nc); store.set('my-habits:checks', nc);
     };
     const sortedDue = [...due].sort((x, y) => ((x.time || '99') < (y.time || '99') ? -1 : 1));
-    const title = !d.habits.length ? (next ? 'هلا، كمّل اليوم' : 'خلصت الدورة 🎉') : !due.length ? 'يوم راحة اليوم 😌' : doneToday === due.length ? 'يومك كامل! 🎉' : 'هلا، كمّل اليوم';
+    const left = due.length - doneToday;
+    const title = !d.habits.length ? (next ? 'كمّل رحلتك' : 'خلصت الدورة') : !due.length ? 'يوم راحة اليوم' : !left ? 'يومك كامل' : left === 1 ? 'باقي لك عادة وحدة اليوم' : left === 2 ? 'باقي لك عادتين اليوم' : `باقي لك ${left} ${left <= 10 ? 'عادات' : 'عادة'} اليوم`;
+    const doneN = d.lessons.filter((l) => l.done).length;
     const nudges = [];
-    if (d.habits.length && !d.muhDone && (hour >= 20 || hour < 4)) nudges.push({ href: 'my-habits.html#tab=today', icon: '🌙', t: 'حاسب نفسك الليلة', s: 'دقيقة وحدة قبل النوم' });
-    if (d.dueCards) nudges.push({ href: 'my-habits.html#tab=review', icon: '🧠', t: `${d.dueCards} بطاقة مراجعة تنطرك`, s: 'دقيقتين وتثبت اللي تعلمته' });
-    const tone = next ? TONE[next.tone] : TONE.violet;
+    if (d.habits.length && !d.muhDone && (hour >= 20 || hour < 4)) nudges.push({ href: 'my-habits.html#tab=today', icon: 'fa-moon', t: 'حاسب نفسك الليلة', s: 'دقيقة وحدة قبل النوم' });
+    if (d.dueCards) nudges.push({ href: 'my-habits.html#tab=review', icon: 'fa-brain', t: `${d.dueCards} بطاقة مراجعة تنطرك`, s: 'دقيقتين وتثبت اللي تعلمته' });
+    const tone = TONE.violet;
 
     return (
         <div className="max-w-5xl mx-auto px-4 md:px-8 pt-4 md:pt-10 pb-10">
             <div className="lg:grid lg:grid-cols-[1.25fr_1fr] lg:gap-8 lg:items-start space-y-4 lg:space-y-0">
                 <div className="space-y-4 md:space-y-5">
                     {/* الترحيب */}
-                    <header className="hm-rise relative overflow-hidden rounded-[1.75rem] p-5 md:p-7 text-white bg-gradient-to-br from-indigo-700 via-violet-700 to-fuchsia-600 shadow-[0_24px_50px_-26px_rgba(109,40,217,.9)]" style={{ '--i': 0 }}>
-                        <div className="absolute -top-24 -left-16 w-64 h-64 bg-amber-300 rounded-full filter blur-[90px] opacity-25 pointer-events-none" aria-hidden="true"></div>
+                    <header className="hm-rise relative overflow-hidden rounded-[1.75rem] p-5 md:p-7 text-white shadow-[0_24px_50px_-26px_rgba(46,16,101,.9)]" style={{ '--i': 0, background: 'radial-gradient(110% 95% at 70% 20%, #6D28D9 0%, #4C1D95 50%, #1E0B45 100%)' }}>
+                        <svg width="260" height="260" className="absolute -top-[90px] -left-[90px] opacity-35 pointer-events-none" aria-hidden="true"><circle cx="130" cy="130" r="110" fill="none" stroke="#C4B5FD" strokeWidth="1.2" strokeDasharray="2 10" /></svg>
                         <div className="relative flex items-center gap-4">
                             <div className="flex-1 min-w-0">
-                                <p className="text-violet-200 font-bold text-sm">{greet()}{d.identity ? ` يا ${d.identity}` : ''} 👋</p>
-                                <h1 className="hm-kufi text-3xl md:text-4xl mt-0.5">{title}</h1>
-                                {best > 0 ? <p className="text-violet-100 font-bold text-sm mt-1">🔥 أطول سلسلة عندك الحين: <span className="tabular-nums">{best}</span> {best === 1 ? 'يوم' : best === 2 ? 'يومين' : best <= 10 ? 'أيام' : 'يوم'}</p>
-                                    : <p className="text-violet-100 font-bold text-sm mt-1">⁦1%⁩ كل يوم = أحسن بـ 37 مرة بعد سنة</p>}
+                                <p className="text-violet-300 font-bold text-sm">{greet()}{d.identity ? ` يا ${d.identity}` : ''}</p>
+                                <h1 className="hm-kufi text-3xl md:text-4xl mt-0.5 leading-tight">{title}</h1>
+                                {best > 0 ? <p className="text-violet-100 font-bold text-sm mt-1.5"><Gem /> أطول سلسلة عندك: <span className="tabular-nums">{best}</span> {daysWord(best)}</p>
+                                    : <p className="text-violet-100 font-bold text-sm mt-1.5">⁦1%⁩ كل يوم = أحسن بـ 37 مرة بعد سنة</p>}
                             </div>
                             {due.length > 0 && <Ring value={doneToday} total={due.length} />}
+                        </div>
+                        <div className="relative mt-4 pt-3.5 border-t border-violet-300/20 flex items-center justify-between gap-3">
+                            <span className="text-violet-300 font-bold text-sm">صقلت {doneN} من {d.lessons.length} دروس</span>
+                            <span className="flex gap-1.5" aria-hidden="true">{d.lessons.map((l) => <Gem key={l.page} on={l.done} s={15} c="#FFFFFF" />)}</span>
                         </div>
                     </header>
 
@@ -480,10 +491,10 @@ const Dashboard = ({ d0 }) => {
                             </span>
                         </a>
                     ) : (
-                        <a href="my-habits.html#tab=plan" className="hm-rise flex items-center gap-4 bg-white rounded-3xl border-2 border-amber-300 p-5" style={{ '--i': 1 }}>
-                            <span className="text-4xl" aria-hidden="true">🎓</span>
+                        <a href="my-habits.html#tab=plan" className="hm-rise flex items-center gap-4 bg-white rounded-3xl border-2 border-violet-200 p-5" style={{ '--i': 1 }}>
+                            <span className="w-12 h-12 rounded-2xl bg-violet-50 flex items-center justify-center" aria-hidden="true"><Gem s={20} c="#6D28D9" /></span>
                             <span className="flex-1"><span className="block hm-kufi text-slate-900 text-xl">خلصت الدورة!</span><span className="block text-slate-500 font-bold text-sm">شوف خطتك وشهادتك</span></span>
-                            <i className="fa-solid fa-chevron-left text-amber-600" aria-hidden="true"></i>
+                            <i className="fa-solid fa-chevron-left text-violet-600" aria-hidden="true"></i>
                         </a>
                     )}
 
@@ -495,9 +506,9 @@ const Dashboard = ({ d0 }) => {
                                 <a href="my-habits.html#tab=today" className="min-h-[44px] inline-flex items-center gap-1 text-indigo-700 font-black text-sm">كل عاداتي <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
                             </div>
                             {!d.habits.length ? (
-                                <a href="my-habits.html#tab=today" className="flex items-center gap-3 bg-violet-50 rounded-2xl p-4 font-black text-violet-800"><span className="text-2xl" aria-hidden="true">🌱</span><span className="flex-1">ضيف أول عادة لك</span><i className="fa-solid fa-plus" aria-hidden="true"></i></a>
+                                <a href="my-habits.html#tab=today" className="flex items-center gap-3 bg-violet-50 rounded-2xl p-4 font-black text-violet-800"><span className="flex-1">ضيف أول عادة لك</span><i className="fa-solid fa-plus" aria-hidden="true"></i></a>
                             ) : !due.length ? (
-                                <p className="text-slate-500 font-bold text-sm py-3">ما عليك عادات مجدولة اليوم. استانس 😌</p>
+                                <p className="text-slate-500 font-bold text-sm py-3">ما عليك عادات مجدولة اليوم. استانس.</p>
                             ) : (
                                 <ul className="divide-y divide-slate-100">
                                     {sortedDue.map((h) => {
@@ -509,10 +520,10 @@ const Dashboard = ({ d0 }) => {
                                                 <span className="w-11 h-11 shrink-0 rounded-2xl bg-violet-50 flex items-center justify-center text-2xl" aria-hidden="true">{h.emoji || '⭐'}</span>
                                                 <span className="flex-1 min-w-0">
                                                     <span className="block font-black text-slate-900 truncate">{h.name}</span>
-                                                    <span className="block text-xs font-bold text-slate-500 truncate">{meta || 'اليوم'}{cur > 0 && <span key={cur} className="hc-pop inline-block text-orange-600 mr-1.5">🔥 {cur}</span>}</span>
+                                                    <span className="block text-xs font-bold text-slate-500 truncate">{meta || 'اليوم'}{cur > 0 && <span key={cur} className="hc-pop inline-block text-violet-700 mr-1.5"> · <Gem s={11} /> {cur} {daysWord(cur)}</span>}</span>
                                                 </span>
                                                 <button type="button" onClick={() => toggle(h)} aria-pressed={on} aria-label={`${on ? 'شيل تسجيل' : 'سجّل'} ${h.name}`}
-                                                    className={`relative shrink-0 w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 ${on ? 'bg-emerald-500 text-white' : 'border-[3px] border-violet-300 text-violet-300 hover:border-violet-500 hover:text-violet-500 active:scale-95'}`}>
+                                                    className={`relative shrink-0 w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 ${on ? 'bg-violet-700 text-white shadow-[0_10px_20px_-8px_rgba(109,40,217,.8)]' : 'border-[3px] border-violet-300 text-violet-300 hover:border-violet-500 hover:text-violet-500 active:scale-95'}`}>
                                                     <i className={`fa-solid fa-check ${on ? 'hc-pop' : ''}`} aria-hidden="true"></i>
                                                     {on && <span className="hc-ring" aria-hidden="true"></span>}
                                                 </button>
@@ -533,7 +544,7 @@ const Dashboard = ({ d0 }) => {
 
                     {nudges.map((n, i) => (
                         <a key={n.t} href={n.href} className="hm-rise flex items-center gap-3 bg-white rounded-2xl border border-slate-200 p-4 hover:border-violet-300" style={{ '--i': 3 + i }}>
-                            <span className="text-2xl" aria-hidden="true">{n.icon}</span>
+                            <span className="w-10 h-10 shrink-0 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center" aria-hidden="true"><i className={`fa-solid ${n.icon}`}></i></span>
                             <span className="flex-1"><span className="block font-black text-slate-900">{n.t}</span><span className="block text-slate-500 font-bold text-xs">{n.s}</span></span>
                             <i className="fa-solid fa-chevron-left text-slate-500 text-xs" aria-hidden="true"></i>
                         </a>

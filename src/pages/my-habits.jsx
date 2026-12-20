@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { makePersist, store, ShareCard, dayStr, addDays, REVIEW_GAPS, shuffleOrder, burst, firstHabitDraft } from '../shared.jsx';
+import { makePersist, store, ShareCard, dayStr, addDays, REVIEW_GAPS, shuffleOrder, burst, sparkle, firstHabitDraft } from '../shared.jsx';
 import { QUIZ as Q0 } from './quiz-index.js';
 import { QUIZ as Q1 } from './quiz-first-law.js';
 import { QUIZ as Q2 } from './quiz-second-law.js';
@@ -952,7 +952,7 @@ const HabitDetail = ({ h, checks, today, onToggle, onRemind, onDesign, onWhy, on
             </div>
             <button type="button" onClick={() => onToggle(today)} aria-pressed={info.doneToday} disabled={off && !info.doneToday}
                 className={`hc-check relative w-full min-h-[52px] flex items-center justify-center gap-3 rounded-2xl font-black text-base transition-all duration-300 ${info.doneToday ? 'is-done bg-emerald-50 text-emerald-700 border-2 border-emerald-300' : off ? 'bg-slate-50 text-slate-400 border-2 border-dashed border-slate-200 cursor-default' : 'bg-violet-600 text-white hover:bg-violet-700 active:scale-[.98]'}`}>
-                <span className={`hc-tick w-7 h-7 rounded-full flex items-center justify-center text-xs ${info.doneToday ? 'bg-emerald-500 text-white' : off ? 'bg-slate-200 text-white' : 'bg-white/20 text-white'}`}><i className="fa-solid fa-check" aria-hidden="true"></i></span>
+                <span className={`hc-tick w-7 h-7 rounded-full flex items-center justify-center text-xs ${info.doneToday ? 'bg-violet-700 text-white' : off ? 'bg-slate-200 text-white' : 'bg-white/20 text-white'}`}><i className="fa-solid fa-check" aria-hidden="true"></i></span>
                 {info.doneToday ? 'سويتها اليوم 👏' : off ? 'مو من أيامها اليوم' : 'سويتها اليوم'}
             </button>
             <p className="text-xs font-black text-slate-500 mt-5 mb-2">آخر 7 أيام <span className="font-bold">(نسيت تسجل يوم؟ اضغط عليه)</span></p>
@@ -1057,8 +1057,10 @@ const App = () => {
     };
     const toggleDay = (id, d) => {
         const hc = { ...(checks[id] || {}) };
-        if (hc[d]) delete hc[d]; else { hc[d] = true; if (d === today) burst(['#10b981', '#fbbf24']); }
-        setChecks({ ...checks, [id]: hc });
+        if (hc[d]) delete hc[d]; else hc[d] = true;
+        const nc = { ...checks, [id]: hc };
+        setChecks(nc);
+        if (d === today && hc[d] && habits.filter((h) => isDue(h, today)).every((h) => (nc[h.id] || {})[today])) sparkle();
     };
     const dueToday = habits.filter((h) => isDue(h, today));
     const doneTodayN = dueToday.filter((h) => (checks[h.id] || {})[today]).length;
@@ -1166,7 +1168,7 @@ const App = () => {
                 @keyframes hcPop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
                 .hc-pop{animation:hcPop .55s cubic-bezier(.2,.9,.3,1.4) both}
                 .hc-check.is-done .hc-tick{animation:hcPop .5s cubic-bezier(.2,.9,.3,1.4) both}
-                .hc-ring{position:absolute;inset:-3px;border-radius:9999px;border:3px solid #34d399;animation:hcRing .9s ease-out forwards;pointer-events:none}
+                .hc-ring{position:absolute;inset:-3px;border-radius:9999px;border:3px solid #A78BFA;animation:hcRing .9s ease-out forwards;pointer-events:none}
                 @keyframes hcRing{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.5)}}
                 .hc-day{animation:hcRise .45s ease both;animation-delay:calc(var(--i,0)*90ms + var(--k)*45ms + .25s)}
                 .hc-day:hover{transform:translateY(-2px)}
@@ -1261,7 +1263,7 @@ const App = () => {
                                         </span>
                                     </button>
                                     <button type="button" onClick={() => toggleDay(h.id, today)} aria-pressed={info.doneToday} disabled={off && !info.doneToday} aria-label={`${info.doneToday ? 'شيل تسجيل' : 'سجّل'} ${h.name} لليوم`}
-                                        className={`hc-check relative shrink-0 w-14 h-14 rounded-full flex items-center justify-center text-xl transition-all duration-300 ${info.doneToday ? 'is-done bg-emerald-500 text-white shadow-[0_10px_20px_-8px_rgba(16,185,129,.8)]' : off ? 'border-2 border-dashed border-slate-200 text-slate-300 cursor-default' : 'border-[3px] border-violet-300 text-violet-300 hover:border-violet-500 hover:text-violet-500 active:scale-95 bg-white'}`}>
+                                        className={`hc-check relative shrink-0 w-14 h-14 rounded-full flex items-center justify-center text-xl transition-all duration-300 ${info.doneToday ? 'is-done bg-violet-700 text-white shadow-[0_10px_20px_-8px_rgba(109,40,217,.8)]' : off ? 'border-2 border-dashed border-slate-200 text-slate-300 cursor-default' : 'border-[3px] border-violet-300 text-violet-300 hover:border-violet-500 hover:text-violet-500 active:scale-95 bg-white'}`}>
                                         <i className="hc-tick fa-solid fa-check" aria-hidden="true"></i>
                                         {info.doneToday && <span className="hc-ring rounded-full" aria-hidden="true"></span>}
                                     </button>

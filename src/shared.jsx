@@ -71,6 +71,11 @@ export const burst = (colors) => {
     } catch (e) { /* ignore */ }
 };
 
+// لمعة هادية: لما يكمل كل عادات اليوم
+export const sparkle = () => {
+    try { confetti({ particleCount: 24, spread: 60, startVelocity: 24, scalar: 0.75, ticks: 120, shapes: ['star'], origin: { y: 0.35 }, zIndex: 10001, colors: ['#FFFFFF', '#FCD34D', '#C4B5FD'] }); } catch (e) { /* ignore */ }
+};
+
 // ================= بطاقة المشاركة (صورة) =================
 const wrapLines = (ctx, text, maxWidth) => {
     const words = String(text).split(/\s+/).filter(Boolean);
@@ -428,7 +433,7 @@ const CEL_LINE = {
     'fourth-law': 'عرفت شلون تخلي العادة ممتعة عشان ترجع لها.',
     'advanced-tactics': 'تعلمت شلون تثبّت عاداتك وتطورها على المدى الطويل.',
 };
-const CelLogo = ({ size }) => (
+export const CelLogo = ({ size }) => (
     <div className="cel-logo" style={{ width: size, height: size }} aria-hidden="true">
         <svg className="cel-rings" viewBox="0 0 100 100"><circle className="r1" cx="50" cy="50" r="40" /><circle className="r2" cx="50" cy="50" r="49" /></svg>
         <div className="cel-flash"></div>
