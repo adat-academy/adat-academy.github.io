@@ -287,9 +287,11 @@ const Landing = () => (
         {/* ===== التلفون والآيباد: بسيطة ===== */}
         <div className="lg:hidden max-w-xl mx-auto px-4 pt-4 pb-10 space-y-5">
             <header className="hm-rise relative overflow-hidden rounded-[2rem] p-6 sm:p-8 text-white shadow-[0_30px_60px_-30px_rgba(46,16,101,.9)]" style={{ '--i': 0, background: HERO_BG }}>
-                <span className="cel-solo absolute top-5 left-5" aria-hidden="true"><CelLogo size={64} /></span>
-                <p className="inline-flex text-xs font-black bg-white/15 border border-white/20 rounded-full px-3 py-1">دورة تفاعلية باللهجة الكويتية</p>
-                <h1 className="hm-kufi text-[2.15rem] sm:text-5xl leading-[1.25] mt-4">شلون تبني عادات تغيّر حياتك.. <span className="text-amber-300 whitespace-nowrap"><bdi dir="ltr">1%</bdi> كل يوم</span></h1>
+                <div className="flex items-center justify-between gap-3">
+                    <p className="inline-flex text-xs font-black bg-white/15 border border-white/20 rounded-full px-3 py-1">دورة تفاعلية باللهجة الكويتية</p>
+                    <span className="cel-solo shrink-0" style={{ width: 56 }} aria-hidden="true"><CelLogo size={56} /></span>
+                </div>
+                <h1 className="hm-kufi text-[2.15rem] sm:text-5xl leading-[1.25] mt-3">شلون تبني عادات تغيّر حياتك.. <span className="text-amber-300 whitespace-nowrap"><bdi dir="ltr">1%</bdi> كل يوم</span></h1>
                 <p className="text-violet-100 font-bold text-base leading-relaxed mt-3">منهج العادات الذرية خطوة خطوة، مع تمارين تطبقها على نفسك، وأداة تتابع فيها عاداتك كل يوم.</p>
                 <a href={START} className="mt-6 flex items-center justify-center gap-2 min-h-[56px] bg-white text-violet-900 font-black text-lg rounded-2xl hover:bg-violet-50">ابدأ الدورة <i className="fa-solid fa-chevron-left text-sm" aria-hidden="true"></i></a>
                 <p className="text-center text-violet-100 text-sm font-bold mt-3"><i className="fa-solid fa-lock text-xs ml-1" aria-hidden="true"></i> كل شي محفوظ بجهازك</p>
