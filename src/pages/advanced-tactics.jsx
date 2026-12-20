@@ -187,7 +187,7 @@ const ConfettiOnce = () => { useEffect(() => { burst(['#fbbf24', '#f59e0b', '#d9
                         <div className="no-print next-link">
                             <div>
                             <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-400 text-sm md:text-base font-medium leading-relaxed">عرفنا العادة اللي تناسبك. بس شلون تظل متحمس ومولع طول الشهر بدون لا يطفى شغفك؟ الجواب باختراع اسمه (قاعدة جولديلوكس) بالصفحة الياية.</p>
+                                <p className="text-slate-400 text-sm md:text-base font-medium leading-relaxed">عرفت العادة اللي تناسبك. شلون تظل متحمس لها طول الشهر؟</p>
                             </div>
                         </div>
                     </div>
@@ -265,7 +265,7 @@ const ConfettiOnce = () => { useEffect(() => { burst(['#fbbf24', '#f59e0b', '#d9
                         <div className="no-print next-link">
                             <div>
                             <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-400 text-sm md:text-base font-medium leading-relaxed">حلو، صرت تلعب بالوزنية صح وما تمل من الروتين! بس في صدمة خفية.. العادة إذا تكررت وايد وصارت "روتين أعمى" مستواك راح يوقف! شلون تكسر السقف الزجاجي وتصير "محترف"؟ السر بالصفحة الياية.</p>
+                                <p className="text-slate-400 text-sm md:text-base font-medium leading-relaxed">بس التكرار الأعمى يوقف مستواك. شلون تصير محترف؟</p>
                             </div>
                         </div>
                     </div>
@@ -380,7 +380,7 @@ const ConfettiOnce = () => { useEffect(() => { burst(['#fbbf24', '#f59e0b', '#d9
                         <div className="no-print next-link">
                             <div>
                             <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-400 text-sm md:text-base font-medium leading-relaxed">عرفنا إننا لازم "نراجع أخطاءنا" ونركز عشان نصير محترفين ونكسر الروتين. عشان جذي الناجحين يسوون فحص شامل حق أنظمتهم وعاداتهم كل سنة. تعال نسوي هالفحص بـ (ترمينال المراجعة).</p>
+                                <p className="text-slate-400 text-sm md:text-base font-medium leading-relaxed">الناجحين يراجعون عاداتهم كل سنة. خل نسويها مع بعض بـ (مراجعة السنة).</p>
                             </div>
                         </div>
                     </div>

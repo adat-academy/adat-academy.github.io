@@ -164,7 +164,7 @@ const useP = makePersist('first-law');
                     <div className="next-link">
                         <div>
                         <h5 className="next-link-h">الياي</h5>
-                            <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">حلو، الحين إنت صرت "واعي" باللي تسويه. شلون الحين ندخل عادة يديدة قوية (مثل الرياضة أو القراءة) بدون لا نعتمد على "المزاج" اللي يوم فوق ويوم تحت؟ الحل بـ (برمجة المخ)!</p>
+                            <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">صرت تشوف عاداتك. شلون تدخل عادة يديدة بدون ما تعتمد على المزاج؟</p>
                         </div>
                     </div>
                 </div>
@@ -228,7 +228,7 @@ const useP = makePersist('first-law');
                         <div className="next-link">
                             <div>
                             <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">صرنا محددين! بس مرات ننسى الوقت أو نلتهي بالتلفون وتطوفنا السالفة. في طريقة ذكية ثانية عشان تلصق العادة اليديدة بروتينك غصب بدون لا تنساها.. خل نشوف (نظام اللصقة)!</p>
+                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">وإذا نسيت الوقت؟ فيه طريقة تلصق العادة اليديدة بشي تسويه كل يوم.</p>
                             </div>
                         </div>
                     </div>
@@ -286,7 +286,7 @@ const useP = makePersist('first-law');
                         <div className="next-link">
                             <div>
                             <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">برمجنا المخ وضبطنا التوقيت، بس تدري شنو أقوى من إرادتك ووعيك كله؟ المكان اللي قاعد فيه! شلون دارك ممكن تخرب عليك أو تصنع منك بطل؟ خل نشوف السحر بالصفحة الياية.</p>
+                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">وفيه شي أقوى من إرادتك، وهو المكان اللي إنت قاعد فيه.</p>
                             </div>
                         </div>
                     </div>
@@ -358,7 +358,7 @@ const useP = makePersist('first-law');
                     <div className="next-link">
                         <div>
                         <h5 className="next-link-h">الياي</h5>
-                            <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">كفو! الحين إنت صرت واعي بعاداتك، عطيت مخك أوامر برمجة، لصقتها بعادة قديمة، وهندست دارك صح. بس قبل لا نجمع الشغل بالوثيقة، تعال نقلب القانون عشان نكسر العادات الشينة!</p>
+                            <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">قبل لا نجمع شغلك بالوثيقة، خل نقلب القانون على العادات الشينة.</p>
                         </div>
                     </div>
                 </div>

@@ -185,7 +185,7 @@ const useP = makePersist('third-law');
                         <div className="next-link">
                             <div>
                             <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">فهمنا اللعبة! التخطيط الطويل ماله فايدة، المهم تبدأ بالفعل! زين، مرات الفعل يكون صعب وثقيل ونتعايز نسويه، شلون نسهله ونخليه يزلق؟ الجواب بـ (قانون الكسل العالمي) بالصفحة الياية.</p>
+                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">المهم تبدأ. بس شلون تسهل الفعل لما يكون ثقيل؟</p>
                             </div>
                         </div>
                     </div>
@@ -273,7 +273,7 @@ const useP = makePersist('third-law');
                     <div className="next-link">
                         <div>
                         <h5 className="next-link-h">الياي</h5>
-                            <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">سهلناها وقللنا الخطوات، بس مرات مجرد التفكير بإنك راح تدرس "ساعتين" أو تتمرن يخليك تكنسل كل شي! شلون نقنع مخنا يبدأ بأصعب الشغلات بدون خوف؟ الحل باختراع اسمه (قاعدة الدقيقتين).</p>
+                            <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">وإذا العادة نفسها كبيرة وتخوّف؟ فيه قاعدة تخليك تبدأ بدقيقتين بس.</p>
                         </div>
                     </div>
                 </div>
@@ -345,7 +345,7 @@ const useP = makePersist('third-law');
                         <div className="next-link">
                             <div>
                             <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">صغرنا العادة وخليناها تافهة وسهلة! بس تدري إن في عادات تقدر تسويها <strong className="text-teal-800 font-bold">بدون لا تسويها؟</strong> شلون؟ استخدم التكنولوجيا عشان تقفل على روحك وترتاح طول العمر.. خل نشوف (هكر العادات) بالصفحة الياية!</p>
+                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">وفيه عادات تقدر تخلي التكنولوجيا تسويها عنك.</p>
                             </div>
                         </div>
                     </div>
@@ -415,7 +415,7 @@ const useP = makePersist('third-law');
                     <div className="next-link">
                         <div>
                         <h5 className="next-link-h">الياي</h5>
-                            <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">كفو! قللنا الخطوات للزين، وزدناها للشين، وصغرنا العادات لي دقيقتين، وقفلنا على روحنا بالبرامج. باقي نقلب القانون ونصعّب الشين، وبعدها نوقع (وثيقة السهولة) ونختم القانون الثالث!</p>
+                            <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">باقي نقلب القانون ونصعّب الشين، وبعدها نوقع وثيقة السهولة.</p>
                         </div>
                     </div>
                 </div>

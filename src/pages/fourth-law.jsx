@@ -161,7 +161,7 @@ const useP = makePersist('fourth-law');
                         <div className="next-link">
                             <div>
                             <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">وأحسن مكافأة فورية ببلاش تعطيك دوبامين وتخليك تستانس هي إنك "تشوف إنجازك يتقدم بعينك يومياً"! شلون؟ تعال نتحدى بعض بـ (تحدي الـ 30 يوم) بالصفحة الياية.</p>
+                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">وأحلى مكافأة فورية إنك تشوف إنجازك يكبر كل يوم. خل نجربها بتحدي الـ 30 يوم.</p>
                             </div>
                         </div>
                     </div>
@@ -244,7 +244,7 @@ const useP = makePersist('fourth-law');
                         <div className="next-link">
                             <div>
                             <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">حلو، بنينا سلسلة نار قوية! بس إحنا بشر، ومرات نمرض، أو نطلع شاليه، أو ننشغل وتطوفنا العادة ونكسر السلسلة غصبن علينا. هل نهق ونستسلم؟ لا! في قاعدة ذهبية اسمها (قاعدة الإنعاش) بتنقذك بالصفحة الياية.</p>
+                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">وإذا انقطعت السلسلة غصبن عليك؟ فيه قاعدة ترجعك.</p>
                             </div>
                         </div>
                     </div>
@@ -330,7 +330,7 @@ const useP = makePersist('fourth-law');
                         <div className="next-link">
                             <div>
                             <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">ممتاز! تدري شنو اللي يمنعك صج إنك تخربها مرتين وما تسحب؟ إذا كان في عقاب أو (خسارة فلوس) تحرق قلبك! خل نتعلم شلون نوقع عقد توريط مع الربع بالصفحة الياية.</p>
+                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">وشنو يخليك ما تخربها مرتين ورا بعض؟ عقد مع ربعك فيه خسارة فلوس.</p>
                             </div>
                         </div>
                     </div>
@@ -407,7 +407,7 @@ const useP = makePersist('fourth-law');
                         <div className="next-link">
                             <div>
                             <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">بطل! الحين إنت عرفت اللعبة، تتبعت إنجازك بالستريك، وتورطت بعقد مالي عشان ما تنحاش وتتعايز. باقي خطوة وحدة: نقلب القانون ونخلي العادة الشينة مو مشبعة، وبعدها نصدر (الوثيقة الختامية) اللي تختصر الكتاب كله.</p>
+                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">باقي نقلب القانون على العادات الشينة، وبعدها نصدر الوثيقة الختامية.</p>
                             </div>
                         </div>
                     </div>

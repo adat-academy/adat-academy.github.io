@@ -123,7 +123,7 @@ const useP = makePersist('second-law');
                         <div className="next-link">
                             <div>
                             <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium">عرفنا إن الدوبامين العالي يعطينا طاقة خيالية.. شلون نخدع مخنا ونخليه يفرز هالدوبامين العالي حق الشغلات المفيدة والمملة (مثل النادي والقراءة)؟ الحل باختراع اسمه (خلطة الإغراءات)!</p>
+                                <p className="text-slate-700 text-sm md:text-base font-medium">شلون تخلي مخك يتحمس حق الشغلات المفيدة والمملة؟ الحل بخلطة الإغراءات.</p>
                             </div>
                         </div>
                     </div>
@@ -191,7 +191,7 @@ const useP = makePersist('second-law');
                         <div className="next-link">
                             <div>
                             <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium">عجيب! ربطنا التعب بالوناسة. بس تدري إن في شي ثاني يخلي العادة "جذابة" وتسويها غصبن عليك بدون أي مكافآت؟ ألا وهو تأثير "الربع والشلة"! خل نشوف مقياس خطر الشلة بالصفحة الياية.</p>
+                                <p className="text-slate-700 text-sm md:text-base font-medium">وفيه شي ثاني يخلي العادة جذابة بدون أي مكافأة، وهو ربعك.</p>
                             </div>
                         </div>
                     </div>
@@ -279,7 +279,7 @@ const useP = makePersist('second-law');
                         <div className="next-link">
                             <div>
                             <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium">البيئة والربع يسهلون المهمة وايد، بس مرات تضطر تسوي شغلات غثيثة بروحك! شلون نخدع مخنا ونخليه يتقبل الشغلات الغثيثة بصدر رحب؟ الحل بـ (غسيل المخ) بالصفحة الياية.</p>
+                                <p className="text-slate-700 text-sm md:text-base font-medium">وإذا اضطريت تسوي شي غثيث بروحك؟ فيه حيلة بسيطة تغير نظرتك له.</p>
                             </div>
                         </div>
                     </div>
@@ -339,7 +339,7 @@ const useP = makePersist('second-law');
                         <div className="next-link">
                             <div>
                             <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium">يا سلام! الحين خلينا الشغلات المزعجة مغرية (بالمكافأة)، واخترنا ربع صح، وغيرنا عقليتنا السلبية. باقي نقلب القانون عشان نخلي العادات الشينة منفّرة، وبعدها نوقع (الميثاق) ونثبت هالقانون الجبار بحياتنا.</p>
+                                <p className="text-slate-700 text-sm md:text-base font-medium">باقي نقلب القانون على العادات الشينة، وبعدها نوقع الميثاق.</p>
                             </div>
                         </div>
                     </div>
