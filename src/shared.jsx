@@ -417,39 +417,93 @@ const UnlockHabits = ({ next, onClose }) => {
     );
 };
 
-const Celebration = ({ title, next, score, total, onClose }) => {
-    const [count, setCount] = useState(next ? 6 : 0);
+// شعار يتكوّن قدامك: الدائرة، النقاط، الماسات، بعدها الصورة الأصلية
+const LOGO_SVG = `<svg class="mk" viewBox="205 230 1520 1520" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="celbg" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#5B2AA8"/><stop offset=".6" stop-color="#3B1479"/><stop offset="1" stop-color="#22094F"/></radialGradient><clipPath id="celcc"><circle cx="965" cy="990" r="760"/></clipPath></defs><g clip-path="url(#celcc)"><circle cx="965" cy="990" r="760" fill="url(#celbg)"/><circle class="dot" style="--k:0;--o:0.55" cx="833.5" cy="1455.7" r="4.5" fill="#FFFFFF" /><circle class="dot" style="--k:1;--o:0.57" cx="789.8" cy="1441.8" r="5.0" fill="#FFFFFF" /><circle class="dot" style="--k:2;--o:0.58" cx="747.5" cy="1424.1" r="5.4" fill="#FFFFFF" /><circle class="dot" style="--k:3;--o:0.60" cx="707.0" cy="1402.6" r="5.9" fill="#FFFFFF" /><circle class="dot" style="--k:4;--o:0.61" cx="668.6" cy="1377.6" r="6.4" fill="#FFFFFF" /><circle class="dot" style="--k:5;--o:0.63" cx="632.6" cy="1349.2" r="6.8" fill="#FFFFFF" /><circle class="dot" style="--k:6;--o:0.64" cx="599.4" cy="1317.7" r="7.3" fill="#FFFFFF" /><circle class="dot" style="--k:7;--o:0.66" cx="569.1" cy="1283.3" r="7.8" fill="#FFFFFF" /><circle class="dot" style="--k:8;--o:0.67" cx="542.0" cy="1246.3" r="8.2" fill="#FFFFFF" /><circle class="dot" style="--k:9;--o:0.69" cx="518.3" cy="1207.0" r="8.7" fill="#FFFFFF" /><circle class="dot" style="--k:10;--o:0.71" cx="498.3" cy="1165.7" r="9.2" fill="#FFFFFF" /><circle class="dot" style="--k:11;--o:0.72" cx="482.1" cy="1122.9" r="9.6" fill="#FFFFFF" /><circle class="dot" style="--k:12;--o:0.74" cx="469.9" cy="1078.7" r="10.1" fill="#FFFFFF" /><circle class="dot" style="--k:13;--o:0.75" cx="461.7" cy="1033.6" r="10.6" fill="#FFFFFF" /><circle class="dot" style="--k:14;--o:0.77" cx="457.5" cy="987.9" r="11.0" fill="#FFFFFF" /><circle class="dot" style="--k:15;--o:0.78" cx="457.5" cy="942.1" r="11.5" fill="#FFFFFF" /><circle class="dot" style="--k:16;--o:0.80" cx="461.7" cy="896.4" r="11.9" fill="#FFFFFF" /><circle class="dot" style="--k:17;--o:0.81" cx="469.9" cy="851.3" r="12.4" fill="#FFFFFF" /><circle class="dot" style="--k:18;--o:0.83" cx="482.1" cy="807.1" r="12.9" fill="#FFFFFF" /><circle class="dot" style="--k:19;--o:0.84" cx="498.3" cy="764.3" r="13.3" fill="#FFFFFF" /><circle class="dot" style="--k:20;--o:0.86" cx="518.3" cy="723.0" r="13.8" fill="#FFFFFF" /><circle class="dot" style="--k:21;--o:0.88" cx="542.0" cy="683.7" r="14.3" fill="#FFFFFF" /><circle class="dot" style="--k:22;--o:0.89" cx="569.1" cy="646.7" r="14.7" fill="#FFFFFF" /><circle class="dot" style="--k:23;--o:0.91" cx="599.4" cy="612.3" r="15.2" fill="#FFFFFF" /><circle class="dot" style="--k:24;--o:0.92" cx="632.6" cy="580.8" r="15.7" fill="#FFFFFF" /><circle class="dot" style="--k:25;--o:0.94" cx="668.6" cy="552.4" r="16.1" fill="#FFFFFF" /><circle class="dot" style="--k:26;--o:0.95" cx="707.0" cy="527.4" r="16.6" fill="#FFFFFF" /><circle class="dot" style="--k:27;--o:0.97" cx="747.5" cy="505.9" r="17.1" fill="#FFFFFF" /><circle class="dot" style="--k:28;--o:0.98" cx="789.8" cy="488.2" r="17.5" fill="#FFFFFF" /><circle class="dot" style="--k:29;--o:1.00" cx="833.5" cy="474.3" r="18.0" fill="#FFFFFF" /><circle class="dot" style="--k:0;--o:0.55" cx="1096.5" cy="474.3" r="4.5" fill="#FFFFFF" /><circle class="dot" style="--k:1;--o:0.57" cx="1140.2" cy="488.2" r="5.0" fill="#FFFFFF" /><circle class="dot" style="--k:2;--o:0.58" cx="1182.5" cy="505.9" r="5.4" fill="#FFFFFF" /><circle class="dot" style="--k:3;--o:0.60" cx="1223.0" cy="527.4" r="5.9" fill="#FFFFFF" /><circle class="dot" style="--k:4;--o:0.61" cx="1261.4" cy="552.4" r="6.4" fill="#FFFFFF" /><circle class="dot" style="--k:5;--o:0.63" cx="1297.4" cy="580.8" r="6.8" fill="#FFFFFF" /><circle class="dot" style="--k:6;--o:0.64" cx="1330.6" cy="612.3" r="7.3" fill="#FFFFFF" /><circle class="dot" style="--k:7;--o:0.66" cx="1360.9" cy="646.7" r="7.8" fill="#FFFFFF" /><circle class="dot" style="--k:8;--o:0.67" cx="1388.0" cy="683.7" r="8.2" fill="#FFFFFF" /><circle class="dot" style="--k:9;--o:0.69" cx="1411.7" cy="723.0" r="8.7" fill="#FFFFFF" /><circle class="dot" style="--k:10;--o:0.71" cx="1431.7" cy="764.3" r="9.2" fill="#FFFFFF" /><circle class="dot" style="--k:11;--o:0.72" cx="1447.9" cy="807.1" r="9.6" fill="#FFFFFF" /><circle class="dot" style="--k:12;--o:0.74" cx="1460.1" cy="851.3" r="10.1" fill="#FFFFFF" /><circle class="dot" style="--k:13;--o:0.75" cx="1468.3" cy="896.4" r="10.6" fill="#FFFFFF" /><circle class="dot" style="--k:14;--o:0.77" cx="1472.5" cy="942.1" r="11.0" fill="#FFFFFF" /><circle class="dot" style="--k:15;--o:0.78" cx="1472.5" cy="987.9" r="11.5" fill="#FFFFFF" /><circle class="dot" style="--k:16;--o:0.80" cx="1468.3" cy="1033.6" r="11.9" fill="#FFFFFF" /><circle class="dot" style="--k:17;--o:0.81" cx="1460.1" cy="1078.7" r="12.4" fill="#FFFFFF" /><circle class="dot" style="--k:18;--o:0.83" cx="1447.9" cy="1122.9" r="12.9" fill="#FFFFFF" /><circle class="dot" style="--k:19;--o:0.84" cx="1431.7" cy="1165.7" r="13.3" fill="#FFFFFF" /><circle class="dot" style="--k:20;--o:0.86" cx="1411.7" cy="1207.0" r="13.8" fill="#FFFFFF" /><circle class="dot" style="--k:21;--o:0.88" cx="1388.0" cy="1246.3" r="14.3" fill="#FFFFFF" /><circle class="dot" style="--k:22;--o:0.89" cx="1360.9" cy="1283.3" r="14.7" fill="#FFFFFF" /><circle class="dot" style="--k:23;--o:0.91" cx="1330.6" cy="1317.7" r="15.2" fill="#FFFFFF" /><circle class="dot" style="--k:24;--o:0.92" cx="1297.4" cy="1349.2" r="15.7" fill="#FFFFFF" /><circle class="dot" style="--k:25;--o:0.94" cx="1261.4" cy="1377.6" r="16.1" fill="#FFFFFF" /><circle class="dot" style="--k:26;--o:0.95" cx="1223.0" cy="1402.6" r="16.6" fill="#FFFFFF" /><circle class="dot" style="--k:27;--o:0.97" cx="1182.5" cy="1424.1" r="17.1" fill="#FFFFFF" /><circle class="dot" style="--k:28;--o:0.98" cx="1140.2" cy="1441.8" r="17.5" fill="#FFFFFF" /><circle class="dot" style="--k:29;--o:1.00" cx="1096.5" cy="1455.7" r="18.0" fill="#FFFFFF" /><path class="fl" style="--fo:.10" d="M965 605 L1312 1075 L965 1550 L620 1075 Z" fill="#FFFFFF" /><path class="ol" pathLength="1" style="--k:0" d="M965 605 L1312 1075 L965 1550 L620 1075 Z" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round" opacity=".55"/><path class="ol" pathLength="1" style="--k:1" d="M965 640 L1282 1075 L965 1510 L650 1075 Z" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" opacity=".35"/><path class="ol" pathLength="1" style="--k:2" d="M965 530 L1295 980 L965 1430 L635 980 Z" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round" opacity=".85"/><path class="fl" style="--fo:.35" d="M965 1150 L1145 970 L1145 1000 L965 1245 L785 1000 L785 970 Z" fill="#FFFFFF" /><path class="ol" pathLength="1" style="--k:3" d="M965 690 L1195 1000 L965 1315 L735 1000 Z" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linejoin="round"/><path class="core" d="M965 755 L1068 893 L965 1030 L862 893 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="14" stroke-linejoin="round"/></g></svg>`;
+const COURSE = ['index', 'first-law', 'second-law', 'third-law', 'fourth-law', 'advanced-tactics'];
+const CEL_LINE = {
+    'index': 'فهمت ليش العادات الصغيرة تفرق. الحين نبدأ نبني.',
+    'first-law': 'صرت تشوف عاداتك بوضوح، وهذي أول خطوة للتغيير.',
+    'second-law': 'عرفت شلون تخلي العادة شي تشتاق له.',
+    'third-law': 'تعلمت شلون تصغّر الخطوة لين تصير سهلة.',
+    'fourth-law': 'عرفت شلون تخلي العادة ممتعة عشان ترجع لها.',
+    'advanced-tactics': 'تعلمت شلون تثبّت عاداتك وتطورها على المدى الطويل.',
+};
+const CelLogo = ({ size }) => (
+    <div className="cel-logo" style={{ width: size, height: size }} aria-hidden="true">
+        <svg className="cel-rings" viewBox="0 0 100 100"><circle className="r1" cx="50" cy="50" r="40" /><circle className="r2" cx="50" cy="50" r="49" /></svg>
+        <div className="cel-flash"></div>
+        <div className="cel-mk" dangerouslySetInnerHTML={{ __html: LOGO_SVG }}></div>
+        <img className="cel-real" src="icon-512.png" alt="" />
+        <div className="cel-shine"></div>
+    </div>
+);
+const Gems = ({ n, size }) => (
+    <div className="cel-gems" aria-hidden="true">{COURSE.map((p, i) => (
+        <svg key={p} width={size} height={Math.round(size * 1.3)} viewBox="0 0 30 39" className={i < n - 1 ? 'on' : i === n - 1 ? 'on now' : ''} style={{ '--g': i }}><path d="M15 2 L28 19.5 L15 37 L2 19.5 Z" /></svg>
+    ))}</div>
+);
+
+const Celebration = ({ page, title, next, score, total, onClose, onReview }) => {
+    const doneN = COURSE.filter((p) => p === page || store.get(`done:${p}`, false)).length;
+    const final = doneN === COURSE.length;
+    const low = !final && total > 0 && score / total < 0.6;
+    const [fill, setFill] = useState(false);
     useEffect(() => {
-        burst(['#fbbf24', '#10b981', '#6366f1', '#f43f5e']);
-        if (!next) return undefined;
-        const t = setInterval(() => setCount((c) => c - 1), 1000);
-        return () => clearInterval(t);
+        const T = final ? 1 : 0.5;
+        const a = setTimeout(() => setFill(true), T * 2300);
+        const b = setTimeout(() => {
+            try { confetti({ particleCount: final ? 70 : 28, spread: 70, startVelocity: 28, scalar: 0.8, shapes: ['star'], origin: { y: final ? 0.32 : 0.28 }, zIndex: 10001, colors: ['#FFFFFF', '#FCD34D', '#C4B5FD'] }); } catch (e) { /* ignore */ }
+        }, T * 2100);
+        return () => { clearTimeout(a); clearTimeout(b); };
     }, []);
-    useEffect(() => { if (next && count <= 0) window.location.href = next.href; }, [count]);
+    const C = 251.3;
+
+    if (final) return (
+        <div className={`cel cel-full`} role="dialog" aria-modal="true" aria-labelledby="celebration-title">
+            <CelLogo size="min(220px, 52vw)" />
+            <p className="cel-ey cel-ln" style={{ '--d': 0 }}>مبارك عليك</p>
+            <h2 id="celebration-title" className="cel-tt cel-ln" style={{ '--d': 1, fontSize: 36 }}>خلصت الدورة<br />كاملة</h2>
+            <p className="cel-sb cel-ln" style={{ '--d': 2 }}>ماستك اكتملت. اللي باقي إنك تحافظ على لمعتها كل يوم.</p>
+            <div className="cel-ln" style={{ '--d': 3, marginTop: 18 }}><Gems n={fill ? 6 : 5} size={22} /></div>
+            <p className="cel-mt cel-ln" style={{ '--d': 3 }}>صقلت 6 من 6 دروس</p>
+            <div className="cel-ln cel-acts" style={{ '--d': 5 }}>
+                <a href="my-habits.html#tab=plan" className="cel-btn">استلم شهادتك <i className="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+                <a href="my-habits.html#tab=today" className="cel-ghost">روح لعاداتي</a>
+                <button type="button" onClick={onClose} className="cel-ghost cel-small">خلني أراجع الدرس</button>
+            </div>
+        </div>
+    );
 
     return (
-        <div className="fixed inset-0 z-[10000] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="celebration-title">
-            <div className="bg-gradient-to-br from-indigo-700 via-purple-700 to-fuchsia-700 text-white rounded-[2rem] p-8 md:p-12 max-w-lg w-full text-center shadow-[0_0_80px_rgba(168,85,247,0.5)] border border-white/20 zoom-in-95">
-                <div className="text-7xl mb-4">🎉</div>
-                <h2 id="celebration-title" className="text-3xl md:text-4xl font-black mb-3">مبروك! 🥳</h2>
-                <p className="text-lg md:text-xl font-bold text-indigo-100 mb-2">خلصت {title} بنجاح.</p>
-                {total > 0 && <p className="text-indigo-200 font-medium mb-6">نتيجتك بالاختبار: <strong className="text-white">{score} من {total}</strong></p>}
-                {next ? (
-                    <>
-                        <p className="text-indigo-100 font-bold mb-3">بننقلك لـ <strong className="text-white">{next.label}</strong> خلال <span className="inline-block min-w-[1.5rem] text-amber-300 text-2xl font-black">{Math.max(count, 0)}</span> ثواني..</p>
-                        <div className="h-2 bg-white/20 rounded-full overflow-hidden mb-6">
-                            <div className="h-full bg-amber-300 transition-all duration-1000 ease-linear" style={{ width: `${((6 - Math.max(count, 0)) / 6) * 100}%` }}></div>
+        <div className="cel cel-ov" role="dialog" aria-modal="true" aria-labelledby="celebration-title">
+            <div className="cel-card">
+                <CelLogo size={110} />
+                <p className="cel-ey cel-ln" style={{ '--d': 0 }}>{low ? 'خطوة لقدّام' : 'مبارك عليك'}</p>
+                <h2 id="celebration-title" className="cel-tt cel-ln" style={{ '--d': 1 }}>خلصت {title}</h2>
+                <p className="cel-sb cel-ln" style={{ '--d': 2 }}>{low ? 'فيه كم سؤال فاتك. راجعهم دقيقة عشان تثبت المعلومة، وبعدها كمّل.' : (CEL_LINE[page] || 'طبقة يديدة انضافت لماستك.')}</p>
+                <div className="cel-row cel-ln" style={{ '--d': 3 }}>
+                    {total > 0 && (
+                        <div className="cel-ring" aria-label={`نتيجتك ${score} من ${total}`}>
+                            <svg width="80" height="80" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" className="bg" /><circle cx="50" cy="50" r="40" className="fg" style={{ strokeDasharray: `${fill ? C * (score / total) : 0} ${C}` }} /></svg>
+                            <span dir="ltr">{score}/{total}</span>
                         </div>
-                        <div className="flex flex-col sm:flex-row gap-3">
-                            <a href={next.href} className="flex-1 bg-white text-purple-900 font-black py-4 rounded-2xl hover:bg-purple-50 flex items-center justify-center gap-2">
-                                يلا الحين <i className="fa-solid fa-arrow-left" aria-hidden="true"></i>
-                            </a>
-                            <button type="button" onClick={onClose} className="sm:w-auto px-6 bg-white/10 hover:bg-white/20 border border-white/30 font-bold py-4 rounded-2xl">خلني أراجع</button>
-                        </div>
-                    </>
-                ) : (
-                    <button type="button" onClick={onClose} className="w-full bg-white text-purple-900 font-black py-4 rounded-2xl hover:bg-purple-50">تمام 👌</button>
-                )}
+                    )}
+                    <div style={{ textAlign: 'right' }}>
+                        {total > 0 && <p className="cel-lbl">نتيجتك بالاختبار</p>}
+                        <p className="cel-mt" style={{ marginTop: 4 }}>صقلت {doneN} من {COURSE.length} دروس</p>
+                        <div style={{ marginTop: 8 }}><Gems n={fill ? doneN : doneN - 1} size={18} /></div>
+                    </div>
+                </div>
+                {next && <><div className="cel-hr cel-ln" style={{ '--d': 4 }}></div><p className="cel-nx cel-ln" style={{ '--d': 4 }}>الدرس الجاي: <b>{next.label}</b></p></>}
+                <div className="cel-ln cel-acts" style={{ '--d': 5 }}>
+                    {low ? (<>
+                        <button type="button" onClick={onReview} className="cel-btn">راجع الأسئلة اللي فاتتك</button>
+                        {next && <a href={next.href} className="cel-ghost cel-white">يلا نكمل للدرس الجاي <i className="fa-solid fa-arrow-left" aria-hidden="true"></i></a>}
+                    </>) : (<>
+                        {next ? <a href={next.href} className="cel-btn">يلا نكمل <i className="fa-solid fa-arrow-left" aria-hidden="true"></i></a> : <button type="button" onClick={onClose} className="cel-btn">تمام</button>}
+                        <button type="button" onClick={onClose} className="cel-ghost">خلني أراجع الدرس</button>
+                    </>)}
+                </div>
             </div>
         </div>
     );
@@ -659,7 +713,7 @@ export const LessonShell = ({ page, badge, modules, render, quiz, next, finishTi
 
             <StepsSheet open={sheet} onClose={() => setSheet(false)} all={all} current={current} visited={visited} stepWord={stepWord} badge={title} dark={dark} tldr={TLDR[page] || []} mins={READ_MIN[page]}
                 onPick={(id) => { setSheet(false); goTo(id); }} />
-            {celebrate && page === 'first-law' && !(store.get('my-habits:habits', []) || []).length ? <UnlockHabits next={next} onClose={() => setCelebrate(false)} /> : celebrate && <Celebration title={finishTitle} next={next} score={score} total={Object.keys(answers).length === quiz.length ? quiz.length : 0} onClose={() => setCelebrate(false)} />}
+            {celebrate && page === 'first-law' && !(store.get('my-habits:habits', []) || []).length ? <UnlockHabits next={next} onClose={() => setCelebrate(false)} /> : celebrate && <Celebration page={page} title={finishTitle} next={next} score={score} total={Object.keys(answers).length === quiz.length ? quiz.length : 0} onClose={() => setCelebrate(false)} onReview={() => { setCelebrate(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />}
         </div>
     );
 };
