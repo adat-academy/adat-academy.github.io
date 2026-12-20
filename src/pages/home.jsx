@@ -468,7 +468,7 @@ const Dashboard = ({ d0 }) => {
                         <svg width="260" height="260" className="absolute -top-[90px] -left-[90px] opacity-35 pointer-events-none" aria-hidden="true"><circle cx="130" cy="130" r="110" fill="none" stroke="#C4B5FD" strokeWidth="1.2" strokeDasharray="2 10" /></svg>
                         <div className="relative flex items-center gap-4">
                             <div className="flex-1 min-w-0">
-                                <p className="text-violet-300 font-bold text-sm">{greet()}{d.identity ? ` يا ${d.identity}` : ''}</p>
+                                <p className="text-violet-300 font-bold text-sm flex items-center gap-2"><img src="icon-192.png" alt="" width="26" height="26" className="lg:hidden w-[26px] h-[26px] rounded-full ring-1 ring-violet-300/30" />{greet()}{d.identity ? ` يا ${d.identity}` : ''}</p>
                                 <h1 className="hm-kufi text-3xl md:text-4xl mt-0.5 leading-tight">{title}</h1>
                                 {best > 0 ? <p className="text-violet-100 font-bold text-sm mt-1.5"><Gem /> أطول سلسلة عندك: <span className="tabular-nums">{best}</span> {daysWord(best)}</p>
                                     : <p className="text-violet-100 font-bold text-sm mt-1.5">⁦1%⁩ كل يوم = أحسن بـ 37 مرة بعد سنة</p>}
