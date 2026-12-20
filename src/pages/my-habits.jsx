@@ -233,7 +233,7 @@ const HabitSheet = ({ initial, onSave, onClose, onDelete }) => {
             <form onSubmit={(e) => { e.preventDefault(); if (S(f.name)) onSave({ ...f, name: S(f.name), twoMin: S(f.twoMin), prayer: when === 'prayer' ? (f.prayer || '') : '' }); }} className="space-y-5">
                 <div>
                     <label htmlFor="hs-name" className="block font-black text-slate-700 mb-2">شنو العادة؟</label>
-                    <input id="hs-name" autoFocus type="text" maxLength={60} value={f.name} onChange={(e) => up('name', e.target.value)} placeholder="مثال: أقرأ 10 صفحات" className="w-full p-3.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none font-bold text-lg" />
+                    <input id="hs-name" autoFocus={!TOUCH} type="text" maxLength={60} value={f.name} onChange={(e) => up('name', e.target.value)} placeholder="مثال: أقرأ 10 صفحات" className="w-full p-3.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none font-bold text-lg" />
                 </div>
                 <div>
                     <span className="block font-black text-slate-700 mb-2">اختار لها شكل</span>
@@ -378,11 +378,14 @@ const PrivacyNote = ({ dark = false, children }) => (
 
 // ================= بطاقة تصميم العادة (القوانين الأربعة) =================
 const LAW_COLORS = ['bg-sky-50 border-sky-200', 'bg-rose-50 border-rose-200', 'bg-emerald-50 border-emerald-200', 'bg-amber-50 border-amber-200'];
+// بالجوال والآيباد ما نطلع الكيبورد تلقائياً، عشان ما يغطي النافذة وهي تطلع
+const TOUCH = typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+
 const Field = ({ id, label, hint, value, onChange, ph, autoFocus }) => (
     <div>
         <label htmlFor={id} className="block font-black text-slate-700 text-sm mb-1">{label}</label>
         {hint && <p className="text-xs text-slate-500 font-medium mb-1.5">{hint}</p>}
-        <input id={id} autoFocus={autoFocus} type="text" maxLength={90} value={value || ''} onChange={(e) => onChange(e.target.value)} placeholder={ph} className="w-full p-3 rounded-xl border-2 border-slate-200 bg-white focus:border-indigo-500 outline-none font-bold" />
+        <input id={id} autoFocus={autoFocus && !TOUCH} type="text" maxLength={90} value={value || ''} onChange={(e) => onChange(e.target.value)} placeholder={ph} className="w-full p-3 rounded-xl border-2 border-slate-200 bg-white focus:border-indigo-500 outline-none font-bold" />
     </div>
 );
 export const designSentence = (h) => {
