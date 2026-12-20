@@ -590,55 +590,55 @@ const BadList = ({ bads, setBads, onFlash }) => {
         setEdit(null); onFlash(f.id ? 'انحفظت الخطة ✅' : 'بدا العداد 💪');
     };
     return (
-        <section className="bg-white p-5 md:p-8 rounded-3xl border border-slate-200 shadow-sm">
-            <div className="flex items-center justify-between gap-3 mb-2 flex-wrap">
-                <h2 className="text-xl md:text-2xl font-black text-slate-800 flex items-center gap-2"><i className="fa-solid fa-ban text-rose-500" aria-hidden="true"></i> عادات أبي أتركها</h2>
-                {bads.length < 3 && <button type="button" onClick={() => setEdit({})} className="bg-rose-600 hover:bg-rose-700 text-white font-black px-5 py-3 rounded-2xl flex items-center gap-2"><i className="fa-solid fa-plus" aria-hidden="true"></i> عادة أتركها</button>}
+        <section aria-labelledby="bad-h" className="space-y-4">
+            <div className="flex items-center justify-between gap-3 px-1">
+                <div className="min-w-0">
+                    <h2 id="bad-h" className="text-xl md:text-2xl font-black text-slate-800">عادات أبي أتركها</h2>
+                    <p className="text-slate-500 font-bold text-sm mt-0.5">اقلب القوانين الأربعة عليها، وإذا طحت سجّل شنو حركها.</p>
+                </div>
+                {bads.length > 0 && bads.length < 3 && <button type="button" onClick={() => setEdit({})} className="shrink-0 min-h-[44px] bg-violet-700 hover:bg-violet-800 text-white font-black px-4 rounded-2xl shadow-md flex items-center gap-2 text-sm"><i className="fa-solid fa-plus" aria-hidden="true"></i> عادة أتركها</button>}
             </div>
-            <p className="text-slate-500 font-medium text-sm md:text-base mb-5">اقلب القوانين الأربعة: خلها مخفية، منفّرة، صعبة، ومو مشبعة. وإذا طحت سجّل شنو حركها، عشان تعرف إشاراتك.</p>
             {bads.length === 0 && (
-                <div className="text-center bg-slate-50 border-2 border-dashed border-slate-300 rounded-3xl p-8">
-                    <div className="text-5xl mb-3">🛑</div>
+                <div className="text-center bg-white border-2 border-dashed border-slate-300 rounded-3xl p-8">
+                    <div className="w-16 h-16 mx-auto mb-3 rounded-2xl bg-violet-50 text-violet-700 flex items-center justify-center text-2xl" aria-hidden="true"><i className="fa-solid fa-ban"></i></div>
                     <p className="font-black text-slate-700 text-lg mb-4">فيه عادة تبي تتخلص منها؟</p>
-                    <button type="button" onClick={() => setEdit({})} className="bg-rose-600 text-white font-black px-6 py-3 rounded-2xl">+ ضيفها وابدأ العداد</button>
+                    <button type="button" onClick={() => setEdit({})} className="bg-violet-700 hover:bg-violet-800 text-white font-black px-6 py-3 rounded-2xl">+ ضيفها وابدأ العداد</button>
                 </div>
             )}
-            <div className="space-y-4">
-                {bads.map((b, bi) => {
-                    const c = cleanDays(b), best = bestClean(b);
-                    const slips = b.slips || [];
-                    const tf = topOf(slips.map((x) => x.feel)), tw = topOf(slips.map((x) => x.where)), th = topOf(slips.filter((x) => x.h !== null && x.h !== undefined).map((x) => hourBand(x.h)));
-                    const week = slips.filter((x) => x.d > addDays(dayStr(), -7)).length;
-                    const plan = [['👀', b.invisible], ['🤢', b.unattractive], ['🧱', b.difficult], ['⚖️', b.unsatisfying]].filter((x) => S(x[1]));
-                    return (
-                        <article key={b.id} style={{ '--i': bi }} className="bd-card rounded-[1.75rem] overflow-hidden bg-white border border-rose-100 shadow-[0_18px_40px_-24px_rgba(190,18,60,.5)]">
-                            <div className="relative bg-gradient-to-l from-rose-600 via-rose-500 to-orange-500 text-white p-4 md:p-5 flex items-center gap-4">
-                                <span className="hc-shine" aria-hidden="true"></span>
-                                <span className="hc-emoji relative w-14 h-14 shrink-0 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-3xl" aria-hidden="true">{b.emoji || '🚫'}</span>
-                                <div className="relative flex-1 min-w-0"><p className="font-black text-lg md:text-xl leading-snug">{b.name}</p>{S(b.cost) && <p className="text-rose-100 text-xs font-bold mt-0.5">تكلفني: {S(b.cost)}</p>}</div>
-                                <div className="relative text-center"><p key={c.days} className="hc-pop text-4xl md:text-5xl font-black leading-none tabular-nums">{c.days}</p><p className="text-[11px] font-bold text-rose-100 mt-1">يوم بدونها</p></div>
+            {bads.map((b, bi) => {
+                const c = cleanDays(b), best = bestClean(b);
+                const slips = b.slips || [];
+                const tf = topOf(slips.map((x) => x.feel)), tw = topOf(slips.map((x) => x.where)), th = topOf(slips.filter((x) => x.h !== null && x.h !== undefined).map((x) => hourBand(x.h)));
+                const week = slips.filter((x) => x.d > addDays(dayStr(), -7)).length;
+                const plan = [['مخفية', b.invisible], ['منفّرة', b.unattractive], ['صعبة', b.difficult], ['مو مشبعة', b.unsatisfying]].filter((x) => S(x[1]));
+                return (
+                    <article key={b.id} style={{ '--i': bi }} className="bd-card rounded-3xl overflow-hidden bg-white border border-slate-200 shadow-[0_12px_30px_-24px_rgba(76,29,149,.45)]">
+                        <div className="text-white p-4 md:p-5 flex items-center gap-3" style={{ background: 'linear-gradient(160deg, #2E1065 0%, #1E0B45 100%)' }}>
+                            <span className="w-12 h-12 md:w-14 md:h-14 shrink-0 rounded-2xl bg-violet-300/15 flex items-center justify-center text-2xl md:text-3xl" aria-hidden="true">{b.emoji || '🚫'}</span>
+                            <div className="flex-1 min-w-0"><p className="font-black text-lg leading-snug">{b.name}</p>{S(b.cost) && <p className="text-violet-300 text-xs font-bold mt-0.5">تكلفني: {S(b.cost)}</p>}</div>
+                            <div className="text-center shrink-0"><p key={c.days} className="hc-pop text-4xl md:text-5xl font-black leading-none tabular-nums text-amber-300">{c.days}</p><p className="text-[11px] font-bold text-violet-300 mt-1">يوم بدونها</p></div>
+                        </div>
+                        <div className="p-4 space-y-3">
+                            <div className="grid grid-cols-3 gap-1.5">
+                                {[[best, 'أطول فترة'], [week, 'طيحات الأسبوع'], [slips.length, 'كل الطيحات']].map(([v, l]) => <div key={l} className="bg-violet-50 rounded-xl py-2 px-1 text-center"><p className="font-black text-lg text-slate-800 tabular-nums leading-tight">{v}</p><p className="text-[11px] font-black text-slate-600">{l}</p></div>)}
                             </div>
-                            <div className="p-4 space-y-3">
-                                <p className="text-xs font-bold text-slate-500 flex flex-wrap gap-x-4">
-                                    <span>🏆 أطول فترة: {best} يوم</span><span>📉 طيحات هالأسبوع: {week}</span><span>📋 كل الطيحات: {slips.length}</span>
-                                </p>
-                                {(tf || tw || th) && slips.length >= 2 && (
-                                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm font-bold text-amber-900 leading-relaxed">
-                                        🔎 إشاراتك: {[tf && `أكثر شي لما تحس بـ${tf[0].replace(/^\S+\s/, '')}`, tw && `في ${tw[0]}`, th && `وقت ${th[0]}`].filter(Boolean).join('، ')}. جهّز خطتك لهاللحظات بالذات.
-                                    </div>
-                                )}
-                                {plan.length > 0 ? (
-                                    <ul className="text-sm font-bold text-slate-700 space-y-1">{plan.map(([i, t]) => <li key={i}>{i} {t}</li>)}</ul>
-                                ) : <p className="text-sm font-bold text-slate-400">ما كتبت خطة كسر للحين. اضغط «خطة الكسر» 👇</p>}
-                                <div className="flex gap-2 flex-wrap pt-1">
-                                    <button type="button" onClick={() => setSlip(b)} className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-sm">😔 طحت</button>
-                                    <button type="button" onClick={() => setEdit(b)} className="bg-white border-2 border-slate-200 hover:border-rose-300 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-sm">🛠️ خطة الكسر</button>
+                            {(tf || tw || th) && slips.length >= 2 && (
+                                <div className="bg-amber-50 rounded-xl px-3 py-2.5">
+                                    <p className="text-xs font-black text-amber-800">إشاراتك</p>
+                                    <p className="text-sm font-bold text-amber-900 leading-relaxed">{[tf && `أكثر شي لما تحس بـ${tf[0].replace(/^\S+\s/, '')}`, tw && `في ${tw[0]}`, th && `وقت ${th[0]}`].filter(Boolean).join('، ')}. جهّز خطتك لهاللحظات بالذات.</p>
                                 </div>
+                            )}
+                            {plan.length > 0 ? (
+                                <ul className="text-sm font-bold text-slate-800 space-y-1.5">{plan.map(([l, x]) => <li key={l} className="flex gap-2 items-baseline"><span className="shrink-0 w-16 text-[11px] font-black text-violet-700">{l}</span><span className="min-w-0">{x}</span></li>)}</ul>
+                            ) : <p className="bg-slate-50 border border-dashed border-violet-200 rounded-xl p-3 text-center text-sm font-bold text-slate-600">ما كتبت خطة كسر للحين</p>}
+                            <div className="flex gap-2 pt-1">
+                                <button type="button" onClick={() => setSlip(b)} className="flex-1 min-h-[46px] bg-slate-100 hover:bg-slate-200 text-slate-800 font-black rounded-xl text-sm">طحت</button>
+                                <button type="button" onClick={() => setEdit(b)} className={`flex-1 min-h-[46px] font-black rounded-xl text-sm ${plan.length ? 'bg-white border-2 border-violet-200 hover:border-violet-400 text-violet-700' : 'bg-violet-700 hover:bg-violet-800 text-white'}`}>{plan.length ? 'خطة الكسر' : 'اكتب خطة الكسر'}</button>
                             </div>
-                        </article>
-                    );
-                })}
-            </div>
+                        </div>
+                    </article>
+                );
+            })}
             {edit && <BadSheet initial={edit} onClose={() => setEdit(null)} onSave={save} onDelete={() => { setBads(bads.filter((x) => x.id !== edit.id)); setEdit(null); onFlash('انمسحت'); }} />}
             {slip && <SlipSheet bad={slip} onClose={() => setSlip(null)} onSave={(x) => { setBads(bads.map((b) => (b.id === slip.id ? { ...b, slips: [...(b.slips || []), x] } : b))); setSlip(null); onFlash('انسجلت. ابدأ من جديد الحين 💪'); }} />}
         </section>
