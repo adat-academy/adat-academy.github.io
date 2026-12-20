@@ -54,9 +54,14 @@ const Block = ({ icon, title, children }) => (
 const App = () => (
     <div className="max-w-4xl mx-auto p-4 md:p-8 space-y-6 md:space-y-8 pb-20">
         <header className="bg-gradient-to-br from-slate-900 to-indigo-900 text-white p-6 md:p-10 rounded-[2rem] shadow-xl">
-            <h1 className="text-3xl md:text-5xl font-black mb-3">عن الموقع والمراجع 📚</h1>
+            <h1 className="text-3xl md:text-5xl font-black mb-3">عن الموقع والمراجع</h1>
             <p className="text-indigo-100 text-base md:text-lg font-medium">شنو هالموقع، ومن وين جبنا المعلومات، وشلون نتعامل مع بياناتك.</p>
         </header>
+
+        <section className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm border-r-4 border-r-violet-500">
+            <h2 className="text-xl md:text-2xl font-black text-slate-800 mb-4">ليش انسوى الموقع؟</h2>
+            <p className="text-slate-700 font-bold leading-loose text-lg md:text-xl">هالموقع صار لأني جربت أبني عادات أكثر من مرة وفشلت، لين قريت العادات الذرية وفهمت إن المشكلة بالطريقة مو فيني. حبيت أسوي شي بلهجتنا ويربط الفكرة بكلام أهل البيت (ع)، يكون سهل ومجاني لأي أحد.</p>
+        </section>
 
         <Block icon="fa-circle-info" title="عن أكاديمية العادات">
             <p>دورة تفاعلية مجانية باللهجة الكويتية، مبنية على أفكار كتاب <strong>"العادات الذرية" (Atomic Habits)</strong> للكاتب <strong>جيمس كلير</strong> (صدر سنة ٢٠١٨)، ومربوطة بأقوال أهل البيت (عليهم السلام) عن العادة وتهذيب النفس.</p>
