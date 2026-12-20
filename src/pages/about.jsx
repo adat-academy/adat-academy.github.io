@@ -60,7 +60,7 @@ const App = () => (
 
         <section className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm border-r-4" style={{ borderRightColor: '#8B5CF6' }}>
             <h2 className="text-xl md:text-2xl font-black text-slate-800 mb-4">ليش سويت الموقع؟</h2>
-            <p className="text-slate-700 font-bold leading-loose text-lg md:text-xl">هالموقع صار لأني جربت أبني عادات أكثر من مرة وفشلت، لين قريت العادات الذرية وفهمت إن المشكلة بالطريقة مو فيني. حبيت أسوي شي بلهجتنا ويربط الفكرة بكلام أهل البيت (ع)، يكون سهل ومجاني لأي أحد.</p>
+            <p className="text-slate-700 font-bold leading-loose text-lg md:text-xl">هالموقع صار لأني جربت أبني عادات أكثر من مرة وفشلت، لين قريت العادات الذرية وفهمت إن المشكلة بالطريقة. حبيت أسوي شي بلهجتنا ويربط الفكرة بكلام أهل البيت (ع)، يكون سهل ومجاني لأي أحد.</p>
         </section>
 
         <Block icon="fa-circle-info" title="عن أكاديمية العادات">
