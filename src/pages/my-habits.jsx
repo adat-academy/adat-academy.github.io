@@ -348,6 +348,54 @@ const ReminderSheet = ({ habit, onClose, onSaveTime }) => {
     );
 };
 
+// ---------- تذكير بعد إضافة عادة يديدة ----------
+const QUICK_TIMES = [['الصبح', '07:00'], ['الظهر', '13:00'], ['العصر', '17:00'], ['الليل', '21:00']];
+const RemindPrompt = ({ habit, onClose, onSaveTime }) => {
+    const [time, setTime] = useState(habit.time || '');
+    const [pick, setPick] = useState(!habit.time);
+    const [done, setDone] = useState('');
+    const days = daysOf(habit);
+    const isApple = /iphone|ipad|ipod|macintosh/i.test(navigator.userAgent);
+    const save = () => onSaveTime({ time, days, lead: 5 });
+    return (
+        <Sheet title="تبي نذكّرك فيها؟" onClose={onClose} labelId="rp-t">
+            <p className="-mt-3 mb-4 text-emerald-700 font-black text-sm flex items-center gap-1.5"><i className="fa-solid fa-circle-check" aria-hidden="true"></i> انضافت عادتك</p>
+            <div className="bg-slate-50 rounded-2xl p-3.5 flex items-center gap-3 mb-4">
+                <span className="w-11 h-11 shrink-0 rounded-xl bg-white flex items-center justify-center text-2xl" aria-hidden="true">{habit.emoji || '⭐'}</span>
+                <span className="flex-1 min-w-0"><span className="block font-black text-slate-900">{habit.name}</span><span className="block text-sm font-bold text-slate-500">{daysLabel(days)} · {time ? fmtTime(time) : 'ما حددت لها وقت'}</span></span>
+                {!pick && <button type="button" onClick={() => setPick(true)} className="shrink-0 min-h-[44px] px-2 font-black text-sm text-violet-700">غيّر</button>}
+            </div>
+            {pick && (
+                <div className="mb-4 animate-in">
+                    <label htmlFor="rp-time" className="block font-black text-slate-700 mb-2">الساعة كم تبيها؟</label>
+                    <div className="grid grid-cols-4 gap-1.5 mb-2">
+                        {QUICK_TIMES.map(([l, v]) => <button key={v} type="button" aria-pressed={time === v} onClick={() => setTime(v)} className={`min-h-[44px] rounded-xl border-2 font-black text-sm transition-colors ${time === v ? 'border-violet-600 bg-violet-50 text-violet-700' : 'border-slate-200 bg-white text-slate-600'}`}>{l}</button>)}
+                    </div>
+                    <input id="rp-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} className="w-full min-h-[48px] px-3 rounded-xl border-2 border-slate-200 focus:border-violet-500 outline-none font-black text-lg bg-white" />
+                </div>
+            )}
+            <p className="text-slate-600 font-bold text-sm leading-relaxed mb-4">أكثر سبب يخلي الناس يوقفون إنهم ينسون. ضيفها لتقويم جوالك، ويوصلك تنبيه قبلها بـ 5 دقايق.</p>
+            <div className="grid gap-2">
+                <button type="button" disabled={!time} onClick={() => { save(); downloadIcs(habit, { time, days, lead: 5 }); setDone(isApple ? 'ios' : 'file'); }} className="w-full min-h-[54px] bg-violet-700 hover:bg-violet-800 disabled:opacity-40 text-white font-black rounded-2xl flex items-center justify-center gap-2 transition-colors">
+                    <i className={`fa-${isApple ? 'brands fa-apple' : 'solid fa-calendar-plus'}`} aria-hidden="true"></i> {isApple ? 'ضيفها لتقويم الآيفون' : 'نزّل ملف الكالندر'}
+                </button>
+                <a href={time ? googleUrl(habit, { time, days }) : undefined} aria-disabled={!time} target="_blank" rel="noopener" onClick={(e) => { if (!time) { e.preventDefault(); return; } save(); setDone('google'); }} className={`w-full min-h-[54px] bg-white border-2 border-slate-200 hover:border-violet-400 text-slate-800 font-black rounded-2xl flex items-center justify-center gap-2 transition-colors ${time ? '' : 'opacity-40 pointer-events-none'}`}>
+                    <i className="fa-brands fa-google text-violet-600" aria-hidden="true"></i> ضيفها لـ Google Calendar
+                </a>
+                {done ? (
+                    <div className="mt-1 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-3.5 text-sm font-bold leading-relaxed animate-in" role="status">
+                        {done === 'ios' && <p>إذا طلع لك «إضافة كل الأحداث» أو «Add All» اضغطه، وبعدين اختار التقويم.</p>}
+                        {done === 'file' && <p>افتح الملف اللي نزل، وبيضيف الموعد للكالندر.</p>}
+                        {done === 'google' && <p>بتنفتح صفحة Google Calendar والموعد جاهز، اضغط «Save / حفظ».</p>}
+                        <button type="button" onClick={onClose} className="mt-2 w-full min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black">تم</button>
+                    </div>
+                ) : <button type="button" onClick={onClose} className="min-h-[46px] text-slate-500 hover:text-slate-700 font-black">لا، بعدين</button>}
+            </div>
+            <p className="text-center text-slate-500 font-bold text-xs mt-3">تقدر تضيفه بأي وقت من تفاصيل العادة.</p>
+        </Sheet>
+    );
+};
+
 // ---------- حلقة التقدم ----------
 const Ring = ({ value, total, size = 92 }) => {
     const r = size / 2 - 8, c = 2 * Math.PI * r, p = total ? value / total : 0;
@@ -1014,6 +1062,7 @@ const App = () => {
     const TABS = [['today', 'اليوم'], ['review', 'مراجعتي'], ['bad', 'أتركها'], ['program', '30 يوم'], ['plan', 'خطتي']];
     const [detailId, setDetailId] = useState(null);
     const [tab, setTabState] = useState(() => { const m = /tab=(\w+)/.exec(window.location.hash || ''); return m && TABS.some((t) => t[0] === m[1]) ? m[1] : 'today'; });
+    const [prompting, setPrompting] = useState(null);
     const [openSet, setOpenSet] = useState(() => (/sync/.test(window.location.hash || '') ? 'sync' : null));
     const toggleSet = (k) => setOpenSet((o) => (o === k ? null : k));
     const setTab = (t) => { setTabState(t); try { history.replaceState(null, '', `#tab=${t}`); } catch (e) {} window.scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -1064,7 +1113,14 @@ const App = () => {
     const flash = (t) => { setToast(t); setTimeout(() => setToast(''), 2600); };
     const saveHabit = (f) => {
         if (f.id) { setHabits(habits.map((h) => (h.id === f.id ? { ...h, ...f } : h))); flash('انحفظ التعديل ✅'); }
-        else if (habits.length < 5) { setHabits([...habits, { ...f, id: Date.now().toString(36), created: today }]); flash('انضافت العادة 🌱'); }
+        else if (habits.length < 5) {
+            const nh = { ...f, id: Date.now().toString(36), created: today, remAsked: true };
+            setHabits([...habits, nh]);
+            setEditing(null);
+            // نخلي ورقة الإضافة تتسكر أول، وبعدين تطلع ورقة التذكير من تحت بهدوء
+            setTimeout(() => { lastPress = null; setPrompting(nh); }, 320);
+            return;
+        }
         setEditing(null);
     };
     const removeHabit = (id) => {
@@ -1328,6 +1384,7 @@ const App = () => {
                 onWhy={() => { setDetailId(null); setWhyFor(detailHabit); }}
                 onEdit={() => { setDetailId(null); setEditing(detailHabit); }} />}
             {editing && <HabitSheet initial={editing} onClose={() => setEditing(null)} onSave={saveHabit} onDelete={editing.id ? () => removeHabit(editing.id) : null} />}
+            {prompting && <RemindPrompt habit={prompting} onClose={() => setPrompting(null)} onSaveTime={(v) => setHabits((hs) => hs.map((h) => (h.id === prompting.id ? { ...h, ...v } : h)))} />}
             {reminding && <ReminderSheet habit={reminding} onClose={() => setReminding(null)} onSaveTime={(v) => (reminding.isMuh ? setMuhTime(v.time) : setHabits(habits.map((h) => (h.id === reminding.id ? { ...h, ...v } : h))))} />}
             {designing && <DesignSheet habit={designing.habit} focus={designing.focus} defIdentity={defIdentity} onClose={() => setDesigning(null)} onSave={(f) => { setHabits(habits.map((h) => (h.id === f.id ? { ...h, ...f, identity: S(f.identity), stack: S(f.stack), place: S(f.place), env: S(f.env), bundle: S(f.bundle), twoMin: S(f.twoMin), reward: S(f.reward) } : h))); setDesigning(null); flash('انحفظ التصميم 🧩'); }} />}
             {whyFor && <WhySheet habit={whyFor} onClose={() => setWhyFor(null)}
