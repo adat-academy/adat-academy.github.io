@@ -383,11 +383,12 @@ const RemindPrompt = ({ habit, onClose, onSaveTime }) => {
                     <i className="fa-brands fa-google text-violet-600" aria-hidden="true"></i> ضيفها لـ Google Calendar
                 </a>
                 {done ? (
-                    <div className="mt-1 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-3.5 text-sm font-bold leading-relaxed animate-in" role="status">
+                    <div className="mt-1 bg-violet-50 border border-violet-200 text-violet-900 rounded-xl p-3.5 text-sm font-bold leading-relaxed animate-in" role="status">
+                        <p className="font-black text-emerald-700 mb-1 flex items-center gap-1.5"><i className="fa-solid fa-circle-check" aria-hidden="true"></i> تمام</p>
                         {done === 'ios' && <p>إذا طلع لك «إضافة كل الأحداث» أو «Add All» اضغطه، وبعدين اختار التقويم.</p>}
                         {done === 'file' && <p>افتح الملف اللي نزل، وبيضيف الموعد للكالندر.</p>}
                         {done === 'google' && <p>بتنفتح صفحة Google Calendar والموعد جاهز، اضغط «Save / حفظ».</p>}
-                        <button type="button" onClick={onClose} className="mt-2 w-full min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black">تم</button>
+                        <button type="button" onClick={onClose} className="mt-3 w-full min-h-[44px] rounded-xl bg-violet-700 hover:bg-violet-800 text-white font-black">تم</button>
                     </div>
                 ) : <button type="button" onClick={onClose} className="min-h-[46px] text-slate-500 hover:text-slate-700 font-black">لا، بعدين</button>}
             </div>
