@@ -339,7 +339,7 @@ const useP = makePersist('third-law');
                         </div>
 
                         <div className="w-full mb-8 rounded-2xl border border-teal-200 bg-teal-50 p-5 md:p-6">
-                            <h4 className="font-black text-teal-900 text-lg mb-3">لا تخلط بينهم</h4>
+                            <h4 className="font-black text-teal-900 text-lg mb-3">فيه قاعدتين للدقيقتين، لا تخلط بينهم</h4>
                             <div className="grid sm:grid-cols-2 gap-3">
                                 <div className="bg-white rounded-xl p-4 border border-teal-100">
                                     <p className="font-black text-teal-800">عادة يديدة؟</p>
