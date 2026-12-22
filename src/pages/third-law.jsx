@@ -338,6 +338,20 @@ const useP = makePersist('third-law');
                             )}
                         </div>
 
+                        <div className="w-full mb-8 rounded-2xl border border-teal-200 bg-teal-50 p-5 md:p-6">
+                            <h4 className="font-black text-teal-900 text-lg mb-3">لا تخلط بينهم</h4>
+                            <div className="grid sm:grid-cols-2 gap-3">
+                                <div className="bg-white rounded-xl p-4 border border-teal-100">
+                                    <p className="font-black text-teal-800">عادة يديدة؟</p>
+                                    <p className="text-slate-700 font-medium leading-relaxed">ابدأها بدقيقتين، وكبّرها بعدين.</p>
+                                </div>
+                                <div className="bg-white rounded-xl p-4 border border-teal-100">
+                                    <p className="font-black text-teal-800">شغلة سريعة؟</p>
+                                    <p className="text-slate-700 font-medium leading-relaxed">إذا تاخذ أقل من دقيقتين، مثل رد على رسالة، خلصها الحين.</p>
+                                </div>
+                            </div>
+                        </div>
+
                         <Hadith text={"«ذلّلوا أنفسكم بترك العادات، وقودوها إلى فعل الطاعات، وحمّلوها أعباء المغارم، وحلّوها بفعل المكارم، وصونوها عن دنس المآثم.»"} speaker={"عن الإمام علي (عليه السلام)"} source={"تصنيف غرر الحكم ودرر الكلم، ح٤٧٩٧"}>
                             يعني ليّن نفسك وسهّل عليها تنقاد لك بإنك تترك العادات الشينة، وبعدها قودها لفعل الطاعات، وعوّدها تتحمّل تعب العطاء، وزيّنها بالأخلاق الحلوة، واحمها من الذنوب. فترك العادة الشينة هو أول خطوة عشان نفسك تمشي ورا الخير.
                         </Hadith>
