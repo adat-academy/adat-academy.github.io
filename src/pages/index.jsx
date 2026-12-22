@@ -47,81 +47,117 @@ const App = () => {
         { id: 6, title: 'شلون يصيدونك؟', icon: 'fa-repeat' },
     ];
 
-    const renderModule1 = () => (
-        <div className="animate-in space-y-6 md:space-y-8">
-            <div className="step-intro si-amber">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500 rounded-full mix-blend-screen filter blur-[90px] opacity-20"></div>
-                <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
-                    <i className="fa-solid fa-book-open-reader text-amber-400" aria-hidden="true"></i> شلون بدت السالفة؟ (قصة الكاتب)
-                </h2>
-                <div className="bg-white/10 p-5 rounded-2xl border border-white/20 relative z-10 flex gap-4 items-start backdrop-blur-sm">
-                    <i className="fa-solid fa-graduation-cap text-amber-300 text-3xl mt-1" aria-hidden="true"></i>
-                    <p className="text-slate-100 text-base md:text-lg leading-relaxed font-medium">
-                        تدري إن أقوى فكرة بالتطوير الذاتي طلعت من حادث كاد يخرب حياة صاحبها بالكامل؟ قصة "جيمس كلير" مو حجي من كتاب، هي قصة نجاة حقيقية. خمس نقاط بس، وبتفهم شلون تحول من لاعب الكل قال عنه "خلص" لواحد من أشهر الكتّاب بالعالم.
-                    </p>
+    const V = new URLSearchParams(location.search).get('v') || 'a';
+    const FULL = [
+        ['الضربة', 'جيمس كلير كان يلعب بيسبول بثانويته، وحلمه يوصل للمحترفين مثل أبوه. وبآخر يوم من سنته الثانية، مضرب أحد زملائه انزلق من يده بالغلط وضربه بوجهه.'],
+        ['الإصابة', 'انكسر أنفه، وصار عنده كسور بالجمجمة ومحجر العين، ودخل غيبوبة طبية. وبعدها شهور طويلة من العلاج قبل ما يقدر حتى يسوق سيارة.'],
+        ['الرجعة', 'حاول يرجع لمستواه بس جسمه ما رجع مثل قبل. صار يقعد على الدكة أغلب الوقت، وحس إن حلمه خلص.'],
+        ['القرار', 'لما دخل الجامعة ركز على أشياء صغيرة يقدر يتحكم فيها: ينام بدري، يرتب غرفته، وروتين ثابت بالنادي. وكان يسويها كل يوم.'],
+        ['النتيجة', 'صار قائد فريق البيسبول بجامعته، وانختار ضمن فريق ESPN الأكاديمي. وبعدها طبق نفس الفكرة على الكتابة: مقال كل اثنين وخميس لسنوات، لين طلع كتابه «العادات الذرية» وباع ملايين النسخ.'],
+    ];
+    const SHORT = [
+        ['الضربة', 'مضرب بيسبول ضرب جيمس كلير بوجهه وهو بالثانوية، ودخل غيبوبة.'],
+        ['القرار', 'خلى الحلم الكبير على صوب، وركز على أشياء صغيرة كل يوم: ينام بدري، ويرتب غرفته، ويروح النادي.'],
+        ['النتيجة', 'صار قائد فريق جامعته، وكتب «العادات الذرية» اللي باع ملايين النسخ.'],
+    ];
+    const [card, setCard] = useState(+(new URLSearchParams(location.search).get('c') || 0));
+    const [mine, setMine] = useState(new URLSearchParams(location.search).get('m') || '');
+    const h2 = 'text-2xl md:text-3xl font-black text-slate-900 leading-snug';
+    const Three = () => (
+        <dl className="space-y-4">
+            {SHORT.map(([k, x]) => (
+                <div key={k} className="grid grid-cols-[4.5rem_1fr] gap-3">
+                    <dt className="font-black text-indigo-700">{k}</dt>
+                    <dd className="m-0 text-slate-700 font-medium leading-relaxed">{x}</dd>
                 </div>
+            ))}
+        </dl>
+    );
+    const More = () => (
+        <details className="mt-5 border-t border-slate-200 pt-1">
+            <summary className="list-none cursor-pointer font-black text-indigo-700 min-h-[48px] flex items-center gap-2">اقرا القصة كاملة <i className="fa-solid fa-chevron-down text-xs" aria-hidden="true"></i></summary>
+            <div className="space-y-4 pt-2">
+                {FULL.map(([k, x]) => <div key={k}><p className="font-black text-slate-900">{k}</p><p className="text-slate-700 font-medium leading-relaxed">{x}</p></div>)}
             </div>
-
-            <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm">
-                <h3 className="font-bold text-slate-800 text-xl md:text-2xl mb-8 flex items-center gap-2 border-b pb-4">
-                    <i className="fa-solid fa-road text-amber-500" aria-hidden="true"></i> رحلة جيمس كلير.. بخمس نقاط
-                </h3>
-
-                <div className="relative pr-10 md:pr-14 space-y-6 mb-10">
-                    <div className="absolute top-2 bottom-2 right-4 md:right-6 w-0.5 bg-slate-200"></div>
-                    {[
-                        { c: 'bg-slate-700', box: 'bg-slate-50 border-slate-200', head: 'text-slate-800', icon: 'fa-baseball', title: '١. نجم بيسبول.. وضربة غيرت كل شي ⚡',
-                          text: 'جيمس كلير كان يلعب بيسبول بثانويته، وحلمه يوصل للمحترفين مثل أبوه اللي لعب بالمحترفين قبله. لكن بآخر يوم من سنته الثانية بالثانوية، مضرب أحد زملائه انزلق من يده بالغلط، وضربه بوجهه مباشرة.' },
-                        { c: 'bg-rose-600', box: 'bg-rose-50 border-rose-200', head: 'text-rose-700', icon: 'fa-truck-medical', title: '٢. حالة خطيرة جداً 🏥',
-                          text: 'انكسر أنفه، وصار عنده كسور بالجمجمة، وتهشم محجر عينه من الجهتين، لدرجة إنه ما عرف يجاوب عن أبسط الأسئلة. جته نوبات تشنج ووقف يتنفس بروحه، فدخلوه غيبوبة طبية. وبعدها شهور طويلة من العلاج قبل ما يقدر حتى يسوق سيارة.' },
-                        { c: 'bg-slate-500', box: 'bg-slate-50 border-slate-200', head: 'text-slate-800', icon: 'fa-face-sad-tear', title: '٣. حاول يرجع.. والطريق كان صعب 😔',
-                          text: 'حاول يرجع لمستواه القديم بكل قوته، بس جسمه ما رجع مثل قبل. صار يقعد على الدكة أغلب الوقت، وغيره يتفوقون عليه واحد ورا الثاني، وحس إن حلمه القديم خلص.' },
-                        { c: 'bg-indigo-600', box: 'bg-indigo-50 border-indigo-200', head: 'text-indigo-800', icon: 'fa-lightbulb', title: '٤. قرار صغير.. غيّر كل شي 💡',
-                          text: 'لما دخل الجامعة قرر يبطل يفكر بالحلم الكبير اللي صعب المنال بوضعه الحالي. ركز على أشياء صغيرة يقدر يتحكم فيها: ينام بدري، يرتب غرفته، وروتين ثابت بالنادي. أشياء صغيرة، بس كان يسويها كل يوم بدون توقف.' },
-                        { c: 'bg-emerald-600', box: 'bg-emerald-50 border-emerald-200', head: 'text-emerald-700', icon: 'fa-trophy', title: '٥. من لاعب "خلص" لواحد من أشهر الكتّاب 🏆',
-                          text: 'هالعادات الصغيرة تراكمت بهدوء، لين صار قائد فريق البيسبول بجامعته، وانختار ضمن فريق ESPN الأكاديمي لأفضل اللاعبين الطلاب. بعدها طبق نفس الفكرة على الكتابة: بدا من صفر قراء، وصار ينشر مقال كل اثنين وخميس بدون انقطاع لسنوات، لين صار يتابعه مئات الآلاف، وطلع كتابه "العادات الذرية" اللي باع ملايين النسخ وصار من أشهر كتب التطوير الذاتي بالعالم.' },
-                    ].map((s) => (
-                        <div className="relative" key={s.title}>
-                            <div className={`absolute right-[-2.65rem] md:right-[-3.65rem] top-0 w-9 h-9 md:w-11 md:h-11 rounded-full ${s.c} text-white flex items-center justify-center shadow-md z-10`}>
-                                <i className={`fa-solid ${s.icon} text-sm md:text-base`} aria-hidden="true"></i>
-                            </div>
-                            <div className={`p-5 md:p-6 rounded-2xl border ${s.box}`}>
-                                <span className={`font-black block mb-2 text-base md:text-lg ${s.head}`}>{s.title}</span>
-                                <p className="text-slate-700 font-medium leading-relaxed text-sm md:text-base">{s.text}</p>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-
-                <div className="bg-slate-50 p-6 md:p-8 rounded-2xl border-2 border-slate-200">
-                    <h4 className="font-black text-indigo-900 text-lg md:text-xl mb-4 text-center">ليش سمى كتابه "العادات الذَرِّية"؟ ⚛️</h4>
-                    <div className="flex flex-col md:flex-row gap-6 items-center">
-                        <div className="w-full md:w-1/2 space-y-4">
-                            <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-100 flex gap-3">
-                                <span className="text-2xl">🔬</span>
-                                <div>
-                                    <strong className="block text-indigo-700">1. الذرة (شي صغير):</strong>
-                                    <span className="text-sm text-slate-600 font-medium">العادة الذرية هي تصرف صغير جداً لدرجة إنك ما تحس فيه.</span>
-                                </div>
-                            </div>
-                            <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-100 flex gap-3">
-                                <span className="text-2xl">💥</span>
-                                <div>
-                                    <strong className="block text-rose-700">2. الذرة (طاقة جبارة):</strong>
-                                    <span className="text-sm text-slate-600 font-medium">نفس القنبلة الذرية! هالعادات الصغيرة تتراكم وتنفجر وتغير حياتك كلها.</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="w-full md:w-1/2 bg-indigo-600 text-white p-6 rounded-2xl text-center shadow-lg transform md:scale-105 rotate-1">
-                            <p className="font-bold text-lg leading-relaxed">"الزبدة: لا تدور تغيير جذري بيوم وليلة، دور تغيير 1% كل يوم!"</p>
-                        </div>
-                    </div>
-                </div>
-
-                <Bridge color="indigo">شكثر ممكن يفرق الـ 1% صج؟ خل نحسبها.</Bridge>
+        </details>
+    );
+    const Atom = () => (
+        <div className="bg-white rounded-3xl border border-slate-200 p-6 md:p-8">
+            <h3 className="font-black text-slate-900 text-xl mb-4">ليش سماها "الذرية"؟</h3>
+            <div className="grid grid-cols-2 divide-x divide-x-reverse divide-slate-200">
+                <div className="pl-4"><p className="font-black text-indigo-700 text-lg">صغيرة</p><p className="text-slate-700 font-medium leading-relaxed">مثل الذرة، بالكاد تحس فيها.</p></div>
+                <div className="pr-4"><p className="font-black text-indigo-700 text-lg">وقوية</p><p className="text-slate-700 font-medium leading-relaxed">إذا تكررت كل يوم، تغيّر حياتك.</p></div>
             </div>
         </div>
     );
+    const Next = () => <Bridge color="indigo">شكثر ممكن يفرق الـ 1% صج؟ خل نحسبها.</Bridge>;
+    const Path = () => (
+        <svg viewBox="0 0 320 150" className="w-full h-auto my-5" role="img" aria-label="خط يبدأ عالي، ينزل فجأة مع الضربة، وبعدها يصعد بخطوات صغيرة لين يصير أعلى من قبل">
+            <path d="M306 62 H262 L246 122 H222" fill="none" stroke="#94A3B8" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M222 122 h-18 v-10 h-20 v-11 h-20 v-12 h-20 v-13 h-20 v-14 h-20 v-14 h-20 v-14 h-20 v-14 h-22" fill="none" stroke="#4F46E5" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="250" cy="107" r="7" fill="#0F172A" /><circle cx="42" cy="20" r="8" fill="#4F46E5" />
+            <g fontFamily="Tajawal, sans-serif" fontWeight="800" fontSize="14">
+                <text x="284" y="48" textAnchor="middle" fill="#64748B">لاعب</text>
+                <text x="288" y="112" textAnchor="middle" fill="#0F172A">الضربة</text>
+                <text x="120" y="122" textAnchor="middle" fill="#4338CA">خطوات صغيرة</text>
+                <text x="42" y="48" textAnchor="middle" fill="#4338CA">الكتاب</text>
+            </g>
+        </svg>
+    );
+    const viewA = () => (
+        <div className="animate-in space-y-6">
+            <div className="bg-white rounded-3xl border border-slate-200 p-6 md:p-8">
+                <h2 className={h2}>شلون بدت السالفة؟</h2>
+                <Path />
+                <Three /><More />
+            </div>
+            <Atom /><Next />
+        </div>
+    );
+    const CARDS = [
+        ['لاعب بيسبول.. وضربة بالوجه', 'مضرب زميله انزلق من يده وضرب جيمس كلير بوجهه. كسور بالجمجمة، ودخل غيبوبة.'],
+        ['رجع، بس مو مثل قبل', 'قعد على الدكة أغلب الوقت، وغيره يتفوقون عليه. حس إن حلمه خلص.'],
+        ['قرار صغير', 'خلى الحلم الكبير على صوب. صار ينام بدري، ويرتب غرفته، ويروح النادي. كل يوم.'],
+        ['وين وصل؟', 'قائد فريق جامعته، وبعدها كتب «العادات الذرية» اللي باع ملايين النسخ.'],
+    ];
+    const viewB = () => (
+        <div className="animate-in space-y-6">
+            <h2 className={h2}>شلون بدت السالفة؟</h2>
+            <div className="rounded-3xl bg-indigo-950 text-white p-6 md:p-8 min-h-[340px] flex flex-col">
+                <div className="flex gap-1.5 mb-8" aria-hidden="true">{CARDS.map((_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= card ? 'bg-indigo-300' : 'bg-white/20'}`}></span>)}</div>
+                <div className="flex-1" aria-live="polite">
+                    <p className="text-2xl font-black leading-snug mb-3">{CARDS[card][0]}</p>
+                    <p className="text-lg text-indigo-100 font-medium leading-relaxed">{CARDS[card][1]}</p>
+                </div>
+                <div className="flex gap-3 mt-6">
+                    <button type="button" onClick={() => setCard((card + 1) % CARDS.length)} className="flex-1 min-h-[52px] rounded-2xl bg-white text-indigo-950 font-black">{card === 3 ? 'عيد القصة' : 'وشنو صار بعدها؟'}</button>
+                    {card > 0 && card < 3 && <button type="button" onClick={() => setCard(card - 1)} className="min-h-[52px] px-5 rounded-2xl border border-white/30 font-bold">ارجع</button>}
+                </div>
+            </div>
+            <Atom /><Next />
+        </div>
+    );
+    const viewC = () => (
+        <div className="animate-in space-y-6">
+            <div className="bg-indigo-50 rounded-3xl border border-indigo-200 p-6 md:p-8">
+                <h2 className={h2}>شنو العادة اللي ودك تبنيها؟</h2>
+                <p className="text-slate-700 font-medium leading-relaxed mt-2 mb-4">اختار وحدة، ونمشي فيها سوا.</p>
+                <div className="flex flex-wrap gap-2">
+                    {['أقرا كل يوم', 'أتمرن', 'أنام بدري', 'أصلي أول الوقت', 'أدرس بانتظام'].map((x) => <button key={x} type="button" aria-pressed={mine === x} onClick={() => setMine(x)} className={`min-h-[46px] px-4 rounded-full border font-bold ${mine === x ? 'bg-indigo-700 border-indigo-700 text-white' : 'bg-white border-indigo-200 text-slate-800'}`}>{x}</button>)}
+                </div>
+                <label className="block mt-4 font-bold text-slate-700">أو اكتب عادتك
+                    <input value={mine} onChange={(e) => setMine(e.target.value)} className="mt-2 w-full p-3.5 rounded-xl border border-indigo-200 bg-white font-bold" />
+                </label>
+                {mine && <p className="mt-4 font-bold text-indigo-900 leading-relaxed" role="status">حلو. "{mine}" بنبدأها بشي صغير، مثل ما سوا جيمس كلير.</p>}
+            </div>
+            <div className="bg-white rounded-3xl border border-slate-200 p-6 md:p-8">
+                <h3 className="font-black text-slate-900 text-xl mb-4">ومنو جيمس كلير؟</h3>
+                <Three /><More />
+            </div>
+            <Atom /><Next />
+        </div>
+    );
+    const renderModule1 = () => (V === 'b' ? viewB() : V === 'c' ? viewC() : viewA());
 
     const renderModule2 = () => (
         <div className="animate-in space-y-6 md:space-y-8">
