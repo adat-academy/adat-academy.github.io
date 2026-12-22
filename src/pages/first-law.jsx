@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { makePersist, LessonShell, Hadith, burst } from '../shared.jsx';
+import { makePersist, store, LessonShell, Hadith, burst } from '../shared.jsx';
 import { Invert1, DiderotCard, PaperClipCard } from '../invert.jsx';
 import { QUIZ } from './quiz-first-law.js';
 
@@ -50,6 +50,9 @@ const useP = makePersist('first-law');
 
             // --- Module 2 State (Intention / Terminal) ---
             const [intention, setIntention] = useP('intention', { action: '', time: '', location: '' });
+            // العادة اللي اختارها بأول صفحة تطلع جاهزة هني
+            const firstHabit = String(store.get('index:firstHabit', '') || '').trim();
+            useEffect(() => { if (firstHabit && !intention.action) setIntention((v) => ({ ...v, action: firstHabit })); }, []);
 
             // --- Module 3 State (Stacking) ---
             const [stacking, setStacking] = useP('stacking', { current: '', newAction: '' });
@@ -193,6 +196,7 @@ const useP = makePersist('first-law');
                             <div>
                                 <label className="block text-sm font-bold text-slate-500 mb-2">شنو العادة؟ (الشي اللي تبي تسويه)</label>
                                 <input type="text" placeholder="مثال: بلعب حديد / بصلي صلاة الليل / بطبخ أكل صحي" value={intention.action} onChange={e => setIntention({...intention, action: e.target.value})} className="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:border-cyan-500 focus:bg-white transition-all font-bold text-base md:text-lg"/>
+                                {firstHabit && intention.action === firstHabit && <p className="mt-2 text-sm font-bold text-slate-600">هذي العادة اللي اخترتها بأول صفحة، وتقدر تغيرها.</p>}
                             </div>
                             <div className="grid grid-cols-2 gap-4 md:gap-6">
                                 <div>

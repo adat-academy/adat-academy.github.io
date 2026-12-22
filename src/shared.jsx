@@ -699,7 +699,7 @@ export const LessonShell = ({ page, badge, modules, render, quiz, next, finishTi
                                 </button>
                             </div>
                         )}
-                        <Tldr text={(TLDR[page] || [])[current - 1]} dark={dark} />
+                        {!(page === 'index' && current === 1) && <Tldr text={(TLDR[page] || [])[current - 1]} dark={dark} />}
                         {render(current)}
                     </>
                 )}

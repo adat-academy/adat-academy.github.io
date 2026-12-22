@@ -47,7 +47,6 @@ const App = () => {
         { id: 6, title: 'شلون يصيدونك؟', icon: 'fa-repeat' },
     ];
 
-    const V = new URLSearchParams(location.search).get('v') || 'a';
     const FULL = [
         ['الضربة', 'جيمس كلير كان يلعب بيسبول بثانويته، وحلمه يوصل للمحترفين مثل أبوه. وبآخر يوم من سنته الثانية، مضرب أحد زملائه انزلق من يده بالغلط وضربه بوجهه.'],
         ['الإصابة', 'انكسر أنفه، وصار عنده كسور بالجمجمة ومحجر العين، ودخل غيبوبة طبية. وبعدها شهور طويلة من العلاج قبل ما يقدر حتى يسوق سيارة.'],
@@ -60,10 +59,9 @@ const App = () => {
         ['القرار', 'خلى الحلم الكبير على صوب، وركز على أشياء صغيرة كل يوم: ينام بدري، ويرتب غرفته، ويروح النادي.'],
         ['النتيجة', 'صار قائد فريق جامعته، وكتب «العادات الذرية» اللي باع ملايين النسخ.'],
     ];
-    const [card, setCard] = useState(+(new URLSearchParams(location.search).get('c') || 0));
-    const [mine, setMine] = useState(new URLSearchParams(location.search).get('m') || '');
+    const [mine, setMine] = useP('firstHabit', '');
     const h2 = 'text-2xl md:text-3xl font-black text-slate-900 leading-snug';
-    const Three = () => (
+    const storyShort = (
         <dl className="space-y-4">
             {SHORT.map(([k, x]) => (
                 <div key={k} className="grid grid-cols-[4.5rem_1fr] gap-3">
@@ -73,7 +71,7 @@ const App = () => {
             ))}
         </dl>
     );
-    const More = () => (
+    const storyFull = (
         <details className="mt-5 border-t border-slate-200 pt-1">
             <summary className="list-none cursor-pointer font-black text-indigo-700 min-h-[48px] flex items-center gap-2">اقرا القصة كاملة <i className="fa-solid fa-chevron-down text-xs" aria-hidden="true"></i></summary>
             <div className="space-y-4 pt-2">
@@ -81,7 +79,7 @@ const App = () => {
             </div>
         </details>
     );
-    const Atom = () => (
+    const atomBox = (
         <div className="bg-white rounded-3xl border border-slate-200 p-6 md:p-8">
             <h3 className="font-black text-slate-900 text-xl mb-4">ليش سماها "الذرية"؟</h3>
             <div className="grid grid-cols-2 divide-x divide-x-reverse divide-slate-200">
@@ -90,74 +88,52 @@ const App = () => {
             </div>
         </div>
     );
-    const Next = () => <Bridge color="indigo">شكثر ممكن يفرق الـ 1% صج؟ خل نحسبها.</Bridge>;
-    const Path = () => (
-        <svg viewBox="0 0 320 150" className="w-full h-auto my-5" role="img" aria-label="خط يبدأ عالي، ينزل فجأة مع الضربة، وبعدها يصعد بخطوات صغيرة لين يصير أعلى من قبل">
-            <path d="M306 62 H262 L246 122 H222" fill="none" stroke="#94A3B8" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M222 122 h-18 v-10 h-20 v-11 h-20 v-12 h-20 v-13 h-20 v-14 h-20 v-14 h-20 v-14 h-20 v-14 h-22" fill="none" stroke="#4F46E5" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-            <circle cx="250" cy="107" r="7" fill="#0F172A" /><circle cx="42" cy="20" r="8" fill="#4F46E5" />
+    const storyPath = (
+        <svg viewBox="0 0 320 150" className="w-full max-w-md mx-auto h-auto my-5" role="img" aria-label="خط يبدأ عالي، ينزل فجأة مع الضربة، وبعدها يصعد بخطوات صغيرة لين يصير أعلى من قبل">
+            <path d="M306 62 H262 L246 122 H222" fill="none" className="text-slate-500" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M222 122 h-18 v-10 h-20 v-11 h-20 v-12 h-20 v-13 h-20 v-14 h-20 v-14 h-20 v-14 h-20 v-14 h-22" fill="none" className="text-indigo-700" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="250" cy="107" r="7" className="text-slate-900" fill="currentColor" /><circle cx="42" cy="20" r="8" className="text-indigo-700" fill="currentColor" />
             <g fontFamily="Tajawal, sans-serif" fontWeight="800" fontSize="14">
-                <text x="284" y="48" textAnchor="middle" fill="#64748B">لاعب</text>
-                <text x="288" y="112" textAnchor="middle" fill="#0F172A">الضربة</text>
-                <text x="120" y="122" textAnchor="middle" fill="#4338CA">خطوات صغيرة</text>
-                <text x="42" y="48" textAnchor="middle" fill="#4338CA">الكتاب</text>
+                <text x="284" y="48" textAnchor="middle" className="text-slate-600" fill="currentColor">لاعب</text>
+                <text x="288" y="112" textAnchor="middle" className="text-slate-900" fill="currentColor">الضربة</text>
+                <text x="120" y="122" textAnchor="middle" className="text-indigo-700" fill="currentColor">خطوات صغيرة</text>
+                <text x="42" y="48" textAnchor="middle" className="text-indigo-700" fill="currentColor">الكتاب</text>
             </g>
         </svg>
     );
-    const viewA = () => (
+    const PICKS = {
+        'أقرا كل يوم': 'صفحة وحدة',
+        'أتمرن': 'تلبس جوتي الرياضة وتمشي دقيقتين',
+        'أنام بدري': 'تشحن التلفون برا الغرفة',
+        'أصلي أول الوقت': 'تتوضى قبل الأذان',
+        'أدرس بانتظام': 'تفتح الدفتر وتحل سؤال واحد',
+    };
+    const picked = mine.trim();
+
+    const renderModule1 = () => (
         <div className="animate-in space-y-6">
             <div className="bg-white rounded-3xl border border-slate-200 p-6 md:p-8">
                 <h2 className={h2}>شلون بدت السالفة؟</h2>
-                <Path />
-                <Three /><More />
+                {storyPath}
+                {storyShort}{storyFull}
             </div>
-            <Atom /><Next />
-        </div>
-    );
-    const CARDS = [
-        ['لاعب بيسبول.. وضربة بالوجه', 'مضرب زميله انزلق من يده وضرب جيمس كلير بوجهه. كسور بالجمجمة، ودخل غيبوبة.'],
-        ['رجع، بس مو مثل قبل', 'قعد على الدكة أغلب الوقت، وغيره يتفوقون عليه. حس إن حلمه خلص.'],
-        ['قرار صغير', 'خلى الحلم الكبير على صوب. صار ينام بدري، ويرتب غرفته، ويروح النادي. كل يوم.'],
-        ['وين وصل؟', 'قائد فريق جامعته، وبعدها كتب «العادات الذرية» اللي باع ملايين النسخ.'],
-    ];
-    const viewB = () => (
-        <div className="animate-in space-y-6">
-            <h2 className={h2}>شلون بدت السالفة؟</h2>
-            <div className="rounded-3xl bg-indigo-950 text-white p-6 md:p-8 min-h-[340px] flex flex-col">
-                <div className="flex gap-1.5 mb-8" aria-hidden="true">{CARDS.map((_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= card ? 'bg-indigo-300' : 'bg-white/20'}`}></span>)}</div>
-                <div className="flex-1" aria-live="polite">
-                    <p className="text-2xl font-black leading-snug mb-3">{CARDS[card][0]}</p>
-                    <p className="text-lg text-indigo-100 font-medium leading-relaxed">{CARDS[card][1]}</p>
-                </div>
-                <div className="flex gap-3 mt-6">
-                    <button type="button" onClick={() => setCard((card + 1) % CARDS.length)} className="flex-1 min-h-[52px] rounded-2xl bg-white text-indigo-950 font-black">{card === 3 ? 'عيد القصة' : 'وشنو صار بعدها؟'}</button>
-                    {card > 0 && card < 3 && <button type="button" onClick={() => setCard(card - 1)} className="min-h-[52px] px-5 rounded-2xl border border-white/30 font-bold">ارجع</button>}
-                </div>
-            </div>
-            <Atom /><Next />
-        </div>
-    );
-    const viewC = () => (
-        <div className="animate-in space-y-6">
+            {atomBox}
             <div className="bg-indigo-50 rounded-3xl border border-indigo-200 p-6 md:p-8">
-                <h2 className={h2}>شنو العادة اللي ودك تبنيها؟</h2>
-                <p className="text-slate-700 font-medium leading-relaxed mt-2 mb-4">اختار وحدة، ونمشي فيها سوا.</p>
+                <h3 className={h2}>وإنت؟ شنو أول عادة بتبنيها؟</h3>
+                <p className="text-slate-700 font-medium leading-relaxed mt-2 mb-4">اختار وحدة، وبتلقاها ناطرتك بالقانون الأول.</p>
                 <div className="flex flex-wrap gap-2">
-                    {['أقرا كل يوم', 'أتمرن', 'أنام بدري', 'أصلي أول الوقت', 'أدرس بانتظام'].map((x) => <button key={x} type="button" aria-pressed={mine === x} onClick={() => setMine(x)} className={`min-h-[46px] px-4 rounded-full border font-bold ${mine === x ? 'bg-indigo-700 border-indigo-700 text-white' : 'bg-white border-indigo-200 text-slate-800'}`}>{x}</button>)}
+                    {Object.keys(PICKS).map((x) => <button key={x} type="button" aria-pressed={picked === x} onClick={() => setMine(picked === x ? '' : x)} className={`min-h-[46px] px-4 rounded-full border font-bold transition-colors ${picked === x ? 'bg-indigo-700 border-indigo-700 text-white' : 'bg-white border-indigo-200 text-slate-800'}`}>{x}</button>)}
                 </div>
                 <label className="block mt-4 font-bold text-slate-700">أو اكتب عادتك
-                    <input value={mine} onChange={(e) => setMine(e.target.value)} className="mt-2 w-full p-3.5 rounded-xl border border-indigo-200 bg-white font-bold" />
+                    <input type="text" maxLength={60} placeholder="مثال: أستغفر ١٠٠ مرة" value={PICKS[mine] ? '' : mine} onChange={(e) => setMine(e.target.value)} className="mt-2 w-full p-3.5 rounded-xl border border-indigo-200 bg-white font-bold outline-none focus:border-indigo-600" />
                 </label>
-                {mine && <p className="mt-4 font-bold text-indigo-900 leading-relaxed" role="status">حلو. "{mine}" بنبدأها بشي صغير، مثل ما سوا جيمس كلير.</p>}
+                <div role="status">
+                    {picked && <p className="mt-4 bg-white rounded-2xl border border-indigo-200 p-4 text-slate-800 font-medium leading-relaxed"><strong className="block text-indigo-800">أول درجة بالسلم:</strong>{PICKS[picked] ? `${PICKS[picked]}. بس جذي باليوم.` : `نسخة من "${picked}" تاخذ دقيقتين بس.`}</p>}
+                </div>
             </div>
-            <div className="bg-white rounded-3xl border border-slate-200 p-6 md:p-8">
-                <h3 className="font-black text-slate-900 text-xl mb-4">ومنو جيمس كلير؟</h3>
-                <Three /><More />
-            </div>
-            <Atom /><Next />
+            <Bridge color="indigo">شكثر ممكن يفرق الشي الصغير صج؟ خل نحسبها.</Bridge>
         </div>
     );
-    const renderModule1 = () => (V === 'b' ? viewB() : V === 'c' ? viewC() : viewA());
 
     const renderModule2 = () => (
         <div className="animate-in space-y-6 md:space-y-8">
