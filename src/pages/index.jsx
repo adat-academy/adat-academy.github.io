@@ -102,11 +102,11 @@ const App = () => {
         </svg>
     );
     const PICKS = {
-        'أقرا كل يوم': 'صفحة وحدة',
-        'أتمرن': 'تلبس جوتي الرياضة وتمشي دقيقتين',
-        'أنام بدري': 'تشحن التلفون برا الغرفة',
-        'أصلي أول الوقت': 'تتوضى قبل الأذان',
-        'أدرس بانتظام': 'تفتح الدفتر وتحل سؤال واحد',
+        'أقرا كل يوم': 'اقرا صفحة وحدة قبل النوم.',
+        'أتمرن': 'البس جوتي الرياضة وامش دقيقتين.',
+        'أنام بدري': 'اشحن تلفونك برا الغرفة الليلة.',
+        'أصلي أول الوقت': 'توضا قبل الأذان بخمس دقايق، وخل سجادتك جاهزة.',
+        'أدرس بانتظام': 'افتح الدفتر وحل سؤال واحد.',
     };
     const picked = mine.trim();
 
@@ -128,7 +128,7 @@ const App = () => {
                     <input type="text" maxLength={60} placeholder="مثال: أستغفر ١٠٠ مرة" value={PICKS[mine] ? '' : mine} onChange={(e) => setMine(e.target.value)} className="mt-2 w-full p-3.5 rounded-xl border border-indigo-200 bg-white font-bold outline-none focus:border-indigo-600" />
                 </label>
                 <div role="status">
-                    {picked && <p className="mt-4 bg-white rounded-2xl border border-indigo-200 p-4 text-slate-800 font-medium leading-relaxed"><strong className="block text-indigo-800">أول درجة بالسلم:</strong>{PICKS[picked] ? `${PICKS[picked]}. بس جذي باليوم.` : `نسخة من "${picked}" تاخذ دقيقتين بس.`}</p>}
+                    {picked && <p className="mt-4 bg-white rounded-2xl border border-indigo-200 p-4 text-slate-800 font-medium leading-relaxed"><strong className="block text-indigo-800">أول درجة بالسلم:</strong>{PICKS[picked] || `سو نسخة من "${picked}" تاخذ دقيقتين بس.`}</p>}
                 </div>
             </div>
             <Bridge color="indigo">شكثر ممكن يفرق الشي الصغير صج؟ خل نحسبها.</Bridge>
