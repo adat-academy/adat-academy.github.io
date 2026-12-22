@@ -108,8 +108,8 @@ const App = () => {
     );
     const PICKS = {
         'أقرا كل يوم': 'اقرا صفحة وحدة قبل النوم.',
-        'أتمرن': 'البس جوتي الرياضة وامش دقيقتين.',
         'أقلل التلفون': 'اشحن تلفونك برا الغرفة الليلة.',
+        'أتمرن': 'البس جوتي الرياضة وامش دقيقتين.',
         'أصلي أول الوقت': 'توضا قبل الأذان بخمس دقايق، وخل سجادتك جاهزة.',
         'أدرس بانتظام': 'افتح الدفتر وحل سؤال واحد.',
     };
@@ -127,7 +127,7 @@ const App = () => {
                 <h3 className={h2}>وإنت؟ شنو أول عادة بتبنيها؟</h3>
                 <p className="text-slate-700 font-medium leading-relaxed mt-2 mb-4">اختار وحدة، وبتلقاها ناطرتك بالقانون الأول.</p>
                 <div className="flex flex-wrap gap-2">
-                    {Object.keys(PICKS).map((x) => <button key={x} type="button" aria-pressed={picked === x} onClick={() => setMine(picked === x ? '' : x)} className={`min-h-[46px] px-4 rounded-full border font-bold transition-colors ${picked === x ? 'bg-indigo-700 border-indigo-700 text-white' : 'bg-white border-indigo-200 text-slate-800'}`}>{x}</button>)}
+                    {Object.keys(PICKS).map((x) => <button key={x} type="button" aria-pressed={picked === x} onClick={() => setMine(picked === x ? '' : x)} className={`min-h-[46px] px-3 rounded-full border font-bold transition-colors ${picked === x ? 'bg-indigo-700 border-indigo-700 text-white' : 'bg-white border-indigo-200 text-slate-800'}`}>{x}</button>)}
                 </div>
                 <label className="block mt-4 font-bold text-slate-700">أو اكتب عادتك
                     <input type="text" maxLength={60} placeholder="مثال: أستغفر ١٠٠ مرة" value={PICKS[mine] ? '' : mine} onChange={(e) => setMine(e.target.value)} className="mt-2 w-full p-3.5 rounded-xl border border-indigo-200 bg-white font-bold outline-none focus:border-indigo-600" />
