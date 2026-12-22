@@ -640,7 +640,14 @@ export const LessonShell = ({ page, badge, modules, render, quiz, next, finishTi
 
     const progress = Math.round((Math.min(visited.length, N) / N) * 100);
     const score = quiz.reduce((s, q, i) => s + (answers[i] === q.answer ? 1 : 0), 0);
+    // الدرس ينحسب أول ما تنجاوب كل الأسئلة، حتى لو طلع بدون ما يضغط "خلصت"
+    const leftQ = quiz.map((_, i) => i).filter((i) => answers[i] === undefined);
+    const quizDone = leftQ.length === 0;
+    useEffect(() => { if (quizDone) markDone(page); }, [quizDone]);
+    const canFinish = quizDone || !!store.get(`done:${page}`, false);
     const finish = () => { markDone(page); setCelebrate(true); };
+    const toNextQ = () => { const el = document.getElementById(`q-${leftQ[0]}`); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    const leftLabel = leftQ.length === 1 ? 'باقيلك سؤال واحد' : leftQ.length === 2 ? 'باقيلك سؤالين' : `باقيلك ${leftQ.length} أسئلة`;
     const mod = all[current - 1];
     const nextMod = all[current];
     const title = String(badge).replace(/:\s*/, ' · ');
@@ -703,10 +710,17 @@ export const LessonShell = ({ page, badge, modules, render, quiz, next, finishTi
                             {current === N - 1 ? 'يلا للاختبار' : <span>التالي: {nextMod.title}</span>}
                             <i className="fa-solid fa-chevron-left group-hover:-translate-x-1 transition-transform" aria-hidden="true"></i>
                         </button>
+                    ) : !canFinish ? (
+                        <button type="button" onClick={toNextQ} className={`w-full min-h-[56px] px-6 rounded-2xl font-black text-base md:text-lg flex items-center justify-center gap-2 border-2 transition-colors ${t.btn}`}>
+                            <i className="fa-solid fa-arrow-up" aria-hidden="true"></i> {leftLabel} وينحسب لك الدرس
+                        </button>
                     ) : (
+                        <>
+                        {quizDone && <p className={`text-center text-sm font-bold ${dark ? 'text-emerald-400' : 'text-emerald-700'}`} role="status"><i className="fa-solid fa-circle-check ml-1" aria-hidden="true"></i> انحسب لك الدرس</p>}
                         <button type="button" onClick={finish} className="w-full min-h-[56px] bg-gradient-to-l from-emerald-500 to-teal-500 text-white px-6 rounded-2xl font-black flex items-center justify-center gap-2 shadow-lg text-base md:text-lg hover:brightness-105 transition">
                             <i className="fa-solid fa-flag-checkered" aria-hidden="true"></i> خلصت {finishTitle}! {next ? 'ودني للي بعده' : ''}
                         </button>
+                        </>
                     )}
                     {current > 1 && (
                         <button type="button" onClick={() => goTo(current - 1)} className={`self-center min-h-[44px] px-4 font-bold text-sm flex items-center gap-2 ${t.prev}`}>

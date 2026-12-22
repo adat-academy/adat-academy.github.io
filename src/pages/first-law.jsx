@@ -100,7 +100,7 @@ const useP = makePersist('first-law');
                                             <button onClick={() => setType(habit.id, '+')} className={`w-9 h-9 md:w-10 md:h-10 rounded-lg font-black text-lg transition-all ${habit.type === '+' ? 'bg-emerald-500 text-white shadow-md scale-110' : 'bg-slate-200 text-slate-400 hover:bg-emerald-200'}`}>+</button>
                                             <button onClick={() => setType(habit.id, '=')} className={`w-9 h-9 md:w-10 md:h-10 rounded-lg font-black text-lg transition-all ${habit.type === '=' ? 'bg-slate-500 text-white shadow-md scale-110' : 'bg-slate-200 text-slate-400 hover:bg-slate-300'}`}>=</button>
                                             <button onClick={() => setType(habit.id, '-')} className={`w-9 h-9 md:w-10 md:h-10 rounded-lg font-black text-lg transition-all ${habit.type === '-' ? 'bg-rose-500 text-white shadow-md scale-110' : 'bg-slate-200 text-slate-400 hover:bg-rose-200'}`}>-</button>
-                                            <button onClick={() => removeHabit(habit.id)} className="w-9 h-9 md:w-10 md:h-10 rounded-lg text-slate-400 hover:text-rose-500 transition-colors"><i className="fa-solid fa-trash text-sm"></i></button>
+                                            <button type="button" aria-label={`امسح ${habit.text || habit.name || 'العادة'}`} onClick={() => removeHabit(habit.id)} className="w-9 h-9 md:w-10 md:h-10 rounded-lg text-slate-400 hover:text-rose-500 transition-colors"><i className="fa-solid fa-trash text-sm"></i></button>
                                         </div>
                                     </div>
                                 ))}
@@ -114,7 +114,7 @@ const useP = makePersist('first-law');
                                     onChange={(e) => setNewHabit(e.target.value)}
                                     className="flex-1 p-3 md:p-4 rounded-xl border border-slate-300 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 bg-white transition-all font-medium text-sm md:text-base"
                                 />
-                                <button type="submit" className="bg-indigo-600 text-white px-4 md:px-6 rounded-xl font-bold hover:bg-indigo-700 shadow-md transition-colors flex items-center gap-2 shrink-0">
+                                <button aria-label="ضيف" type="submit" className="bg-indigo-600 text-white px-4 md:px-6 rounded-xl font-bold hover:bg-indigo-700 shadow-md transition-colors flex items-center gap-2 shrink-0">
                                     <span className="hidden md:inline">ضيف عادة</span> <i className="fa-solid fa-plus"></i>
                                 </button>
                             </form>
