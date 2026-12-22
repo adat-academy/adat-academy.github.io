@@ -60,6 +60,7 @@ const App = () => {
         ['النتيجة', 'صار قائد فريق جامعته، وكتب «العادات الذرية» اللي باع ملايين النسخ.'],
     ];
     const [mine, setMine] = useP('firstHabit', '');
+    const [tiny, setTiny] = useP('firstStep', '');
     const h2 = 'text-2xl md:text-3xl font-black text-slate-900 leading-snug';
     const [fullStory, setFullStory] = useState(false);
     const storyText = (
@@ -94,21 +95,21 @@ const App = () => {
     );
     const storyPath = (
         <svg viewBox="0 0 320 150" className="w-full max-w-md mx-auto h-auto my-5" role="img" aria-label="خط يبدأ عالي، ينزل فجأة مع الضربة، وبعدها يصعد بخطوات صغيرة لين يصير أعلى من قبل">
-            <path d="M306 62 H262 L246 122 H222" fill="none" className="text-slate-500" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M222 122 h-18 v-10 h-20 v-11 h-20 v-12 h-20 v-13 h-20 v-14 h-20 v-14 h-20 v-14 h-20 v-14 h-22" fill="none" className="text-indigo-700" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-            <circle cx="250" cy="107" r="7" className="text-slate-900" fill="currentColor" /><circle cx="42" cy="20" r="8" className="text-indigo-700" fill="currentColor" />
+            <path d="M306 62 H262 L246 122 H222" pathLength="1" fill="none" className="st-fall text-slate-500" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M222 122 h-18 v-10 h-20 v-11 h-20 v-12 h-20 v-13 h-20 v-14 h-20 v-14 h-20 v-14 h-20 v-14 h-22" pathLength="1" fill="none" className="st-climb text-indigo-700" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="250" cy="107" r="7" className="st-in st-hit text-slate-900" fill="currentColor" /><circle cx="42" cy="20" r="8" className="st-in st-top text-indigo-700" fill="currentColor" />
             <g fontFamily="Tajawal, sans-serif" fontWeight="800" fontSize="14">
-                <text x="284" y="48" textAnchor="middle" className="text-slate-600" fill="currentColor">لاعب</text>
-                <text x="288" y="112" textAnchor="middle" className="text-slate-900" fill="currentColor">الضربة</text>
-                <text x="120" y="122" textAnchor="middle" className="text-indigo-700" fill="currentColor">خطوات صغيرة</text>
-                <text x="42" y="48" textAnchor="middle" className="text-indigo-700" fill="currentColor">الكتاب</text>
+                <text x="284" y="48" textAnchor="middle" className="st-in st-player text-slate-600" fill="currentColor">لاعب</text>
+                <text x="288" y="112" textAnchor="middle" className="st-in st-hit text-slate-900" fill="currentColor">الضربة</text>
+                <text x="120" y="122" textAnchor="middle" className="st-in st-steps text-indigo-700" fill="currentColor">خطوات صغيرة</text>
+                <text x="42" y="48" textAnchor="middle" className="st-in st-top text-indigo-700" fill="currentColor">الكتاب</text>
             </g>
         </svg>
     );
     const PICKS = {
         'أقرا كل يوم': 'اقرا صفحة وحدة قبل النوم.',
         'أتمرن': 'البس جوتي الرياضة وامش دقيقتين.',
-        'أنام بدري': 'اشحن تلفونك برا الغرفة الليلة.',
+        'أقلل التلفون': 'اشحن تلفونك برا الغرفة الليلة.',
         'أصلي أول الوقت': 'توضا قبل الأذان بخمس دقايق، وخل سجادتك جاهزة.',
         'أدرس بانتظام': 'افتح الدفتر وحل سؤال واحد.',
     };
@@ -131,8 +132,13 @@ const App = () => {
                 <label className="block mt-4 font-bold text-slate-700">أو اكتب عادتك
                     <input type="text" maxLength={60} placeholder="مثال: أستغفر ١٠٠ مرة" value={PICKS[mine] ? '' : mine} onChange={(e) => setMine(e.target.value)} className="mt-2 w-full p-3.5 rounded-xl border border-indigo-200 bg-white font-bold outline-none focus:border-indigo-600" />
                 </label>
+                {picked && !PICKS[picked] && (
+                    <label className="block mt-4 font-bold text-slate-700">شنو أصغر شي تقدر تسويه منها بدقيقتين؟
+                        <input type="text" maxLength={80} placeholder="مثال: أستغفر ١٠ مرات بعد الصلاة" value={tiny} onChange={(e) => setTiny(e.target.value)} className="mt-2 w-full p-3.5 rounded-xl border border-indigo-200 bg-white font-bold outline-none focus:border-indigo-600" />
+                    </label>
+                )}
                 <div role="status">
-                    {picked && <p className="mt-4 bg-white rounded-2xl border border-indigo-200 p-4 text-slate-800 font-medium leading-relaxed"><strong className="block text-indigo-800">أول درجة بالسلم:</strong>{PICKS[picked] || `سو نسخة من "${picked}" تاخذ دقيقتين بس.`}</p>}
+                    {(PICKS[picked] || (picked && tiny.trim())) && <p className="mt-4 bg-white rounded-2xl border border-indigo-200 p-4 text-slate-800 font-medium leading-relaxed"><strong className="block text-indigo-800">أول درجة بالسلم:</strong>{PICKS[picked] || tiny.trim()}</p>}
                 </div>
             </div>
             <Bridge color="indigo">شكثر ممكن يفرق الشي الصغير صج؟ خل نحسبها.</Bridge>
