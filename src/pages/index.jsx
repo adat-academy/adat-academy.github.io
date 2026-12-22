@@ -61,23 +61,27 @@ const App = () => {
     ];
     const [mine, setMine] = useP('firstHabit', '');
     const h2 = 'text-2xl md:text-3xl font-black text-slate-900 leading-snug';
-    const storyShort = (
-        <dl className="space-y-4">
-            {SHORT.map(([k, x]) => (
-                <div key={k} className="grid grid-cols-[4.5rem_1fr] gap-3">
-                    <dt className="font-black text-indigo-700">{k}</dt>
-                    <dd className="m-0 text-slate-700 font-medium leading-relaxed">{x}</dd>
+    const [fullStory, setFullStory] = useState(false);
+    const storyText = (
+        <>
+            {fullStory ? (
+                <div id="qissa" className="space-y-4">
+                    {FULL.map(([k, x]) => <div key={k}><p className="font-black text-indigo-700">{k}</p><p className="text-slate-700 font-medium leading-relaxed">{x}</p></div>)}
                 </div>
-            ))}
-        </dl>
-    );
-    const storyFull = (
-        <details className="mt-5 border-t border-slate-200 pt-1">
-            <summary className="list-none cursor-pointer font-black text-indigo-700 min-h-[48px] flex items-center gap-2">اقرا القصة كاملة <i className="fa-solid fa-chevron-down text-xs" aria-hidden="true"></i></summary>
-            <div className="space-y-4 pt-2">
-                {FULL.map(([k, x]) => <div key={k}><p className="font-black text-slate-900">{k}</p><p className="text-slate-700 font-medium leading-relaxed">{x}</p></div>)}
-            </div>
-        </details>
+            ) : (
+                <dl id="qissa" className="space-y-4">
+                    {SHORT.map(([k, x]) => (
+                        <div key={k} className="grid grid-cols-[4.5rem_1fr] gap-3">
+                            <dt className="font-black text-indigo-700">{k}</dt>
+                            <dd className="m-0 text-slate-700 font-medium leading-relaxed">{x}</dd>
+                        </div>
+                    ))}
+                </dl>
+            )}
+            <button type="button" aria-expanded={fullStory} aria-controls="qissa" onClick={() => setFullStory(!fullStory)} className="mt-5 pt-1 w-full border-t border-slate-200 font-black text-indigo-700 min-h-[48px] flex items-center gap-2">
+                {fullStory ? 'رجّع المختصر' : 'اقرا القصة كاملة'} <i className={`fa-solid ${fullStory ? 'fa-chevron-up' : 'fa-chevron-down'} text-xs`} aria-hidden="true"></i>
+            </button>
+        </>
     );
     const atomBox = (
         <div className="bg-white rounded-3xl border border-slate-200 p-6 md:p-8">
@@ -115,7 +119,7 @@ const App = () => {
             <div className="bg-white rounded-3xl border border-slate-200 p-6 md:p-8">
                 <h2 className={h2}>شلون بدت السالفة؟</h2>
                 {storyPath}
-                {storyShort}{storyFull}
+                {storyText}
             </div>
             {atomBox}
             <div className="bg-indigo-50 rounded-3xl border border-indigo-200 p-6 md:p-8">
