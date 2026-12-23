@@ -114,6 +114,7 @@ const STYLE = `
     html.dark .hm{--hm-dot:#1e1b4b;background:radial-gradient(1100px 480px at 85% -10%,rgba(76,29,149,.35) 0%,rgba(2,6,23,0) 60%),#020617}
     .hm-grid{stroke:#EDE9FE} html.dark .hm-grid{stroke:#1e1b4b}
     .hm-kufi{font-family:'Tajawal',sans-serif;font-weight:900;letter-spacing:-.01em}
+    .hm .hm-kufi{line-height:1.4}
     @keyframes hmRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
     .hm-rise{opacity:0;animation:hmRise .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i,0)*70ms + 120ms)}
     @keyframes hcDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
@@ -144,7 +145,7 @@ const LAW_BOX = {
     sky: 'bg-sky-50 border-sky-200', rose: 'bg-rose-50 border-rose-200', emerald: 'bg-emerald-50 border-emerald-200', amber: 'bg-amber-50 border-amber-200',
 };
 const HOW = [
-    ['📖', 'اقرا خطوة قصيرة', 'كل خطوة راح تاخذ دقايق، وفيها تمرين.'],
+    ['📖', 'اقرا الدرس', 'كل درس مقسّم على خطوات، وكل خطوة راح تاخذ دقايق وفيها تمرين.'],
     ['✍️', 'طبّقها على نفسك', 'تصمم عادتك وتحدد وقتها ومكانها.'],
     ['🔥', 'تابع يومك', 'تسجل عاداتك وتشوف سلسلتك تكبر.'],
 ];
@@ -181,11 +182,17 @@ const TryCurve = ({ small = false }) => {
     const k = small ? '-m' : '';
     return (
         <section className={`hm-rise bg-white border border-slate-200 rounded-3xl ${small ? 'p-5' : 'p-8'}`} style={{ '--i': 4 }} aria-labelledby={`try-t${k}`}>
-            <h2 id={`try-t${k}`} className={`hm-kufi text-violet-950 ${small ? 'text-2xl' : 'text-3xl'}`}>جرّب بنفسك: ليش ⁦1%⁩؟</h2>
-            <p className="text-slate-500 font-bold mt-1 mb-4">حرّك الشريط وشوف شنو يصير لو تحسّنت ⁦1%⁩ بس؛ كل يوم.</p>
-            <div className={small ? 'space-y-4' : 'grid grid-cols-2 gap-5'}>
-                <CurveCard up id={`try-up${k}`} small={small} />
-                <CurveCard id={`try-down${k}`} small={small} />
+            <div className={small ? 'space-y-8' : 'grid grid-cols-2 gap-8'}>
+                <div>
+                    <h2 id={`try-t${k}`} className={`hm-kufi text-violet-950 ${small ? 'text-2xl' : 'text-3xl'}`}>جرّب بنفسك: لو تحسّنت ⁦1%⁩؟</h2>
+                    <p className="text-slate-500 font-bold mt-1 mb-4 [text-wrap:balance]">حرّك الشريط وشوف شنو يصير لو تحسّنت ⁦1%⁩ بس؛ كل يوم.</p>
+                    <CurveCard up id={`try-up${k}`} small={small} />
+                </div>
+                <div>
+                    <h2 className={`hm-kufi text-violet-950 ${small ? 'text-2xl' : 'text-3xl'}`}>جرّب بنفسك: لو تراجعت ⁦1%⁩؟</h2>
+                    <p className="text-slate-500 font-bold mt-1 mb-4 [text-wrap:balance]">حرّك الشريط وشوف شنو يصير لو تراجعت ⁦1%⁩ بس؛ كل يوم.</p>
+                    <CurveCard id={`try-down${k}`} small={small} />
+                </div>
             </div>
         </section>
     );
@@ -356,15 +363,15 @@ const Landing = () => (
                 </ol>
             </section>
 
-            <section className="max-w-4xl mx-auto grid grid-cols-[1fr_1.2fr] gap-10 items-center" aria-labelledby="how-t2">
+            <section className="max-w-4xl mx-auto" aria-labelledby="how-t2">
                 <div>
                     <h2 id="how-t2" className="hm-kufi text-violet-950 text-4xl">شلون راح تمشي الدورة؟</h2>
-                    <p className="text-slate-500 font-bold mt-2 leading-relaxed">ما تحتاج حساب ولا تسجيل. تفتح الدرس، تقرا، تطبق، وكل شي ينحفظ على جهازك.</p>
+                    <p className="text-slate-500 font-bold mt-1 mb-6 leading-relaxed">ما تحتاج حساب ولا تسجيل. تفتح الدرس، تقرا، تطبق، وكل شي ينحفظ على جهازك.</p>
                 </div>
-                <ol className="space-y-4">
+                <ol className="grid grid-cols-3 gap-4">
                     {HOW.map(([e, t, s], i) => (
-                        <li key={t} className="hm-rise flex items-center gap-4 bg-white rounded-2xl border border-slate-200 p-4" style={{ '--i': 9 + i }}>
-                            <span className="w-12 h-12 shrink-0 rounded-full bg-violet-600 text-white flex items-center justify-center font-black text-lg" aria-hidden="true">{i + 1}</span>
+                        <li key={t} className="hm-rise bg-white rounded-3xl border border-slate-200 p-6" style={{ '--i': 9 + i }}>
+                            <span className="w-11 h-11 mb-3 rounded-full bg-violet-600 text-white flex items-center justify-center font-black text-lg" aria-hidden="true">{i + 1}</span>
                             <span><span className="block font-black text-slate-900 text-lg">{t}</span><span className="block text-slate-500 font-bold text-sm">{s}</span></span>
                         </li>
                     ))}
