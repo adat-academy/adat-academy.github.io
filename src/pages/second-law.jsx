@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { makePersist, store, LessonShell } from '../shared.jsx';
 import { Step, Try, Saying, MoreSayings, Coming, Chips, Plan } from '../step.jsx';
@@ -17,15 +17,16 @@ const App = () => {
     const [buddy, setBuddy] = useP('buddy', '');
     const [mindset, setMindset] = useP('mindset', { chore: '', benefit: '' });
     const [inv, setInv] = useP('invert', { habit: '', c1: '', c2: '', c3: '' });
+    // الاختيارات الجاهزة بروحها، واللي يكتبه بيده بروحه
+    const had = [inv.c1, inv.c2, inv.c3].map(T).filter(Boolean);
+    const [lossSel, setLossSel] = useState(() => had.filter((c) => LOSS.includes(c)));
+    const [own, setOwn] = useState(() => and(had.filter((c) => !LOSS.includes(c))));
 
     // اللي كتبه بالمقدمة والقانون الأول يمشي معاه هني
     const l1 = store.get('first-law:intention', {}) || {}, s1 = store.get('first-law:stacking', {}) || {}, i1 = store.get('first-law:invert', {}) || {};
     const myHabit = T(l1.action) || T(store.get('index:firstHabit', ''));
     useEffect(() => {
         if (!bundle.need && myHabit) setBundle((v) => ({ ...v, need: myHabit, current: v.current || T(s1.current) }));
-        // إجابات قديمة فيها أكثر من خسارة مكتوبة باليد: نجمعها بخانة وحدة وما نضيع شي
-        const mine = [inv.c1, inv.c2, inv.c3].map(T).filter((c) => c && !LOSS.includes(c));
-        if (mine.length > 1) setInv((v) => ({ ...v, c1: and(mine), c2: '', c3: '' }));
         if (!inv.habit && T(i1.habit)) setInv((v) => ({ ...v, habit: T(i1.habit) }));
     }, []);
 
@@ -118,10 +119,9 @@ const App = () => {
     );
 
     // ---- 5: خلها منفّرة
-    const costs = [inv.c1, inv.c2, inv.c3].map(T).filter(Boolean), own = [inv.c1, inv.c2, inv.c3].find((c) => c && !LOSS.includes(T(c))) || '';
-    const put = (l) => setInv({ ...inv, c1: l[0] || '', c2: l[1] || '', c3: l[2] || '' });
-    const lose = (x) => (costs.includes(x) ? put(costs.filter((c) => c !== x)) : costs.length < 3 && put([...costs, x]));
-    const setOwn = (v) => { const rest = [inv.c1, inv.c2, inv.c3].filter((c) => c && c !== own); if (own || rest.length < 3) put(v ? [...rest, v] : rest); };
+    const costs = [...lossSel, T(own)].filter(Boolean);
+    const saveLoss = (sel, mine) => { setLossSel(sel); setOwn(mine); const l = [...sel, T(mine)].filter(Boolean); setInv({ ...inv, c1: l[0] || '', c2: l[1] || '', c3: l[2] || '' }); };
+    const lose = (x) => (lossSel.includes(x) ? saveLoss(lossSel.filter((c) => c !== x), own) : costs.length < 3 && saveLoss([...lossSel, x], own));
     const bh = T(inv.habit), lossTxt = `إذا ${bh}، بخسر ${and(costs)}.`;
     const renderModule5 = () => (
         <Step key="s5" law={2} title="خلها منفّرة" idea="العادة الشينة تجذبك لأنك تشوف متعتها بس. انتبه للي تخسره منها، وبتخف رغبتك فيها.">
@@ -130,8 +130,8 @@ const App = () => {
                 {bh && bh === T(i1.habit) && <p className="lx-hint">هذي اللي كتبتها بالقانون الأول، وتقدر تغيرها.</p>}
                 <div className="hd"><Cost kind={badKind(bh).kind} costs={costs} /></div>
                 <p><b>شنو تخسر بسببها؟</b> اختار 3 بالكثير.</p>
-                <div className="lx-chips">{LOSS.map((x) => <button key={x} type="button" aria-pressed={costs.includes(x)} disabled={!costs.includes(x) && costs.length > 2} onClick={() => lose(x)}>{x}</button>)}</div>
-                {(own || costs.length < 3) && <><div className="lx-gap"></div><label>أو اكتب شي ثاني<input type="text" maxLength={90} placeholder="مثال: وقتي ويا أهلي" value={own} onChange={(e) => setOwn(e.target.value)} /></label></>}
+                <div className="lx-chips">{LOSS.map((x) => <button key={x} type="button" aria-pressed={lossSel.includes(x)} disabled={!lossSel.includes(x) && costs.length > 2} onClick={() => lose(x)}>{x}</button>)}</div>
+                {(own || costs.length < 3) && <><div className="lx-gap"></div><label>أو اكتب شي ثاني<input type="text" maxLength={90} placeholder="مثال: وقتي ويا أهلي" value={own} onChange={(e) => saveLoss(lossSel, e.target.value)} /></label></>}
                 <div role="status">{bh && costs.length > 0 && <p className="lx-out"><b>تذكرها قبل ما تسويها</b>{lossTxt}</p>}</div>
             </Try>
             <MoreSayings label="وإذا ربعك يسوونها؟"><p className="lx-tale">نفس ما الربع يخلون العادة الزينة عادية، يقدرون يخلون الشينة عادية بعد. إذا كلكم تسوونها سوا، غيّر الشي اللي تسوونه أو المكان. مثلاً بدال كل يوم مطعم، مرة تمشون ومرة تطبخون.</p></MoreSayings>
