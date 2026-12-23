@@ -2,17 +2,20 @@ import React, { useState, useEffect } from 'react';
 
 // رسمات القانون الأول، بنفس شخصية المقدمة
 // sleep: عيونه مسكرة، look: يطالع ناحية معينة، happy: يبتسم
-const Guy = ({ x = 0, y = 0, mood = 'look', to = [0, 0] }) => (
-    <g transform={`translate(${x - 170} ${y - 244})`}><g className={`g-body g-${mood}`}>
+export const Guy = ({ x = 0, y = 0, s = 1, mood = 'look', to = [0, 0], fill }) => (
+    <g transform={`translate(${x} ${y}) scale(${s}) translate(-170 -244)`}><g className={`g-body g-${mood}`}>
         <path d="M144 240 V192 C144 174 155 164 170 164 C185 164 196 174 196 192 V240 C196 245 144 245 144 240Z" fill="url(#gBody)" />
+        <path className="g-tint" d="M144 240 V192 C144 174 155 164 170 164 C185 164 196 174 196 192 V240 C196 245 144 245 144 240Z" style={{ fill: fill || '#5B45D0', opacity: fill ? 1 : 0 }} />
         <g key={mood} className="g-face">
             {mood === 'sleep' && <path d="M153 190 q6 5 12 0 M175 190 q6 5 12 0" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" />}
             {mood === 'happy' && <path d="M154 190 q5 -7 10 0 M176 190 q5 -7 10 0 M159 201 C164 209 176 209 181 201" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" />}
+            {mood === 'yuck' && <path d="M153 183 l9 5 l-9 5 M187 183 l-9 5 l9 5 M158 206 q4 -5 8 0 t8 0 t8 0" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />}
+            {mood === 'tired' && <path d="M153 188 h12 M175 188 h12 M161 206 q9 -6 18 0" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" />}
             {mood === 'look' && <g className="g-eyes"><ellipse cx="159" cy="188" rx="8" ry="9" fill="#fff" /><ellipse cx="181" cy="188" rx="8" ry="9" fill="#fff" /><g className="g-pupil" style={{ transform: `translate(${to[0]}px, ${to[1]}px)` }}><circle cx="159" cy="189" r="4" fill="#120B33" /><circle cx="181" cy="189" r="4" fill="#120B33" /></g></g>}
         </g>
     </g></g>
 );
-const Defs = () => (
+export const Defs = () => (
     <defs>
         <linearGradient id="gBody" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stopColor="#7C5CF0" /><stop offset="1" stopColor="#4330B8" /></linearGradient>
         <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFF3D6" /><stop offset="1" stopColor="#F3E4FF" /></linearGradient>
@@ -48,7 +51,7 @@ export const DayScene = ({ habits, now }) => {
 };
 
 // ---- 2: "باجر ببلش" يضيع، والوقت والمكان يوصلونك
-const cut = (t, n) => (t.length > n ? `${t.slice(0, n)}…` : t);
+export const cut = (t, n) => (t.length > n ? `${t.slice(0, n)}…` : t);
 export const WhenScene = ({ time, place }) => (
     <svg viewBox="0 0 340 186" role="img" aria-label={'"باجر ببلش" طريق يضيع، وتحديد الوقت والمكان طريق يوصل'}>
         <text x="332" y="20" fill="var(--txt)">"باجر ببلش"</text>
@@ -120,7 +123,7 @@ const KINDS = [
 ];
 const ANY = ['أحطه بكبت عالي', 'أحطه بغرفة ثانية', 'أبطل أشتريه'];
 export const badKind = (t) => { const k = KINDS.find(([, re]) => re.test(t)); return k ? { kind: k[0], ideas: k[2] } : { kind: t ? 'box' : 'jar', ideas: ANY }; };
-const Item = ({ k, x, y, z = 1 }) => (
+export const Item = ({ k, x, y, z = 1 }) => (
     <g transform={`translate(${x} ${y}) scale(${z})`}>{{
         jar: <g><rect x="-23" y="-20" width="46" height="43" rx="9" fill="#fff" stroke="#E9E3FB" strokeWidth="1.5" /><rect x="-19" y="-28" width="38" height="10" rx="4" fill="#F59E0B" /><circle cx="-11" cy="13" r="7" fill="#F43F5E" /><circle cx="3" cy="14" r="7" fill="#10B981" /><circle cx="13" cy="6" r="7" fill="#F59E0B" /><circle cx="-5" cy="0" r="7" fill="#3B82F6" /><circle cx="7" cy="-6" r="6" fill="#F43F5E" /></g>,
         phone: <g><rect x="-13" y="-24" width="26" height="44" rx="6" fill="#1E1B3A" /><rect x="-10" y="-19" width="20" height="33" rx="2.5" fill="#7DD3FC" /><circle cx="11" cy="-22" r="7" fill="#F43F5E" stroke="#fff" strokeWidth="2" /><path d="M-5 -9 h10 M-5 -2 h10 M-5 5 h6" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></g>,
@@ -148,7 +151,7 @@ export const HideScene = ({ shut, kind = 'jar' }) => (
 
 // ---- 6: يومه مثل القصة، كل لقطة من كلامه
 const SHOT = 5200;
-export const DayFilm = ({ shots }) => {
+export const DayFilm = ({ shots, label = 'شغّل يومك' }) => {
     const [at, setAt] = useState(-1), [run, setRun] = useState(false);
     const n = shots.length, over = at >= n - 1;
     useEffect(() => {
@@ -163,7 +166,7 @@ export const DayFilm = ({ shots }) => {
             <div className="fm-bar" aria-hidden="true">{shots.map((x, i) => <i key={x.k} data-s={i < at ? 'done' : i === at ? (run && !over ? 'run' : 'done') : undefined}></i>)}</div>
             <div className="fm-view">
                 <div key={at} className="fm-shot">{s.art}</div>
-                {at < 0 && <button type="button" className="fm-play" onClick={start}><i className="fa-solid fa-play" aria-hidden="true"></i>شغّل يومك</button>}
+                {at < 0 && <button type="button" className="fm-play" onClick={start}><i className="fa-solid fa-play" aria-hidden="true"></i>{label}</button>}
             </div>
             {at >= 0 && <p key={`c${at}`} className="fm-cap" role="status">{s.t}</p>}
             {at >= 0 && (over ? <button type="button" className="lx-btn lx-alt" onClick={start}>عيدها</button>

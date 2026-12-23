@@ -21,3 +21,18 @@ export const Saying = ({ text, by, src, full, children }) => (
 export const Coming = ({ children }) => <p className="lx-next"><b>الياي</b>{children}</p>;
 export const Chips = ({ items, value, onPick }) => <div className="lx-chips">{items.map(([label, v]) => <button key={label} type="button" aria-pressed={value === v} onClick={() => onPick(v, label)}>{label}</button>)}</div>;
 export const MoreSayings = ({ label, children }) => <details className="lx-more"><summary>{label}</summary>{children}</details>;
+
+// خطة الدرس: كل صف [أيقونة، اسم، جملة، رقم الخطوة]، والناقص يوديه مكانه
+export const Plan = ({ rows, goTo }) => (
+    <ol className="pl">
+        {rows.map(([ic, name, v, to], i) => (
+            <li key={name} style={{ '--d': `${i * 0.16}s` }} data-on={v ? '' : undefined}>
+                <button type="button" onClick={() => goTo(to)} aria-label={`${name}: ${v ? `${v} عدّلها` : 'كمّلها'}`}>
+                    <span className="pl-i"><i className={`fa-solid ${ic}`} aria-hidden="true"></i></span>
+                    <span className="pl-t"><small>{name}</small><b>{v || 'كمّلها'}</b></span>
+                    <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i>
+                </button>
+            </li>
+        ))}
+    </ol>
+);

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { makePersist, store, LessonShell } from '../shared.jsx';
-import { Step, Try, Saying, MoreSayings, Coming, Chips } from '../step.jsx';
+import { Step, Try, Saying, MoreSayings, Coming, Chips, Plan } from '../step.jsx';
 import { DayScene, TYPES, WhenScene, StackScene, RoomScene, CUES, HideScene, badKind, DayFilm } from '../law1.jsx';
 import { QUIZ } from './quiz-first-law.js';
 
@@ -171,17 +171,7 @@ const App = () => {
     ].filter(Boolean);
     const renderModule6 = (goTo) => (
         <Step key="l6" law={1} title={got === 4 ? 'خطتك جاهزة' : got ? 'خطتك شبه جاهزة' : 'خطتك تنطرك'} idea={got === 4 ? 'كل القانون الأول بأربع جمل، وكلها من كلامك.' : got ? `كتبت ${got} من 4. اضغط على الناقص وكمّله.` : 'اضغط على أي وحدة وكمّلها، وكلها ما تاخذ دقايق.'}
-            art={<ol className="pl">
-                {PLAN.map(([ic, name, v, to], i) => (
-                    <li key={name} style={{ '--d': `${i * 0.16}s` }} data-on={v ? '' : undefined}>
-                        <button type="button" onClick={() => goTo(to)} aria-label={`${name}: ${v ? `${v} عدّلها` : 'كمّلها'}`}>
-                            <span className="pl-i"><i className={`fa-solid ${ic}`} aria-hidden="true"></i></span>
-                            <span className="pl-t"><small>{name}</small><b>{v || 'كمّلها'}</b></span>
-                            <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i>
-                        </button>
-                    </li>
-                ))}
-            </ol>}>
+            art={<Plan rows={PLAN} goTo={goTo} />}>
             {SHOTS.length > 1 && <Try title="شوف يومك باجر"><DayFilm shots={[...SHOTS, { k: 'end', t: 'هذا يوم واحد. كرره، وتصير عادة.', art: <DayScene habits={[1, 2, 3, 4, 5].map((id) => ({ id, type: '+' }))} now={null} /> }]} /></Try>}
             <Coming>جاوب الاختبار القصير، وبعدها تنفتح لك صفحة عاداتي وتبدأ تسجل.</Coming>
         </Step>

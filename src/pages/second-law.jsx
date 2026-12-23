@@ -1,392 +1,166 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { makePersist, LessonShell, Hadith, burst } from '../shared.jsx';
-import { Invert2, DiderotCard, PaperClipCard } from '../invert.jsx';
+import { makePersist, store, LessonShell } from '../shared.jsx';
+import { Step, Try, Saying, MoreSayings, Coming, Chips, Plan } from '../step.jsx';
+import { DayScene, DayFilm, badKind } from '../law1.jsx';
+import { Gift, Blend, Circle, PALS, Lift, Cost } from '../law2.jsx';
 import { QUIZ } from './quiz-second-law.js';
 
 const useP = makePersist('second-law');
+const T = (v) => String(v || '').trim();
+const LOSS = ['فلوسي', 'نومي', 'صحتي', 'وقتي', 'تركيزي', 'مزاجي'];
+const and = (l) => l.join(' و');
 
-        
+const App = () => {
+    const [bundle, setBundle] = useP('bundle', { current: '', need: '', want: '' });
+    const [circle, setCircle] = useP('circle', () => (store.get('second-law:friends', []) || []).filter((f) => f && f.checked).map((f) => f.id));
+    const [buddy, setBuddy] = useP('buddy', '');
+    const [mindset, setMindset] = useP('mindset', { chore: '', benefit: '' });
+    const [inv, setInv] = useP('invert', { habit: '', c1: '', c2: '', c3: '' });
 
-        const App = () => {
-            
+    // اللي كتبه بالمقدمة والقانون الأول يمشي معاه هني
+    const l1 = store.get('first-law:intention', {}) || {}, s1 = store.get('first-law:stacking', {}) || {}, i1 = store.get('first-law:invert', {}) || {};
+    const myHabit = T(l1.action) || T(store.get('index:firstHabit', ''));
+    useEffect(() => {
+        if (!bundle.need && myHabit) setBundle((v) => ({ ...v, need: myHabit, current: v.current || T(s1.current) }));
+        // إجابات قديمة فيها أكثر من خسارة مكتوبة باليد: نجمعها بخانة وحدة وما نضيع شي
+        const mine = [inv.c1, inv.c2, inv.c3].map(T).filter((c) => c && !LOSS.includes(c));
+        if (mine.length > 1) setInv((v) => ({ ...v, c1: and(mine), c2: '', c3: '' }));
+        if (!inv.habit && T(i1.habit)) setInv((v) => ({ ...v, habit: T(i1.habit) }));
+    }, []);
 
-            // --- Module 1 State (Dopamine Tester) ---
-            const [dopamine, setDopamine] = useP('dopamine', 0);
-            const [activityName, setActivityName] = useP('activityName', '');
-            const [dopamineMsg, setDopamineMsg] = useP('dopamineMsg', 'طق على أي نشاط عشان تفحص استجابة مخك!');
+    const modules = [
+        { id: 1, title: 'ليش نتحمس؟', icon: 'fa-gift' },
+        { id: 2, title: 'خلطة الإغراءات', icon: 'fa-blender' },
+        { id: 3, title: 'الصاحب ساحب', icon: 'fa-users' },
+        { id: 4, title: 'غيّر نظرتك', icon: 'fa-arrows-rotate' },
+        { id: 5, title: 'اقلب القانون: خلها منفّرة', icon: 'fa-face-grimace' },
+        { id: 6, title: 'خطتك جاهزة', icon: 'fa-file-signature' },
+    ];
 
-            const testDopamine = (level, name) => {
-                setDopamine(level);
-                setActivityName(name);
-                
-                if (level < 40) {
-                    setDopamineMsg('النتيجة بعيدة (صحة، درجات، نجاح)، فالمخ يشوفها "تعب" ويتعايز يعطيك طاقة الحين!');
-                } else if (level < 80) {
-                    setDopamineMsg('يعطيك شوية طاقة، بس مو كافي يخليك تطمر من الفراش عشانه.');
-                } else {
-                    setDopamineMsg('بوم! الوناسة فورية! المخ يفرز دوبامين "فل" عشان يخليك تسوي هالشي الحين وبدون تفكير!');
-                }
-            };
+    const cur = T(bundle.current), need = T(bundle.need), want = T(bundle.want);
+    const setB = (k) => (e) => setBundle({ ...bundle, [k]: e.target.value });
+    const WANTS = ['أشرب قهوتي', 'أشوف حلقة', 'ألعب سوني', 'أكلم ربعي'].map((x) => [x, x]);
+    const pickWant = (x) => setBundle({ ...bundle, want: want === x ? '' : x });
 
-            // --- Module 2 State (Temptation Bundling) ---
-            const [bundle, setBundle] = useP('bundle', { current: '', need: '', want: '' });
+    // ---- 1: الترقب
+    const renderModule1 = () => (
+        <Step key="s1" law={2} title="ليش نتحمس؟" idea="بمخك مادة اسمها الدوبامين، وهي اللي تعطيك الحماس. والغريب إنها تزيد وإنت ناطر الشي الحلو، مو بعد ما تاخذه. جرّبها:" art={<Gift />}>
+            <Try title="وإنت، شنو تنطره كل يوم؟">
+                <Chips items={WANTS} value={want} onPick={pickWant} />
+                <div className="lx-gap"></div>
+                <label>أو اكتب شي ثاني<input type="text" maxLength={50} placeholder="مثال: آكل حلاو بعد الغدا" value={WANTS.some((w) => w[0] === want) ? '' : bundle.want} onChange={setB('want')} /></label>
+                <div role="status">{want && <p className="lx-out"><b>هذا حماسك: {want}</b>بالخطوة الياية بنخليه يحمسك لعادتك.</p>}</div>
+            </Try>
+            <Coming>عرفنا شنو يحمسك. الحين نستخدمه عشان تسوي الشي الممل.</Coming>
+        </Step>
+    );
 
-            // --- Module 3 State (Social Circle & Vibe Meter) ---
-            const [friends, setFriends] = useP('friends', [
-                { id: 1, text: 'يروحون النادي ويهتمون بجسمهم', checked: false, value: 25 },
-                { id: 2, text: 'كله سهر ولعب لي الفجر', checked: false, value: -25 },
-                { id: 3, text: 'يطمحون ويتنافسون على درجات عالية', checked: false, value: 25 },
-                { id: 4, text: 'سلبيين وكله يتحلطمون عالفاضي', checked: false, value: -25 },
-                { id: 5, text: 'يحافظون على صلاتهم وأذكارهم رغم انشغالهم', checked: false, value: 25 },
-            ]);
-            
-            const toggleFriend = (id) => {
-                setFriends(friends.map(f => f.id === id ? { ...f, checked: !f.checked } : f));
-            };
+    // ---- 2: الخلطة
+    const mixTxt = `${cur ? `بعد ما ${cur}، ` : ''}راح ${need}، وبعدها ${want}.`;
+    const renderModule2 = () => (
+        <Step key="s2" law={2} title="خلطة الإغراءات" idea="حط الشي اللي تحبه بعد الشي اللي لازم تسويه. فتخلص الأول وإنت متحمس حق الثاني." art={<Blend need={need} want={want} />}>
+            <Try title="سو خلطتك">
+                <label className="lx-line">بعد ما<input type="text" placeholder="أرد البيت" value={bundle.current} onChange={setB('current')} /></label>
+                <label className="lx-line">راح<input type="text" placeholder="أدرس نص ساعة" value={bundle.need} onChange={setB('need')} /></label>
+                {myHabit && need === myHabit && <p className="lx-hint">هذي عادتك من الدرس اللي قبل، وتقدر تغيرها.</p>}
+                <div className="lx-gap"></div>
+                <label className="lx-line">وبعدها<input type="text" placeholder="أشوف حلقة" value={bundle.want} onChange={setB('want')} /></label>
+                <Chips items={WANTS} value={want} onPick={pickWant} />
+                <div role="status">{need && want && <p className="lx-out"><b>خلطتك جاهزة</b>{mixTxt}</p>}</div>
+            </Try>
+            <Coming>وفيه شي يحمسك للعادة بدون أي مكافأة، وهو ربعك.</Coming>
+        </Step>
+    );
 
-            // Calculate Vibe Score (-50 to +50) mapped to (0 to 100 for progress bar)
-            const calculateVibe = () => {
-                let score = 0;
-                friends.forEach(f => { if (f.checked) score += f.value; });
-                return score; // returns between -50 and +50
-            };
+    // ---- 3: الشلة
+    const good = PALS.filter((p) => p[2] && circle.includes(p[0])).length, bad = PALS.filter((p) => !p[2] && circle.includes(p[0])).length;
+    const toggle = (id) => setCircle(circle.includes(id) ? circle.filter((x) => x !== id) : [...circle, id]);
+    const say = good > bad ? 'أغلب اللي حولك يسهلون عليك العادة الزينة.' : bad > good ? 'أغلب اللي حولك يصعبون عليك العادة الزينة. ما يعني تتركهم، بس اقعد أكثر ويا اللي يسوون اللي تبيه.' : 'نص بنص. اقعد أكثر ويا اللي يسوون العادة اللي تبيها.';
+    const renderModule3 = () => (
+        <Step key="s3" law={2} title="الصاحب ساحب" idea="إحنا نقلد اللي نقعد معاهم بدون ما نحس. الشي العادي عندهم يصير عادي عندك." art={<Circle ids={circle} />}>
+            <Try title="ربعك شنو يسوون؟">
+                <p>اختار كل اللي ينطبق عليهم، وشوف شلون يتغير لونه.</p>
+                <div className="lx-chips">{PALS.map(([id, label]) => <button key={id} type="button" aria-pressed={circle.includes(id)} onClick={() => toggle(id)}>{label}</button>)}</div>
+                <div role="status">{circle.length > 0 && <p className="lx-out">{say}</p>}</div>
+                <div className="lx-gap"></div>
+                <label>منو تعرفه يسوي العادة اللي تبيها؟<input type="text" maxLength={40} placeholder="مثال: أختي، رفيجي، ولد خالتي" value={buddy} onChange={(e) => setBuddy(e.target.value)} /></label>
+                {T(buddy) && <p className="lx-out"><b>خطوتي</b>بكلّم {T(buddy)} هالأسبوع، ونسويها مع بعض مرة وحدة.</p>}
+            </Try>
+            <Saying text="«عادة الكرام الجود، وقال: عادة الكرام حسن الصنيعة، وقال: سنّة الكرام الوفاء بالعهود.»" by="عن الإمام علي (عليه السلام)" src="تصنيف غرر الحكم ودرر الكلم، ح٨٤٩٧ وح٨٧٥١ وح٥٢٨٣">يعني الكرماء ينعرفون بعاداتهم: الجود عادتهم، والمعاملة الزينة والفعل الحلو عادتهم، والوفاء بالوعد طبع ثابت فيهم. فالكرم مو موقف واحد، الكرم عادات يومية.</Saying>
+            <Coming>وإذا الشي ثقيل عليك ولازم تسويه بروحك؟ غيّر كلمة وحدة.</Coming>
+        </Step>
+    );
 
-            const vibeScore = calculateVibe();
-            const gaugeValue = ((vibeScore + 50) / 100) * 100; // 0 to 100%
+    // ---- 4: النظرة
+    const chore = T(mindset.chore).replace(/^لازم\s+/, ''), gain = T(mindset.benefit).replace(/^عندي فرصة\s+/, '');
+    const WHY = [
+        [/درس|ذاكر|دراس/, ['أتعلم شي ينفعني', 'أفتح لنفسي باب شغل أحبه']],
+        [/تمر|نادي|رياض|مشي|أمشي/, ['أصير أقوى', 'أحافظ على صحتي']],
+        [/وفر|أوفر|فلوس|أصرف/, ['أشتري اللي أبيه بدون دين', 'أرتاح آخر الشهر']],
+        [/رتب|أنظف|نظف|طبخ/, ['أقعد بمكان مرتب ومريح', 'أريّح أهلي']],
+        [/دوام|شغل/, ['أصرف على نفسي وأهلي', 'أتعلم شي يديد']],
+        [/قرا|قرأ|كتاب/, ['أتعلم شي يديد كل يوم', 'أريّح بالي']],
+    ];
+    const why = (WHY.find(([re]) => re.test(chore)) || [0, ['أصير أحسن من أمس', 'أريّح بالي بعد ما أخلصه']])[1];
+    const newTxt = `مو مجبور ${chore}، عندي فرصة ${gain}.`;
+    const renderModule4 = () => (
+        <Step key="s4" law={2} title="غيّر نظرتك" idea={'كلمة "لازم" تخلي الشي ثقيل. بدلها بـ"عندي فرصة"، فتشوف اللي تكسبه بدال اللي يتعبك.'} art={<Lift on={!!(chore && gain)} />}>
+            <Try title="شيل الصخرة">
+                <label>أنا مجبور<input type="text" maxLength={50} placeholder="أدرس حق الامتحان" value={mindset.chore} onChange={(e) => setMindset({ ...mindset, chore: e.target.value })} /></label>
+                <Chips items={['أدرس', 'أتمرن', 'أداوم', 'أرتب البيت', 'أوفر'].map((x) => [x, x])} value={T(mindset.chore)} onPick={(x) => setMindset({ chore: T(mindset.chore) === x ? '' : x, benefit: '' })} />
+                <label className="mt-5">لا، عندي فرصة<input type="text" maxLength={60} placeholder="أتعلم شي ينفعني" value={mindset.benefit} onChange={(e) => setMindset({ ...mindset, benefit: e.target.value })} /></label>
+                {chore && <Chips items={why.map((x) => [x, x])} value={T(mindset.benefit)} onPick={(x) => setMindset({ ...mindset, benefit: T(mindset.benefit) === x ? '' : x })} />}
+                <div role="status">{chore && gain && <p className="lx-out"><b>قولها قبل ما تبدأ</b>{newTxt}</p>}</div>
+            </Try>
+            <Coming>هذا للعادة الزينة. والعادة الشينة نسوي لها العكس.</Coming>
+        </Step>
+    );
 
-            // --- Module 4 State (Reframing) ---
-            const [mindset, setMindset] = useP('mindset', { chore: '', benefit: '' });
+    // ---- 5: خلها منفّرة
+    const costs = [inv.c1, inv.c2, inv.c3].map(T).filter(Boolean), own = [inv.c1, inv.c2, inv.c3].find((c) => c && !LOSS.includes(T(c))) || '';
+    const put = (l) => setInv({ ...inv, c1: l[0] || '', c2: l[1] || '', c3: l[2] || '' });
+    const lose = (x) => (costs.includes(x) ? put(costs.filter((c) => c !== x)) : costs.length < 3 && put([...costs, x]));
+    const setOwn = (v) => { const rest = [inv.c1, inv.c2, inv.c3].filter((c) => c && c !== own); if (own || rest.length < 3) put(v ? [...rest, v] : rest); };
+    const bh = T(inv.habit), lossTxt = `إذا ${bh}، بخسر ${and(costs)}.`;
+    const renderModule5 = () => (
+        <Step key="s5" law={2} title="خلها منفّرة" idea="العادة الشينة تجذبك لأنك تشوف متعتها بس. انتبه للي تخسره منها، وبتخف رغبتك فيها.">
+            <Try title="شوفها على حقيقتها">
+                <label>شنو العادة اللي تبي تتركها؟<input type="text" maxLength={60} placeholder="مثال: أطلب مطعم كل يوم" value={inv.habit} onChange={(e) => setInv({ ...inv, habit: e.target.value })} /></label>
+                {bh && bh === T(i1.habit) && <p className="lx-hint">هذي اللي كتبتها بالقانون الأول، وتقدر تغيرها.</p>}
+                <div className="hd"><Cost kind={badKind(bh).kind} costs={costs} /></div>
+                <p><b>شنو تخسر بسببها؟</b> اختار 3 بالكثير.</p>
+                <div className="lx-chips">{LOSS.map((x) => <button key={x} type="button" aria-pressed={costs.includes(x)} disabled={!costs.includes(x) && costs.length > 2} onClick={() => lose(x)}>{x}</button>)}</div>
+                {(own || costs.length < 3) && <><div className="lx-gap"></div><label>أو اكتب شي ثاني<input type="text" maxLength={90} placeholder="مثال: وقتي ويا أهلي" value={own} onChange={(e) => setOwn(e.target.value)} /></label></>}
+                <div role="status">{bh && costs.length > 0 && <p className="lx-out"><b>تذكرها قبل ما تسويها</b>{lossTxt}</p>}</div>
+            </Try>
+            <MoreSayings label="وإذا ربعك يسوونها؟"><p className="lx-tale">نفس ما الربع يخلون العادة الزينة عادية، يقدرون يخلون الشينة عادية بعد. إذا كلكم تسوونها سوا، غيّر الشي اللي تسوونه أو المكان. مثلاً بدال كل يوم مطعم، مرة تمشون ومرة تطبخون.</p></MoreSayings>
+            <Coming>الحين نجمع كل اللي كتبته بمكان واحد.</Coming>
+        </Step>
+    );
 
-            const [inv, setInv] = useP('invert', { habit: '', c1: '', c2: '', c3: '' });
+    // ---- 6: الخطة
+    const PLAN = [
+        ['fa-blender', 'خلطتي', need && want && mixTxt, 2],
+        ['fa-users', 'ربعي', T(buddy) && `أسويها هالأسبوع ويا ${T(buddy)}.`, 3],
+        ['fa-arrows-rotate', 'نظرتي', chore && gain && newTxt, 4],
+        ['fa-face-grimace', 'اللي بتركه', bh && costs.length > 0 && lossTxt, 5],
+    ];
+    const got = PLAN.filter((p) => p[2]).length;
+    const SHOTS = [
+        need && want && { k: 'mix', t: mixTxt, art: <Blend need={need} want={want} /> },
+        T(buddy) && { k: 'pal', t: `أسويها هالأسبوع ويا ${T(buddy)}.`, art: <Circle ids={[1, 6]} /> },
+        chore && gain && { k: 'lift', t: newTxt, art: <Lift on /> },
+        bh && costs.length > 0 && { k: 'cost', t: lossTxt, art: <Cost kind={badKind(bh).kind} costs={costs} /> },
+    ].filter(Boolean);
+    const renderModule6 = (goTo) => (
+        <Step key="s6" law={2} title={got === 4 ? 'خطتك جاهزة' : got ? 'خطتك شبه جاهزة' : 'خطتك تنطرك'} idea={got === 4 ? 'كل القانون الثاني بأربع جمل، وكلها من كلامك.' : got ? `كتبت ${got} من 4. اضغط على الناقص وكمّله.` : 'اضغط على أي وحدة وكمّلها، وكلها ما تاخذ دقايق.'} art={<Plan rows={PLAN} goTo={goTo} />}>
+            {SHOTS.length > 1 && <Try title="شوف خطتك تتحرك"><DayFilm label="شغّل خطتك" shots={[...SHOTS, { k: 'end', t: 'العادة اللي تنطرها أسهل من اللي تغصب نفسك عليها.', art: <DayScene habits={[1, 2, 3, 4, 5].map((id) => ({ id, type: '+' }))} now={null} /> }]} /></Try>}
+            <Coming>جاوب الاختبار القصير، وبعدها القانون الثالث: شلون تخلي العادة سهلة.</Coming>
+        </Step>
+    );
 
-            const modules = [
-                { id: 1, title: 'لعبة الدوبامين', subtitle: 'ليش نتحمس؟', icon: 'fa-brain' },
-                { id: 2, title: 'خلطة الإغراءات', subtitle: 'اربط الزين بالشين', icon: 'fa-blender' },
-                { id: 3, title: 'الصاحب ساحب', subtitle: 'مقياس الشلة', icon: 'fa-users' },
-                { id: 4, title: 'غسيل مخ!', subtitle: 'تغيير النظرة', icon: 'fa-arrows-rotate' },
-                { id: 5, title: 'اقلب القانون', subtitle: 'خلها منفّرة', icon: 'fa-face-grimace' },
-                { id: 6, title: 'ميثاق الجاذبية', subtitle: 'الخلاصة', icon: 'fa-star' },
-            ];
-
-            const renderModule1 = () => (
-                <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="step-intro si-pink">
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-pink-500 rounded-full mix-blend-screen filter blur-[80px] opacity-20 pointer-events-none"></div>
-                        <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
-                            <i className="fa-solid fa-brain text-pink-400"></i> لعبة الدوبامين (ليش نتحمس؟)
-                        </h2>
-                        <div className="bg-white/10 p-5 rounded-2xl border border-white/20 relative z-10 flex gap-4 items-start backdrop-blur-sm">
-                            <i className="fa-solid fa-flask text-pink-300 text-3xl mt-1"></i>
-                            <p className="text-pink-50 text-base md:text-lg leading-relaxed font-medium">
-                                تدري إن هرمون السعادة (الدوبامين) يفرزه مخك <strong className="text-white underline">قبل</strong> لا تسوي الشي الممتع؟ مو بس وقت ما تسويه! 
-                                شعورك بالوناسة وأنت ناطر الطلعة، مرات يكون أحلى من الطلعة نفسها. <strong className="text-white bg-pink-500/40 px-2 py-0.5 rounded">الترقب اهو اللي يعطينا طاقة للتنفيذ!</strong>
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm">
-                        <h3 className="font-bold text-slate-800 text-lg md:text-xl mb-6 flex items-center gap-2">
-                            <i className="fa-solid fa-chart-simple text-indigo-500"></i> مقياس الدوبامين: طق عالأنشطة وشوف مخك!
-                        </h3>
-                        
-                        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4 mb-8">
-                            <button onClick={() => testDopamine(15, 'ترتيب الدار 🧹')} className="p-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 transition-all font-bold text-sm md:text-base text-slate-600 focus:ring-2 focus:ring-indigo-200">ترتيب الدار 🧹</button>
-                            <button onClick={() => testDopamine(20, 'صلاة الليل 🌙')} className="p-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 transition-all font-bold text-sm md:text-base text-slate-600 focus:ring-2 focus:ring-indigo-200">صلاة الليل 🌙</button>
-                            <button onClick={() => testDopamine(25, 'قراءة كتاب 📖')} className="p-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 transition-all font-bold text-sm md:text-base text-slate-600 focus:ring-2 focus:ring-indigo-200">قراءة كتاب 📖</button>
-                            <button onClick={() => testDopamine(35, 'تمرين حديد 🏋️‍♂️')} className="p-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 transition-all font-bold text-sm md:text-base text-slate-600 focus:ring-2 focus:ring-indigo-200">تمرين حديد 🏋️‍♂️</button>
-                            <button onClick={() => testDopamine(85, 'وجبة فاست فود 🍔')} className="p-3 rounded-xl border-2 border-slate-200 hover:border-rose-400 hover:bg-rose-50 transition-all font-bold text-sm md:text-base text-slate-600 focus:ring-2 focus:ring-rose-200">فاست فود 🍔</button>
-                            <button onClick={() => testDopamine(100, 'ألعب سوني 🎮')} className="p-3 rounded-xl border-2 border-slate-200 hover:border-rose-400 hover:bg-rose-50 transition-all font-bold text-sm md:text-base text-slate-600 focus:ring-2 focus:ring-rose-200 col-span-2 md:col-span-1">ألعب سوني 🎮</button>
-                        </div>
-
-                        <div className={`bg-slate-900 p-6 md:p-8 rounded-2xl relative overflow-hidden shadow-inner text-center transition-all ${dopamine === 100 ? 'shake-animation border-2 border-rose-500 shadow-[0_0_30px_rgba(244,63,94,0.5)]' : 'border border-slate-800'}`}>
-                            <h4 className="text-white font-bold mb-4 z-10 relative">مستوى تحفيز مخك حق: <span className="text-pink-400 text-xl mx-1 bg-slate-800 px-3 py-1 rounded-lg">{activityName || '...'}</span></h4>
-                            
-                            <div className="h-10 w-full bg-slate-800 rounded-full overflow-hidden border-2 border-slate-700 relative z-10 shadow-inner p-1">
-                                <div 
-                                    className={`h-full rounded-full transition-all duration-700 ease-out flex items-center justify-end px-4 text-white font-black
-                                        ${dopamine < 40 ? 'bg-indigo-500' : dopamine < 80 ? 'bg-amber-500' : 'bg-gradient-to-l from-rose-500 to-pink-500'}
-                                    `}
-                                    style={{ width: `${Math.max(10, dopamine)}%` }}
-                                >
-                                    {dopamine}%
-                                </div>
-                            </div>
-                            
-                            <div className="mt-6 bg-slate-800/80 p-4 rounded-xl border border-slate-700 min-h-[5rem] flex items-center justify-center">
-                                <p className={`font-bold md:text-lg transition-colors ${dopamine < 40 ? 'text-indigo-300' : dopamine < 80 ? 'text-amber-300' : 'text-rose-400'}`}>
-                                    {dopamineMsg}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="next-link">
-                            <div>
-                            <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium">شلون تخلي مخك يتحمس حق الشغلات المفيدة والمملة؟ الحل بخلطة الإغراءات.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            );
-
-            const renderModule2 = () => (
-                <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="step-intro si-indigo">
-                        <div className="absolute top-0 left-0 w-64 h-64 bg-indigo-500 rounded-full mix-blend-screen filter blur-[80px] opacity-20"></div>
-                        <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
-                            <i className="fa-solid fa-blender text-indigo-400"></i> خلطة الإغراءات (Temptation Bundling)
-                        </h2>
-                        <div className="bg-white/10 p-5 rounded-2xl border border-white/20 relative z-10 flex gap-4 items-start backdrop-blur-sm">
-                            <i className="fa-solid fa-bolt text-indigo-300 text-3xl mt-1"></i>
-                            <p className="text-indigo-50 text-base md:text-lg leading-relaxed font-medium">
-                                السر هني إنك <strong className="text-white underline decoration-indigo-400">تربط</strong> فعل إنت (تحتاج) تسويه، بفعل إنت (ترغب) تسويه.
-                                هني مخك راح يتحفز وينتظر اللحظة عشان يخلص الشي المزعج ويوصل للشي الممتع!
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm">
-                        <h3 className="font-bold text-slate-800 text-lg md:text-xl mb-6"><i className="fa-solid fa-wand-magic-sparkles text-amber-500 mx-2"></i> سو خلطتك السحرية الحين:</h3>
-                        
-                        <div className="space-y-5 mb-8 relative">
-                            <div className="bg-slate-50 p-5 md:p-6 rounded-2xl border border-slate-200 relative z-10 hover:border-slate-300 transition-colors">
-                                <label className="block text-sm font-bold text-slate-500 mb-2">1. شنو عادتك اللي تسويها كل يوم أساساً؟ (روتينك)</label>
-                                <input type="text" placeholder="مثال: أول ما أرد البيت / أول ما أقوم من النوم" value={bundle.current} onChange={e => setBundle({...bundle, current: e.target.value})} className="w-full p-4 rounded-xl border border-slate-300 bg-white outline-none focus:border-indigo-500 font-medium text-base md:text-lg transition-all"/>
-                            </div>
-                            
-                            <div className="flex justify-center -my-6 relative z-20">
-                                <div className="bg-slate-800 text-white w-10 h-10 rounded-full flex items-center justify-center text-sm font-black border-4 border-white shadow-md">
-                                    ثم
-                                </div>
-                            </div>
-
-                            <div className="bg-rose-50 p-5 md:p-6 rounded-2xl border border-rose-200 relative z-10 hover:border-rose-300 transition-colors">
-                                <label className="block text-sm font-bold text-rose-700 mb-2">2. شنو العادة اللي (لازم) تسويها وتتعايز منها؟</label>
-                                <input type="text" placeholder="مثال: بروح النادي / بستغفر ١٠٠ مرة / بدرس رياضيات" value={bundle.need} onChange={e => setBundle({...bundle, need: e.target.value})} className="w-full p-4 rounded-xl border border-rose-300 bg-white outline-none focus:border-rose-500 font-medium text-base md:text-lg transition-all"/>
-                            </div>
-
-                            <div className="flex justify-center -my-6 relative z-20">
-                                <div className="bg-slate-800 text-white w-10 h-10 rounded-full flex items-center justify-center text-sm font-black border-4 border-white shadow-md">
-                                    ثم
-                                </div>
-                            </div>
-
-                            <div className="bg-emerald-50 p-5 md:p-6 rounded-2xl border border-emerald-200 relative z-10 hover:border-emerald-300 transition-colors">
-                                <label className="block text-sm font-bold text-emerald-700 mb-2">3. شنو المكافأة اللي (تبي) تسويها وميت عليها؟</label>
-                                <input type="text" placeholder="مثال: بشرب قهوتي المفضلة / بطالع مسلسل / بلعب سوني" value={bundle.want} onChange={e => setBundle({...bundle, want: e.target.value})} className="w-full p-4 rounded-xl border border-emerald-300 bg-white outline-none focus:border-emerald-500 font-medium text-base md:text-lg transition-all"/>
-                            </div>
-                        </div>
-
-                        {(bundle.need || bundle.want) && (
-                            <div className="bg-slate-900 border-2 border-indigo-500/50 p-6 md:p-8 rounded-2xl text-center zoom-in-95 shadow-xl">
-                                <h4 className="text-sm font-bold text-indigo-400 mb-4 uppercase tracking-widest">معادلة الدوبامين اليديدة تبرمجت:</h4>
-                                <p className="text-lg md:text-2xl font-black text-white leading-loose">
-                                    بعد ما <strong className="text-slate-300 mx-1">{bundle.current || '[الروتين]'}</strong>، راح أغصب نفسي و<strong className="text-rose-400 underline decoration-rose-500 decoration-2 underline-offset-8 mx-1">{bundle.need || '[الشي اللي لازم أسويه]'}</strong>... <br className="hidden md:block"/><br className="hidden md:block"/>
-                                    وبس أخلص سيدة، راح أكافئ نفسي و<strong className="text-emerald-400 underline decoration-emerald-500 decoration-2 underline-offset-8 mx-1">{bundle.want || '[الشي اللي أبيه]'}</strong>! 🤩
-                                </p>
-                            </div>
-                        )}
-
-                        <div className="next-link">
-                            <div>
-                            <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium">وفيه شي ثاني يخلي العادة جذابة بدون أي مكافأة، وهو ربعك.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            );
-
-            const renderModule3 = () => (
-                <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="step-intro si-amber">
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-amber-400 rounded-full mix-blend-screen filter blur-[80px] opacity-30"></div>
-                        <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
-                            <i className="fa-solid fa-users text-amber-200"></i> الصاحب ساحب (تأثير الشلة)
-                        </h2>
-                        <div className="bg-black/10 p-5 md:p-6 rounded-2xl border border-white/20 relative z-10 mt-4 backdrop-blur-sm">
-                            <p className="text-lg md:text-xl font-black leading-relaxed text-white">
-                                "إحنا نقلد عادات اللي نقعد معاهم. أسهل طريقة عشان تلتزم بعادة قوية (مثل النادي أو الدراسة)، إنك تقعد مع ناس تشوف هالعادة هي الشي <strong className="text-amber-200">الطبيعي والمألوف!</strong>"
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-8">
-                        
-                        <div className="w-full md:w-1/2 space-y-4">
-                            <h4 className="font-bold text-slate-800 text-lg mb-2">منو الناس اللي تقعد معاهم وايد؟</h4>
-                            <p className="text-xs text-slate-500 mb-4 font-bold">طق صح على صفات ربعك، وشوف المقياس:</p>
-                            
-                            {friends.map((f) => (
-                                <div 
-                                    key={f.id} 
-                                    onClick={() => toggleFriend(f.id)}
-                                    className={`p-4 rounded-xl border-2 cursor-pointer transition-all flex items-center justify-between
-                                        ${f.checked ? (f.value > 0 ? 'border-emerald-500 bg-emerald-50' : 'border-rose-500 bg-rose-50') : 'border-slate-200 bg-slate-50 hover:border-amber-300'}
-                                    `}
-                                >
-                                    <span className={`font-bold text-sm md:text-base ${f.checked ? (f.value > 0 ? 'text-emerald-800' : 'text-rose-800') : 'text-slate-600'}`}>{f.text}</span>
-                                    <div className={`w-6 h-6 md:w-8 md:h-8 rounded-lg flex items-center justify-center transition-colors ${f.checked ? (f.value > 0 ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white') : 'bg-slate-200 text-transparent'}`}>
-                                        <i className="fa-solid fa-check text-sm md:text-base"></i>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-
-                        <div className="w-full md:w-1/2 bg-slate-900 rounded-2xl p-6 md:p-8 text-center flex flex-col justify-center relative overflow-hidden shadow-inner">
-                            <h3 className="text-slate-300 font-bold mb-6 relative z-10"><i className="fa-solid fa-gauge-high text-amber-400 mr-2"></i> مقياس تأثير الشلة (Vibe Meter):</h3>
-                            
-                            <div className="w-full bg-slate-800 h-8 rounded-full border border-slate-700 overflow-hidden relative z-10 p-1 mb-6">
-                                <div 
-                                    className={`h-full rounded-full transition-all duration-700
-                                        ${vibeScore > 0 ? 'bg-emerald-500' : vibeScore < 0 ? 'bg-rose-500' : 'bg-amber-500'}
-                                    `}
-                                    style={{ width: `${gaugeValue}%` }}
-                                ></div>
-                            </div>
-                            
-                            <div className="relative z-10 min-h-[5rem] flex items-center justify-center">
-                                {vibeScore > 0 ? (
-                                    <div>
-                                        <div className="text-5xl mb-2">🏆</div>
-                                        <p className="text-emerald-400 font-black text-lg md:text-xl">بيئة تصنع أبطال!</p>
-                                        <p className="text-emerald-100/70 text-sm mt-2 font-medium">هالربع راح يرفعونك فوق ويسهلون عليك العادات الزينة.</p>
-                                    </div>
-                                ) : vibeScore < 0 ? (
-                                    <div className="animate-in zoom-in">
-                                        <div className="text-5xl mb-2 shake-animation">🚨</div>
-                                        <p className="text-rose-400 font-black text-lg md:text-xl">وضعك في خطر!</p>
-                                        <p className="text-rose-100/70 text-sm mt-2 font-medium">البيئة هذي راح تسحبك للقاع، مهما كانت إرادتك قوية!</p>
-                                    </div>
-                                ) : (
-                                    <div>
-                                        <div className="text-5xl mb-2">⚖️</div>
-                                        <p className="text-amber-400 font-black text-lg md:text-xl">مستوى محايد</p>
-                                        <p className="text-amber-100/70 text-sm mt-2 font-medium">اختار لك صاحب يدفك لي جدام مو يخليك مكانك.</p>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-
-                    </div>
-                    
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                        <Hadith text={"«عادة الكرام الجود، وقال: عادة الكرام حسن الصنيعة، وقال: سنّة الكرام الوفاء بالعهود.»"} speaker={"عن الإمام علي (عليه السلام)"} source={"تصنيف غرر الحكم ودرر الكلم، ح٨٤٩٧ وح٨٧٥١ وح٥٢٨٣"}>
-                            يعني الكرماء ينعرفون بعاداتهم: الجود عادتهم، والمعاملة الزينة والفعل الحلو عادتهم، والوفاء بالوعد طبع ثابت فيهم. فالكرم مو موقف واحد، الكرم عادات يومية.
-                        </Hadith>
-
-                        <div className="next-link">
-                            <div>
-                            <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium">وإذا اضطريت تسوي شي غثيث بروحك؟ فيه حيلة بسيطة تغير نظرتك له.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            );
-
-            const renderModule4 = () => (
-                <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="step-intro si-emerald">
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500 rounded-full mix-blend-screen filter blur-[80px] opacity-20"></div>
-                        <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
-                            <i className="fa-solid fa-arrows-rotate text-emerald-300"></i> غسيل مخ! (غير نظرتك)
-                        </h2>
-                        <div className="bg-white/10 p-5 rounded-2xl border border-white/20 relative z-10 flex gap-4 items-start backdrop-blur-sm">
-                            <i className="fa-solid fa-quote-left text-emerald-300 text-2xl mt-1"></i>
-                            <p className="text-emerald-50 text-base md:text-lg italic leading-relaxed font-serif">
-                                "تغيير كلمة وحدة بس يقدر يغير نفسيتك كلها! بدال لا تقول (أنا مجبور) أسوي هالشي، قول (عندي فرصة) أسوي هالشي. أنت قاعد تبرمج مخك إنه يشوف الفايدة بدال لا يشوف التعب!"
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col items-center overflow-hidden">
-                        
-                        <h3 className="font-bold text-slate-800 text-xl md:text-2xl mb-8 w-full text-right border-b pb-4"><i className="fa-solid fa-microchip text-emerald-500 ml-2"></i> ماكينة تغيير الأفكار السلبية:</h3>
-                        
-                        <div className="w-full space-y-4 mb-8">
-                            <div className="bg-rose-50 p-6 rounded-2xl border-2 border-rose-200 shadow-sm transition-all hover:shadow-md">
-                                <label className="block text-sm font-bold text-rose-700 mb-3"><i className="fa-regular fa-face-frown mr-1"></i> شنو الشي الغثيث اللي (لازم) تسويه وتحس إنه همّ وعبء؟</label>
-                                <input type="text" placeholder="مثال: لازم أروح النادي وأتعب / لازم أوفر فلوسي ومأصرف" value={mindset.chore} onChange={e => setMindset({...mindset, chore: e.target.value})} className="w-full p-4 rounded-xl border border-rose-300 bg-white outline-none focus:border-rose-500 font-bold text-base md:text-lg transition-colors"/>
-                            </div>
-
-                            <div className="flex justify-center relative z-10 py-2">
-                                <div className="bg-emerald-500 text-white w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-lg animate-bounce border-4 border-white">
-                                    <i className="fa-solid fa-arrow-down"></i>
-                                </div>
-                            </div>
-
-                            <div className="bg-emerald-50 p-6 rounded-2xl border-2 border-emerald-200 shadow-sm transition-all hover:shadow-md">
-                                <label className="block text-sm font-bold text-emerald-700 mb-3"><i className="fa-regular fa-face-smile mr-1"></i> شنو الفايدة الكبيرة (الفرصة) من ورا هالشي؟</label>
-                                <input type="text" placeholder="مثال: عندي فرصة أبني جسم صحي وحلو / عندي فرصة أصير غني" value={mindset.benefit} onChange={e => setMindset({...mindset, benefit: e.target.value})} className="w-full p-4 rounded-xl border border-emerald-300 bg-white outline-none focus:border-emerald-500 font-bold text-base md:text-lg transition-colors"/>
-                            </div>
-                        </div>
-
-                        {(mindset.chore || mindset.benefit) && (
-                            <div className="bg-slate-900 text-white w-full p-6 md:p-10 rounded-3xl shadow-xl text-center zoom-in-95 relative overflow-hidden border border-emerald-500/30">
-                                <i className="fa-solid fa-wand-magic-sparkles text-5xl mb-6 text-emerald-400 relative z-10 drop-shadow-md"></i>
-                                <h4 className="text-lg md:text-xl font-bold mb-6 text-slate-400 relative z-10 tracking-wider">طريقة تفكيرك اليديدة:</h4>
-                                
-                                <p className="text-xl md:text-3xl font-black leading-relaxed md:leading-loose relative z-10">
-                                    أنا مو <strong className="text-rose-400 line-through decoration-rose-500 decoration-2 mx-1 opacity-70">"مجبور"</strong> إني <span className="text-slate-300 mx-1">{mindset.chore || '[الشي الغثيث]'}</span>... 
-                                    <br className="hidden md:block"/>
-                                    أنا <strong className="text-emerald-400 border-b-4 border-emerald-500 pb-1 mx-1">"عندي فرصة"</strong> عشان <span className="text-white mx-1">{mindset.benefit || '[الفايدة الكبيرة]'}</span>!
-                                </p>
-                            </div>
-                        )}
-
-                        <div className="next-link">
-                            <div>
-                            <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium">باقي نقلب القانون على العادات الشينة، وبعدها نوقع الميثاق.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            );
-
-            const renderModule5 = () => (
-                <div className="animate-in zoom-in-95 duration-500 space-y-6">
-                    <div className="bg-gradient-to-br from-slate-900 via-indigo-900 to-purple-900 text-white p-8 md:p-12 rounded-3xl shadow-2xl relative overflow-hidden border border-indigo-500/30">
-                        <div className="absolute top-0 right-0 w-full h-1 bg-gradient-to-r from-transparent via-white to-transparent opacity-30"></div>
-                        <div className="absolute bottom-0 left-0 w-64 h-64 bg-pink-500 rounded-full mix-blend-screen filter blur-[100px] opacity-30"></div>
-                        
-                        <div className="text-center relative z-10 mb-10">
-                            <div className="inline-flex bg-white/10 p-4 rounded-full mb-5 shadow-lg backdrop-blur-sm border border-white/20">
-                                <i className="fa-solid fa-star text-5xl text-amber-400 drop-shadow-md animate-pulse"></i>
-                            </div>
-                            <h2 className="text-3xl md:text-4xl font-black mb-3">ميثاق الجاذبية! 📜</h2>
-                            <p className="text-indigo-200 text-lg font-medium">كفو عليك! طبقت القانون الثاني (خلها جذابة). هذي خلاصة خطتك للنجاح:</p>
-                        </div>
-
-                        <div className="grid md:grid-cols-2 gap-6 relative z-10 max-w-4xl mx-auto">
-                            <div className="bg-white/10 backdrop-blur-md border border-white/20 p-6 md:p-8 rounded-2xl hover:bg-white/15 transition-colors shadow-lg">
-                                <h4 className="text-pink-300 font-black mb-4 flex items-center gap-2 text-xl"><i className="fa-solid fa-blender"></i> خلطة الدوبامين:</h4>
-                                <p className="text-white text-lg leading-relaxed font-medium">راح أغصب نفسي وأخلص <strong className="text-white bg-white/20 px-2 py-0.5 rounded">"{bundle.need || '[الشي اللي لازم أسويه]'}"</strong> عشان أقدر أكافئ نفسي بـ <strong className="text-amber-300">"{bundle.want || '[المكافأة]'}"</strong>.</p>
-                            </div>
-                            
-                            <div className="bg-white/10 backdrop-blur-md border border-white/20 p-6 md:p-8 rounded-2xl hover:bg-white/15 transition-colors shadow-lg">
-                                <h4 className="text-amber-300 font-black mb-4 flex items-center gap-2 text-xl"><i className="fa-solid fa-users"></i> درع الشلة:</h4>
-                                <p className="text-white text-lg leading-relaxed font-medium">راح أحاول أقعد أكثر مع الناس الإيجابيين اللي يخلون العادات الزينة جنها <strong className="text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded">شي طبيعي وعادي مو عبء</strong>.</p>
-                            </div>
-
-                            <div className="bg-white/10 backdrop-blur-md border border-white/20 p-6 md:p-8 rounded-2xl md:col-span-2 hover:bg-white/15 transition-colors shadow-lg">
-                                <h4 className="text-emerald-300 font-black mb-5 flex items-center gap-2 text-xl"><i className="fa-solid fa-brain"></i> غسيل المخ الإيجابي:</h4>
-                                <div className="bg-slate-900/50 p-5 rounded-xl border border-slate-700">
-                                    <p className="text-white text-lg md:text-2xl leading-relaxed text-center font-bold">
-                                        "أنا مو مجبور أسوي <span className="text-rose-300 line-through opacity-70">{mindset.chore || '[الشغل الغثيث]'}</span>، أنا عندي <strong className="text-amber-400">فرصة ذهبية</strong> عشان أحقق <span className="text-emerald-300 underline decoration-emerald-500 decoration-2 underline-offset-4">{mindset.benefit || '[الفايدة الكبيرة]'}</span>!"
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        
-                    </div>
-                </div>
-            );
-
-            return <LessonShell page="second-law" badge="القانون الثاني: خلها جذابة" modules={modules} render={(id) => [null, renderModule1, renderModule2, renderModule3, renderModule4, () => <Invert2 inv={inv} setInv={setInv} />, renderModule5][id]()} quiz={QUIZ} next={{ href: 'third-law.html', label: 'القانون الثالث' }} finishTitle="القانون الثاني" />;
-        };
+    return <LessonShell page="second-law" badge="القانون الثاني: خلها جذابة" modules={modules} render={(id, goTo) => [null, renderModule1, renderModule2, renderModule3, renderModule4, renderModule5, () => renderModule6(goTo)][id]()} quiz={QUIZ} next={{ href: 'third-law.html', label: 'القانون الثالث' }} finishTitle="القانون الثاني" />;
+};
 
 createRoot(document.getElementById('root')).render(<App />);

@@ -12,7 +12,7 @@ PAGES = [
     ('home', '🏠 الرئيسية', 'أكاديمية العادات | ١٪ كل يوم', 'أكاديمية العادات: دورة تفاعلية باللهجة الكويتية لكتاب العادات الذرية مع أقوال أهل البيت (عليهم السلام)، ولوحة يومية لعاداتك ومحاسبة نفسك.', 'light'),
     ('index', 'المقدمة', 'الأساسيات | أكاديمية العادات', 'دورة تفاعلية باللهجة الكويتية عن بناء العادات: قصة جيمس كلير، سحر الـ 1%، مكعب الثلج، النظام بدل الهدف، الهوية، ودورة العادة مع أقوال أهل البيت (عليهم السلام).', 'light'),
     ('first-law', 'القانون الأول', 'القانون الأول: خلها واضحة | أكاديمية العادات', 'لاحظ عاداتك، برمج مخك بالوقت والمكان، ألصق العادة اليديدة بالقديمة، وهندس دارك عشان الزين يصير بارز.', 'light'),
-    ('second-law', 'القانون الثاني', 'القانون الثاني: خلها جذابة | أكاديمية العادات', 'لعبة الدوبامين، خلطة الإغراءات، تأثير الشلة، وغسيل المخ الإيجابي.', 'light'),
+    ('second-law', 'القانون الثاني', 'القانون الثاني: خلها جذابة | أكاديمية العادات', 'ليش نتحمس، خلطة الإغراءات، تأثير الشلة، وتغيير النظرة.', 'light'),
     ('third-law', 'القانون الثالث', 'القانون الثالث: خلها سهلة | أكاديمية العادات', 'الفعل مو التخطيط، قانون الكسل، قاعدة الدقيقتين، وأتمتة حياتك.', 'light'),
     ('fourth-law', 'القانون الرابع', 'القانون الرابع: خلها مشبعة | أكاديمية العادات', 'المكافأة الفورية، تحدي الـ 30 يوم، لا تغلط مرتين، وعقد التوريط.', 'light'),
     ('advanced-tactics', 'التكتيكات المتقدمة', 'التكتيكات المتقدمة | أكاديمية العادات', 'العب بملعبك، قاعدة جولديلوكس، الممارسة المتعمدة، ومراجعة نظامك، والخلاصة.', 'dark'),
@@ -334,7 +334,7 @@ for slug, label, title, desc, theme in PAGES + HIDDEN:
     open(inp, 'w', encoding='utf-8').write(BASE_CSS + '\n' + page_css)
     cfg = f'{ROOT}/build/{slug}.tw.cjs'
     open(cfg, 'w').write("module.exports = { content: [%s], safelist: [{ pattern: /^(hover:)?shadow-(amber|indigo|emerald|rose|cyan|violet|sky|fuchsia|orange|teal)-500\\/20$/ }], theme: { extend: {} }, plugins: [] };"
-                         % ', '.join(json.dumps(x) for x in [jsx, f'{ROOT}/src/shared.jsx', f'{ROOT}/src/invert.jsx', f'{ROOT}/build.py'] + [f'{ROOT}/src/{m}.jsx' for m in ('curve', 'step', 'ice', 'loop', 'law1') if slug in ('home', 'index', 'first-law')]))
+                         % ', '.join(json.dumps(x) for x in [jsx, f'{ROOT}/src/shared.jsx', f'{ROOT}/src/invert.jsx', f'{ROOT}/build.py'] + [f'{ROOT}/src/{m}.jsx' for m in ('curve', 'step', 'ice', 'loop', 'law1', 'law2') if slug in ('home', 'index', 'first-law', 'second-law')]))
     subprocess.run(['npx', 'tailwindcss', '-c', cfg, '-i', inp, '-o', f'{ROOT}/build/{slug}.css', '--minify'], cwd=ROOT, check=True, capture_output=True)
     css = open(f'{ROOT}/build/{slug}.css', encoding='utf-8').read()
     if theme == 'light':
