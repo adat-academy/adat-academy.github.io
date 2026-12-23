@@ -483,7 +483,7 @@ input[type=range].rg-down::-webkit-slider-thumb { background: #64748B; box-shado
 @media (prefers-reduced-motion: no-preference) {
   .lx-1 > * { animation: lxIn .7s cubic-bezier(.22,.8,.24,1) backwards; } .lx-1 > :nth-child(2) { animation-delay: .09s; } .lx-1 > :nth-child(3) { animation-delay: .18s; } .lx-1 > :nth-child(n+4) { animation-delay: .26s; }
   .lx-out { animation: lxIn .6s cubic-bezier(.22,.8,.24,1) backwards; }
-  .fm-bar i[data-s=run]::before { animation: fmBar 4.2s linear both; } .fm-shot { animation: fmShot .9s cubic-bezier(.22,.8,.24,1) both; } .fm-cap { animation: lxIn .7s .25s cubic-bezier(.22,.8,.24,1) both; }
+  .fm-bar i[data-s=run]::before { animation: fmBar 5.2s linear both; } .fm-shot { animation: fmShot .9s cubic-bezier(.22,.8,.24,1) both; } .fm-cap { animation: lxIn .7s .25s cubic-bezier(.22,.8,.24,1) both; }
 }
 @keyframes lxIn { from { opacity: 0; transform: translateY(14px); } } @keyframes fmBar { from { transform: scaleX(0); } to { transform: none; } } @keyframes fmShot { from { opacity: 0; transform: scale(1.05); } }
 .fm-view { color: var(--c); }

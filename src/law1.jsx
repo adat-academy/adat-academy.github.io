@@ -147,7 +147,7 @@ export const HideScene = ({ shut, kind = 'jar' }) => (
 );
 
 // ---- 6: يومه مثل القصة، كل لقطة من كلامه
-const SHOT = 4200;
+const SHOT = 5200;
 export const DayFilm = ({ shots }) => {
     const [at, setAt] = useState(-1), [run, setRun] = useState(false);
     const n = shots.length, over = at >= n - 1;

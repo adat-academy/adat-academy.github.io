@@ -33,7 +33,7 @@ const App = () => {
     const Mine = ({ v }) => (firstHabit && v === firstHabit ? <p className="lx-hint">هذي العادة اللي اخترتها بأول صفحة، وتقدر تغيرها.</p> : null);
 
     const modules = [
-        { id: 1, title: 'صيد روحك', icon: 'fa-user-secret' },
+        { id: 1, title: 'لاحظ عاداتك', icon: 'fa-user-secret' },
         { id: 2, title: 'متى؟ ووين؟', icon: 'fa-clock' },
         { id: 3, title: 'نظام اللصقة', icon: 'fa-magnet' },
         { id: 4, title: 'رتّب دارك', icon: 'fa-couch' },
@@ -52,7 +52,7 @@ const App = () => {
     const good = count('+'), bad = count('-');
     const verdict = !bad ? 'يومك زين. الحين نضيف عليه عادة يديدة.' : bad > good ? 'اللي يضرك أكثر. عادي، أول خطوة إنك عرفته.' : bad === good ? 'اللي ينفعك قد اللي يضرك. وبالدرس نقلل اللي يضرك.' : 'اللي ينفعك أكثر. كمّل عليه، وبالدرس نقلل اللي يضرك.';
     const renderModule1 = () => (
-        <Step key="l1" law={1} title="صيد روحك" idea="نص يومك تسويه بدون ما تحس. فقبل ما تغيّر عاداتك، لاحظها أول."
+        <Step key="l1" law={1} title="لاحظ عاداتك" idea="نص يومك تسويه بدون ما تحس. فأول خطوة إنك تعرف شنو ينفعك وشنو يضرك."
             art={<DayScene habits={habits} now={now ? now.id : null} />}>
             <Try title={now ? 'هالعادة تنفعك ولا تضرك؟' : habits.length ? 'هذا يومك' : 'شنو تسوي كل يوم؟'}>
                 {now ? (
