@@ -96,7 +96,7 @@ LESSON_SLUGS = ['index', 'first-law', 'second-law', 'third-law', 'fourth-law', '
 # الدروس بقائمة «الدروس»: (slug, عنوان صغير, العنوان, وصف, عدد الخطوات مع الاختبار)
 LESSON_LIST = [
     ('index', 'البداية', 'المقدمة', 'سحر الـ ١٪ والهوية', 7),
-    ('first-law', 'القانون الأول', 'خلها واضحة', 'صيد روحك، برمجة المخ، اللصقة', 7),
+    ('first-law', 'القانون الأول', 'خلها واضحة', 'صيد روحك، متى ووين، اللصقة', 7),
     ('second-law', 'القانون الثاني', 'خلها جذابة', 'الدوبامين، الإغراءات، الشلة', 7),
     ('third-law', 'القانون الثالث', 'خلها سهلة', 'الفعل، الاحتكاك، الدقيقتين', 7),
     ('fourth-law', 'القانون الرابع', 'خلها مشبعة', 'المكافأة، السلسلة، العقد', 7),
@@ -334,7 +334,7 @@ for slug, label, title, desc, theme in PAGES + HIDDEN:
     open(inp, 'w', encoding='utf-8').write(BASE_CSS + '\n' + page_css)
     cfg = f'{ROOT}/build/{slug}.tw.cjs'
     open(cfg, 'w').write("module.exports = { content: [%s], safelist: [{ pattern: /^(hover:)?shadow-(amber|indigo|emerald|rose|cyan|violet|sky|fuchsia|orange|teal)-500\\/20$/ }], theme: { extend: {} }, plugins: [] };"
-                         % ', '.join(json.dumps(x) for x in [jsx, f'{ROOT}/src/shared.jsx', f'{ROOT}/src/invert.jsx', f'{ROOT}/build.py'] + [f'{ROOT}/src/{m}.jsx' for m in ('curve', 'step', 'ice', 'loop') if slug in ('home', 'index')]))
+                         % ', '.join(json.dumps(x) for x in [jsx, f'{ROOT}/src/shared.jsx', f'{ROOT}/src/invert.jsx', f'{ROOT}/build.py'] + [f'{ROOT}/src/{m}.jsx' for m in ('curve', 'step', 'ice', 'loop', 'law1') if slug in ('home', 'index', 'first-law')]))
     subprocess.run(['npx', 'tailwindcss', '-c', cfg, '-i', inp, '-o', f'{ROOT}/build/{slug}.css', '--minify'], cwd=ROOT, check=True, capture_output=True)
     css = open(f'{ROOT}/build/{slug}.css', encoding='utf-8').read()
     if theme == 'light':

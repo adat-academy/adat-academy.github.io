@@ -610,7 +610,7 @@ export const TLDR = {
         'راجع عاداتك كل فترة، خل اللي يخدمك وشيل الباقي.',
     ],
 };
-export const READ_MIN = { index: 10, 'first-law': 15, 'second-law': 13, 'third-law': 10, 'fourth-law': 15, 'advanced-tactics': 12 };
+export const READ_MIN = { index: 10, 'first-law': 10, 'second-law': 13, 'third-law': 10, 'fourth-law': 15, 'advanced-tactics': 12 };
 const Tldr = ({ text, dark }) => (text ? (
     <div className={`tldr${dark ? ' tldr-dark' : ''}`}><span className="tldr-eb">الزبدة</span><p>{text}</p></div>
 ) : null);
@@ -701,7 +701,7 @@ export const LessonShell = ({ page, badge, modules, render, quiz, next, finishTi
                             </div>
                         )}
                         {!(page === 'index' && current === 1) && <Tldr text={(TLDR[page] || [])[current - 1]} dark={dark} />}
-                        {render(current)}
+                        {render(current, goTo)}
                     </>
                 )}
 
