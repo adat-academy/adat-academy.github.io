@@ -470,3 +470,4 @@ input[type=range].rg-down::-webkit-slider-thumb { background: #64748B; box-shado
 @keyframes gHalo { 0%, 100% { opacity: .55; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.08); } }
 @keyframes skHit { 0%, 100% { transform: none; } 50% { transform: scale(1.035); } }
 @keyframes skPull { 0%, 100% { transform: scaleX(.55); opacity: .6; } 50% { transform: scaleX(1.2); opacity: 1; } }
+.hd { margin: 1.4rem 0 1.2rem; } .hd svg { display: block; width: 100%; max-width: 30rem; height: auto; margin: auto; }

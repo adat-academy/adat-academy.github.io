@@ -21,7 +21,6 @@ const App = () => {
     const [stacking, setStacking] = useP('stacking', { current: '', newAction: '' });
     const [env, setEnv] = useP('env', { goodCue: '', badCue: '' });
     const [inv, setInv] = useP('invert', { habit: '', cue: '', hide: '' });
-    const [shut, setShut] = useState(false);
 
     // العادة اللي اختارها بأول صفحة تمشي معاه هني
     const firstHabit = T(store.get('index:firstHabit', ''));
@@ -113,13 +112,17 @@ const App = () => {
     );
 
     // ---- 4: البيئة
+    const HINT = [[/قرا|قرأ|كتاب/, 'book'], [/تمر|رياض|نادي|مشي|أمشي|ركض/, 'shoe'], [/صل|قرآن|قران|ستغفر|دعاء/, 'mat'], [/درس|ذاكر|كتب|دفتر/, 'note'], [/ماي|شرب/, 'cup']];
+    const habitName = T(intention.action) || firstHabit;
+    const best = (HINT.find(([re]) => re.test(habitName)) || [])[1];
+    const cues = best ? [...CUES].sort((a, b) => (b[0] === best) - (a[0] === best)) : CUES;
     const cue = (CUES.find((c) => c[1] === T(env.goodCue)) || [''])[0];
     const renderModule4 = () => (
         <Step key="l4" law={1} title="رتّب دارك" idea="البيئة أقوى من الإرادة. خل اللي يذكرك بعادتك قدام عينك، وما تحتاج تتذكرها."
             art={<RoomScene cue={cue} />}>
             <Try title="شنو بتحط قدام عينك؟">
-                <p>اختار، وشوف وين بينحط بالدار.</p>
-                <Chips items={CUES.map((c) => [c[1], c[1]])} value={T(env.goodCue)} onPick={(x) => setEnv({ ...env, goodCue: T(env.goodCue) === x ? '' : x })} />
+                <p>{best ? <>عادتك «{habitName}»، فأول اختيار يناسبها.</> : 'اختار، وشوف وين بينحط بالدار.'}</p>
+                <Chips items={cues.map((c) => [c[1], c[1]])} value={T(env.goodCue)} onPick={(x) => setEnv({ ...env, goodCue: T(env.goodCue) === x ? '' : x })} />
                 <div className="lx-gap"></div>
                 <label>أو اكتب شي من عندك<input type="text" maxLength={60} placeholder="مثال: الدوا يم القهوة" value={cue ? '' : env.goodCue} onChange={(e) => setEnv({ ...env, goodCue: e.target.value })} /></label>
                 <div role="status">{T(env.goodCue) && <p className="lx-out"><b>سوها الليلة</b>{T(env.goodCue)}. وباجر أول ما تشوفها تتذكر.</p>}</div>
@@ -130,15 +133,17 @@ const App = () => {
     );
 
     // ---- 5: خلها مخفية
-    const setBad = (e) => { setInv({ ...inv, habit: e.target.value }); setEnv({ ...env, badCue: e.target.value }); };
-    const HIDE = ['أحطه بمكان عالي', 'أحذف التطبيق', 'ما أشتريه للبيت', 'أغير طريقي'];
+    const setBad = (v) => { setInv({ ...inv, habit: v }); setEnv({ ...env, badCue: v }); };
+    const bads = habits.filter((h) => h.type === '-').map((h) => T(h.text)).slice(0, 4);
+    const shut = !!T(inv.hide); // الكبت يتسكر من كلامه
+    const HIDE = ['أحطه بمكان بعيد', 'ما أشتريه للبيت', 'أسكّر الإشعارات', 'أطفي الشاشة من وقت'];
     const renderModule5 = () => (
-        <Step key="l5" law={1} title="خلها مخفية" idea={'هذي عكس "خلها واضحة"، وهي للعادة الشينة: اللي ما تشوفه ما تشتهيه.'}
-            art={<><HideScene shut={shut} /><button type="button" className="lx-btn" aria-pressed={shut} onClick={() => setShut(!shut)}>{shut ? 'افتح الكبت' : 'سكّر الكبت'}</button></>}>
+        <Step key="l5" law={1} title="خلها مخفية" idea={'هذي عكس "خلها واضحة"، وهي للعادة الشينة: اللي ما تشوفه ما تشتهيه.'}>
             <Try title="خش اللي يذكرك">
-                <label>شنو العادة اللي تبي تتركها؟<input type="text" maxLength={60} placeholder="مثال: آكل حلاو بالليل" value={inv.habit} onChange={setBad} /></label>
-                <label className="mt-4">شنو يذكرك فيها؟<input type="text" maxLength={60} placeholder="مثال: علبة الحلاو على الطاولة" value={inv.cue} onChange={(e) => setInv({ ...inv, cue: e.target.value })} /></label>
-                <label className="mt-4">وشلون بتخشه؟<input type="text" maxLength={60} placeholder="اكتب أو اختار من تحت" value={inv.hide} onChange={(e) => setInv({ ...inv, hide: e.target.value })} /></label>
+                <label>شنو العادة اللي تبي تتركها؟<input type="text" maxLength={60} placeholder="مثال: آكل حلاو بالليل" value={inv.habit} onChange={(e) => setBad(e.target.value)} /></label>
+                {bads.length > 0 && <><p className="lx-hint">هذي اللي قلت إنها تضرك:</p><Chips items={bads.map((x) => [x, x])} value={T(inv.habit)} onPick={(x) => setBad(T(inv.habit) === x ? '' : x)} /></>}
+                <div className="hd"><HideScene shut={shut} /></div>
+                <label>شلون بتخش اللي يذكرك فيها؟<input type="text" maxLength={60} placeholder="اكتب، وشوف الكبت" value={inv.hide} onChange={(e) => setInv({ ...inv, hide: e.target.value })} /></label>
                 <Chips items={HIDE.map((x) => [x, x])} value={T(inv.hide)} onPick={(x) => setInv({ ...inv, hide: T(inv.hide) === x ? '' : x })} />
                 <div role="status">{T(inv.habit) && T(inv.hide) && <p className="lx-out"><b>انحفظت بخطتك</b>{T(inv.habit)}؟ {T(inv.hide)}.</p>}</div>
             </Try>
