@@ -1,15 +1,15 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { makePersist, LessonShell } from '../shared.jsx';
 import { Step, Try, Saying, MoreSayings, Coming, Chips } from '../step.jsx';
 import { Ice } from '../ice.jsx';
 import { LoopScene, FourLaws } from '../loop.jsx';
+import { CurveCard } from '../curve.jsx';
 import { QUIZ } from './quiz-index.js';
 
 const useP = makePersist('index');
 
 const App = () => {
-    const [days, setDays] = useP('days', 30);
     const [temp, setTemp] = useP('temp', -4);
     const [goal, setGoal] = useP('goal', '');
     const [system, setSystem] = useP('system', '');
@@ -17,10 +17,6 @@ const App = () => {
     const [loopStep, setLoopStep] = useP('loopStep', 1);
     const [loopMax, setLoopMax] = useP('loopMax', 1);
 
-    const compoundValue = Math.pow(1.01, days).toFixed(2);
-    const declineNum = Math.pow(0.99, days);
-    const declineValue = declineNum.toFixed(2);
-    const declineText = declineNum > 0.75 ? 'أقل من مستواك اليوم.. وقاعد ينزل بهدوء' : declineNum > 0.25 ? 'خسرت جزء كبير من مستواك!' : 'مستواك نزل للصفر تقريباً!';
 
     const handleEffort = () => { if (temp < 1) setTemp(temp + 1); };
     const resetIce = () => setTemp(-4);
@@ -33,7 +29,7 @@ const App = () => {
 
 
     const modules = [
-        { id: 1, title: 'شلون بدت السالفة؟', icon: 'fa-book-open-reader' },
+        { id: 1, title: 'شنو قصة الكتاب؟', icon: 'fa-book-open-reader' },
         { id: 2, title: '1% كل يوم تفرق', icon: 'fa-arrow-trend-up' },
         { id: 3, title: 'تعبك ما ضاع', icon: 'fa-snowflake' },
         { id: 4, title: 'انسى الهدف، امسك النظام', icon: 'fa-bullseye' },
@@ -42,15 +38,15 @@ const App = () => {
     ];
 
     const FULL = [
-        ['الضربة', 'جيمس كلير كان يلعب بيسبول بثانويته، وحلمه يوصل للمحترفين مثل أبوه. وبآخر يوم من سنته الثانية، مضرب أحد زملائه انزلق من يده بالغلط وضربه بوجهه.'],
-        ['الإصابة', 'انكسر أنفه، وصار عنده كسور بالجمجمة ومحجر العين، ودخل غيبوبة طبية. وبعدها شهور طويلة من العلاج قبل ما يقدر حتى يسوق سيارة.'],
-        ['الرجعة', 'حاول يرجع لمستواه بس جسمه ما رجع مثل قبل. صار يقعد على الدكة أغلب الوقت، وحس إن حلمه خلص.'],
-        ['القرار', 'لما دخل الجامعة ركز على أشياء صغيرة يقدر يتحكم فيها: ينام بدري، يرتب غرفته، وروتين ثابت بالنادي. وكان يسويها كل يوم.'],
-        ['النتيجة', 'صار قائد فريق البيسبول بجامعته، وانختار ضمن فريق ESPN الأكاديمي. وبعدها طبق نفس الفكرة على الكتابة: مقال كل اثنين وخميس لسنوات، لين طلع كتابه «العادات الذرية» وباع ملايين النسخ.'],
+        ['الضربة', 'جيمس كلير كان يلعب بيسبول بثانويته، وحلمه يوصل للمحترفين مثل أبوه. وبآخر يوم من سنته الثانية، مضرب أحد زملائه زلق من ايده بالغلط وضربه بوجهه.'],
+        ['الإصابة', 'انكسر خشمه، وصار عنده كسور بالجمجمة ومحجر العين، ودخل غيبوبة طبية. وبعدها دش شهور طويلة من العلاج قبل ما يقدر حتى يسوق سيارة.'],
+        ['الرجعة', 'حاول يرجع لمستواه بس جسمه ما رجع مثل قبل. صار يقعد على الدكة أغلب الوقت، وحس حلمه ضاع.'],
+        ['القرار', 'لما دخل الجامعة ركز على أشياء صغيرة يقدر يتحكم فيها: ينام مبجر، يرتب غرفته، وروتين ثابت بالنادي. وكان يسويها كل يوم.'],
+        ['النتيجة', 'صار قائد فريق البيسبول بجامعته، وتم اختياره ضمن فريق ESPN الأكاديمي. وبعدها طبق نفس الفكرة على الكتابة: مقال كل اثنين وخميس لسنوات، لين طلع كتابه «العادات الذرية» وباع ملايين النسخ.'],
     ];
     const SHORT = [
         ['الضربة', 'مضرب بيسبول ضرب جيمس كلير بوجهه وهو بالثانوية، ودخل غيبوبة.'],
-        ['القرار', 'خلى الحلم الكبير على صوب، وركز على أشياء صغيرة كل يوم: ينام بدري، ويرتب غرفته، ويروح النادي.'],
+        ['القرار', 'خلى الحلم الكبير على صوب، وركز على أشياء صغيرة كل يوم: ينام مبجر، ويرتب غرفته، ويروح النادي.'],
         ['النتيجة', 'صار قائد فريق جامعته، وكتب «العادات الذرية» اللي باع ملايين النسخ.'],
     ];
     const [mine, setMine] = useP('firstHabit', '');
@@ -108,7 +104,7 @@ const App = () => {
     // العادة اللي يختارها تطلع جاهزة بخطوة النظام
     const pickHabit = (v) => { if (!system || system === mine) setSystem(v); setMine(v); };
     const renderModule1 = () => (
-        <Step key="s1" law={0} title="شلون بدت السالفة؟" art={storyPath} more={<>{storyText}{atomBox}</>}>
+        <Step key="s1" law={0} title="شنو قصة الكتاب؟" art={storyPath} more={<>{storyText}{atomBox}</>}>
             <Try title="وإنت؟ شنو أول عادة بتبنيها؟">
                 <p>اختار وحدة، وبتمشي معاك بالدروس.</p>
                 <Chips items={Object.keys(PICKS).map((x) => [x, x])} value={picked} onPick={(x) => pickHabit(picked === x ? '' : x)} />
@@ -121,39 +117,13 @@ const App = () => {
         </Step>
     );
 
-    // ---- 2: 1% (الشريط يمشي بروحه أول مرة، ويوقف إذا لمسه)
-    const [auto, setAuto] = useState(null);
-    const raf = useRef(0);
-    const stopAuto = () => { cancelAnimationFrame(raf.current); setAuto(null); };
-    const day = auto === null ? days : auto;
-    const upNow = Math.pow(1.01, day), dnNow = Math.pow(0.99, day);
-    const startAuto = () => {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const T = 4200; let t0 = 0;
-        setAuto(1);
-        const tick = (now) => {
-            if (!t0) t0 = now + 500;
-            const k = Math.min(Math.max((now - t0) / T, 0), 1), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-            setAuto(1 + 364 * e);
-            if (k < 1) raf.current = requestAnimationFrame(tick); else { setDays(365); setAuto(null); }
-        };
-        raf.current = requestAnimationFrame(tick);
-    };
-    const X = (d) => 330 - (d / 365) * 312, Yup = (d) => 128 - Math.pow(1.01, d) * 3.05, Ydn = (d) => 128 - Math.pow(0.99, d) * 3.05;
-    const curve = (f, n) => { let s = ''; for (let i = 0; i <= 40; i++) { const d = (n * i) / 40; s += `${i ? 'L' : 'M'}${X(d).toFixed(1)} ${f(d).toFixed(1)}`; } return s; };
+    // ---- 2: 1% (التحسن والتراجع كل واحد لحاله)
     const renderModule2 = () => (
-        <Step key="s2" onEnter={startAuto} onLeave={stopAuto} law={0} title="1% كل يوم تفرق" idea="العادة مثل الحصالة: شوي كل يوم وما تحس، وبآخر السنة تنصدم من اللي تجمع."
-            art={<svg viewBox="0 0 340 142" role="img" aria-label={`بعد ${days} يوم: لو تحسنت 1% كل يوم تصير ${compoundValue} ضعف، ولو تراجعت تصير ${declineValue}`}>
-                <path d="M10 132 H332" stroke="var(--hair)" strokeWidth="2" />
-                <path d={curve(Yup, 365)} fill="none" stroke="var(--ln)" strokeWidth="3" strokeDasharray="2 8" strokeLinecap="round" />
-                <path d={curve(Yup, day)} fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-                <path d={curve(Ydn, day)} fill="none" stroke="#8A94A8" strokeWidth="4" strokeLinecap="round" />
-                <circle cx={X(day)} cy={Yup(day)} r="8" fill="currentColor" />
-            </svg>}>
-            <Try title={day >= 365 ? 'بعد سنة كاملة' : `بعد ${Math.round(day)} يوم`}>
-                <input type="range" min="1" max="365" value={Math.round(day)} aria-label="عدد الأيام" onPointerDown={() => { if (auto !== null) setDays(Math.round(auto)); stopAuto(); }} onChange={(e) => { stopAuto(); setDays(Number(e.target.value)); }} />
-                <div className="lx-two"><p><b dir="ltr">×{upNow.toFixed(2)}</b>لو تحسنت 1% كل يوم</p><p className="lx-dim"><b dir="ltr">×{dnNow.toFixed(2)}</b>لو تراجعت 1% كل يوم</p></div>
-            </Try>
+        <Step key="s2" law={0} title="1% كل يوم تفرق" idea="العادة مثل الحصالة: شوي كل يوم وما تحس، وبآخر السنة تنصدم من اللي تجمع. حرّك كل شريط من اليوم الأول لين سنة، وشوف الفرق.">
+            <div className="grid gap-4 md:grid-cols-2">
+                <CurveCard up id="up" small />
+                <CurveCard id="down" small />
+            </div>
             <Saying text="«أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ عَزَّ وَجَلَّ مَا دَاوَمَ عَلَيْهِ الْعَبْدُ وَإِنْ قَلَّ.»" by="قال الإمام محمد الباقر (عليه السلام)" src="الكافي، للشيخ الكليني، ج٢، باب استواء العمل والمداومة عليه">يعني أحب عمل عند الله هو العمل اللي تداوم عليه وما تقطعه، حتى لو كان شوي. لأن القليل اللي تستمر عليه يبيّن صدقك مع ربك أكثر من الوايد اللي تسويه يومين وتوقف.</Saying>
             <MoreSayings label="حديثين بعد عن الاستمرار">
                 <Saying text="«قَلِيلٌ تَدُومُ عَلَيْهِ، أَرْجَى مِنْ كَثِيرٍ مَمْلُولٍ مِنْهُ.»" by="قال أمير المؤمنين الإمام علي (عليه السلام)" src="نهج البلاغة، جمع الشريف الرضي، الحكمة رقم ٢٧٨">يشرح الشيخ ناصر مكارم الشيرازي (في كتابه "پیام امام امیرالمؤمنین") إن العمل القليل المستمر أرجى من الكثير المتعِب، لأنه يحافظ على الحضور القلبي والنشاط، بخلاف الكثير المُمل اللي يُفقد صاحبه روح العبادة ويقود للانقطاع. ويذكر ابن ميثم البحراني (بترجمة محمدي مقدس) إن العمل القليل الدائم أنفع للنفس من الكثير المتعِب لأنه يُهيّئ النفس ويزيد الثواب.</Saying>
@@ -238,8 +208,7 @@ const App = () => {
     return (
         <LessonShell
             page="index"
-            badge="الأساسيات"
-            stepWord="مفهوم"
+            badge="المقدمة"
             modules={modules}
             render={(id) => [null, renderModule1, renderModule2, renderModule3, renderModule4, renderModule5, renderModule6][id]()}
             quiz={QUIZ}

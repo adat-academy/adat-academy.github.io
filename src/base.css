@@ -429,3 +429,4 @@ body:has(.lx-0) [role=progressbar] > div { background: #4338CA; }
 .lp > .lp-node:not([aria-pressed=true]):not(:disabled) { border-color: var(--ix); }
 .lx-try, .lx-out, .lw li { border-color: transparent; }
 .lx h2 { line-height: 1.35; }
+input[type=range].rg-down::-webkit-slider-thumb { background: #64748B; box-shadow: 0 0 10px rgba(100,116,139,.4); } input[type=range].rg-down::-moz-range-thumb { background: #64748B; }

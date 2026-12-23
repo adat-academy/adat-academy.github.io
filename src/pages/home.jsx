@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { store, dayStr, addDays, burst, sparkle, CelLogo } from '../shared.jsx';
+import { CurveCard, daysWord } from '../curve.jsx';
 
 // ===== بيانات المستخدم (كلها من جهازه) =====
 const LESSONS = [
@@ -108,7 +109,6 @@ const Ring = ({ value, total, size = 76 }) => {
 
 const greet = () => { const h = new Date().getHours(); return h < 4 ? 'سهرانين؟' : h < 12 ? 'صباح الخير' : h < 17 ? 'هلا والله' : 'مساء الخير'; };
 const Gem = ({ on = true, s = 14, c = '#FCD34D' }) => <svg width={s} height={Math.round(s * 1.3)} viewBox="0 0 30 39" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-2px' }}><path d="M15 2 L28 19.5 L15 37 L2 19.5 Z" fill={on ? c : 'none'} stroke={on ? c : '#fff'} strokeWidth="2.6" strokeLinejoin="round" opacity={on ? 1 : 0.35} /></svg>;
-const daysWord = (n) => (n === 1 ? 'يوم' : n === 2 ? 'يومين' : n <= 10 ? 'أيام' : 'يوم');
 const STYLE = `
     .hm{--hm-dot:#fff;background:radial-gradient(1100px 480px at 85% -10%,#F3EEFF 0%,rgba(255,255,255,0) 60%),#F8F7FC}
     html.dark .hm{--hm-dot:#1e1b4b;background:radial-gradient(1100px 480px at 85% -10%,rgba(76,29,149,.35) 0%,rgba(2,6,23,0) 60%),#020617}
@@ -128,7 +128,6 @@ const STYLE = `
     .hm-float{animation:hmFloat 6s ease-in-out infinite}
     .hc-ring{position:absolute;inset:-3px;border-radius:9999px;border:3px solid #A78BFA;animation:hcRing .9s ease-out forwards;pointer-events:none}
     @keyframes hcRing{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.5)}}
-    input.hm-range.hm-down::-webkit-slider-thumb{background:#64748B;box-shadow:0 0 10px rgba(100,116,139,.4)}input.hm-range.hm-down::-moz-range-thumb{background:#64748B}
     @media (prefers-reduced-motion:reduce){.hm-rise,.hc-dot{opacity:1;animation:none}.hc-path{stroke-dashoffset:0;animation:none}.hc-pulse,.hm-float,.hc-ring,.hc-pop{animation:none}}
 `;
 
@@ -154,32 +153,6 @@ const START = 'intro.html';
 // نفس خلفية أيقونة الموقع
 const HERO_BG = 'radial-gradient(110% 95% at 50% 28%, #6D28D9 0%, #4C1D95 45%, #1E0B45 100%)';
 
-// تحسنك وتراجعك: كل واحد بطاقة لحاله، وشريط لحاله
-const CurveCard = ({ up, id, small }) => {
-    const [days, setDays] = useState(1);
-    const W = 400, H = 150, P = 12, base = up ? 1.01 : 0.99;
-    const f = (k) => Math.pow(base, k), top = up ? f(365) : 1, low = up ? 1 : 0;
-    const X = (k) => P + (W - 2 * P) * k / 365, Y = (v) => H - P - (H - 2 * P) * (v - low) / (top - low);
-    const line = (d) => Array.from({ length: 61 }, (_, i) => d * i / 60).map((k) => `${X(k).toFixed(1)},${Y(f(k)).toFixed(1)}`).join(' ');
-    const when = days === 1 ? 'اليوم الأول' : days === 2 ? 'بعد يومين' : `بعد ${days} ${daysWord(days)}`;
-    const v = f(days), c = up ? '#7C3AED' : '#64748B';
-    return (
-        <div className={`rounded-2xl p-4 ${up ? 'bg-violet-50' : 'bg-slate-100'}`}>
-            <div className="flex items-center justify-between gap-3">
-                <h3 className={`font-black text-base ${up ? 'text-violet-800' : 'text-slate-700'}`}><i className={`fa-solid ${up ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down'} -scale-x-100 ml-2`} aria-hidden="true"></i>{up ? 'تحسنك' : 'تراجعك'} ⁦1%⁩ كل يوم</h3>
-                <p className={`hm-kufi tabular-nums ${small ? 'text-3xl' : 'text-4xl'} ${up ? 'text-violet-800' : 'text-slate-600'}`} dir="ltr">×{v >= 10 ? v.toFixed(1) : v.toFixed(2)}</p>
-            </div>
-            <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto -scale-x-100 my-2" dir="ltr" aria-hidden="true">
-                <line x1={P} x2={W - P} y1={Y(1)} y2={Y(1)} stroke={up ? '#C4B5FD' : '#CBD5E1'} strokeWidth="2" strokeDasharray="5 6" />
-                <polyline points={line(365)} fill="none" stroke={c} strokeWidth="3" strokeLinecap="round" opacity=".18" />
-                <polyline points={line(days)} fill="none" stroke={c} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-                <circle cx={X(days)} cy={Y(v)} r="8" fill={c} stroke="#fff" strokeWidth="3" />
-            </svg>
-            <label htmlFor={id} className={`block font-black mb-2 ${up ? 'text-violet-900' : 'text-slate-700'}`}><span className="tabular-nums">{when}</span></label>
-            <input id={id} type="range" min="1" max="365" value={days} onChange={(e) => setDays(+e.target.value)} className={up ? 'hm-range' : 'hm-range hm-down'} aria-valuetext={`${when}: ${v.toFixed(2)} من مستواك اليوم`} />
-        </div>
-    );
-};
 const TryCurve = ({ small = false }) => {
     const k = small ? '-m' : '';
     return (

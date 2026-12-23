@@ -515,7 +515,7 @@ const Celebration = ({ page, title, next, score, total, onClose, onReview }) => 
 };
 
 // ================= هيكل الدرس (الخطوات + التنقل) =================
-const StepsSheet = ({ open, onClose, all, current, visited, stepWord, badge, onPick, dark, tldr = [], mins }) => {
+const StepsSheet = ({ name, open, onClose, all, current, visited, stepWord, badge, onPick, dark, tldr = [], mins }) => {
     const ref = useRef(null);
     const [shown, setShown] = useState(false);
     useEffect(() => {
@@ -535,7 +535,7 @@ const StepsSheet = ({ open, onClose, all, current, visited, stepWord, badge, onP
             onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === ref.current) onClose(); }}>
             <div className="ns-in">
                 <div className="ns-head">
-                    <div><h2 id="steps-t">خطوات الدرس</h2><p className="ns-sum">{badge}{mins ? ` · ${all.length} خطوات · ${mins} دقيقة قراية` : ''}</p></div>
+                    <div><h2 id="steps-t">{name}</h2><p className="ns-sum">{badge}{mins ? ` · ${all.length} خطوات · ${mins} دقيقة قراية` : ''}</p></div>
                     <button type="button" className="ns-x" aria-label="سكّر" onClick={onClose}><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
                 </div>
                 <ol className="ls-list">
@@ -565,6 +565,7 @@ const StepsSheet = ({ open, onClose, all, current, visited, stepWord, badge, onP
 
 
 // ================= الزبدة: سطر واحد فوق كل خطوة =================
+const STEPS_OF = { index: 'خطوات المقدمة', 'first-law': 'خطوات القانون الأول', 'second-law': 'خطوات القانون الثاني', 'third-law': 'خطوات القانون الثالث', 'fourth-law': 'خطوات القانون الرابع', 'advanced-tactics': 'خطوات التكتيكات' };
 export const TLDR = {
     index: [
         'جيمس كلير رجع من إصابة خطيرة بعادات صغيرة، مو بقفزة وحدة.',
@@ -667,10 +668,10 @@ export const LessonShell = ({ page, badge, modules, render, quiz, next, finishTi
                     <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
                             <p className={`text-[13px] font-bold truncate ${t.eyebrow}`}>{title}</p>
-                            <h1 className={`text-[15px] md:text-base font-black ${t.h}`}>{mod.isQuiz ? 'اختبر نفسك' : `${stepWord === 'خطوة' ? 'الخطوة' : stepWord} ${current} من ${N}`}</h1>
+                            <h1 className={`text-[15px] md:text-base font-black whitespace-nowrap ${t.h}`}>{mod.isQuiz ? 'اختبر نفسك' : `${stepWord === 'خطوة' ? 'الخطوة' : stepWord} ${current} من ${N}`}</h1>
                         </div>
                         <button type="button" onClick={() => setSheet(true)} className={`shrink-0 h-11 px-4 rounded-xl border font-bold text-sm flex items-center gap-2 transition-colors ${t.btn}`} aria-haspopup="dialog">
-                            <i className="fa-solid fa-list-ul" aria-hidden="true"></i> الخطوات
+                            <i className="fa-solid fa-list-ul" aria-hidden="true"></i> {STEPS_OF[page] || 'الخطوات'}
                         </button>
                     </div>
                     <div className={`h-1 rounded-full mt-3 overflow-hidden ${t.track}`} role="progressbar" aria-valuenow={progress} aria-valuemin="0" aria-valuemax="100" aria-label="وين واصل بالدرس">
@@ -730,7 +731,7 @@ export const LessonShell = ({ page, badge, modules, render, quiz, next, finishTi
                 </div>
             </main>
 
-            <StepsSheet open={sheet} onClose={() => setSheet(false)} all={all} current={current} visited={visited} stepWord={stepWord} badge={title} dark={dark} tldr={TLDR[page] || []} mins={READ_MIN[page]}
+            <StepsSheet name={STEPS_OF[page] || 'خطوات الدرس'} open={sheet} onClose={() => setSheet(false)} all={all} current={current} visited={visited} stepWord={stepWord} badge={title} dark={dark} tldr={TLDR[page] || []} mins={READ_MIN[page]}
                 onPick={(id) => { setSheet(false); goTo(id); }} />
             {celebrate && page === 'first-law' && !(store.get('my-habits:habits', []) || []).length ? <UnlockHabits next={next} onClose={() => setCelebrate(false)} /> : celebrate && <Celebration page={page} title={finishTitle} next={next} score={score} total={Object.keys(answers).length === quiz.length ? quiz.length : 0} onClose={() => setCelebrate(false)} onReview={() => { setCelebrate(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />}
         </div>
