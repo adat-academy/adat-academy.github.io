@@ -471,3 +471,19 @@ input[type=range].rg-down::-webkit-slider-thumb { background: #64748B; box-shado
 @keyframes skHit { 0%, 100% { transform: none; } 50% { transform: scale(1.035); } }
 @keyframes skPull { 0%, 100% { transform: scaleX(.55); opacity: .6; } 50% { transform: scaleX(1.2); opacity: 1; } }
 .hd { margin: 1.4rem 0 1.2rem; } .hd svg { display: block; width: 100%; max-width: 30rem; height: auto; margin: auto; }
+
+/* قصة اليوم */
+.fm-bar { display: flex; gap: 5px; margin-bottom: .8rem; } .fm-bar i { flex: 1; height: 5px; border-radius: 9px; background: var(--ln); overflow: hidden; } .fm-bar i::before { content: ""; display: block; height: 100%; border-radius: 9px; background: var(--c); transform: scaleX(0); transform-origin: right; } .fm-bar i[data-s=done]::before { transform: none; }
+.fm-view { position: relative; aspect-ratio: 340 / 216; max-width: 30rem; margin: auto; display: grid; align-items: center; background: var(--card); border-radius: 24px; overflow: hidden; } .fm-shot { width: 100%; } .fm-shot svg { display: block; width: 100%; height: auto; } .fm-shot .sk { padding: 0 1rem; }
+.fm-shot text { font-family: Tajawal, sans-serif; font-weight: 800; font-size: 14px; }
+.fm-play { position: absolute; inset: 0; margin: auto; width: max-content; height: 56px; padding: 0 1.5rem; display: flex; align-items: center; gap: .7rem; border-radius: 999px; background: var(--c); color: var(--card); font-weight: 900; font-size: 1.125rem; box-shadow: 0 0 0 100vmax rgba(20,27,46,.28), 0 10px 26px -8px rgba(20,27,46,.6); } .fm-play i { transform: scaleX(-1); }
+.fm-cap { color: var(--ink); font-weight: 900; font-size: 1.1875rem; line-height: 1.6; text-align: center; margin: 1rem 0 0 !important; min-height: 3.8rem; text-wrap: balance; } .fm-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; } .fm .lx-btn { margin-top: .5rem; }
+.lx-chips button { transition: background .35s, color .35s, border-color .35s, transform .2s; } .lx :is(button):active { transform: scale(.97); } .fm-play:active, .lp > .lp-node:active { transform: none; }
+.lx-try input { transition: border-color .3s, box-shadow .3s; }
+@media (prefers-reduced-motion: no-preference) {
+  .lx-1 > * { animation: lxIn .7s cubic-bezier(.22,.8,.24,1) backwards; } .lx-1 > :nth-child(2) { animation-delay: .09s; } .lx-1 > :nth-child(3) { animation-delay: .18s; } .lx-1 > :nth-child(n+4) { animation-delay: .26s; }
+  .lx-out { animation: lxIn .6s cubic-bezier(.22,.8,.24,1) backwards; }
+  .fm-bar i[data-s=run]::before { animation: fmBar 4.2s linear both; } .fm-shot { animation: fmShot .9s cubic-bezier(.22,.8,.24,1) both; } .fm-cap { animation: lxIn .7s .25s cubic-bezier(.22,.8,.24,1) both; }
+}
+@keyframes lxIn { from { opacity: 0; transform: translateY(14px); } } @keyframes fmBar { from { transform: scaleX(0); } to { transform: none; } } @keyframes fmShot { from { opacity: 0; transform: scale(1.05); } }
+.fm-view { color: var(--c); }

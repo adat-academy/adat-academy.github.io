@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 
 // رسمات القانون الأول، بنفس شخصية المقدمة
 // sleep: عيونه مسكرة، look: يطالع ناحية معينة، happy: يبتسم
@@ -111,19 +111,63 @@ export const RoomScene = ({ cue }) => {
 };
 
 // ---- 5: الكبت. تسكره ويختفي الحلاو من عينه ومن باله
-export const HideScene = ({ shut }) => (
-    <svg viewBox="0 0 340 216" role="img" aria-label={shut ? 'الكبت مسكر، والحلاو مو قدام عينه، وارتاح' : 'الحلاو قدام عينه، وقاعد يفكر فيه'}>
+// اللي بالكبت يتغير حسب العادة اللي يكتبها، والاقتراحات بعد
+const KINDS = [
+    ['game', /سوني|لعب|قيم/, ['أشيل السوني من الصالة', 'أحط يد السوني بالدرج', 'أشيل الفيش بعد ما أخلص']],
+    ['cup', /قهو|بيبسي|غازي|كوفي/, ['أبطل أشتريه حق البيت', 'أحط ماي مكانه', 'أمشي من طريق ثاني']],
+    ['jar', /حلا|سكر|[آأا]كل|كاكاو|شيبس|مطعم/, ['أحطه بكبت عالي', 'أبطل أشتريه حق البيت', 'أحذف تطبيق التوصيل']],
+    ['phone', /سهر|تلفون|تيك|انستا|سناب|تطبيق|أجل|اجل/, ['أطفي التلفون الساعة 10', 'أشحن التلفون برا الغرفة', 'أطفي إشعارات التلفون']],
+];
+const ANY = ['أحطه بكبت عالي', 'أحطه بغرفة ثانية', 'أبطل أشتريه'];
+export const badKind = (t) => { const k = KINDS.find(([, re]) => re.test(t)); return k ? { kind: k[0], ideas: k[2] } : { kind: t ? 'box' : 'jar', ideas: ANY }; };
+const Item = ({ k, x, y, z = 1 }) => (
+    <g transform={`translate(${x} ${y}) scale(${z})`}>{{
+        jar: <g><rect x="-23" y="-20" width="46" height="43" rx="9" fill="#fff" stroke="#E9E3FB" strokeWidth="1.5" /><rect x="-19" y="-28" width="38" height="10" rx="4" fill="#F59E0B" /><circle cx="-11" cy="13" r="7" fill="#F43F5E" /><circle cx="3" cy="14" r="7" fill="#10B981" /><circle cx="13" cy="6" r="7" fill="#F59E0B" /><circle cx="-5" cy="0" r="7" fill="#3B82F6" /><circle cx="7" cy="-6" r="6" fill="#F43F5E" /></g>,
+        phone: <g><rect x="-13" y="-24" width="26" height="44" rx="6" fill="#1E1B3A" /><rect x="-10" y="-19" width="20" height="33" rx="2.5" fill="#7DD3FC" /><circle cx="11" cy="-22" r="7" fill="#F43F5E" stroke="#fff" strokeWidth="2" /><path d="M-5 -9 h10 M-5 -2 h10 M-5 5 h6" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></g>,
+        game: <g><path d="M-18 -10 H18 C30 -10 32 18 24 18 C17 18 15 8 9 8 H-9 C-15 8 -17 18 -24 18 C-32 18 -30 -10 -18 -10Z" fill="#fff" stroke="#C9BDF2" strokeWidth="1.5" /><path d="M-15 -5 v8 M-19 -1 h8" stroke="#4330B8" strokeWidth="3.5" strokeLinecap="round" /><circle cx="13" cy="-4" r="3" fill="#F43F5E" /><circle cx="19" cy="1" r="3" fill="#10B981" /></g>,
+        cup: <g><path d="M-14 -12 H14 L10 20 H-10Z" fill="#fff" stroke="#E9E3FB" strokeWidth="1.5" /><path d="M-12.5 0 H12.5 L11 11 H-11Z" fill="#B45309" /><rect x="-17" y="-18" width="34" height="8" rx="3" fill="#B45309" /></g>,
+        box: <g><rect x="-22" y="-16" width="44" height="37" rx="4" fill="#D9A066" /><path d="M-22 -4 H22" stroke="#B97F45" strokeWidth="2" /><rect x="-7" y="-16" width="14" height="19" fill="#F3D9B1" /></g>,
+    }[k]}</g>
+);
+export const HideScene = ({ shut, kind = 'jar' }) => (
+    <svg viewBox="0 0 340 216" role="img" aria-label={shut ? 'الكبت مسكر، واللي يذكره مو قدام عينه، وارتاح' : 'اللي يذكره قدام عينه، وقاعد يفكر فيه'}>
         <Defs />
         <g clipPath="url(#gClip)">
             <rect width="340" height="216" fill="url(#gWall)" /><rect y="172" width="340" height="44" fill="url(#gFloor)" />
             <rect x="186" y="38" width="126" height="140" rx="10" fill="url(#gWood)" /><rect x="194" y="46" width="110" height="124" rx="5" fill="#3B2A78" /><path d="M194 112 H304" stroke="#6B4DB3" strokeWidth="6" />
-            <g><rect x="226" y="66" width="46" height="43" rx="9" fill="#fff" opacity=".9" /><rect x="230" y="58" width="38" height="10" rx="4" fill="#F59E0B" /><circle cx="238" cy="99" r="7" fill="#F43F5E" /><circle cx="252" cy="100" r="7" fill="#10B981" /><circle cx="262" cy="92" r="7" fill="#F59E0B" /><circle cx="244" cy="86" r="7" fill="#3B82F6" /><circle cx="256" cy="80" r="6" fill="#F43F5E" /></g>
+            <g key={kind} className="a-in"><Item k={kind} x={249} y={kind === 'jar' ? 86 : 90} /></g>
             <g fill="#C4B5FD"><rect x="206" y="138" width="14" height="28" rx="2" /><rect x="223" y="132" width="12" height="34" rx="2" fill="#A78BFA" /><rect x="262" y="146" width="30" height="20" rx="4" /></g>
             <g className="g-door g-dr" data-shut={shut || undefined}><rect x="249" y="44" width="58" height="128" rx="5" fill="#9B7CE0" /><circle cx="258" cy="108" r="4" fill="#FFE9A8" /></g>
             <g className="g-door g-dl" data-shut={shut || undefined}><rect x="191" y="44" width="58" height="128" rx="5" fill="#A78BEA" /><circle cx="240" cy="108" r="4" fill="#FFE9A8" /></g>
-            <g className="g-think" style={{ opacity: shut ? 0 : 1 }}><circle cx="112" cy="106" r="4" fill="#fff" /><circle cx="122" cy="94" r="6" fill="#fff" /><path d="M112 74 a17 17 0 0 1 12 -30 a22 22 0 0 1 40 2 a15 15 0 0 1 2 29 Z" fill="#fff" /><circle cx="140" cy="58" r="8" fill="#F43F5E" /><path d="M132 58 l-8 -5 v10Z M148 58 l8 -5 v10Z" fill="#FB7185" /></g>
+            <g className="g-think" style={{ opacity: shut ? 0 : 1 }}><circle cx="112" cy="106" r="4" fill="#fff" /><circle cx="122" cy="94" r="6" fill="#fff" /><path d="M112 74 a17 17 0 0 1 12 -30 a22 22 0 0 1 40 2 a15 15 0 0 1 2 29 Z" fill="#fff" /><g key={kind} className="a-in"><Item k={kind} x={142} y={59} z={0.56} /></g></g>
             <ellipse cx="84" cy="198" rx="34" ry="5" fill="#3B1E8F" opacity=".25" />
             <Guy x={84} y={198} mood={shut ? 'happy' : 'look'} to={[4, -3]} />
         </g>
     </svg>
 );
+
+// ---- 6: يومه مثل القصة، كل لقطة من كلامه
+const SHOT = 4200;
+export const DayFilm = ({ shots }) => {
+    const [at, setAt] = useState(-1), [run, setRun] = useState(false);
+    const n = shots.length, over = at >= n - 1;
+    useEffect(() => {
+        if (!run || over) return undefined;
+        const t = setTimeout(() => setAt(at + 1), SHOT);
+        return () => clearTimeout(t);
+    }, [run, at, over]);
+    const start = () => { setAt(0); setRun(true); };
+    const s = shots[Math.max(at, 0)];
+    return (
+        <div className="fm">
+            <div className="fm-bar" aria-hidden="true">{shots.map((x, i) => <i key={x.k} data-s={i < at ? 'done' : i === at ? (run && !over ? 'run' : 'done') : undefined}></i>)}</div>
+            <div className="fm-view">
+                <div key={at} className="fm-shot">{s.art}</div>
+                {at < 0 && <button type="button" className="fm-play" onClick={start}><i className="fa-solid fa-play" aria-hidden="true"></i>شغّل يومك</button>}
+            </div>
+            {at >= 0 && <p key={`c${at}`} className="fm-cap" role="status">{s.t}</p>}
+            {at >= 0 && (over ? <button type="button" className="lx-btn lx-alt" onClick={start}>عيدها</button>
+                : <div className="fm-ctl"><button type="button" className="lx-btn lx-alt" onClick={() => setRun(!run)}>{run ? 'وقّف' : 'كمّل'}</button><button type="button" className="lx-btn lx-alt" onClick={() => setAt(at + 1)}>اللي بعدها</button></div>)}
+        </div>
+    );
+};

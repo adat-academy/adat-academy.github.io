@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { makePersist, store, LessonShell } from '../shared.jsx';
 import { Step, Try, Saying, MoreSayings, Coming, Chips } from '../step.jsx';
-import { DayScene, TYPES, WhenScene, StackScene, RoomScene, CUES, HideScene } from '../law1.jsx';
+import { DayScene, TYPES, WhenScene, StackScene, RoomScene, CUES, HideScene, badKind, DayFilm } from '../law1.jsx';
 import { QUIZ } from './quiz-first-law.js';
 
 const useP = makePersist('first-law');
@@ -17,6 +17,7 @@ const App = () => {
     ]);
     const [newHabit, setNewHabit] = useState('');
     const [pick, setPick] = useState(null);
+    const [flash, setFlash] = useState(null);
     const [intention, setIntention] = useP('intention', { action: '', time: '', location: '' });
     const [stacking, setStacking] = useP('stacking', { current: '', newAction: '' });
     const [env, setEnv] = useP('env', { goodCue: '', badCue: '' });
@@ -42,24 +43,25 @@ const App = () => {
 
     // ---- 1: يقيّم عادة وحدة بكل مرة
     const now = habits.find((h) => h.id === pick) || habits.find((h) => !h.type);
-    const rate = (type) => { setHabits(habits.map((h) => (h.id === now.id ? { ...h, type } : h))); setPick(null); };
+    // نوريه اختياره لحظة، وبعدين نمشي للي بعدها
+    const rate = (type) => { if (flash) return; const { id } = now; setFlash(type); setTimeout(() => { setHabits((l) => l.map((h) => (h.id === id ? { ...h, type } : h))); setPick(null); setFlash(null); }, 420); };
     const drop = () => { setHabits(habits.filter((h) => h.id !== now.id)); setPick(null); };
     const add = (e) => { e.preventDefault(); if (!T(newHabit)) return; setHabits([...habits, { id: Date.now(), text: T(newHabit), type: '' }]); setNewHabit(''); };
     const count = (t) => habits.filter((h) => h.type === t).length;
     const left = habits.filter((h) => !h.type).length;
     const good = count('+'), bad = count('-');
-    const verdict = !bad ? 'يومك زين. خل نثبته أكثر.' : bad > good ? 'اللي يضرك أكثر. ما عليه، أهم شي إنك الحين تشوفه.' : bad === good ? 'نص بنص. والحين تعرف وين تبدأ.' : 'اللي ينفعك أكثر. والباجي الحين تشوفه.';
+    const verdict = !bad ? 'يومك زين. الحين نضيف عليه عادة يديدة.' : bad > good ? 'اللي يضرك أكثر. عادي، أول خطوة إنك عرفته.' : bad === good ? 'اللي ينفعك قد اللي يضرك. وبالدرس نقلل اللي يضرك.' : 'اللي ينفعك أكثر. كمّل عليه، وبالدرس نقلل اللي يضرك.';
     const renderModule1 = () => (
-        <Step key="l1" law={1} title="صيد روحك" idea="نص يومك تسويه بدون ما تحس. فأول خطوة مو جدول، أول خطوة إنك تلاحظ."
+        <Step key="l1" law={1} title="صيد روحك" idea="نص يومك تسويه بدون ما تحس. فقبل ما تغيّر عاداتك، لاحظها أول."
             art={<DayScene habits={habits} now={now ? now.id : null} />}>
-            <Try title={now ? 'هالعادة شنو تسوي فيك؟' : habits.length ? 'هذا يومك' : 'شنو تسوي كل يوم؟'}>
+            <Try title={now ? 'هالعادة تنفعك ولا تضرك؟' : habits.length ? 'هذا يومك' : 'شنو تسوي كل يوم؟'}>
                 {now ? (
                     <div className="rt" key={now.id}>
                         <p className="rt-t">{now.text}</p>
                         <div className="rt-b" role="group" aria-label={`قيّم: ${now.text}`}>
-                            {Object.entries(TYPES).map(([k, [label, c]]) => <button key={k} type="button" aria-pressed={now.type === k} style={{ '--k': c }} onClick={() => rate(k)}>{label}</button>)}
+                            {Object.entries(TYPES).map(([k, [label, c]]) => <button key={k} type="button" aria-pressed={(flash || now.type) === k} style={{ '--k': c }} onClick={() => rate(k)}>{label}</button>)}
                         </div>
-                        <p className="rt-f"><span>{left > 1 ? `باقي ${left}` : left === 1 ? 'آخر وحدة' : 'تعديل'}</span><button type="button" aria-label={`امسح ${now.text}`} onClick={drop}>ما أسويها، امسحها</button></p>
+                        <p className="rt-f"><span>{left > 10 ? `باقي ${left} عادة` : left > 2 ? `باقي ${left} عادات` : left === 2 ? 'باقي عادتين' : left === 1 ? 'آخر عادة' : 'غيّر تقييمها'}</span><button type="button" aria-label={`امسح ${now.text}`} onClick={drop}>مو من عاداتي، شيلها</button></p>
                     </div>
                 ) : (
                     <>
@@ -79,7 +81,7 @@ const App = () => {
     const planOk = T(intention.action) && T(intention.time) && T(intention.location);
     const planTxt = `راح ${T(intention.action)} الساعة ${T(intention.time)} في ${T(intention.location)}.`;
     const renderModule2 = () => (
-        <Step key="l2" law={1} title="متى؟ ووين؟" idea={<>"باجر ببلش" ما تكفي. مخك ينفذ لما تعطيه وقت ومكان، وهذي اسمها "نية التنفيذ".</>}
+        <Step key="l2" law={1} title="متى؟ ووين؟" idea={<>"باجر ببلش" ما تكفي. إذا حددت الوقت والمكان، صار أسهل تسويها. وهذي اسمها "نية التنفيذ".</>}
             art={<WhenScene time={T(intention.time)} place={T(intention.location)} />}>
             <Try title="كمّل الجملة">
                 <label className="lx-line">أنا راح<input type="text" placeholder="أقرا صفحتين" value={intention.action} onChange={setInt('action')} /></label>
@@ -96,7 +98,7 @@ const App = () => {
     // ---- 3: اللصقة
     const cur = T(stacking.current), nw = T(stacking.newAction);
     const renderModule3 = () => (
-        <Step key="l3" law={1} title="نظام اللصقة" idea="لا تدور وقت يديد. ألصق العادة اليديدة بشي تسويه كل يوم أصلاً، وهو يذكرك فيها."
+        <Step key="l3" law={1} title="نظام اللصقة" idea="ألصق العادة اليديدة بشي تسويه كل يوم أصلاً. تخلص الأول، فتتذكر الثاني."
             art={<StackScene a={cur} b={nw} />}>
             <Try title="ألصقهم ببعض">
                 <label className="lx-line">بعد ما<input type="text" placeholder="أفرش أسناني" value={stacking.current} onChange={(e) => setStacking({ ...stacking, current: e.target.value })} /></label>
@@ -104,9 +106,9 @@ const App = () => {
                 <div className="lx-gap"></div>
                 <label className="lx-line">راح<input type="text" placeholder="أقرا صفحتين" value={stacking.newAction} onChange={(e) => setStacking({ ...stacking, newAction: e.target.value })} /></label>
                 <Mine v={nw} />
-                <div role="status">{cur && nw && <p className="lx-out"><b>لصقت</b>بعد ما {cur}، راح {nw}.</p>}</div>
+                <div role="status">{cur && nw && <p className="lx-out"><b>لصقتهم ببعض</b>بعد ما {cur}، راح {nw}.</p>}</div>
             </Try>
-            <MoreSayings label="قصة الروب: شي يجر شي"><p className="lx-tale">الفيلسوف دينيس ديدرو انهدى روب فخم، فحس إن أغراضه القديمة ما تناسبه. وصار يشتري وحدة ورا الثانية لين غيّر كل شي. واللصقة نفس الفكرة بس للزين: عادة تجر عادة.</p></MoreSayings>
+            <MoreSayings label="قصة: شلون عادة تجر عادة؟"><p className="lx-tale">الفيلسوف دينيس ديدرو انهدى روب فخم، فحس إن أغراضه القديمة ما تناسبه. وصار يشتري وحدة ورا الثانية لين غيّر كل شي. واللصقة نفس الفكرة بس للزين: عادة تجر عادة.</p></MoreSayings>
             <Coming>وفيه شي أقوى من إرادتك، وهو المكان اللي إنت قاعد فيه.</Coming>
         </Step>
     );
@@ -118,14 +120,14 @@ const App = () => {
     const cues = best ? [...CUES].sort((a, b) => (b[0] === best) - (a[0] === best)) : CUES;
     const cue = (CUES.find((c) => c[1] === T(env.goodCue)) || [''])[0];
     const renderModule4 = () => (
-        <Step key="l4" law={1} title="رتّب دارك" idea="البيئة أقوى من الإرادة. خل اللي يذكرك بعادتك قدام عينك، وما تحتاج تتذكرها."
+        <Step key="l4" law={1} title="رتّب دارك" idea="بيئتك، يعني المكان اللي حولك، أقوى من إرادتك. فحط شي قدام عينك يذكرك بعادتك."
             art={<RoomScene cue={cue} />}>
             <Try title="شنو بتحط قدام عينك؟">
                 <p>{best ? <>عادتك «{habitName}»، فأول اختيار يناسبها.</> : 'اختار، وشوف وين بينحط بالدار.'}</p>
                 <Chips items={cues.map((c) => [c[1], c[1]])} value={T(env.goodCue)} onPick={(x) => setEnv({ ...env, goodCue: T(env.goodCue) === x ? '' : x })} />
                 <div className="lx-gap"></div>
                 <label>أو اكتب شي من عندك<input type="text" maxLength={60} placeholder="مثال: الدوا يم القهوة" value={cue ? '' : env.goodCue} onChange={(e) => setEnv({ ...env, goodCue: e.target.value })} /></label>
-                <div role="status">{T(env.goodCue) && <p className="lx-out"><b>سوها الليلة</b>{T(env.goodCue)}. وباجر أول ما تشوفها تتذكر.</p>}</div>
+                <div role="status">{T(env.goodCue) && <p className="lx-out"><b>جهّزها الليلة: {T(env.goodCue)}</b>وباجر تشوفها قدامك وتتذكر عادتك.</p>}</div>
             </Try>
             <Saying text="«للعادة على كل إنسان سلطان.»" by="عن الإمام علي (عليه السلام)" src="تصنيف غرر الحكم ودرر الكلم، ح٧٤٨٤"><b>من الشروح، آية الله السيد هادي المدرسي: </b>في مقالته "تدرّب على التحكّم بعاداتك": "العادات لها سيطرة كبيرة علينا وان لم نشعر بها، يقول أمير المؤمنين، عليه السلام: 'للعادة على كل إنسان سلطان'."</Saying>
             <Coming>هذا للعادة الزينة. والعادة الشينة؟ نقلب عليها القانون.</Coming>
@@ -136,16 +138,17 @@ const App = () => {
     const setBad = (v) => { setInv({ ...inv, habit: v }); setEnv({ ...env, badCue: v }); };
     const bads = habits.filter((h) => h.type === '-').map((h) => T(h.text)).slice(0, 4);
     const shut = !!T(inv.hide); // الكبت يتسكر من كلامه
-    const HIDE = ['أحطه بمكان بعيد', 'ما أشتريه للبيت', 'أسكّر الإشعارات', 'أطفي الشاشة من وقت'];
+    const trap = badKind(T(inv.habit));
+    const hideTxt = `بدال ما ${T(inv.habit)}، راح ${T(inv.hide).replace(/^ب(شحن|مسح|طفي|حط)/, 'أ$1')}.`;
     const renderModule5 = () => (
-        <Step key="l5" law={1} title="خلها مخفية" idea={'هذي عكس "خلها واضحة"، وهي للعادة الشينة: اللي ما تشوفه ما تشتهيه.'}>
-            <Try title="خش اللي يذكرك">
+        <Step key="l5" law={1} title="خلها مخفية" idea={'العادة الزينة نخليها قدام العين، والعادة الشينة نخش اللي يذكرنا فيها. اللي ما تشوفه ما تشتهيه.'}>
+            <Try title="خش اللي يذكرك فيها">
                 <label>شنو العادة اللي تبي تتركها؟<input type="text" maxLength={60} placeholder="مثال: آكل حلاو بالليل" value={inv.habit} onChange={(e) => setBad(e.target.value)} /></label>
                 {bads.length > 0 && <><p className="lx-hint">هذي اللي قلت إنها تضرك:</p><Chips items={bads.map((x) => [x, x])} value={T(inv.habit)} onPick={(x) => setBad(T(inv.habit) === x ? '' : x)} /></>}
-                <div className="hd"><HideScene shut={shut} /></div>
-                <label>شلون بتخش اللي يذكرك فيها؟<input type="text" maxLength={60} placeholder="اكتب، وشوف الكبت" value={inv.hide} onChange={(e) => setInv({ ...inv, hide: e.target.value })} /></label>
-                <Chips items={HIDE.map((x) => [x, x])} value={T(inv.hide)} onPick={(x) => setInv({ ...inv, hide: T(inv.hide) === x ? '' : x })} />
-                <div role="status">{T(inv.habit) && T(inv.hide) && <p className="lx-out"><b>انحفظت بخطتك</b>{T(inv.habit)}؟ {T(inv.hide)}.</p>}</div>
+                <div className="hd"><HideScene shut={shut} kind={trap.kind} /></div>
+                <label>شنو بتسوي عشان ما تشوفها؟<input type="text" maxLength={60} placeholder="اختار من تحت أو اكتب" value={inv.hide} onChange={(e) => setInv({ ...inv, hide: e.target.value })} /></label>
+                <Chips items={trap.ideas.map((x) => [x, x])} value={T(inv.hide)} onPick={(x) => setInv({ ...inv, hide: T(inv.hide) === x ? '' : x })} />
+                <div role="status">{T(inv.habit) && T(inv.hide) && <p className="lx-out"><b>انحفظت بخطتك</b>{hideTxt}</p>}</div>
             </Try>
             <MoreSayings label={'حيلة من اليابان: "أشّر وقول"'}><p className="lx-tale">سواقين القطارات باليابان يأشرون على كل إشارة ويقولونها بصوت عالي: "الإشارة خضرا!". يذكر الكاتب إن هالحركة تقلل أخطاءهم لين 85%، لأنها تخليهم ينتبهون للي يسوونه.</p><p className="lx-tale"><b>جربها إنت: </b>قبل العادة الشينة قول بصوت عالي "أنا الحين {T(inv.habit) || 'بآكل حلاو'}، وأدري شنو بخسر".</p></MoreSayings>
             <Coming>الحين نجمع كل اللي كتبته بمكان واحد.</Coming>
@@ -157,9 +160,15 @@ const App = () => {
         ['fa-clock', 'متى ووين', planOk && planTxt, 2],
         ['fa-magnet', 'اللصقة', cur && nw && `بعد ما ${cur}، راح ${nw}.`, 3],
         ['fa-eye', 'قدام عيني', T(env.goodCue) && `${T(env.goodCue)}.`, 4],
-        ['fa-eye-slash', 'مخفي', T(inv.habit) && T(inv.hide) && `${T(inv.habit)}؟ ${T(inv.hide)}.`, 5],
+        ['fa-eye-slash', 'مو قدام عيني', T(inv.habit) && T(inv.hide) && hideTxt, 5],
     ];
     const got = PLAN.filter((p) => p[2]).length;
+    const SHOTS = [
+        T(env.goodCue) && { k: 'cue', t: `قدام عيني: ${T(env.goodCue)}.`, art: <RoomScene cue={cue} /> },
+        cur && nw && { k: 'stack', t: `بعد ما ${cur}، راح ${nw}.`, art: <StackScene a={cur} b={nw} /> },
+        planOk && { k: 'when', t: planTxt, art: <WhenScene time={T(intention.time)} place={T(intention.location)} /> },
+        T(inv.habit) && T(inv.hide) && { k: 'hide', t: hideTxt, art: <HideScene shut kind={trap.kind} /> },
+    ].filter(Boolean);
     const renderModule6 = (goTo) => (
         <Step key="l6" law={1} title={got === 4 ? 'خطتك جاهزة' : got ? 'خطتك شبه جاهزة' : 'خطتك تنطرك'} idea={got === 4 ? 'كل القانون الأول بأربع جمل، وكلها من كلامك.' : got ? `كتبت ${got} من 4. اضغط على الناقص وكمّله.` : 'اضغط على أي وحدة وكمّلها، وكلها ما تاخذ دقايق.'}
             art={<ol className="pl">
@@ -173,6 +182,7 @@ const App = () => {
                     </li>
                 ))}
             </ol>}>
+            {SHOTS.length > 1 && <Try title="شوف يومك باجر"><DayFilm shots={[...SHOTS, { k: 'end', t: 'هذا يوم واحد. كرره، وتصير عادة.', art: <DayScene habits={[1, 2, 3, 4, 5].map((id) => ({ id, type: '+' }))} now={null} /> }]} /></Try>}
             <Coming>جاوب الاختبار القصير، وبعدها تنفتح لك صفحة عاداتي وتبدأ تسجل.</Coming>
         </Step>
     );
