@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { makePersist, LessonShell } from '../shared.jsx';
 import { Step, Try, Saying, MoreSayings, Coming, Chips } from '../step.jsx';
@@ -94,12 +94,15 @@ const App = () => {
     );
     const PICKS = {
         'أقرا كل يوم': 'اقرا صفحة وحدة قبل النوم.',
-        'أقلل التلفون': 'اشحن تلفونك برا الغرفة الليلة.',
+        'أقلل استخدام التلفون': 'اشحن تلفونك برا الغرفة الليلة.',
         'أتمرن': 'البس جوتي الرياضة وامش دقيقتين.',
         'أصلي أول الوقت': 'توضا قبل الأذان بخمس دقايق، وخل سجادتك جاهزة.',
-        'أدرس بانتظام': 'افتح الدفتر وحل سؤال واحد.',
+        'أدرس': 'افتح الدفتر وحل سؤال واحد.',
     };
     const picked = mine.trim();
+    // اللي اختار قبل بالاسم القديم يلقاها بالاسم اليديد
+    const OLD = { 'أقلل التلفون': 'أقلل استخدام التلفون', 'أدرس بانتظام': 'أدرس' };
+    useEffect(() => { if (OLD[mine]) { if (system === mine) setSystem(OLD[mine]); setMine(OLD[mine]); } }, []);
 
     // العادة اللي يختارها تطلع جاهزة بخطوة النظام
     const pickHabit = (v) => { if (!system || system === mine) setSystem(v); setMine(v); };
