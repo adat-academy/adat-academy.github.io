@@ -127,7 +127,7 @@ const STYLE = `
     .hm-float{animation:hmFloat 6s ease-in-out infinite}
     .hc-ring{position:absolute;inset:-3px;border-radius:9999px;border:3px solid #A78BFA;animation:hcRing .9s ease-out forwards;pointer-events:none}
     @keyframes hcRing{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.5)}}
-    .hm-range{accent-color:#7C3AED}
+    input.hm-range.hm-down::-webkit-slider-thumb{background:#64748B;box-shadow:0 0 10px rgba(100,116,139,.4)}input.hm-range.hm-down::-moz-range-thumb{background:#64748B}
     @media (prefers-reduced-motion:reduce){.hm-rise,.hc-dot{opacity:1;animation:none}.hc-path{stroke-dashoffset:0;animation:none}.hc-pulse,.hm-float,.hc-ring,.hc-pop{animation:none}}
 `;
 
@@ -135,16 +135,16 @@ const STYLE = `
 // الزاير اليديد
 // ===================================================================
 const LAWS = [
-    { n: '1', eb: 'القانون الأول', t: 'خلها واضحة', s: 'تصمم عاداتك وتحط لها وقت ومكان واضح.', e: '👀', c: 'sky' },
+    { n: '1', eb: 'القانون الأول', t: 'خلها واضحة', s: 'راح تتعلم تصمم عاداتك وتحط لها وقت ومكان واضح.', e: '👀', c: 'sky' },
     { n: '2', eb: 'القانون الثاني', t: 'خلها جذابة', s: 'تربط العادة بشي تحبه، وتختار ناس يشجعونك.', e: '✨', c: 'rose' },
-    { n: '3', eb: 'القانون الثالث', t: 'خلها سهلة', s: 'تصغّرها لين تصير دقيقتين، وتشيل اللي يعطلك.', e: '⚡', c: 'emerald' },
+    { n: '3', eb: 'القانون الثالث', t: 'خلها سهلة', s: 'عادات سهلة بدقيقتين.', e: '⚡', c: 'emerald' },
     { n: '4', eb: 'القانون الرابع', t: 'خلها مشبعة', s: 'تكافئ نفسك على طول، وتشوف سلسلتك تكبر.', e: '🎁', c: 'amber' },
 ];
 const LAW_BOX = {
     sky: 'bg-sky-50 border-sky-200', rose: 'bg-rose-50 border-rose-200', emerald: 'bg-emerald-50 border-emerald-200', amber: 'bg-amber-50 border-amber-200',
 };
 const HOW = [
-    ['📖', 'اقرا خطوة قصيرة', 'كل خطوة دقايق، بالكويتي، وفيها تمرين.'],
+    ['📖', 'اقرا خطوة قصيرة', 'كل خطوة راح تاخذ دقايق، وفيها تمرين.'],
     ['✍️', 'طبّقها على نفسك', 'تصمم عادتك وتحدد وقتها ومكانها.'],
     ['🔥', 'تابع يومك', 'تسجل عاداتك وتشوف سلسلتك تكبر.'],
 ];
@@ -153,35 +153,40 @@ const START = 'intro.html';
 // نفس خلفية أيقونة الموقع
 const HERO_BG = 'radial-gradient(110% 95% at 50% 28%, #6D28D9 0%, #4C1D95 45%, #1E0B45 100%)';
 
-// منحنى تفاعلي (الكمبيوتر)
-const TryCurve = ({ small = false }) => {
-    const tid = small ? 'try-t-m' : 'try-t', did = small ? 'try-days-m' : 'try-days';
+// تحسنك وتراجعك: كل واحد بطاقة لحاله، وشريط لحاله
+const CurveCard = ({ up, id, small }) => {
     const [days, setDays] = useState(365);
-    const W = 800, H = 230, max = Math.pow(1.01, 365) - 1;
-    const line = (f) => { const out = []; for (let k = 0; k <= days; k += Math.max(1, Math.round(days / 60))) out.push(k); if (out[out.length - 1] !== days) out.push(days); return out.map((k) => `${(16 + (W - 32) * k / 365).toFixed(1)},${(H - 16 - (H - 36) * (f(k) - (f === upF ? 1 : 0)) / max).toFixed(1)}`).join(' '); };
-    const upF = (k) => Math.pow(1.01, k);
-    const up = Math.pow(1.01, days), down = Math.pow(0.99, days);
-    const ex = 16 + (W - 32) * days / 365, ey = H - 16 - (H - 36) * (up - 1) / max;
+    const W = 400, H = 150, P = 12, base = up ? 1.01 : 0.99;
+    const f = (k) => Math.pow(base, k), top = up ? f(365) : 1, low = up ? 1 : 0;
+    const X = (k) => P + (W - 2 * P) * k / 365, Y = (v) => H - P - (H - 2 * P) * (v - low) / (top - low);
+    const pts = Array.from({ length: 61 }, (_, i) => days * i / 60).map((k) => `${X(k).toFixed(1)},${Y(f(k)).toFixed(1)}`).join(' ');
+    const v = f(days), c = up ? '#7C3AED' : '#64748B';
     return (
-        <section className={`hm-rise bg-white border border-violet-100 shadow-[0_24px_60px_-40px_rgba(76,29,149,.5)] ${small ? 'rounded-3xl p-5' : 'rounded-[2rem] p-8'}`} style={{ '--i': small ? 2 : 4 }} aria-labelledby={tid}>
-            <div className={small ? 'mb-4' : 'flex items-end justify-between gap-6 mb-6'}>
-                <div>
-                    <h2 id={tid} className={`hm-kufi text-violet-950 ${small ? 'text-2xl' : 'text-3xl'}`}>جرّب بنفسك: ليش ⁦1%⁩؟</h2>
-                    <p className="text-slate-500 font-bold mt-1">حرّك الشريط وشوف شنو يصير لو تحسّنت ⁦1%⁩ بس كل يوم.</p>
-                </div>
-                <div className={`flex gap-3 ${small ? 'mt-4' : 'shrink-0'}`}>
-                    <div className={`bg-violet-50 rounded-2xl px-4 py-3 text-center ${small ? 'flex-1' : 'min-w-[9rem]'}`}><p className="text-xs font-black text-violet-700">تتحسن ⁦1%⁩ كل يوم</p><p className={`hm-kufi text-violet-800 tabular-nums ${small ? 'text-3xl' : 'text-4xl'}`} dir="ltr">×{up >= 10 ? up.toFixed(1) : up.toFixed(2)}</p></div>
-                    <div className={`bg-slate-100 rounded-2xl px-4 py-3 text-center ${small ? 'flex-1' : 'min-w-[9rem]'}`}><p className="text-xs font-black text-slate-600">تتراجع ⁦1%⁩ كل يوم</p><p className={`hm-kufi text-slate-600 tabular-nums ${small ? 'text-3xl' : 'text-4xl'}`} dir="ltr">×{down.toFixed(2)}</p></div>
-                </div>
+        <div className={`rounded-2xl p-4 ${up ? 'bg-violet-50' : 'bg-slate-100'}`}>
+            <div className="flex items-center justify-between gap-3">
+                <h3 className={`font-black text-base ${up ? 'text-violet-800' : 'text-slate-700'}`}><i className={`fa-solid ${up ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down'} -scale-x-100 ml-2`} aria-hidden="true"></i>{up ? 'تحسنك' : 'تراجعك'} ⁦1%⁩ كل يوم</h3>
+                <p className={`hm-kufi tabular-nums ${small ? 'text-3xl' : 'text-4xl'} ${up ? 'text-violet-800' : 'text-slate-600'}`} dir="ltr">×{v >= 10 ? v.toFixed(1) : v.toFixed(2)}</p>
             </div>
-            <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto -scale-x-100" dir="ltr" aria-hidden="true">
-                <line x1="16" x2={W - 16} y1={H - 16} y2={H - 16} stroke="#E7E6F0" strokeDasharray="5 5" />
-                <polyline points={line(upF)} fill="none" stroke="#7C3AED" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-                <polyline points={line(() => 1 + 0 * max)} fill="none" stroke="#CBD5E1" strokeWidth="3" strokeLinecap="round" />
-                <circle cx={ex} cy={ey} r="9" fill="#7C3AED" stroke="#fff" strokeWidth="3" />
+            <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto -scale-x-100 my-2" dir="ltr" aria-hidden="true">
+                <line x1={P} x2={W - P} y1={Y(1)} y2={Y(1)} stroke={up ? '#C4B5FD' : '#CBD5E1'} strokeWidth="2" strokeDasharray="5 6" />
+                <polyline points={pts} fill="none" stroke={c} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx={X(days)} cy={Y(v)} r="8" fill={c} stroke="#fff" strokeWidth="3" />
             </svg>
-            <label htmlFor={did} className="flex justify-between font-black text-violet-900 mt-4 mb-2"><span>بعد <span className="tabular-nums">{days}</span> يوم</span><span className="text-slate-500 text-sm">سنة كاملة = 365 يوم</span></label>
-            <input id={did} type="range" min="1" max="365" value={days} onChange={(e) => setDays(+e.target.value)} className="hm-range w-full" aria-valuetext={`بعد ${days} يوم: أحسن ${up.toFixed(1)} مرة`} />
+            <label htmlFor={id} className={`block font-black mb-2 ${up ? 'text-violet-900' : 'text-slate-700'}`}>بعد <span className="tabular-nums">{days}</span> يوم</label>
+            <input id={id} type="range" min="1" max="365" value={days} onChange={(e) => setDays(+e.target.value)} className={up ? 'hm-range' : 'hm-range hm-down'} aria-valuetext={`بعد ${days} يوم: ${v.toFixed(2)} من مستواك اليوم`} />
+        </div>
+    );
+};
+const TryCurve = ({ small = false }) => {
+    const k = small ? '-m' : '';
+    return (
+        <section className={`hm-rise bg-white border border-slate-200 rounded-3xl ${small ? 'p-5' : 'p-8'}`} style={{ '--i': 4 }} aria-labelledby={`try-t${k}`}>
+            <h2 id={`try-t${k}`} className={`hm-kufi text-violet-950 ${small ? 'text-2xl' : 'text-3xl'}`}>جرّب بنفسك: ليش ⁦1%⁩؟</h2>
+            <p className="text-slate-500 font-bold mt-1 mb-4">حرّك الشريط وشوف شنو يصير لو تحسّنت ⁦1%⁩ بس؛ كل يوم.</p>
+            <div className={small ? 'space-y-4' : 'grid grid-cols-2 gap-5'}>
+                <CurveCard up id={`try-up${k}`} small={small} />
+                <CurveCard id={`try-down${k}`} small={small} />
+            </div>
         </section>
     );
 };
@@ -222,13 +227,12 @@ const TryStack = ({ i = 1, wide = false }) => {
     const [act, setAct] = useState(EX_B);
     const [on, setOn] = useState(false);
     const A = after.trim() || 'أصلي الفجر', B = act.trim() || 'أقرا صفحتين';
-    const go = () => {
-        try {
-            const st = store.get('first-law:stacking', null);
-            const mine = (after.trim() && after.trim() !== EX_A) || (act.trim() && act.trim() !== EX_B);
-            if (mine && !(st && (st.current || st.newAction))) store.set('first-law:stacking', { current: after.trim(), newAction: act.trim() });
-        } catch (e) { /* عادي */ }
-        window.location.href = START;
+    // اللي يكتبه هني يلقاه جاهز بخطوة اللصقة (إذا ما كتب هناك شي قبل)
+    const free = React.useRef(null);
+    const save = () => {
+        if (free.current === null) { const st = store.get('first-law:stacking', null); free.current = !(st && (st.current || st.newAction)); }
+        const mine = (after.trim() && after.trim() !== EX_A) || (act.trim() && act.trim() !== EX_B);
+        if (mine && free.current) store.set('first-law:stacking', { current: after.trim(), newAction: act.trim() });
     };
     const tick = () => setOn(!on);
     return (
@@ -239,9 +243,9 @@ const TryStack = ({ i = 1, wide = false }) => {
             <div className={wide ? 'grid grid-cols-2 gap-8 items-start' : ''}>
                 <div className="space-y-3">
                     <label className="block"><span className="block text-sm font-black text-slate-700 mb-1.5">بعد ما...</span>
-                        <input type="text" maxLength={40} value={after} onChange={(e) => setAfter(e.target.value)} placeholder="أصلي الفجر" className="w-full min-h-[52px] px-4 rounded-2xl border-2 border-slate-200 bg-slate-50 font-bold text-slate-900 outline-none focus:border-violet-500" /></label>
+                        <input type="text" maxLength={40} value={after} onChange={(e) => setAfter(e.target.value)} onBlur={save} placeholder="أصلي الفجر" className="w-full min-h-[52px] px-4 rounded-2xl border-2 border-slate-200 bg-slate-50 font-bold text-slate-900 outline-none focus:border-violet-500" /></label>
                     <label className="block"><span className="block text-sm font-black text-slate-700 mb-1.5">راح...</span>
-                        <input type="text" maxLength={40} value={act} onChange={(e) => setAct(e.target.value)} placeholder="أقرا صفحتين" className="w-full min-h-[52px] px-4 rounded-2xl border-2 border-slate-200 bg-slate-50 font-bold text-slate-900 outline-none focus:border-violet-500" /></label>
+                        <input type="text" maxLength={40} value={act} onChange={(e) => setAct(e.target.value)} onBlur={save} placeholder="أقرا صفحتين" className="w-full min-h-[52px] px-4 rounded-2xl border-2 border-slate-200 bg-slate-50 font-bold text-slate-900 outline-none focus:border-violet-500" /></label>
                 </div>
                 <div className={wide ? '' : 'mt-4'}>
                     <div className="rounded-2xl border border-slate-200 p-4 flex items-center gap-3 shadow-[0_18px_36px_-28px_rgba(30,27,58,.5)]" aria-live="polite">
@@ -253,7 +257,6 @@ const TryStack = ({ i = 1, wide = false }) => {
                         <span className={`text-sm font-black ${on ? 'text-amber-700' : 'text-slate-500'}`}>{on ? 'أول يوم' : 'اليوم'}</span>
                     </div>
                     <p className="text-sm font-bold text-slate-600 mt-3 leading-relaxed">«بعد ما <span className="text-violet-700">{A}</span>، راح <span className="text-violet-700">{B}</span>.»</p>
-                    <button type="button" onClick={go} className="mt-4 w-full min-h-[56px] bg-violet-600 hover:bg-violet-700 text-white font-black text-base rounded-2xl">كمّل الدورة وخل هالعادة تصير صج</button>
                 </div>
             </div>
         </section>
@@ -291,20 +294,16 @@ const Landing = () => (
                     <p className="inline-flex text-xs font-black bg-white/15 border border-white/20 rounded-full px-3 py-1">دورة تفاعلية باللهجة الكويتية</p>
                     <span className="cel-solo shrink-0" style={{ width: 56 }} aria-hidden="true"><CelLogo size={56} /></span>
                 </div>
-                <h1 className="hm-kufi text-[2.15rem] sm:text-5xl leading-[1.25] mt-3">شلون تبني عادات تغيّر حياتك.. <span className="text-amber-300 whitespace-nowrap"><bdi dir="ltr">1%</bdi> كل يوم</span></h1>
-                <p className="text-violet-100 font-bold text-base leading-relaxed mt-3">منهج العادات الذرية خطوة خطوة، مع تمارين تطبقها على نفسك، وأداة تتابع فيها عاداتك كل يوم.</p>
+                <h1 className="hm-kufi text-[2rem] sm:text-5xl leading-[1.3] mt-3">شلون نبني عادات تغيّر حياتنا بحيث نتحسن <span className="text-amber-300 whitespace-nowrap"><bdi dir="ltr">1%</bdi> كل يوم</span></h1>
+                <p className="text-violet-100 font-bold text-base leading-relaxed mt-3">راح ندرس ونطبق منهج كتاب «العادات الذرية» اللي هدفه يغيّر عاداتنا أو يحسّنها أو يثبّتها بصورة يومية، على طريقة دورة تفاعلية.</p>
                 <a href={START} className="mt-6 flex items-center justify-center gap-2 min-h-[56px] bg-white text-violet-900 font-black text-lg rounded-2xl hover:bg-violet-50">ابدأ الدورة <i className="fa-solid fa-chevron-left text-sm" aria-hidden="true"></i></a>
                 <p className="text-center text-violet-100 text-sm font-bold mt-3"><i className="fa-solid fa-lock text-xs ml-1" aria-hidden="true"></i> كل شي محفوظ بجهازك</p>
             </header>
 
             <Facts i={1} />
-            <TryStack i={1} />
-
-            <TryCurve small />
-
             <section className="hm-rise" style={{ '--i': 2 }} aria-labelledby="learn-t">
                 <h2 id="learn-t" className="hm-kufi text-violet-950 text-2xl">شنو بتتعلم؟</h2>
-                <p className="text-slate-500 font-bold text-sm mb-3">مقدمة، وأربع قوانين، وتكتيكات متقدمة.</p>
+                <p className="text-slate-500 font-bold text-sm mb-3">أربع قوانين لفهم وتغيير وتحسين عاداتنا للأبد.</p>
                 <ol className="space-y-2.5">
                     {LAWS.map((l) => (
                         <li key={l.n} className="flex items-start gap-3 bg-white rounded-2xl border border-slate-200 p-4">
@@ -316,7 +315,7 @@ const Landing = () => (
             </section>
 
             <section className="hm-rise" style={{ '--i': 3 }} aria-labelledby="how-t">
-                <h2 id="how-t" className="hm-kufi text-violet-950 text-2xl mb-3">شلون تمشي الدورة؟</h2>
+                <h2 id="how-t" className="hm-kufi text-violet-950 text-2xl mb-3">شلون راح تمشي الدورة؟</h2>
                 <ol className="space-y-3">
                     {HOW.map(([e, t, s], i) => (
                         <li key={t} className="flex items-start gap-3"><span className="w-9 h-9 shrink-0 rounded-full bg-violet-600 text-white font-black flex items-center justify-center">{i + 1}</span><span><span className="block font-black text-slate-900">{t}</span><span className="block text-slate-500 font-bold text-sm">{s}</span></span></li>
@@ -324,6 +323,8 @@ const Landing = () => (
                 </ol>
             </section>
 
+            <TryStack i={4} />
+            <TryCurve small />
             <Quote i={4} />
             <a href={START} className="hm-rise flex items-center justify-center gap-2 min-h-[56px] bg-violet-600 hover:bg-violet-700 text-white font-black text-lg rounded-2xl shadow-lg" style={{ '--i': 5 }}>ابدأ الدورة <i className="fa-solid fa-chevron-left text-sm" aria-hidden="true"></i></a>
         </div>
@@ -333,18 +334,16 @@ const Landing = () => (
             <header className="hm-rise relative overflow-hidden rounded-[2.5rem] px-16 pt-16 pb-14 text-center text-white shadow-[0_40px_80px_-40px_rgba(46,16,101,.9)]" style={{ '--i': 0, background: HERO_BG }}>
                 <span className="cel-solo relative mx-auto mb-5" style={{ width: 96 }} aria-hidden="true"><CelLogo size={96} /></span>
                 <p className="relative inline-flex text-sm font-black bg-white/15 border border-white/20 rounded-full px-4 py-1.5">دورة تفاعلية باللهجة الكويتية</p>
-                <h1 className="relative hm-kufi text-5xl xl:text-6xl leading-[1.25] mt-6">شلون تبني عادات تغيّر حياتك..<br /><span className="text-amber-300 whitespace-nowrap text-6xl xl:text-7xl"><bdi dir="ltr">1%</bdi> كل يوم</span></h1>
-                <p className="relative text-violet-100 font-bold text-xl leading-relaxed mt-5 max-w-2xl mx-auto">منهج العادات الذرية خطوة خطوة، مع تمارين تطبقها على نفسك، وأداة تتابع فيها عاداتك كل يوم.</p>
+                <h1 className="relative hm-kufi text-5xl xl:text-6xl leading-[1.3] mt-6">شلون نبني عادات تغيّر حياتنا<br />بحيث نتحسن <span className="text-amber-300 whitespace-nowrap"><bdi dir="ltr">1%</bdi> كل يوم</span></h1>
+                <p className="relative text-violet-100 font-bold text-xl leading-relaxed mt-5 max-w-2xl mx-auto">راح ندرس ونطبق منهج كتاب «العادات الذرية» اللي هدفه يغيّر عاداتنا أو يحسّنها أو يثبّتها بصورة يومية، على طريقة دورة تفاعلية.</p>
                 <a href={START} className="relative mt-8 inline-flex items-center gap-3 min-h-[60px] px-10 bg-white text-violet-900 font-black text-xl rounded-2xl hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,.5)] transition-all">ابدأ الدورة <i className="fa-solid fa-chevron-left text-base" aria-hidden="true"></i></a>
             </header>
 
-            <div className="max-w-4xl mx-auto space-y-6 -mt-8"><Facts i={2} wide /><TryStack i={3} wide /></div>
-
-            <div className="max-w-4xl mx-auto"><TryCurve /></div>
+            <div className="max-w-4xl mx-auto space-y-6 -mt-8"><Facts i={2} wide /></div>
 
             <section className="max-w-4xl mx-auto" aria-labelledby="learn-t2">
                 <h2 id="learn-t2" className="hm-kufi text-violet-950 text-4xl">شنو بتتعلم؟</h2>
-                <p className="text-slate-500 font-bold mt-1 mb-6">مقدمة، وأربع قوانين، وتكتيكات متقدمة.</p>
+                <p className="text-slate-500 font-bold mt-1 mb-6">أربع قوانين لفهم وتغيير وتحسين عاداتنا للأبد.</p>
                 <ol className="grid grid-cols-2 gap-4">
                     {LAWS.map((l, i) => (
                         <li key={l.n} className={`hm-rise group rounded-3xl border p-6 transition-transform hover:-translate-y-1 ${LAW_BOX[l.c]}`} style={{ '--i': 5 + i }}>
@@ -359,7 +358,7 @@ const Landing = () => (
 
             <section className="max-w-4xl mx-auto grid grid-cols-[1fr_1.2fr] gap-10 items-center" aria-labelledby="how-t2">
                 <div>
-                    <h2 id="how-t2" className="hm-kufi text-violet-950 text-4xl">شلون تمشي الدورة؟</h2>
+                    <h2 id="how-t2" className="hm-kufi text-violet-950 text-4xl">شلون راح تمشي الدورة؟</h2>
                     <p className="text-slate-500 font-bold mt-2 leading-relaxed">ما تحتاج حساب ولا تسجيل. تفتح الدرس، تقرا، تطبق، وكل شي ينحفظ على جهازك.</p>
                 </div>
                 <ol className="space-y-4">
@@ -372,6 +371,8 @@ const Landing = () => (
                 </ol>
             </section>
 
+            <div className="max-w-4xl mx-auto"><TryStack i={12} wide /></div>
+            <div className="max-w-4xl mx-auto"><TryCurve /></div>
             <div className="max-w-4xl mx-auto"><Quote i={12} /></div>
             <div className="text-center">
                 <a href={START} className="inline-flex items-center gap-3 min-h-[60px] px-12 bg-violet-600 hover:bg-violet-700 text-white font-black text-xl rounded-2xl shadow-[0_20px_40px_-18px_rgba(109,40,217,.9)] transition-colors">ابدأ الدورة <i className="fa-solid fa-chevron-left text-base" aria-hidden="true"></i></a>
@@ -508,7 +509,7 @@ const Dashboard = ({ d0 }) => {
                                 <a href="my-habits.html#tab=today" className="min-h-[44px] inline-flex items-center gap-1 text-indigo-700 font-black text-sm">كل عاداتي <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
                             </div>
                             {!d.habits.length ? (
-                                <a href="my-habits.html#tab=today" className="flex items-center gap-3 bg-violet-50 rounded-2xl p-4 font-black text-violet-800"><span className="flex-1">ضيف أول عادة لك</span><i className="fa-solid fa-plus" aria-hidden="true"></i></a>
+                                <a href="my-habits.html#tab=today" className="flex items-center gap-3 bg-violet-50 rounded-2xl p-4 font-black text-violet-800"><i className="fa-solid fa-plus" aria-hidden="true"></i><span className="flex-1">ضيف أول عادة لك</span><i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
                             ) : !due.length ? (
                                 <p className="text-slate-500 font-bold text-sm py-3">ما عليك عادات مجدولة اليوم. استانس.</p>
                             ) : (
@@ -538,7 +539,7 @@ const Dashboard = ({ d0 }) => {
                     ) : (
                         <a href="my-habits.html" className="hm-rise flex items-center gap-3 bg-white rounded-3xl border border-dashed border-slate-300 p-4" style={{ '--i': 2 }}>
                             <span className="w-11 h-11 shrink-0 rounded-2xl bg-slate-100 flex items-center justify-center" aria-hidden="true"><i className="fa-solid fa-lock text-slate-500"></i></span>
-                            <span className="flex-1"><span className="block font-black text-slate-800">عاداتي تنفتح بعد القانون الأول</span><span className="block text-slate-500 font-bold text-sm">خلصه وحط أول عادة وسجلها من نفس اليوم</span></span>
+                            <span className="flex-1"><span className="block font-black text-slate-800">عاداتي تنفتح بعد القانون الأول</span><span className="block text-slate-500 font-bold text-sm">خلصه وحط أول عادة وسجلها من نفس اليوم</span></span><i className="fa-solid fa-chevron-left text-slate-500 text-xs" aria-hidden="true"></i>
                         </a>
                     )}
 
@@ -573,7 +574,7 @@ const Dashboard = ({ d0 }) => {
                                     <a href={l.href} className="flex items-center gap-3 rounded-2xl px-2 py-2 hover:bg-slate-50">
                                         <span className={`w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-sm ${l.done ? 'bg-emerald-50 text-emerald-600' : `${TONE[l.tone].soft} ${TONE[l.tone].text}`}`}><i className={`fa-solid ${l.done ? 'fa-check' : l.icon}`} aria-hidden="true"></i></span>
                                         <span className="flex-1 min-w-0"><span className={`block text-[11px] font-black ${TONE[l.tone].text}`}>{l.eyebrow}</span><span className="block font-black text-slate-900 leading-tight">{l.title}</span></span>
-                                        <span className="text-xs font-black text-slate-500">{l.done ? 'خلص' : l.seen > 1 ? `${l.seen}/${l.steps}` : ''}</span>
+                                        <span className="text-xs font-black text-slate-500">{l.done ? 'خلص' : l.seen > 1 ? `${l.seen}/${l.steps}` : ''}</span><i className="fa-solid fa-chevron-left text-slate-500 text-xs" aria-hidden="true"></i>
                                     </a>
                                 </li>
                             ))}

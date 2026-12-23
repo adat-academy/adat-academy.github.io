@@ -134,7 +134,7 @@ const App = () => {
                 </label>
                 {picked && !PICKS[picked] && (
                     <label className="block mt-4 font-bold text-slate-700">شنو أصغر شي تقدر تسويه منها بدقيقتين؟
-                        <input type="text" maxLength={80} placeholder="مثال: أستغفر ١٠ مرات بعد الصلاة" value={tiny} onChange={(e) => setTiny(e.target.value)} className="mt-2 w-full p-3.5 rounded-xl border border-indigo-200 bg-white font-bold outline-none focus:border-indigo-600" />
+                        <input type="text" maxLength={80} placeholder="اكتبها هني، وخلها سهلة" value={tiny} onChange={(e) => setTiny(e.target.value)} className="mt-2 w-full p-3.5 rounded-xl border border-indigo-200 bg-white font-bold outline-none focus:border-indigo-600" />
                     </label>
                 )}
                 <div role="status">

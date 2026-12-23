@@ -414,8 +414,8 @@ const UnlockHabits = ({ next, onClose }) => {
                         {d.stack && <p className="text-sm font-bold text-indigo-700">اللصقة: {d.stack}</p>}
                     </div>
                 )}
-                <a href="my-habits.html#tab=today" className="w-full min-h-[56px] bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl flex items-center justify-center text-lg">روح لعاداتي</a>
-                {next && <a href={next.href} className="mt-2 min-h-[48px] text-indigo-700 font-black flex items-center justify-center">بعدين، ودني لـ{next.label}</a>}
+                <a href="my-habits.html#tab=today" className="w-full min-h-[56px] bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl flex items-center justify-center gap-2 text-lg">روح لعاداتي <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
+                {next && <a href={next.href} className="mt-2 min-h-[48px] text-indigo-700 font-black flex items-center justify-center gap-2">بعدين، ودني لـ{next.label} <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>}
                 <button type="button" onClick={onClose} className="min-h-[44px] text-slate-500 font-bold text-sm">خلني أراجع الدرس</button>
             </div>
         </div>
@@ -473,7 +473,7 @@ const Celebration = ({ page, title, next, score, total, onClose, onReview }) => 
             <p className="cel-mt cel-ln" style={{ '--d': 3 }}>صقلت 6 من 6 دروس</p>
             <div className="cel-ln cel-acts" style={{ '--d': 5 }}>
                 <a href="my-habits.html#tab=plan" className="cel-btn">استلم شهادتك <i className="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
-                <a href="my-habits.html#tab=today" className="cel-ghost">روح لعاداتي</a>
+                <a href="my-habits.html#tab=today" className="cel-ghost">روح لعاداتي <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
                 <button type="button" onClick={onClose} className="cel-ghost cel-small">خلني أراجع الدرس</button>
             </div>
         </div>

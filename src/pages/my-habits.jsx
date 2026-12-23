@@ -830,7 +830,7 @@ const Program = ({ prog, setProg, onTool }) => {
                     <div className="bg-white/10 border border-white/20 rounded-2xl p-4 mb-5"><p className="text-amber-300 font-black text-sm mb-1">🎯 طبّق اليوم:</p><p className="font-bold text-lg leading-relaxed">{item.act}</p></div>
                     <div className="flex flex-wrap gap-2">
                         {item.tool && <button type="button" onClick={() => onTool(item.tool)} className="bg-white text-violet-800 font-black px-5 py-3 rounded-xl hover:bg-violet-50">{{ addHabit: '+ ضيف عادة', design: '🧩 افتح بطاقة التصميم', bad: '🚫 روح لـ «أتركها»', weekly: '📋 افتح المراجعة' }[item.tool]}</button>}
-                        {item.link && <a href={item.link} className="bg-white/10 border border-white/30 font-bold px-5 py-3 rounded-xl hover:bg-white/20"><i className="fa-solid fa-book-open ml-1" aria-hidden="true"></i> الدرس</a>}
+                        {item.link && <a href={item.link} className="bg-white/10 border border-white/30 font-bold px-5 py-3 rounded-xl hover:bg-white/20"><i className="fa-solid fa-book-open ml-1" aria-hidden="true"></i> الدرس <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>}
                         <button type="button" onClick={() => { const d = { ...(prog.done || {}) }; if (d[show]) delete d[show]; else { d[show] = dayStr(); burst(['#fbbf24', '#10b981']); } setProg({ ...prog, done: d }); setOpen(null); }} className={`font-black px-5 py-3 rounded-xl ${isDone ? 'bg-emerald-400 text-emerald-950' : 'bg-amber-400 text-slate-900 hover:bg-amber-300'}`}>{isDone ? '✓ خلصتها' : 'خلصت مهمة اليوم'}</button>
                     </div>
                 </article>
@@ -965,7 +965,7 @@ const Review = () => {
                                 <strong>{chosen === current.q.answer ? 'كفو! بترجع لك بعد فترة أطول. ' : `الصح: «${current.q.options[current.q.answer]}». بترجع لك باجر عشان تثبت. `}</strong>{current.q.explain}
                             </p>
                             {chosen !== current.q.answer && current.q.step && (
-                                <a href={`${pageHref(current.page)}#step-${current.q.step}`} className="inline-flex items-center gap-2 text-sm font-bold text-violet-700 bg-violet-50 hover:bg-violet-100 px-4 py-2.5 rounded-xl"><i className="fa-solid fa-book-open" aria-hidden="true"></i> راجع الخطوة بالدرس</a>
+                                <a href={`${pageHref(current.page)}#step-${current.q.step}`} className="inline-flex items-center gap-2 text-sm font-bold text-violet-700 bg-violet-50 hover:bg-violet-100 px-4 py-2.5 rounded-xl"><i className="fa-solid fa-book-open" aria-hidden="true"></i> راجع الخطوة بالدرس <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
                             )}
                             <button type="button" onClick={nextCard} className="w-full bg-violet-700 hover:bg-violet-800 text-white font-black py-3 rounded-xl">اللي بعده <i className="fa-solid fa-arrow-left mr-2" aria-hidden="true"></i></button>
                         </div>
@@ -1223,7 +1223,7 @@ const App = () => {
                         </ul>
                     </div>
                     {nextLesson && <a href={pageHref(nextLesson.page)} className="inline-flex items-center gap-2 bg-white text-violet-800 font-black px-6 py-4 rounded-2xl text-lg hover:bg-violet-50">كمّل: {nextLesson.title} <i className="fa-solid fa-arrow-left" aria-hidden="true"></i></a>}
-                    <p className="mt-5"><a href="index.html" className="text-violet-100 font-bold text-sm underline">ارجع للرئيسية</a></p>
+                    <p className="mt-5"><a href="index.html" className="text-violet-100 font-bold text-sm underline">ارجع للرئيسية <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a></p>
                 </div>
             </div>
         );
@@ -1310,7 +1310,7 @@ const App = () => {
                     </div>
                 )}
 
-                {sorted.length > 0 && <div className="bg-white rounded-3xl border border-slate-200 px-3 md:px-4 divide-y divide-slate-100 shadow-[0_12px_30px_-24px_rgba(76,29,149,.45)]">
+                {sorted.length > 0 && <div className="ix bg-white rounded-3xl border border-slate-200 px-3 md:px-4 divide-y divide-slate-100 shadow-[0_12px_30px_-24px_rgba(76,29,149,.45)]">
                     {sorted.map((h, idx) => {
                         const c = checks[h.id] || {};
                         const info = streakInfo(c, h);
@@ -1429,12 +1429,12 @@ const App = () => {
             {/* خطتي */}
             <Section id="plan" icon="fa-map" title="خطتي كاملة" sub="كل اللي كتبته بالدروس بمكان واحد.">
                 {plan.length === 0 ? (
-                    <p className="text-slate-500 font-bold">للحين ما عبّيت شي بالدروس. ابدأ من <a href="intro.html" className="text-violet-600 underline">المقدمة</a> وكل اللي تكتبه بيطلع هني.</p>
+                    <p className="text-slate-500 font-bold">للحين ما عبّيت شي بالدروس. ابدأ من <a href="intro.html" className="text-violet-600 underline whitespace-nowrap">المقدمة <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a> وكل اللي تكتبه بيطلع هني.</p>
                 ) : (
                     <div className="grid md:grid-cols-2 gap-3">
                         {plan.map((x) => (
                             <a key={x.t} href={x.href} className="block bg-slate-50 hover:bg-violet-50 border border-slate-200 hover:border-violet-300 rounded-2xl p-4 transition-colors">
-                                <span className="block text-xs font-black text-violet-600 mb-1">{x.t} <i className="fa-solid fa-pen text-[10px] opacity-60" aria-hidden="true"></i></span>
+                                <span className="flex items-center gap-1.5 text-xs font-black text-violet-600 mb-1">{x.t} <i className="fa-solid fa-pen text-[10px] opacity-60" aria-hidden="true"></i><i className="fa-solid fa-chevron-left text-[10px] mr-auto" aria-hidden="true"></i></span>
                                 <span className="block font-bold text-slate-800 leading-relaxed">{x.v}</span>
                             </a>
                         ))}
@@ -1463,7 +1463,7 @@ const App = () => {
                 ) : (
                     <ul className="grid grid-cols-2 gap-2">
                         {LESSONS.map((l, i) => (
-                            <li key={l.page}><a href={pageHref(l.page)} className={`flex items-center gap-2 min-h-[46px] px-3 rounded-xl border text-sm font-black ${done[i] ? 'bg-violet-50 border-violet-100 text-violet-900' : 'bg-white border-slate-200 text-slate-600 hover:border-violet-300'}`}><Gem s={12} c="#6D28D9" ring="#A78BFA" on={!!done[i]} />{!done[i] && <span className="sr-only">(للحين)</span>}{l.title}</a></li>
+                            <li key={l.page}><a href={pageHref(l.page)} className={`flex items-center gap-2 min-h-[46px] px-3 rounded-xl border text-sm font-black ${done[i] ? 'bg-violet-50 border-violet-100 text-violet-900' : 'bg-white border-slate-200 text-slate-600 hover:border-violet-300'}`}><Gem s={12} c="#6D28D9" ring="#A78BFA" on={!!done[i]} />{!done[i] && <span className="sr-only">(للحين)</span>}<span className="flex-1">{l.title}</span><i className="fa-solid fa-chevron-left text-[10px] opacity-60" aria-hidden="true"></i></a></li>
                         ))}
                     </ul>
                 )}

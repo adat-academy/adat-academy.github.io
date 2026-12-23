@@ -318,3 +318,20 @@ html.dark .mh-tabs { background: rgba(2,6,23,.88); }
 }
 @keyframes stDraw { 0% { stroke-dashoffset: 1; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 1; } }
 @keyframes stIn { to { opacity: 1; } }
+
+/* ===== إطار بنفسجي ناعم على كل مربع ينكتب فيه أو ينضغط ===== */
+:root { --ix: #C4B5FD; --ix-glow: rgba(139,92,246,.10); }
+:is(html.dark, .theme-dark) { --ix: #6D5BB5; --ix-glow: rgba(139,92,246,.16); }
+:is(button, a[href], [class~="cursor-pointer"]):is([class~="border-slate-100"], [class~="border-slate-200"], [class~="border-slate-300"], [class~="border-slate-600"], [class~="border-slate-700"], [class~="border-indigo-200"], [class~="border-violet-100"], [class~="border-violet-200"]):not(:disabled):not([class~="border-t"]),
+:is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]), textarea, select):is([class~="border"], [class~="border-2"]):not(:focus),
+.fb-dlg :is(input, textarea):not(:focus),
+.ix,
+:is(.ls-item, .mr-item, .nav-icon, .ns-x):not([aria-current]):not(:disabled) { border-color: var(--ix) !important; box-shadow: 0 0 0 3px var(--ix-glow); }
+button:is([class~="bg-slate-100"], [class~="bg-slate-200"]):not([class*="border"]):not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--ix); }
+input[type=range]::-webkit-slider-runnable-track { background: #EDE9FE; box-shadow: 0 0 0 1.5px var(--ix); }
+input[type=range]::-moz-range-track { background: #EDE9FE; box-shadow: 0 0 0 1.5px var(--ix); }
+/* بطاقة الشرح مو تفاعلية: بدون إطار، بس الخط اليمين */
+.step-intro { border-top-color: transparent; border-bottom-color: transparent; border-left-color: transparent; }
+/* سهم لكل سطر يوديك صفحة أو خطوة ثانية */
+a.ls-item::after, button.ls-item:not(:disabled):not([aria-current])::after, a.mr-item::after { content: ''; flex-shrink: 0; width: 8px; height: 8px; margin-right: auto; border-left: 2.5px solid #7C3AED; border-bottom: 2.5px solid #7C3AED; border-radius: 1px; transform: rotate(45deg); }
+:is(html.dark, .theme-dark) :is(a.ls-item, button.ls-item, a.mr-item)::after { border-color: #A78BFA; }
