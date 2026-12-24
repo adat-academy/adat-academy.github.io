@@ -38,21 +38,20 @@ const GOOD_Q = [
     ['env', 'شلون تجهز بيئتك؟', 'عشان العادة تذكرك بروحها.', 'مثال: أجهز ملابس النادي من بالليل وأحطها عند باب الغرفة', true],
     ['anchor', 'بعد أي عادة قديمة؟', 'اللصقة: عادة تسويها كل يوم وتلصق فيها اليديدة.', 'مثال: أول ما أشرب قهوتي / بعد صلاة العصر', false],
     ['twoMin', 'نسخة الدقيقتين؟', 'عشان إذا مالك خلق ما تسحب.', 'مثال: ألبس الجوتي بس وأوقف عند الباب', true],
-    ['reward', 'مكافأتك الفورية؟', 'عط مخك كاش على طول.', 'مثال: ألعب جيم فيفا / أحط دينار بحصالة السفر', false],
+    ['reward', 'مكافأتك الفورية؟', 'شي بسيط تحبه بعد العادة على طول.', 'مثال: أشوف حلقة / أشرب شي أحبه', false],
 ];
 const BAD_Q = [
     ['target', 'شنو العادة اللي تبي تتركها؟', 'سمّها بوضوح.', 'مثال: السهر على التلفون / الأكل الجاهز', false],
     ['hide', 'شلون تخفي إشاراتها؟', 'عكس القانون الأول: خلها مخفية.', 'مثال: بمسح تطبيقات التوصيل وأحط التلفون بدار ثانية وقت النوم', true],
     ['mindset', 'بتربح شنو لو تركتها؟', 'عكس القانون الثاني: خلها قبيحة بعينك.', 'مثال: أوفر فلوس حق سفرتي أو أصير صحي وأخف', true],
     ['hard', 'شلون تصعّبها؟', 'عكس القانون الثالث: زيد الخطوات بينك وبينها.', 'مثال: ألغي حفظ بطاقة البنك / أقفل البرامج بكلمة سر طويلة', false],
-    ['partner', 'منو شريك العقاب؟', 'عكس القانون الرابع: عقد التوريط.', 'مثال: أخوي / رفيجي', false],
-    ['penalty', 'كم تدفع له إذا سويتها؟', 'المبلغ بالدينار الكويتي.', '5', false],
+    ['partner', 'منو يتابع معاك؟', 'واحد تثق فيه يسألك عنها كل أسبوع.', 'مثال: أخوي / رفيجي', false],
 ];
 const MAP = [
     { n: 1, c: 'sky', b: ['خلها واضحة', 'النية والبيئة', 'استخدم معادلة (الوقت + المكان). وهندس بيئتك عشان تكون إشارة العادة الزينة جدام عينك دايماً.'], x: ['خلها مخفية', 'نظف بيئتك، امسح التطبيقات، خش ألعابك، وابتعد عن المثيرات بالكامل (لا تعتمد على الإرادة).'] },
     { n: 2, c: 'rose', b: ['خلها جذابة', 'خلطة الإغراءات', 'اربط العادة الغثيثة (دراسة) بشي ممتع تحبه (تطالع مسلسل). ورافق ناس يشوفون هالعادة طبيعية.'], x: ['خلها قبيحة', 'برمج مخك يكرهها. ركز على أضرارها المستقبلية وعلى الفوائد اللي بتكسبها لو تركتها.'] },
     { n: 3, c: 'emerald', b: ['خلها سهلة', 'قاعدة الدقيقتين', 'قلل خطوات البدء. صغر العادة اليديدة لنسخة تاخذ دقيقتين بس! (ألبس جوتي الرياضة وأوقف عند الباب).'], x: ['خلها صعبة', 'زيد الخطوات بينك وبينها. ألغِ حفظ بطاقاتك البنكية، واقفل البرامج بكلمات سر طويلة ومعقدة.'] },
-    { n: 4, c: 'amber', b: ['خلها مشبعة', 'المكافأة الفورية', 'عط نفسك مكافأة صغيرة فوراً بعد الإنجاز لبرمجة مخك. وتتبع عادتك بالتقويم (ولا تكسر السلسلة).'], x: ['خلها غير مشبعة', 'وقع عقد توريط.. خل فشلك يصير مؤلم فوراً، ادفع فلوس حق شخص ثاني إذا خربتها وتعايز.'] },
+    { n: 4, c: 'amber', b: ['خلها مشبعة', 'المكافأة الفورية', 'عط نفسك مكافأة صغيرة فوراً بعد الإنجاز لبرمجة مخك. وتتبع عادتك بالتقويم (ولا تكسر السلسلة).'], x: ['خلها غير مشبعة', 'احسب شكثر تخسر منها بالسنة، وخل واحد تثق فيه يسألك عنها كل أسبوع.'] },
 ];
 const TONE = {
     sky: 'bg-sky-50 text-sky-700', rose: 'bg-rose-50 text-rose-700', emerald: 'bg-emerald-50 text-emerald-700', amber: 'bg-amber-50 text-amber-700',
@@ -106,7 +105,7 @@ const App = () => {
         else fallback();
     };
     const goodText = `العهد الشخصي (بناء عادة):\nأنا أثبت هويتي كـ (${good.identity}).\nراح (${good.target}) الساعة (${good.time}) في (${good.location}).\nومجهز بيئتي بـ (${good.env}).\nعشان أسهلها، مباشرة بعد ما (${good.anchor}) راح أبدأ بنسخة الدقيقتين: (${good.twoMin}).\nوبس أخلص راح أكافئ نفسي بـ (${good.reward}).`;
-    const badText = `بروتوكول التدمير:\nأتعهد بتدمير عادة (${bad.target}).\nالإخفاء: (${bad.hide}).\nتغيير النظرة: تركي لها فرصة عشان (${bad.mindset}).\nالتصعيب: راح أصعبها وأعقدها بـ (${bad.hard}).\nعقد التوريط: إذا سويتها، أنا ملزم أدفع (${bad.penalty} د.ك) كاش فوراً حق (${bad.partner})!`;
+    const badText = `بروتوكول التدمير:\nأتعهد بتدمير عادة (${bad.target}).\nالإخفاء: (${bad.hide}).\nتغيير النظرة: تركي لها فرصة عشان (${bad.mindset}).\nالتصعيب: راح أصعبها وأعقدها بـ (${bad.hard}).\nالمتابعة: (${bad.partner}) يتابع معاي ويسألني عنها كل أسبوع.`;
 
     const MENU = [
         { k: 'quotes', g: 'read', e: '💎', bg: 'bg-amber-50', t: 'جواهر الكتاب', s: `${quotes.length} جمل تختصر الكتاب` },
@@ -237,7 +236,7 @@ const App = () => {
                 <div key={k} className="sm-in bg-white border border-slate-200 rounded-3xl p-5 lg:p-7">
                     <label htmlFor={`sq-${k}`} className="block text-2xl font-black text-slate-900">{q}</label>
                     <p className="text-sm font-bold text-slate-500 mt-1">{hint}</p>
-                    {multi ? <textarea rows="3" {...field}></textarea> : <input type={k === 'penalty' ? 'number' : 'text'} inputMode={k === 'penalty' ? 'numeric' : undefined} {...field} onKeyDown={(e) => { if (e.key === 'Enter' && !last) { e.preventDefault(); setStep(step + 1); } }} />}
+                    {multi ? <textarea rows="3" {...field}></textarea> : <input type="text" {...field} onKeyDown={(e) => { if (e.key === 'Enter' && !last) { e.preventDefault(); setStep(step + 1); } }} />}
                 </div>
                 <div className="flex gap-2 mt-4">
                     <button type="button" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0} aria-label="السؤال اللي قبل" className="w-14 h-14 shrink-0 rounded-2xl border border-slate-300 bg-white text-slate-800 disabled:opacity-40"><i className="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
@@ -256,7 +255,7 @@ const App = () => {
     };
     const v = (x) => (String(x || '').trim() ? x : '...');
     const goodSentence = `أنا ${v(good.identity)}. راح ${v(good.target)} الساعة ${v(good.time)} في ${v(good.location)}. بعد ما ${v(good.anchor)} أبدأ بـ ${v(good.twoMin)}، ومجهز بيئتي: ${v(good.env)}. وبس أخلص أكافئ نفسي بـ ${v(good.reward)}.`;
-    const badSentence = `بترك ${v(bad.target)}. بخفيها: ${v(bad.hide)}. تركي لها يعني ${v(bad.mindset)}. بصعّبها: ${v(bad.hard)}. وإذا سويتها أدفع ${v(bad.penalty)} د.ك حق ${v(bad.partner)}.`;
+    const badSentence = `بترك ${v(bad.target)}. بخفيها: ${v(bad.hide)}. تركي لها يعني ${v(bad.mindset)}. بصعّبها: ${v(bad.hard)}. وبتابعها كل أسبوع ويا ${v(bad.partner)}.`;
 
     // ---------- الميثاق ----------
     const Pact = () => (
@@ -287,7 +286,7 @@ const App = () => {
                         <ul className="space-y-2 text-[16px] leading-loose text-slate-700 font-medium list-none p-0 m-0">
                             <li><strong className="text-slate-900">الإخفاء والعقلية:</strong> راح أخفيها بـ ({bad.hide}). وتركي لها فرصة لـ ({bad.mindset}).</li>
                             <li><strong className="text-slate-900">التصعيب:</strong> راح أصعب الخطوات بـ ({bad.hard}).</li>
-                            <li><strong className="text-slate-900">عقد التوريط:</strong> إذا فشلت، راح أدفع <strong className="text-rose-700">{bad.penalty} د.ك</strong> فوراً لـ ({bad.partner}).</li>
+                            <li><strong className="text-slate-900">المتابعة:</strong> بتابعها كل أسبوع ويا <strong className="text-rose-700">{bad.partner}</strong>.</li>
                         </ul>
                         <div className="no-print mt-4 flex flex-col gap-2">
                             

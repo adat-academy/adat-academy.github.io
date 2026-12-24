@@ -9,7 +9,7 @@ const LESSONS = [
     { page: 'first-law', href: 'first-law.html', eyebrow: 'القانون الأول', title: 'خلها واضحة', sub: 'لاحظ عاداتك، متى ووين، اللصقة', icon: 'fa-eye', steps: 7, tone: 'sky' },
     { page: 'second-law', href: 'second-law.html', eyebrow: 'القانون الثاني', title: 'خلها جذابة', sub: 'الدوبامين، الإغراءات، الشلة', icon: 'fa-wand-magic-sparkles', steps: 7, tone: 'rose' },
     { page: 'third-law', href: 'third-law.html', eyebrow: 'القانون الثالث', title: 'خلها سهلة', sub: 'الفعل، تسهيل الطريق، الدقيقتين', icon: 'fa-bolt', steps: 7, tone: 'emerald' },
-    { page: 'fourth-law', href: 'fourth-law.html', eyebrow: 'القانون الرابع', title: 'خلها مشبعة', sub: 'المكافأة، السلسلة، العقد', icon: 'fa-gift', steps: 7, tone: 'amber' },
+    { page: 'fourth-law', href: 'fourth-law.html', eyebrow: 'القانون الرابع', title: 'خلها مشبعة', sub: 'المكافأة، الرجعة، المتابعة', icon: 'fa-gift', steps: 6, tone: 'amber' },
     { page: 'advanced-tactics', href: 'advanced-tactics.html', eyebrow: 'الختام', title: 'التكتيكات المتقدمة', sub: 'من جيد لممتاز', icon: 'fa-mountain-sun', steps: 6, tone: 'indigo' },
 ];
 // لون كل قانون (نفس ألوان المنهج)

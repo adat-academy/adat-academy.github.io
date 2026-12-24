@@ -592,7 +592,7 @@ const BadSheet = ({ initial, onSave, onClose, onDelete }) => {
                 <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[0]}`}><Field id="b-inv" label="1. خلها مخفية: شلون تبعد إشارتها؟" value={f.invisible} onChange={up('invisible')} ph="أشحن التلفون برا الغرفة" /></div>
                 <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[1]}`}><Field id="b-una" label="2. خلها منفّرة: شنو بتخسر منها؟" value={f.unattractive} onChange={up('unattractive')} ph="أصحى تعبان وأخرب يومي" /></div>
                 <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[2]}`}><Field id="b-dif" label="3. خلها صعبة: شنو بيصعّبها؟" value={f.difficult} onChange={up('difficult')} ph="أطلع التطبيق من الشاشة الرئيسية" /></div>
-                <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[3]}`}><Field id="b-uns" label="4. خلها مو مشبعة: منو يحاسبك أو شنو الثمن؟" value={f.unsatisfying} onChange={up('unsatisfying')} ph="أخوي يحاسبني، وكل طيحة = 1 د.ك صدقة" /></div>
+                <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[3]}`}><Field id="b-uns" label="4. خلها مو مشبعة: منو يتابع معاك أو شكثر تخسر منها؟" value={f.unsatisfying} onChange={up('unsatisfying')} ph="أخوي يسألني عنها كل أسبوع" /></div>
                 <div className="flex gap-2">
                     <button type="submit" disabled={!S(f.name)} className="flex-1 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white font-black py-4 rounded-2xl">{editing ? 'احفظ' : 'ابدأ العداد'}</button>
                     <button type="button" onClick={onClose} className="px-5 bg-slate-100 text-slate-600 font-bold rounded-2xl">إلغاء</button>
@@ -1203,7 +1203,7 @@ const App = () => {
         { t: 'نظرتي اليديدة', v: S(mindset.benefit) && `عندي فرصة ${S(mindset.benefit)}`, href: 'second-law.html' },
         { t: 'قاعدة الدقيقتين', v: S(smallGoal), href: 'third-law.html' },
         { t: 'سهّلت الزين / صعّبت الشين', v: [S(friction.good), S(friction.bad)].filter(Boolean).join(' • '), href: 'third-law.html' },
-        { t: 'عقد التوريط', v: S(contract.habit) && S(contract.partner) && `${S(contract.habit)} — وإلا أدفع ${contract.amount} د.ك حق ${S(contract.partner)}`, href: 'fourth-law.html' },
+        { t: 'منو يتابع معاي', v: S(contract.partner) && `أتابع عادتي ويا ${S(contract.partner)} ${S(contract.when) || 'آخر كل أسبوع'}`, href: 'fourth-law.html' },
         { t: 'كسر العادات الشينة', v: [S(inv1.habit) && S(inv1.hide) && `${S(inv1.habit)}: ${S(inv1.hide)}`, (inv3.devices || []).length ? `قرارات تصعّبها: ${(inv3.devices || []).length}` : '', S(inv4.habit) && `${S(inv4.habit)} تكلفني ${Math.round((Number(inv4.kd) || 0) * (Number(inv4.times) || 0) * 52)} د.ك بالسنة`, S(inv2.habit) && `${S(inv2.habit)} صارت منفّرة`].filter(Boolean).join(' • '), href: 'fourth-law.html' },
         { t: 'عهد البناء (الملخص)', v: S(good.target) && `${S(good.target)} الساعة ${S(good.time)} في ${S(good.location)}`, href: 'summary.html' },
         { t: 'بروتوكول التدمير (الملخص)', v: S(bad.target) && `بنسف: ${S(bad.target)}`, href: 'summary.html' },

@@ -1,470 +1,173 @@
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { makePersist, LessonShell, Hadith, burst } from '../shared.jsx';
-import { Invert4, DiderotCard, PaperClipCard } from '../invert.jsx';
+import { makePersist, store, LessonShell } from '../shared.jsx';
+import { Step, Try, Saying, MoreSayings, Coming, Chips, Plan } from '../step.jsx';
+import { DayScene, DayFilm, badKind } from '../law1.jsx';
+import { Reward, Miss, Follow, Bill } from '../law4.jsx';
 import { QUIZ } from './quiz-fourth-law.js';
 
 const useP = makePersist('fourth-law');
+const T = (v) => String(v || '').trim();
+const unit = (n, w) => (n === 1 ? `${w[0]} وحدة` : n === 2 ? w[1] : `${n.toLocaleString('en-US')} ${n % 100 >= 3 && n % 100 <= 10 ? w[2] : w[0]}`);
+const num = (v, max) => Math.max(0, Math.min(max, Number(v) || 0));
+// مكافآت صغيرة حسب العادة، وما تخربها عليه
+const GIFTS = [
+    [/صل|قرآن|قران|دعاء|زيارة|ستغفر|سبح|سبّح|أذكار/, ['أقعد دقيقة بهدوء', 'أشرب شاي وأرتاح', 'أقعد ويا أهلي']],
+    [/تمر|نادي|رياض|مشي|أركض|حديد/, ['آخذ شاور وأرتاح', 'أشوف حلقة', 'أكلم أحد أحبه']],
+    [/تلفون|سوشال|نام|نوم/, ['أشرب شي دافي', 'أقرا صفحتين', 'أقعد ويا أهلي']],
+    [/درس|ذاكر|واجب|قرا|قرأ|كتاب|شغل/, ['أشوف حلقة', 'أتمشى شوي', 'أشرب شي أحبه']],
+    [/طبخ|أكل صحي|دايت/, ['آكل ويا أهلي', 'أشوف حلقة', 'أقعد بمكان أحبه']],
+    [/رتب|نظف|أغسل/, ['أشرب قهوة بالمكان المرتب', 'أولّع بخور', 'أشوف حلقة']],
+    [/وفر|أصرف|فلوس/, ['أشوف المبلغ شلون يكبر', 'أشرب قهوتي بالبيت', 'أطلع أتمشى']],
+];
+const CHOICES = [
+    ['back', 'أسويها اليوم، لو دقيقتين', 'هذا الصح', 'رجعت على طول، ويوم واحد ما خرب عليك شي.'],
+    ['wait', 'أنطر أول الأسبوع وأبدأ من يديد', 'مو أحسن شي', 'اليوم صار أسبوع، والرجعة صارت أصعب.'],
+    ['double', 'أعوضها وأسوي الضعف', 'مو أحسن شي', 'ثقّلتها على نفسك، وممكن باجر تتهرب منها. ارجع لها عادي.'],
+];
+const WHEN = ['كل يوم', 'آخر كل أسبوع', 'أول كل شهر'].map((x) => [x, x]);
 
-        
+const App = () => {
+    const [reward, setReward] = useP('reward', { habit: '', gift: '' });
+    const [recovery, setRecovery] = useP('recovery', '');
+    const [small, setSmall] = useP('comeback', () => T(store.get('third-law:smallGoal', '')).replace(/^راح\s+/, '').replace(/\.$/, ''));
+    const [contract, setContract] = useP('contract', { habit: '', partner: '', when: '' }); // تقراها صفحة "خطتي"
+    const [inv, setInv] = useP('invert', { habit: '', kd: '', mins: '', times: '' });
+    const [copied, setCopied] = useState(false);
 
-        const App = () => {
-            
+    // عادته واللي اختاره قبل يمشي معاه هني
+    const g = (k) => store.get(k, {}) || {};
+    const myHabit = T(g('first-law:intention').action) || T(store.get('index:firstHabit', ''));
+    const myBad = T(g('first-law:invert').habit) || T(g('second-law:invert').habit);
+    const want = T(g('second-law:bundle').want);
+    useEffect(() => {
+        if (!T(reward.habit) && myHabit) setReward((v) => ({ ...v, habit: myHabit }));
+        if (!T(contract.partner) && T(store.get('second-law:buddy', ''))) setContract((v) => ({ ...v, partner: T(store.get('second-law:buddy', '')) }));
+        if (!T(inv.habit) && myBad) setInv((v) => ({ ...v, habit: myBad }));
+    }, []);
 
-            // --- Module 1 State (Instant vs Delayed Gratification) ---
-            const [timeChoice, setTimeChoice] = useP('timeChoice', null);
+    const modules = [
+        { id: 1, title: 'كافئ نفسك على طول', icon: 'fa-gift' },
+        { id: 2, title: 'لا تفوتها مرتين', icon: 'fa-rotate-left' },
+        { id: 3, title: 'منو يتابع معاك؟', icon: 'fa-user-group' },
+        { id: 4, title: 'اقلب القانون: احسب خسارتها', icon: 'fa-receipt' },
+        { id: 5, title: 'خطتك جاهزة', icon: 'fa-file-signature' },
+    ];
 
-            // --- Module 2 State (Advanced Habit Tracker) ---
-            const [trackerName, setTrackerName] = useP('trackerName', '');
-            const [days, setDays] = useP('days', Array.from({length: 30}, (_, i) => ({ id: i + 1, checked: false })));
-            const [burstDay, setBurstDay] = useState(null); // For animation effect
-            
-            const handleDayClick = (id) => {
-                const isChecking = !days.find(d => d.id === id).checked;
-                setDays(days.map(d => d.id === id ? { ...d, checked: !d.checked } : d));
-                
-                if (isChecking) {
-                    setBurstDay(id);
-                    setTimeout(() => setBurstDay(null), 600); // clear animation
-                }
-            };
+    // ---- 1: المكافأة
+    const h = T(reward.habit), gift = T(reward.gift);
+    const gifts = [...new Set([want, ...(GIFTS.find(([re]) => re.test(h)) || [0, ['أشرب شي أحبه', 'أتمشى شوي', 'أقعد ويا أهلي']])[1]].filter(Boolean))].slice(0, 4);
+    const giftTxt = h && gift ? `بعد ما ${h}، على طول ${gift}.` : '';
+    const renderModule1 = () => (
+        <Step key="s1" law={4} title="كافئ نفسك على طول" idea="مخك يكرر الشي اللي يستانس منه الحين. والعادة الزينة تعبها الحين وفايدتها بعدين. فخذ بعدها مكافأة صغيرة على طول، عشان تبي ترجع لها." art={<Reward on={!!giftTxt} />}>
+            <Try title="اختار مكافأتك">
+                <label>شنو عادتك؟<input type="text" maxLength={60} placeholder="مثال: أقرا كل يوم" value={reward.habit} onChange={(e) => setReward({ ...reward, habit: e.target.value })} /></label>
+                {myHabit && h === myHabit && <p className="lx-hint">هذي عادتك من الدروس اللي قبل، وتقدر تغيرها.</p>}
+                {h && <><div className="lx-gap"></div><p><b>شنو تسوي بعدها على طول؟</b> خلها شي بسيط تحبه، وما يخرب عليك عادتك.</p>
+                    <Chips items={gifts.map((x) => [x, x])} value={gift} onPick={(x) => setReward({ ...reward, gift: gift === x ? '' : x })} />
+                    <div className="lx-gap"></div>
+                    <label>أو اكتب مكافأتك<input type="text" maxLength={50} placeholder="مثال: أقعد بالحوش شوي" value={gifts.includes(gift) ? '' : reward.gift} onChange={(e) => setReward({ ...reward, gift: e.target.value })} /></label></>}
+                <div role="status">{giftTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{giftTxt}</p>}</div>
+            </Try>
+            <Saying text="«وعوّد نفسك التصبّر على المكروه، ونِعمَ الخُلُق التصبّر في الحق.»" by="من وصايا أمير المؤمنين الإمام علي (عليه السلام) لابنه الحسن (عليه السلام)" src="نهج البلاغة، الكتاب ٣١">يعني عوّد نفسك تصبر على الشي اللي ما تحبه وتتعب فيه، لأن الصبر بطريق الحق من أحلى الأخلاق. والتصبّر هنا إنك تمسك نفسك وما تنهار ولا تتحلطم لما يصير شي ما يعجبك.</Saying>
+            <Coming>وإذا يوم من الأيام ما سويتها؟ عادي، بس في قاعدة وحدة لازم تعرفها.</Coming>
+        </Step>
+    );
 
-            const streakCount = days.filter(d => d.checked).length;
-            const progressPercent = (streakCount / 30) * 100;
-            const bestStreak = days.reduce((acc, d) => { const run = d.checked ? acc.run + 1 : 0; return { run, best: Math.max(acc.best, run) }; }, { run: 0, best: 0 }).best;
+    // ---- 2: لا تفوتها مرتين
+    const pick = CHOICES.find((c) => c[0] === (recovery === 'good' ? 'back' : recovery === 'bad' ? 'wait' : recovery)), sm = T(small);
+    const backTxt = sm ? `إذا طافني يوم، اليوم اللي بعده أرجع بـ"${sm}".` : '';
+    const renderModule2 = () => (
+        <Step key="s2" law={4} title="لا تفوتها مرتين" idea="عادي يطوفك يوم، كلنا يصير لنا جذي. المهم ترجع اليوم اللي بعده، لأن مرتين ورا بعض تبدي معاهم عادة شينة." art={<Miss s={pick && pick[0]} />}>
+            <Try title="أمس ما سويت عادتك">
+                <p>شنو تسوي اليوم؟ اختار وشوف شنو يصير.</p>
+                <Chips items={CHOICES.map((c) => [c[1], c[0]])} value={pick && pick[0]} onPick={(v) => setRecovery(v)} />
+                <div role="status">{pick && <p className="lx-out"><b>{pick[2]}</b>{pick[3]}</p>}</div>
+                <div className="lx-gap"></div>
+                <label>إذا طافك يوم، بشنو ترجع؟<input type="text" maxLength={60} placeholder="مثال: أقرا صفحة وحدة" value={small} onChange={(e) => setSmall(e.target.value)} /></label>
+                <p className="lx-hint">خلها أصغر نسخة من عادتك، عشان تكون الرجعة سهلة.</p>
+                <div role="status">{backTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{backTxt}</p>}</div>
+            </Try>
+            <Saying text="«عوّد نفسك السماح وتجنّب الإلحاح يلزمك الصلاح.»" by="عن الإمام علي (عليه السلام)" src="تصنيف غرر الحكم ودرر الكلم، ح١٠١٨٤">يعني عوّد نفسك تكون سهل ومتسامح وتعدّي، وابتعد عن اللحّة والإصرار على الطلب، وإذا سويت جذي الصلاح بيلزمك ويصير جزء منك.</Saying>
+            <Coming>والرجعة أسهل إذا في أحد يسألك عن عادتك.</Coming>
+        </Step>
+    );
 
-            // --- Module 3 State (Never Miss Twice) ---
-            const [recovery, setRecovery] = useP('recovery', null);
-            const [flashEffect, setFlashEffect] = useState(''); // For module 3 animation
+    // ---- 3: المتابعة، بدون فلوس ولا عقاب
+    const who = T(contract.partner), when = T(contract.when), whoTxt = who && when ? `أتابع عادتي ويا ${who} ${when}.` : '';
+    const msg = `السلام عليكم، بديت بعادة يديدة${h ? `: ${h}` : ''}. ممكن تسألني عنها ${when || 'آخر كل أسبوع'}؟ عشان ألتزم فيها أكثر.`;
+    const saveWho = (v) => setContract({ ...contract, habit: h, ...v });
+    const copy = async () => {
+        try { await navigator.clipboard.writeText(msg); }
+        catch (e) { const t = document.createElement('textarea'); t.value = msg; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+        setCopied(true); setTimeout(() => setCopied(false), 2500);
+    };
+    const renderModule3 = () => (
+        <Step key="s3" law={4} title="منو يتابع معاك؟" idea="إذا في واحد تثق فيه يدري بعادتك ويسألك عنها، يسهل عليك تلتزم. ما يبيلها عقاب، سؤال واحد منه يكفي." art={<Follow on={!!whoTxt} />}>
+            <Try title="اختار اللي يتابع معاك">
+                <label>منو الشخص؟<input type="text" maxLength={40} placeholder="مثال: أخوي، رفيجي، زميل بالدوام" value={contract.partner} onChange={(e) => saveWho({ partner: e.target.value })} /></label>
+                {who && who === T(store.get('second-law:buddy', '')) && <p className="lx-hint">هذا اللي كتبته بالقانون الثاني، وتقدر تغيره.</p>}
+                {who && <><div className="lx-gap"></div><p><b>متى يسألك؟</b></p><Chips items={WHEN} value={when} onPick={(x) => saveWho({ when: when === x ? '' : x })} /></>}
+                <div role="status">{whoTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{whoTxt}</p>}</div>
+                {whoTxt && <><div className="lx-gap"></div><p><b>رسالة جاهزة، انسخها ودزها:</b></p><p className="fo-msg">{msg}</p><button type="button" className="lx-btn" onClick={copy}>{copied ? 'انتسخت' : 'انسخ الرسالة'}</button></>}
+            </Try>
+            <Coming>هذا كله للعادة الزينة. والعادة الشينة نبين لك شكثر تخسر منها.</Coming>
+        </Step>
+    );
 
-            const handleRecoveryChoice = (choice) => {
-                setRecovery(choice);
-                setFlashEffect(choice);
-                setTimeout(() => setFlashEffect(''), 800);
-            };
+    // ---- 4: فاتورة العادة الشينة
+    const bh = T(inv.habit), times = num(inv.times, 100), kd = Math.round(num(inv.kd, 5000) * times * 52), hrs = Math.round((num(inv.mins, 1440) * times * 52) / 60);
+    const loss = [kd > 0 && `${kd.toLocaleString('en-US')} دينار`, hrs > 0 && unit(hrs, ['ساعة', 'ساعتين', 'ساعات'])].filter(Boolean);
+    const lossTxt = bh && loss.length ? `إذا ظليت ${bh}، بخسر بالسنة ${loss.join(' و')}.` : '';
+    const setI = (k) => (e) => setInv({ ...inv, [k]: e.target.value });
+    const renderModule4 = () => (
+        <Step key="s4" law={4} title="احسب خسارتها" idea="العادة الشينة تستانس منها الحين، وضررها يبين بعدين. فاحسبه الحين، عشان تشوف الخسارة قبل ما تسويها.">
+            <Try title="طلّع الفاتورة">
+                <label>شنو العادة اللي تبي تتركها؟<input type="text" maxLength={60} placeholder="مثال: أطلب مطعم كل يوم" value={inv.habit} onChange={setI('habit')} /></label>
+                {bh && bh === myBad && <p className="lx-hint">هذي اللي كتبتها قبل، وتقدر تغيرها.</p>}
+                <div className="hd"><Bill kind={badKind(bh).kind} kd={bh ? kd : 0} hrs={bh ? hrs : 0} /></div>
+                {bh && <div className="bi-f">
+                    <label>كم مرة بالأسبوع؟<input type="number" inputMode="numeric" min="0" max="100" placeholder="5" value={inv.times} onChange={setI('times')} /></label>
+                    <label>كم دقيقة تاخذ كل مرة؟<input type="number" inputMode="numeric" min="0" max="1440" placeholder="30" value={inv.mins} onChange={setI('mins')} /></label>
+                    <label>كم دينار كل مرة؟<input type="number" inputMode="decimal" min="0" step="0.25" placeholder="0" value={inv.kd} onChange={setI('kd')} /></label>
+                    <p className="lx-hint">إذا ما تكلفك فلوس، خل الدينار فاضي.</p>
+                </div>}
+                <div role="status">{lossTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{lossTxt}{hrs >= 60 ? ` يعني حوالي ${unit(Math.round(hrs / 24), ['يوم', 'يومين', 'أيام'])} من عمرك.` : ''}</p>}</div>
+            </Try>
+            <Coming>الحين نجمع كل اللي كتبته بمكان واحد.</Coming>
+        </Step>
+    );
 
-            // --- Module 4 State (Accountability Contract) ---
-            const [contract, setContract] = useP('contract', { habit: '', partner: '', amount: 5 });
-            const [isSigned, setIsSigned] = useP('isSigned', false);
+    // ---- 5: الخطة، وبعدها صفحة عاداتي
+    const PLAN = [
+        ['fa-gift', 'مكافأتي', giftTxt, 1],
+        ['fa-rotate-left', 'إذا طافني يوم', backTxt, 2],
+        ['fa-user-group', 'اللي يتابع معاي', whoTxt, 3],
+        ['fa-receipt', 'خسارة العادة الشينة', lossTxt, 4],
+    ];
+    const got = PLAN.filter((p) => p[2]).length;
+    const SHOTS = [
+        giftTxt && { k: 'far', t: 'قبل كنت أتعب، وأقول وين الفايدة؟', art: <Reward /> },
+        giftTxt && { k: 'gift', t: giftTxt, art: <Reward on /> },
+        backTxt && { k: 'back', t: backTxt, art: <Miss s="back" /> },
+        whoTxt && { k: 'who', t: whoTxt, art: <Follow on /> },
+        lossTxt && { k: 'bill', t: lossTxt, art: <Bill kind={badKind(bh).kind} kd={kd} hrs={hrs} /> },
+    ].filter(Boolean);
+    const mine = store.get('my-habits:habits', []) || [], has = mine.some((x) => x && T(x.name) === h), canAdd = h && !has && mine.length < 5;
+    const renderModule5 = (goTo) => (
+        <Step key="s5" law={4} title={got === 4 ? 'خطتك جاهزة' : got ? 'خطتك شبه جاهزة' : 'خطتك تنطرك'} idea={got === 4 ? 'كل القانون الرابع هني، وكله من كلامك.' : got ? `كتبت ${got} من 4. اضغط على الناقص وكمّله.` : 'اضغط على أي وحدة وكمّلها، وكلها ما تاخذ دقايق.'} art={<Plan rows={PLAN} goTo={goTo} />}>
+            {SHOTS.length > 1 && <Try title="قصتك: قبل والحين"><DayFilm label="شغّل القصة" shots={[...SHOTS, { k: 'end', t: 'العادة اللي تستانس منها ترجع لها بروحك.', art: <DayScene habits={[1, 2, 3, 4, 5].map((id) => ({ id, type: '+' }))} now={null} /> }]} /></Try>}
+            <Try title="كمّل بصفحة عاداتي">
+                <p>كل يوم تسوي عادتك، حط عليها علامة صح هناك. شوفة تقدمك بعينك مكافأة بروحها.</p>
+                <a className="lx-btn lx-go" href={`my-habits.html#tab=today${canAdd ? '&add' : ''}`} onClick={() => canAdd && store.set('my-habits:add', h, true)}>{canAdd ? `ضيف "${h}" بعاداتي` : 'روح لعاداتي'}</a>
+            </Try>
+            <MoreSayings label="قصة مشابك الورق"><p className="lx-tale">يذكر الكاتب موظف مبيعات اسمه ترنت ديرسميد، حط جدامه علبتين، وحدة فيها 120 مشبك ورق والثانية فاضية. كل ما يسوي اتصال ينقل مشبك، لين يخلصون. شوفة المشابك وهي تنتقل خلته يكمل كل يوم. وعلامة الصح بعاداتي نفس الفكرة.</p></MoreSayings>
+            <Saying text="«أصعب السياسات نقل العادات.»" by="عن الإمام علي (عليه السلام)" src="تصنيف غرر الحكم ودرر الكلم، ح٧٤٧٩">يعني أصعب شي تديره هو إنك تنقل عادة أو تغيّرها، لأن العادة إذا ثبتت صارت مثل الطبع. عشان جذي تغييرها يبيله صبر وجهاد وتدرّج، واللي ينجح فيه سوّى أصعب شي.</Saying>
+            <Coming>خلصت القوانين الأربعة. جاوب الاختبار القصير، وبعدها التكتيكات المتقدمة.</Coming>
+        </Step>
+    );
 
-            const signContract = () => {
-                if(contract.habit && contract.partner) {
-                    setIsSigned(true);
-                }
-            };
-
-            const [inv, setInv] = useP('invert', { habit: '', kd: '', mins: '', times: '' });
-
-            const modules = [
-                { id: 1, title: 'مخك يحب الكاش', subtitle: 'صراع الوقت', icon: 'fa-money-bill-wave' },
-                { id: 2, title: 'تحدي الـ 30 يوم', subtitle: 'متعقب متطور', icon: 'fa-fire-flame-curved' },
-                { id: 3, title: 'طيحة الشاطر', subtitle: 'لا تغلط مرتين', icon: 'fa-person-falling-burst' },
-                { id: 4, title: 'عقد التوريط', subtitle: 'الخسارة تعور', icon: 'fa-handshake-angle' },
-                { id: 5, title: 'اقلب القانون', subtitle: 'خلها مو مشبعة', icon: 'fa-receipt' },
-                { id: 6, title: 'وثيقة الختام', subtitle: 'نهاية الرحلة', icon: 'fa-trophy' },
-            ];
-
-            const renderModule1 = () => (
-                <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="step-intro si-rose">
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-rose-500 rounded-full mix-blend-screen filter blur-[80px] opacity-20 pointer-events-none"></div>
-                        <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
-                            <i className="fa-solid fa-money-bill-wave text-rose-400"></i> مخك يحب الكاش! (صراع الوقت)
-                        </h2>
-                        <div className="bg-white/10 p-5 rounded-2xl border border-white/20 relative z-10 flex gap-4 items-start backdrop-blur-sm">
-                            <i className="fa-solid fa-brain text-rose-300 text-3xl mt-1"></i>
-                            <p className="text-rose-50 text-base md:text-lg leading-relaxed font-medium">
-                                القاعدة الذهبية: <strong className="text-white bg-rose-500/40 px-2 py-0.5 rounded">"اللي مكافأته فورية يتكرر، واللي عقابه فوري ينترك"</strong>. 
-                                مخنا مبرمج إنه يبي الوناسة (الحين)، ويتعايز يشتغل حق وناسة بتصير بعدين. عشان جذي العادات السيئة سهلة، والعادات الزينة صعبة وتغث!
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col items-center">
-                        <h3 className="font-bold text-slate-800 text-xl md:text-2xl mb-8 w-full text-right border-b pb-4"><i className="fa-solid fa-scale-balanced text-rose-500 mx-2"></i> شوف مخك شلون يقص عليك:</h3>
-                        
-                        <div className="grid md:grid-cols-2 gap-6 w-full mb-8 relative">
-                            {/* VS Icon */}
-                            <div className="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-slate-900 text-white w-12 h-12 rounded-full items-center justify-center font-black z-10 border-4 border-white shadow-lg">VS</div>
-
-                            {/* Bad Habit (Instant Reward) */}
-                            <div 
-                                onClick={() => setTimeChoice('bad')}
-                                className={`cursor-pointer p-6 rounded-3xl border-4 transition-all duration-300 flex flex-col items-center text-center
-                                    ${timeChoice === 'bad' ? 'border-rose-500 bg-rose-50 scale-105 shadow-xl' : 'border-slate-100 bg-slate-50 hover:border-rose-300 hover:bg-rose-50/50'}
-                                `}
-                            >
-                                <div className="text-6xl mb-3">🍔📱🚬💸</div>
-                                <h4 className="font-black text-rose-700 text-xl mb-2">العادات السيئة</h4>
-                                <p className="text-sm text-slate-500 font-bold mb-4">(سهر، فاست فود، تيك توك، تبذير)</p>
-                                <p className="font-bold text-slate-800 mb-3 bg-white px-4 py-2 rounded-xl shadow-sm w-full">الوناسة والراحة: <span className="text-rose-600">فورية (الحين كاش) 😍</span></p>
-                                <p className="font-bold text-slate-800 bg-slate-200 px-4 py-2 rounded-xl w-full">الضرر والندم: <span className="text-slate-600">بعدين (أقساط) 📉</span></p>
-                            </div>
-
-                            {/* Good Habit (Delayed Reward) */}
-                            <div 
-                                onClick={() => setTimeChoice('good')}
-                                className={`cursor-pointer p-6 rounded-3xl border-4 transition-all duration-300 flex flex-col items-center text-center
-                                    ${timeChoice === 'good' ? 'border-emerald-500 bg-emerald-50 scale-105 shadow-xl' : 'border-slate-100 bg-slate-50 hover:border-emerald-300 hover:bg-emerald-50/50'}
-                                `}
-                            >
-                                <div className="text-6xl mb-3">🏋️‍♂️📚💰🤲</div>
-                                <h4 className="font-black text-emerald-700 text-xl mb-2">العادات الزينة</h4>
-                                <p className="text-sm text-slate-500 font-bold mb-4">(نادي، قراءة، توفير فلوس، صلاة، استغفار)</p>
-                                <p className="font-bold text-slate-800 mb-3 bg-white px-4 py-2 rounded-xl shadow-sm w-full">التعب والجهد: <span className="text-rose-600">فوري (الحين كاش) 🥵</span></p>
-                                <p className="font-bold text-slate-800 bg-slate-200 px-4 py-2 rounded-xl w-full">الوناسة والنجاح: <span className="text-emerald-600">بعدين (أقساط) 🚀</span></p>
-                            </div>
-                        </div>
-
-                        {timeChoice === 'bad' && (
-                            <div className="w-full bg-rose-900 text-white p-6 rounded-2xl animate-in zoom-in shadow-lg text-center">
-                                <i className="fa-solid fa-triangle-exclamation text-4xl text-rose-400 mb-3"></i>
-                                <h4 className="text-xl font-black mb-2">مخك اختار الفخ!</h4>
-                                <p className="text-rose-200 font-medium leading-relaxed">لأن الوناسة "كاش" وموجودة الحين، مخك يتجاهل الضرر اللي بيصير بعدين! كلنا نطيح بهالفخ، وهذا اللي يخلينا نقط فلوسنا ونصرفها أو نلعب بدال لا ندرس.</p>
-                            </div>
-                        )}
-
-                        {timeChoice === 'good' && (
-                            <div className="w-full bg-emerald-900 text-white p-6 md:p-8 rounded-3xl animate-in zoom-in shadow-xl mt-2 border border-emerald-700">
-                                <div className="text-center mb-6">
-                                    <i className="fa-solid fa-trophy text-5xl text-emerald-400 mb-3 drop-shadow-md"></i>
-                                    <h4 className="text-2xl font-black mb-2">أنت بطل، بس مخك يبي كاش!</h4>
-                                    <p className="text-emerald-200 font-medium leading-relaxed text-lg">
-                                        لأن التعب "كاش" والوناسة مطولة، مخك يبي يهون وما يسويها. السر هو إنك <strong className="text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded">تربطها بمكافأة فورية</strong> بعد العادة الزينة مباشرة!
-                                    </p>
-                                </div>
-
-                                <div className="bg-emerald-800/80 p-5 md:p-6 rounded-2xl border border-emerald-500/50 shadow-inner">
-                                    <h5 className="font-black text-amber-400 mb-4 text-lg border-b border-emerald-600/50 pb-2"><i className="fa-solid fa-lightbulb"></i> أمثلة شلون تكافئ نفسك (كاش):</h5>
-                                    <ul className="space-y-4 text-emerald-50 font-medium text-base md:text-lg">
-                                        <li className="flex items-start gap-3">
-                                            <i className="fa-solid fa-dumbbell text-emerald-400 mt-1"></i> 
-                                            <span><strong>الرياضة أو النادي:</strong> بعد ما تخلص تمرين وتتسبح، حط 1 د.ك بحصالة تجميع حق (سفرة أو سوني يديد) عشان تحس بقيمة التعب الحين.</span>
-                                        </li>
-                                        <li className="flex items-start gap-3">
-                                            <i className="fa-solid fa-book-open text-emerald-400 mt-1"></i> 
-                                            <span><strong>الدراسة:</strong> إذا خلصت الشابتر أو حليت الواجب، لك الحق تلعب جيم فيفا واحد أو تطالع حلقة أنمي.</span>
-                                        </li>
-                                        <li className="flex items-start gap-3">
-                                            <i className="fa-solid fa-apple-whole text-emerald-400 mt-1"></i> 
-                                            <span><strong>الدايت:</strong> إذا التزمت بنظامك طول الأسبوع، لك وجبة فري (Cheat Meal) تاكل اللي بخاطرك وتكافئ روحك.</span>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        )}
-
-                        <Hadith text={"«وعوّد نفسك التصبّر على المكروه، ونِعمَ الخُلُق التصبّر في الحق.»"} speaker={"من وصايا أمير المؤمنين الإمام علي (عليه السلام) لابنه الحسن (عليه السلام)"} source={"نهج البلاغة، الكتاب ٣١"}>
-                            يعني عوّد نفسك تصبر على الشي اللي ما تحبه وتتعب فيه، لأن الصبر بطريق الحق من أحلى الأخلاق. والتصبّر هنا إنك تمسك نفسك وما تنهار ولا تتحلطم لما يصير شي ما يعجبك.
-                        </Hadith>
-
-                        <div className="next-link">
-                            <div>
-                            <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">وأحلى مكافأة فورية إنك تشوف إنجازك يكبر كل يوم. خل نجربها بتحدي الـ 30 يوم.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            );
-
-            const renderModule2 = () => (
-                <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="step-intro si-amber">
-                        <div className="absolute top-0 left-0 w-64 h-64 bg-amber-400 rounded-full mix-blend-screen filter blur-[80px] opacity-30 pointer-events-none"></div>
-                        <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
-                            <i className="fa-solid fa-fire-flame-curved text-amber-200"></i> تحدي الـ 30 يوم 🔥 (المتعقب المتطور)
-                        </h2>
-                        <div className="bg-black/10 p-5 rounded-2xl border border-white/20 relative z-10 flex gap-4 items-start backdrop-blur-sm">
-                            <i className="fa-solid fa-calendar-check text-amber-200 text-3xl mt-1"></i>
-                            <p className="text-amber-50 text-base md:text-lg leading-relaxed font-medium">
-                                أحلى شعور مرضي حق المخ هو لما يشوف نفسه "يتقدم". الكاتب يقول: <strong className="text-white bg-amber-800/40 px-2 py-0.5 rounded">استخدم متعقب عادات ولا تكسر السلسلة (Streak)!</strong> 
-                                مجرد ما تحط علامة (صح) أو تشوف النار تشب، مخك يفرز دوبامين يخليك تكمل غصبن عليك باجر.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm text-center">
-                        <div className="max-w-md mx-auto mb-8">
-                            <label className="block text-sm font-bold text-slate-500 mb-2 text-right">شنو العادة اللي بتتعقبها وتتحدى نفسك فيها؟</label>
-                            <input type="text" placeholder="مثال: أقرأ كتاب، أصلي صلاة الليل، ما أطلب مطعم..." value={trackerName} onChange={e => setTrackerName(e.target.value)} className="w-full p-4 rounded-xl border-2 border-amber-200 outline-none focus:border-amber-500 bg-amber-50 font-bold text-lg text-amber-900 transition-colors shadow-inner"/>
-                        </div>
-
-                        <h3 className="font-bold text-slate-800 text-xl mb-4"><i className="fa-solid fa-fire text-amber-500 mx-2"></i> ابنِ الستريك مالك (Streak):</h3>
-                        <p className="text-sm text-slate-500 mb-8 font-medium">طق على الدوائر كل ما تنجز يوم، وشوف الإفكتات والجوائز اللي تطلع لك!</p>
-                        
-                        <div className="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-10 gap-2 md:gap-3 mb-10 max-w-3xl mx-auto">
-                            {days.map((day) => (
-                                <div 
-                                    key={day.id}
-                                    onClick={() => handleDayClick(day.id)}
-                                    className={`cursor-pointer aspect-square rounded-xl md:rounded-2xl flex flex-col items-center justify-center transition-all duration-300 border-2 select-none relative
-                                        ${day.checked ? 'bg-amber-500 border-amber-600 text-white scale-[1.08] glow-fire z-10' : 'bg-slate-50 border-slate-200 text-slate-300 hover:bg-slate-100'}
-                                        ${burstDay === day.id ? 'pop-click ring-burst' : ''}
-                                    `}
-                                >
-                                    <span className="text-[10px] md:text-sm font-bold mb-0.5 md:mb-1 opacity-80">يوم {day.id}</span>
-                                    <div className="text-lg md:text-3xl">
-                                        {day.checked ? <i className="fa-solid fa-fire"></i> : <i className="fa-solid fa-check opacity-30"></i>}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-
-                        <div className="bg-slate-900 rounded-3xl p-6 md:p-10 shadow-xl relative overflow-hidden border border-slate-800 max-w-2xl mx-auto">
-                            {/* Progress bar background inside terminal */}
-                            <div className="absolute bottom-0 left-0 h-3 bg-slate-800 w-full">
-                                <div className="h-full bg-gradient-to-r from-amber-600 via-rose-500 to-pink-500 transition-all duration-700 shadow-[0_0_10px_rgba(244,63,94,0.8)]" style={{width: `${progressPercent}%`}}></div>
-                            </div>
-                            
-                            <div className="relative z-10 flex flex-col items-center justify-center pb-2">
-                                <div className="text-5xl md:text-7xl mb-4 transition-all duration-300 drop-shadow-lg">
-                                    {streakCount === 0 ? '🧊' : streakCount < 3 ? '🔥' : streakCount < 7 ? '🥉' : streakCount < 14 ? '🥈' : streakCount < 21 ? '🥇' : streakCount < 30 ? '🏆' : '💎'}
-                                </div>
-                                <h4 className="text-2xl md:text-4xl font-black text-white mb-3 tracking-wide">
-                                    أيامك: <span className="text-amber-500">{streakCount}</span> / 30
-                                </h4>
-                                
-                                <p className={`text-lg md:text-xl font-bold mt-2 transition-colors px-4 py-2 rounded-xl bg-white/5 ${streakCount === 30 ? 'text-emerald-400 animate-pulse border border-emerald-500/50' : 'text-slate-300'}`}>
-                                    {streakCount === 0 ? 'ناطرك تبدأ التحدي! دوس ولا توقف.' :
-                                     streakCount < 3 ? 'حلوة البداية، كمل لا تكسر السلسلة!' :
-                                     streakCount < 7 ? 'بداية نارية! 🥉 الدوبامين قاعد يرتفع.' :
-                                     streakCount < 14 ? 'أسبوع بطل! 🥈 كمل على هالنفس.' :
-                                     streakCount < 21 ? 'أسبوعين! 🥇 العادة قاعدة تثبت فيك.' :
-                                     streakCount < 30 ? 'وحش! 🏆 هانت، ما بقى إلا شوي.' :
-                                     'ختمت الـ 30 يوم! 💎 أنت أسطورة وأثبت إنك تقدر!'}
-                                </p>
-                                <p className="text-slate-400 text-sm md:text-base font-bold mt-4">أطول سلسلة ورا بعض: <span className="text-amber-400">{bestStreak}</span> يوم 🔗</p>
-                                {streakCount > 0 && <button type="button" onClick={() => setDays(days.map(d => ({ ...d, checked: false })))} className="mt-4 text-slate-400 hover:text-white text-xs font-bold bg-white/5 px-4 py-2 rounded-lg"><i className="fa-solid fa-rotate-right ml-1"></i> صفّر التحدي</button>}
-                            </div>
-                        </div>
-
-                        <PaperClipCard />
-
-                        <div className="next-link">
-                            <div>
-                            <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">وإذا انقطعت السلسلة غصبن عليك؟ فيه قاعدة ترجعك.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            );
-
-            const renderModule3 = () => (
-                <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="step-intro si-teal">
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-teal-500 rounded-full mix-blend-screen filter blur-[80px] opacity-30 pointer-events-none"></div>
-                        <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
-                            <i className="fa-solid fa-person-falling-burst text-teal-300"></i> طيحة الشاطر (لا تغلط مرتين)
-                        </h2>
-                        <div className="bg-white/10 p-5 rounded-2xl border border-white/20 relative z-10 flex gap-4 items-start backdrop-blur-sm">
-                            <i className="fa-solid fa-life-ring text-teal-300 text-3xl mt-1"></i>
-                            <p className="text-teal-50 text-base md:text-lg leading-relaxed font-medium">
-                                الكمال كذبة! كل الناجحين يغلطون وتطوفهم عاداتهم (سواء دايت، صلاة، دراسة، أو توفير). 
-                                السر مو في إنك ما تغلط، السر إنك ترجع بسرعة. 
-                                الكاتب حط قانون صارم: <strong className="text-white bg-teal-900/60 px-2 py-0.5 rounded shadow-sm">"عادي تغلط مرة، بس إياك تفوت مرتين ورا بعض!"</strong> لأن الغلطة الثانية هي بداية عادة سيئة يديدة.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col items-center">
-                        <h3 className="font-bold text-slate-800 text-xl md:text-2xl mb-8 w-full text-right border-b pb-4"><i className="fa-solid fa-car-burst text-rose-500 mx-2"></i> اختبار الانعاش السريع:</h3>
-                        
-                        <div className={`w-full max-w-3xl rounded-3xl p-6 md:p-8 shadow-xl relative overflow-hidden text-center border transition-all duration-300 mb-8
-                            ${flashEffect === 'bad' ? 'bg-rose-50 border-rose-500 shake-animation' : flashEffect === 'good' ? 'bg-emerald-50 border-emerald-500 scale-[1.02] shadow-[0_0_30px_rgba(16,185,129,0.3)]' : 'bg-slate-900 border-slate-800'}
-                        `}>
-                            <div className={`p-5 rounded-2xl border mb-8 shadow-inner transition-colors duration-300
-                                ${flashEffect === 'bad' ? 'bg-rose-100 border-rose-300 text-rose-900' : flashEffect === 'good' ? 'bg-emerald-100 border-emerald-300 text-emerald-900' : 'bg-rose-500/20 border-rose-500/30 text-rose-200'}
-                            `}>
-                                <i className={`fa-solid fa-triangle-exclamation text-5xl mb-4 drop-shadow-md transition-colors duration-300
-                                    ${flashEffect === 'bad' ? 'text-rose-600' : flashEffect === 'good' ? 'text-emerald-600' : 'text-rose-400'}
-                                `}></i>
-                                <h4 className="font-black text-xl md:text-2xl mb-2">الموقف (طافك روتينك!):</h4>
-                                <p className="text-base md:text-lg font-medium mt-2 leading-relaxed">
-                                    كنت ملتزم، بس اليوم طاح حظك! (سواء طلعت وخربت الدايت، أو نمت وما درست، أو صرفت فلوس التوفير عالقهوة).. باجر قمت من النوم، شنو تقول حق نفسك؟
-                                </p>
-                            </div>
-
-                            <div className="flex flex-col md:flex-row gap-4 w-full relative z-10">
-                                <button 
-                                    onClick={() => handleRecoveryChoice('bad')}
-                                    className={`flex-1 p-5 rounded-2xl font-bold text-lg transition-all border-4 flex flex-col items-center justify-center gap-3
-                                        ${recovery === 'bad' ? 'bg-rose-600 border-rose-400 text-white shadow-[0_0_20px_rgba(225,29,72,0.5)]' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}
-                                    `}
-                                >
-                                    <i className="fa-solid fa-face-frown text-4xl mb-1"></i>
-                                    "خربانة خربانة.. دامني خربت اليوم، خل أكمل خراب وأبدي من الأحد الياي!"
-                                </button>
-                                
-                                <button 
-                                    onClick={() => handleRecoveryChoice('good')}
-                                    className={`flex-1 p-5 rounded-2xl font-bold text-lg transition-all border-4 flex flex-col items-center justify-center gap-3
-                                        ${recovery === 'good' ? 'bg-emerald-600 border-emerald-400 text-white shadow-[0_0_20px_rgba(5,150,105,0.5)]' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}
-                                    `}
-                                >
-                                    <i className="fa-solid fa-person-running text-4xl mb-1"></i>
-                                    "غلطة وحدة ما تدمر تعب الأيام اللي طافت، باجر برجع أقوى والتزم 100%!"
-                                </button>
-                            </div>
-                        </div>
-
-                        {recovery === 'bad' && (
-                            <div className="w-full bg-rose-50 border-2 border-rose-400 p-6 rounded-2xl animate-in zoom-in text-center shadow-md">
-                                <h4 className="text-rose-700 font-black text-xl mb-2"><i className="fa-solid fa-skull-crossbones mr-2"></i> جذي أنت صنعت عادة سيئة!</h4>
-                                <p className="text-rose-900 font-medium text-lg leading-relaxed">الكاتب يقول: الغلطة الأولى مجرد حادث، الغلطة الثانية هي اللي تكسر هويتك وتبرمج مخك على الكسل. لا تعطي مخك عذر!</p>
-                            </div>
-                        )}
-
-                        {recovery === 'good' && (
-                            <div className="w-full bg-emerald-50 border-2 border-emerald-500 p-6 rounded-2xl animate-in zoom-in text-center shadow-lg">
-                                <h4 className="text-emerald-700 font-black text-2xl mb-2"><i className="fa-solid fa-crown mr-2"></i> عقلية الأبطال!</h4>
-                                <p className="text-emerald-900 font-medium text-lg leading-relaxed">عادي تطيح، المهم إنك (ترتد) بسرعة! ولا يوم بيرفكت أحسن من يوم خربان بالكامل. كمل ولا توقف.</p>
-                            </div>
-                        )}
-
-                        <Hadith text={"«عوّد نفسك السماح وتجنّب الإلحاح يلزمك الصلاح.»"} speaker={"عن الإمام علي (عليه السلام)"} source={"تصنيف غرر الحكم ودرر الكلم، ح١٠١٨٤"}>
-                            يعني عوّد نفسك تكون سهل ومتسامح وتعدّي، وابتعد عن اللحّة والإصرار على الطلب، وإذا سويت جذي الصلاح بيلزمك ويصير جزء منك.
-                        </Hadith>
-
-                        <div className="next-link">
-                            <div>
-                            <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">وشنو يخليك ما تخربها مرتين ورا بعض؟ عقد مع ربعك فيه خسارة فلوس.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            );
-
-            const renderModule4 = () => (
-                <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="step-intro si-violet">
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-violet-500 rounded-full mix-blend-screen filter blur-[80px] opacity-20 pointer-events-none"></div>
-                        <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
-                            <i className="fa-solid fa-handshake-angle text-violet-400"></i> عقد التوريط! (الخسارة تعور)
-                        </h2>
-                        <div className="bg-white/10 p-5 rounded-2xl border border-white/20 relative z-10 flex gap-4 items-start backdrop-blur-sm">
-                            <i className="fa-solid fa-file-contract text-violet-300 text-3xl mt-1"></i>
-                            <p className="text-violet-50 text-base md:text-lg leading-relaxed font-medium">
-                                مخنا يخاف من الخسارة أكثر من حبه للربح! إذا تبي تلتزم غصب، خل عواقب عدم التزامك (مؤلمة وفورية). 
-                                شلون؟ وقع <strong className="text-white bg-violet-500/50 px-2 py-0.5 rounded">عقد عادات</strong> مع واحد من ربعك أو أهلك، وادفع من جيبك صج إذا خربت النظام!
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col items-center">
-                        <h3 className="font-bold text-slate-800 text-xl md:text-2xl mb-8 w-full text-right border-b pb-4"><i className="fa-solid fa-pen-nib text-violet-500 mx-2"></i> اكتب العقد الحين:</h3>
-                        
-                        <div className="w-full space-y-5 mb-8 bg-slate-50 p-6 md:p-8 rounded-3xl border-2 border-slate-200 relative">
-                            {isSigned && <div className="absolute inset-0 bg-white/60 backdrop-blur-[3px] rounded-3xl z-20 flex items-center justify-center">
-                                <div className="stamp-anim border-8 border-emerald-500 text-emerald-600 font-black text-4xl md:text-6xl p-4 md:p-6 rounded-2xl rotate-[-15deg] shadow-lg bg-white/90 shadow-[0_0_50px_rgba(16,185,129,0.3)]">تم التوقيع! 📝</div>
-                            </div>}
-
-                            <div>
-                                <label className="block text-sm font-bold text-slate-500 mb-2">1. شنو العادة اللي بتلتزم فيها غصب؟</label>
-                                <input type="text" placeholder="مثال: أروح النادي / أستغفر ١٠٠ مرة / ما أطلب مطاعم" value={contract.habit} onChange={e => setContract({...contract, habit: e.target.value})} disabled={isSigned} className="w-full p-4 rounded-xl border border-slate-300 outline-none focus:border-violet-500 font-bold text-base md:text-lg bg-white disabled:opacity-50 transition-colors"/>
-                            </div>
-                            
-                            <div>
-                                <label className="block text-sm font-bold text-slate-500 mb-2">2. منو اللي بيحاسبك؟ (أخوك، رفيجك، أمك)</label>
-                                <input type="text" placeholder="اكتب اسم الشخص..." value={contract.partner} onChange={e => setContract({...contract, partner: e.target.value})} disabled={isSigned} className="w-full p-4 rounded-xl border border-slate-300 outline-none focus:border-violet-500 font-bold text-base md:text-lg bg-white disabled:opacity-50 transition-colors"/>
-                            </div>
-
-                            <div className="bg-rose-50 p-6 rounded-2xl border-2 border-rose-200 mt-6">
-                                <label className="block text-sm font-bold text-rose-800 mb-4 text-center">3. شكثر بتدفع له إذا ما التزمت؟ (يومياً)</label>
-                                <div className="flex items-center gap-6">
-                                    <span className="text-xl font-black text-rose-500 shrink-0">1 د.ك</span>
-                                    <input type="range" min="1" max="50" value={contract.amount} onChange={e => setContract({...contract, amount: Number(e.target.value)})} disabled={isSigned} className="w-full" />
-                                    <span className="text-xl font-black text-rose-500 shrink-0">50 د.ك</span>
-                                </div>
-                                <div className="text-center mt-6">
-                                    <span className="bg-rose-600 text-white font-black text-3xl md:text-5xl px-8 py-3 rounded-2xl shadow-lg border-4 border-rose-200 block md:inline-block w-full md:w-auto">
-                                        {contract.amount} د.ك 💸
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {isSigned && (
-                            <div className="flex justify-center relative z-30 w-full -mt-2">
-                                <button type="button" onClick={() => setIsSigned(false)} className="text-violet-700 bg-violet-50 border border-violet-200 hover:bg-violet-100 px-5 py-2 rounded-full font-bold text-sm"><i className="fa-solid fa-pen ml-1"></i> عدّل العقد</button>
-                            </div>
-                        )}
-
-                        {!isSigned && (
-                            <div className="flex justify-center relative z-10 w-full">
-                                <button 
-                                    onClick={signContract}
-                                    disabled={!contract.habit || !contract.partner}
-                                    className="bg-violet-600 text-white px-10 py-5 rounded-full font-black text-xl shadow-[0_0_20px_rgba(124,58,237,0.4)] hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-3 w-full md:w-auto border-4 border-white"
-                                >
-                                    <i className="fa-solid fa-fingerprint text-2xl"></i> أوثق العقد وأبصم!
-                                </button>
-                            </div>
-                        )}
-
-                        <div className="next-link">
-                            <div>
-                            <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">باقي نقلب القانون على العادات الشينة، وبعدها نصدر الوثيقة الختامية.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            );
-
-            const renderModule5 = () => (
-                <div className="animate-in zoom-in-95 duration-500 space-y-6">
-                    <div className="bg-gradient-to-br from-slate-900 via-rose-900 to-amber-900 text-white p-8 md:p-12 rounded-3xl shadow-2xl relative overflow-hidden border border-amber-500/50">
-                        <div className="absolute top-0 right-0 w-full h-1 bg-gradient-to-r from-transparent via-white to-transparent opacity-30 pointer-events-none"></div>
-                        <div className="absolute bottom-0 left-0 w-64 h-64 bg-rose-500 rounded-full mix-blend-screen filter blur-[100px] opacity-30 pointer-events-none"></div>
-                        
-                        <div className="text-center relative z-10 mb-10">
-                            <div className="inline-flex bg-white/10 p-5 rounded-full mb-5 shadow-xl backdrop-blur-sm border border-white/20">
-                                <i className="fa-solid fa-trophy text-6xl text-amber-400 drop-shadow-md"></i>
-                            </div>
-                            <h2 className="text-3xl md:text-4xl font-black mb-3 text-transparent bg-clip-text bg-gradient-to-r from-rose-300 to-amber-300 py-2 leading-relaxed">وثيقة الختام الذهبية! 🏆</h2>
-                            <p className="text-rose-100 text-base md:text-lg font-medium">ألف مبروك! طبقت القانون الرابع (خلها مشبعة) وبجذي قفلت قوانين العادات الأربعة. هذي خطتك الجاهزة:</p>
-                        </div>
-
-                        <div className="grid md:grid-cols-2 gap-6 relative z-10 max-w-4xl mx-auto">
-                            <div className="bg-slate-900/60 backdrop-blur-md border border-rose-500/30 p-6 md:p-8 rounded-2xl hover:bg-slate-800/80 transition-colors shadow-lg">
-                                <h4 className="text-rose-400 font-bold mb-4 flex items-center gap-2 text-xl"><i className="fa-solid fa-gift"></i> قانون الإشباع:</h4>
-                                <p className="text-white text-base md:text-lg leading-relaxed font-medium">لأن التعب فوري والنتيجة متأخرة، راح أعطي نفسي <strong className="text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded">مكافأة فورية صغيرة</strong> بعد كل عادة زينة أسويها عشان أبرمج مخي يحبها وتصير مشبعة.</p>
-                            </div>
-                            
-                            <div className="bg-slate-900/60 backdrop-blur-md border border-amber-500/30 p-6 md:p-8 rounded-2xl hover:bg-slate-800/80 transition-colors shadow-lg">
-                                <h4 className="text-amber-400 font-bold mb-4 flex items-center gap-2 text-xl"><i className="fa-solid fa-fire-flame-curved"></i> سلسلة الإنجاز:</h4>
-                                <p className="text-white text-base md:text-lg leading-relaxed font-medium">راح أتعقب عادتي ({trackerName || 'اللي اخترتها'}) لـ 30 يوم. القاعدة تقول: <strong className="text-rose-300 bg-rose-500/20 px-2 py-0.5 rounded">عادي أطيح مرة، بس مستحيل أخربها مرتين</strong> ورا بعض!</p>
-                            </div>
-
-                            <div className="bg-slate-900/60 backdrop-blur-md border border-violet-500/30 p-6 md:p-8 rounded-2xl md:col-span-2 hover:bg-slate-800/80 transition-colors shadow-lg text-center">
-                                <h4 className="text-violet-300 font-black mb-5 flex items-center justify-center gap-2 text-xl"><i className="fa-solid fa-handshake-angle"></i> عقد التوريط الرسمي:</h4>
-                                <div className="bg-black/40 p-6 rounded-xl border-2 border-dashed border-violet-500/50 inline-block w-full max-w-2xl text-right">
-                                    <p className="text-white leading-loose font-medium text-lg md:text-xl">
-                                        "أنا أتعهد إني ألتزم بـ <strong className="text-emerald-400">{contract.habit || '[الخطوات]'}</strong>. <br/>وإذا ما التزمت، راح أدفع <strong className="text-rose-400 bg-rose-500/20 px-2 rounded font-black">{contract.amount} د.ك</strong> كاش حق <strong className="text-amber-300">{contract.partner || '[الشريك]'}</strong> بدون أي أعذار!"
-                                    </p>
-                                    <div className="mt-8 flex justify-end">
-                                        <div className="text-center">
-                                            {isSigned ? <i className="fa-solid fa-fingerprint text-emerald-500 text-5xl opacity-80 mb-2"></i> : <div className="w-16 h-1 border-b-2 border-white/50 mb-2 mx-auto"></div>}
-                                            <span className="text-slate-400 font-bold text-sm">البصمة / التوقيع</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <Hadith dark text={"«أصعب السياسات نقل العادات.»"} speaker={"عن الإمام علي (عليه السلام)"} source={"تصنيف غرر الحكم ودرر الكلم، ح٧٤٧٩"}>
-                            يعني أصعب شي تديره هو إنك تنقل عادة أو تغيّرها، لأن العادة إذا ثبتت صارت مثل الطبع. عشان جذي تغييرها يبيله صبر وجهاد وتدرّج، واللي ينجح فيه سوّى أصعب شي.
-                        </Hadith>
-
-                        
-                    </div>
-                </div>
-            );
-
-            return <LessonShell page="fourth-law" badge="القانون الرابع: خلها مشبعة" modules={modules} render={(id) => [null, renderModule1, renderModule2, renderModule3, renderModule4, () => <Invert4 inv={inv} setInv={setInv} />, renderModule5][id]()} quiz={QUIZ} next={{ href: 'advanced-tactics.html', label: 'التكتيكات المتقدمة' }} finishTitle="القانون الرابع" />;
-        };
+    return <LessonShell page="fourth-law" badge="القانون الرابع: خلها مشبعة" modules={modules} render={(id, goTo) => [null, renderModule1, renderModule2, renderModule3, renderModule4, () => renderModule5(goTo)][id]()} quiz={QUIZ} next={{ href: 'advanced-tactics.html', label: 'التكتيكات المتقدمة' }} finishTitle="القانون الرابع" />;
+};
 
 createRoot(document.getElementById('root')).render(<App />);

@@ -603,10 +603,9 @@ export const TLDR = {
         'حط حاجز بينك وبين العادة الشينة قبل لا تضعف.',
     ],
     'fourth-law': [
-        'اللي مكافأته فورية يتكرر، عط نفسك شي حلو على طول.',
-        'سجل كل يوم ولا تكسر السلسلة.',
-        'عادي تطيح مرة، المهم لا تفوتها مرتين ورا بعض.',
-        'خل أحد يحاسبك، وخل الغلط يكلفك شي.',
+        'اللي تستانس منه على طول ترجع له، فكافئ نفسك بعد العادة.',
+        'عادي يطوفك يوم، المهم لا تفوتها مرتين ورا بعض.',
+        'خل واحد تثق فيه يسألك عن عادتك.',
         'احسب شكثر تخسر من العادة الشينة بالفلوس والوقت.',
     ],
     'advanced-tactics': [
@@ -616,16 +615,16 @@ export const TLDR = {
         'راجع عاداتك كل فترة، خل اللي يخدمك وشيل الباقي.',
     ],
 };
-export const READ_MIN = { index: 10, 'first-law': 10, 'second-law': 10, 'third-law': 10, 'fourth-law': 15, 'advanced-tactics': 12 };
+export const READ_MIN = { index: 10, 'first-law': 10, 'second-law': 10, 'third-law': 10, 'fourth-law': 10, 'advanced-tactics': 12 };
 const Tldr = ({ text, dark }) => (text ? (
     <div className={`tldr${dark ? ' tldr-dark' : ''}`}><span className="tldr-eb">الزبدة</span><p>{text}</p></div>
 ) : null);
 
 // ================= غيّر عادته بنص الدروس؟ نسأله مرة وحدة =================
-// كل خانة: [مفتاح التخزين، الحقل]. الرابع ينضاف هني لما يتجددون.
+// كل خانة: [مفتاح التخزين، الحقل].
 const HABIT_SLOTS = {
-    good: [['index:firstHabit'], ['first-law:intention', 'action'], ['first-law:stacking', 'newAction'], ['second-law:bundle', 'need'], ['third-law:easy', 'habit'], ['third-law:bigGoal']],
-    bad: [['first-law:invert', 'habit'], ['second-law:invert', 'habit'], ['third-law:invert', 'habit']],
+    good: [['index:firstHabit'], ['first-law:intention', 'action'], ['first-law:stacking', 'newAction'], ['second-law:bundle', 'need'], ['third-law:easy', 'habit'], ['third-law:bigGoal'], ['fourth-law:reward', 'habit'], ['fourth-law:contract', 'habit']],
+    bad: [['first-law:invert', 'habit'], ['second-law:invert', 'habit'], ['third-law:invert', 'habit'], ['fourth-law:invert', 'habit']],
 };
 const slotGet = ([k, f]) => { const v = store.get(k, f ? {} : ''); return S0(f ? (v || {})[f] : v); };
 const readSlots = () => Object.fromEntries(Object.values(HABIT_SLOTS).flat().map((s) => [s.join('.'), slotGet(s)]));
@@ -638,10 +637,13 @@ const toReview = (kind) => {
         S0(store.get('second-law:nice', '')) && ['الشي اللي تجهزه لها', 'second-law', 2],
         (g('third-law:easy').picks || []).length > 0 && ['شلون تسهّلها', 'third-law', 2],
         S0(store.get('third-law:smallGoal', '')) && ['نسخة الدقيقتين', 'third-law', 3],
+        S0(g('fourth-law:reward').gift) && ['مكافأتها', 'fourth-law', 1],
+        S0(store.get('fourth-law:comeback', '')) && ['بشنو ترجع إذا طافك يوم', 'fourth-law', 2],
     ] : [
         (S0(i1.cue) || S0(i1.hide)) && ['شلون تخفيها', 'first-law', 5],
         (S0(i2.c1) || S0(g('second-law:swap').alt)) && ['شنو تخسر بسببها وبديلها', 'second-law', 5],
         (g('third-law:invert').devices || []).length > 0 && ['شلون تصعّبها', 'third-law', 5],
+        Number(g('fourth-law:invert').times) > 0 && ['حساب خسارتها', 'fourth-law', 4],
     ]).filter(Boolean);
 };
 const HabitChange = ({ page, goTo }) => {
