@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
+import { createPortal } from 'react-dom';
 import { makePersist, store, ShareCard, drawCert, dayStr, addDays, REVIEW_GAPS, shuffleOrder, burst, sparkle, firstHabitDraft, HabitChange } from '../shared.jsx';
 import { countDays } from '../curve.jsx';
 import { QUIZ as Q0 } from './quiz-index.js';
@@ -137,6 +138,7 @@ const streakInfo = (checks, h) => {
 // ---------- نافذة منبثقة ----------
 // نحفظ مكان آخر زر انضغط، عشان النافذة تطير منه لنص الشاشة
 let lastPress = null;
+let openSheets = 0;
 // نبدأ الحركة من نفس نقطة اللمسة بالضبط
 if (typeof document !== 'undefined') document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('button,a'); if (b) lastPress = { left: e.clientX - 22, top: e.clientY - 22, width: 44, height: 44 }; }, true);
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -146,8 +148,23 @@ const Sheet = ({ title, onClose, children, labelId, spiral = false, tone = 'viol
     useEffect(() => {
         const k = (e) => { if (e.key === 'Escape') onClose(); };
         document.addEventListener('keydown', k);
-        const o = document.body.style.overflow; document.body.style.overflow = 'hidden';
-        return () => { document.removeEventListener('keydown', k); document.body.style.overflow = o; };
+        // نعد النوافذ المفتوحة، عشان الصفحة ما تبقى مقفلة إذا تسكرت وحدة والثانية توها فتحت
+        openSheets += 1; document.body.style.overflow = 'hidden';
+        // النافذة تصغر مع الكيبورد، فزر الحفظ ما يختفي وراه
+        const vv = window.visualViewport, box = back.current;
+        const fit = () => {
+            if (!vv || !box || vv.scale > 1.05) return;
+            const kb = window.innerHeight - vv.height > 120;
+            box.style.top = kb ? `${vv.offsetTop}px` : ''; box.style.height = kb ? `${vv.height}px` : ''; box.style.bottom = kb ? 'auto' : '';
+            box.toggleAttribute('data-kb', kb);
+        };
+        const near = () => { fit(); const a = document.activeElement; if (box && a && box.contains(a) && /INPUT|TEXTAREA/.test(a.tagName)) a.scrollIntoView({ block: 'nearest' }); };
+        if (vv) { fit(); vv.addEventListener('resize', near); vv.addEventListener('scroll', fit); }
+        return () => {
+            document.removeEventListener('keydown', k);
+            if (vv) { vv.removeEventListener('resize', near); vv.removeEventListener('scroll', fit); }
+            openSheets -= 1; if (openSheets <= 0) { openSheets = 0; document.body.style.overflow = ''; }
+        };
     }, []);
     useLayoutEffect(() => {
         const el = panel.current; if (!el || !el.animate) return;
@@ -190,9 +207,9 @@ const Sheet = ({ title, onClose, children, labelId, spiral = false, tone = 'viol
         if (inner) inner.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 0, offset: 0.45 }, { opacity: 1, transform: 'none' }], { duration: 620, easing: 'ease-out' });
         lastPress = null;
     }, []);
-    return (
-        <div ref={back} className="fixed inset-0 z-[10001] flex items-center justify-center p-3 sm:p-6 bg-violet-950/55 backdrop-blur-sm" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }} role="dialog" aria-modal="true" aria-labelledby={labelId}>
-            <div ref={panel} className="relative bg-white w-full sm:max-w-lg max-h-[88vh] overflow-y-auto rounded-[2rem] shadow-[0_40px_80px_-30px_rgba(46,16,101,.6)] p-5 md:p-7 origin-center will-change-transform">
+    return createPortal(
+        <div ref={back} className="sh-back fixed inset-0 z-[10001] flex items-center justify-center p-3 sm:p-6 bg-violet-950/60 md:backdrop-blur-sm" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }} role="dialog" aria-modal="true" aria-labelledby={labelId}>
+            <div ref={panel} className="sh-panel relative bg-white w-full sm:max-w-lg max-h-[88vh] overflow-y-auto overscroll-contain rounded-[2rem] shadow-[0_40px_80px_-30px_rgba(46,16,101,.6)] p-5 md:p-7 origin-center">
                 {spiral && <div aria-hidden="true" className={`sheet-back pointer-events-none absolute inset-0 z-10 rounded-[2rem] opacity-0 flex items-center justify-center text-6xl ${tone === 'rose' ? 'bg-gradient-to-br from-rose-500 via-rose-600 to-orange-500' : 'bg-gradient-to-br from-violet-600 via-violet-700 to-fuchsia-600'}`}><span className="opacity-90">{tone === 'rose' ? '🚫' : '✨'}</span></div>}
                 <div className="sheet-body">
                     <div className="flex items-center justify-between mb-4">
@@ -202,8 +219,7 @@ const Sheet = ({ title, onClose, children, labelId, spiral = false, tone = 'viol
                     {children}
                 </div>
             </div>
-        </div>
-    );
+        </div>, document.body);
 };
 
 const DayPicker = ({ value, onChange }) => (
@@ -802,8 +818,9 @@ const muhasabaStreak = (m) => {
     return n;
 };
 const MuhasabaSheet = ({ day, entry, summary, onSave, onClose }) => {
-    const [f, setF] = useState(() => ({ good: '', short: '', tomorrow: '', thanks: false, istighfar: false, ...entry }));
-    const up = (k) => (v) => setF((x) => ({ ...x, [k]: v }));
+    // اللي يكتبه ينحفظ وهو يكتب، فإذا تسكرت الورقة أو جاه اتصال يرجع ويلقاه
+    const [f, setF] = useState(() => { const w = store.get('my-habits:muhDraft', null); return { good: '', short: '', tomorrow: '', thanks: false, istighfar: false, ...entry, ...(w && w.day === day ? w.f : {}) }; });
+    const up = (k) => (v) => setF((x) => { const n = { ...x, [k]: v }; store.set('my-habits:muhDraft', { day, f: n }, true); return n; });
     const label = day === dayStr() ? 'الليلة' : `ليلة ${DAYS[wd(day)].long}`;
     return (
         <Sheet title={`🌙 محاسبة ${label}`} onClose={onClose} labelId="m-t">
@@ -818,7 +835,7 @@ const MuhasabaSheet = ({ day, entry, summary, onSave, onClose }) => {
                     <ul className="text-sm font-bold space-y-1">{summary.map((x) => <li key={x.k} className={x.ok ? 'text-emerald-700' : 'text-slate-500'}>{x.ok ? '✅' : '▫️'} {x.t}</li>)}</ul>
                 </div>
             )}
-            <form onSubmit={(e) => { e.preventDefault(); onSave({ ...f, good: S(f.good), short: S(f.short), tomorrow: S(f.tomorrow), at: Date.now() }); }} className="space-y-4">
+            <form onSubmit={(e) => { e.preventDefault(); store.set('my-habits:muhDraft', null, true); onSave({ ...f, good: S(f.good), short: S(f.short), tomorrow: S(f.tomorrow), at: Date.now() }); }} className="space-y-4">
                 <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-4 space-y-2">
                     <label htmlFor="m-good" className="font-black text-emerald-800 block">🤲 شنو سويت زين اليوم؟</label>
                     <p className="text-xs font-bold text-emerald-700/80">احمد الله عليه، واطلب منه الزيادة.</p>

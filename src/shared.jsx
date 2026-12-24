@@ -70,10 +70,11 @@ export const scheduleReview = (page, quiz, answers) => {
 // ================= كونفيتي =================
 export const burst = (colors) => {
     try {
-        const opts = { particleCount: 140, spread: 90, startVelocity: 45, origin: { y: 0.6 }, zIndex: 10001, colors };
+        const k = window.innerWidth < 768 ? 0.45 : 1; // أخف على التلفون
+        const opts = { particleCount: Math.round(140 * k), spread: 90, disableForReducedMotion: true, startVelocity: 45, origin: { y: 0.6 }, zIndex: 10001, colors };
         confetti(opts);
-        setTimeout(() => confetti({ ...opts, particleCount: 80, angle: 60, origin: { x: 0, y: 0.7 } }), 250);
-        setTimeout(() => confetti({ ...opts, particleCount: 80, angle: 120, origin: { x: 1, y: 0.7 } }), 400);
+        setTimeout(() => confetti({ ...opts, particleCount: Math.round(80 * k), angle: 60, origin: { x: 0, y: 0.7 } }), 250);
+        setTimeout(() => confetti({ ...opts, particleCount: Math.round(80 * k), angle: 120, origin: { x: 1, y: 0.7 } }), 400);
     } catch (e) { /* ignore */ }
 };
 
