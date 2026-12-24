@@ -9,35 +9,33 @@ const Room = ({ children, label }) => (
 );
 const Shade = ({ x, y = 198, r = 34 }) => <ellipse cx={x} cy={y} rx={r} ry="5" fill="#3B1E8F" opacity=".25" />;
 
-// ---- 1: الهدية مرتين. أول مرة مفاجأة فالحماس يطلع لما تنفتح، وثاني مرة يطلع وهو ناطر
-const WAIT = 4.2, END = 7;
-const level = (t, r) => (t <= WAIT ? (r === 1 ? 0.13 + 0.05 * Math.sin(t * 2.2) : 0.13 + 0.87 * Math.pow(t / WAIT, 1.5))
-    : r === 1 ? 0.13 + 0.05 * Math.sin(WAIT * 2.2) + 0.85 * Math.min(1, (t - WAIT) / 0.45) * Math.exp(-Math.max(0, t - WAIT - 0.7) * 0.75) : 0.3 + 0.7 * Math.exp(-(t - WAIT) * 1.3));
+// ---- 1: الهدية. الحماس يرتفع وهو ناطر، يبقى عالي لما تنفتح، وبعدين يهدى
+const WAIT = 5, END = 8.4;
+const level = (t) => (t <= WAIT ? 0.1 + 0.9 * Math.pow(t / WAIT, 1.25) : 0.22 + 0.78 / (1 + Math.exp((t - WAIT - 1.7) * 2.6)) * 1.012);
 export const Gift = () => {
-    const [t, setT] = useState(-1), [r, setR] = useState(1);
+    const [t, setT] = useState(-1);
     const raf = useRef(0);
     useEffect(() => () => cancelAnimationFrame(raf.current), []);
-    const play = (round) => {
-        setR(round);
+    const play = () => {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setT(END); return; }
         let t0 = 0; cancelAnimationFrame(raf.current);
         const tick = (now) => { if (!t0) t0 = now; const v = Math.min(END, (now - t0) / 1000); setT(v); if (v < END) raf.current = requestAnimationFrame(tick); };
         raf.current = requestAnimationFrame(tick);
     };
     const idle = t < 0, open = t >= WAIT, done = t >= END, k = idle ? 0 : Math.min(1, t / WAIT);
-    const X = (v) => 318 - (296 * v) / END, Y = (v) => 306 - 62 * level(v, r);
-    const path = (to, rr) => Array.from({ length: 90 }, (_, i) => (to * i) / 89).map((v) => `${X(v).toFixed(1)},${(306 - 62 * level(v, rr)).toFixed(1)}`).join(' ');
-    const know = r === 2; // يدري شنو داخلها
-    const shake = open || idle ? 0 : know ? Math.sin(t * (9 + 13 * k)) * (1 + 6 * k * k) : Math.sin(t * 5) * 1.2, pop = open ? Math.min(1, (t - WAIT) / 0.5) : 0, e = 1 - Math.pow(1 - pop, 3);
+    const X = (v) => 318 - (296 * v) / END, Y = (v) => 300 - 62 * level(v);
+    const pts = idle ? '' : Array.from({ length: 90 }, (_, i) => (t * i) / 89).map((v) => `${X(v).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+    const say = idle ? 'هديتك جدامك. اضغط الزر وانطرها تنفتح.' : !open ? 'للحين مسكرة، والحماس يرتفع.' : t < WAIT + 1.7 ? 'انفتحت! والحماس للحين عالي.' : 'وبعدها يهدى شوي شوي.';
+    const shake = open || idle ? 0 : Math.sin(t * (9 + 13 * k)) * (1 + 6 * k * k), pop = open ? Math.min(1, (t - WAIT) / 0.5) : 0, e = 1 - Math.pow(1 - pop, 3);
     return (
         <div>
-            <svg viewBox="0 0 340 326" role="img" aria-label={!done ? 'هدية مسكرة، وتحتها خط الحماس' : know ? 'ثاني مرة: خط الحماس ارتفع وهو ناطر، قبل ما تنفتح الهدية' : 'أول مرة: خط الحماس ارتفع لما انفتحت الهدية'}>
+            <svg viewBox="0 0 340 334" role="img" aria-label={done ? 'خط الحماس ارتفع وهو ناطر من قبل ما تنفتح الهدية، وظل عالي لما انفتحت، وبعدها هدى' : 'هدية مسكرة، وتحتها خط الحماس'}>
                 <Defs />
                 <g clipPath="url(#gClip)">
                     <rect width="340" height="216" fill="url(#gWall)" /><rect y="172" width="340" height="44" fill="url(#gFloor)" />
-                    <circle cx="224" cy="140" r={56 + 34 * k} fill="url(#gHalo)" opacity={idle ? 0.25 : open ? 0.9 - 0.4 * pop : know ? 0.25 + 0.65 * k : 0.25} />
-                    <Shade x={92} /><Guy x={92} y={198 - (open || idle ? 0 : Math.abs(Math.sin(t * 7)) * (know ? 8 * k : 0))} mood={open ? 'happy' : 'look'} to={[4, 1]} />
-                    {know && !open && <g className="a-in"><circle cx="112" cy="104" r="4" fill="#fff" /><circle cx="122" cy="92" r="6" fill="#fff" /><circle cx="144" cy="66" r="25" fill="#fff" /><path transform="translate(144 67) scale(.68)" d="M0 -24 L7 -8 L24 -6 L11 5 L15 22 L0 13 L-15 22 L-11 5 L-24 -6 L-7 -8Z" fill="#FFC93C" /></g>}
+                    <circle cx="224" cy="140" r={56 + 34 * k} fill="url(#gHalo)" opacity={idle ? 0.25 : open ? 0.9 - 0.4 * pop : 0.25 + 0.65 * k} />
+                    <Shade x={92} /><Guy x={92} y={198 - (open || idle ? 0 : Math.abs(Math.sin(t * 7)) * 8 * k)} mood={open ? 'happy' : 'look'} to={[4, 1]} />
+                    {!idle && !open && <g className="a-in"><circle cx="112" cy="104" r="4" fill="#fff" /><circle cx="122" cy="92" r="6" fill="#fff" /><circle cx="144" cy="66" r="25" fill="#fff" /><path transform="translate(144 67) scale(.68)" d="M0 -24 L7 -8 L24 -6 L11 5 L15 22 L0 13 L-15 22 L-11 5 L-24 -6 L-7 -8Z" fill="#FFC93C" /></g>}
                     <Shade x={224} r={44} />
                     <g transform={`rotate(${shake.toFixed(2)} 224 196) translate(224 196)`}>
                         {open && <g transform={`translate(0 ${-46 - 44 * e}) scale(${0.3 + 0.7 * e})`}><path d="M0 -24 L7 -8 L24 -6 L11 5 L15 22 L0 13 L-15 22 L-11 5 L-24 -6 L-7 -8Z" fill="#FFC93C" stroke="#fff" strokeWidth="3" strokeLinejoin="round" /></g>}
@@ -46,16 +44,14 @@ export const Gift = () => {
                     </g>
                     {open && Array.from({ length: 14 }, (_, i) => { const a = (i * 137.5 * Math.PI) / 180, r = (40 + (i % 5) * 16) * e, f = Math.min(1, (t - WAIT) / 1.8); return <rect key={i} x="-3" y="-5" width="6" height="10" rx="1.5" fill={['#F43F5E', '#10B981', '#3B82F6', '#F59E0B'][i % 4]} opacity={1 - f} transform={`translate(${224 + Math.cos(a) * r} ${124 + Math.sin(a) * r + 60 * f * f}) rotate(${i * 40 + 200 * f})`} />; })}
                 </g>
-                <path d="M322 312 H18" stroke="var(--ln)" strokeWidth="3" strokeLinecap="round" /><text x="322" y="238" fill="var(--txt)">الحماس</text>
-                {open && <g className="a-in"><path d={`M${X(WAIT)} 238 V312`} stroke="var(--c)" strokeWidth="2" strokeDasharray="4 5" /><text x={X(WAIT) - 8} y="233" textAnchor="start" fill="var(--c)">انفتحت</text></g>}
-                {know && <g><polyline points={path(END, 1)} fill="none" stroke="#94A3B8" strokeWidth="4" strokeLinecap="round" strokeDasharray="1 8" /></g>}
-                {!idle && <><polyline points={path(t, r)} fill="none" stroke="var(--c)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /><circle cx={X(t)} cy={Y(t)} r="7.5" fill="var(--c)" stroke="var(--card)" strokeWidth="3" /></>}
+                <rect x={X(WAIT)} y="226" width={318 - X(WAIT) + 6} height="80" rx="10" fill="var(--soft)" /><rect x="16" y="226" width={X(WAIT) - 20} height="80" rx="10" fill="var(--soft)" opacity=".5" />
+                <text x={(X(WAIT) + 322) / 2} y="326" textAnchor="middle" fill="var(--c)">وإنت ناطر</text><text x={(X(WAIT) + 14) / 2} y="326" textAnchor="middle" fill="var(--txt)">بعد ما انفتحت</text>
+                {idle && <text x={(X(WAIT) + 322) / 2} y="271" textAnchor="middle" fill="var(--txt)">هني بيبين حماسك</text>}
+                {!idle && <><polygon points={`${X(0)},304 ${pts} ${X(t)},304`} fill="var(--c)" opacity=".16" /><polyline points={pts} fill="none" stroke="var(--c)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /><circle cx={X(t)} cy={Y(t)} r="8" fill="var(--c)" stroke="var(--card)" strokeWidth="3" /></>}
             </svg>
-            {know && <p className="gf-key"><span><i style={{ background: '#94A3B8' }}></i>أول مرة</span><span><i style={{ background: 'var(--c)' }}></i>ثاني مرة</span></p>}
-            <button type="button" className="lx-btn" onClick={() => play(idle ? 1 : know ? 1 : 2)} disabled={!idle && !done}>{idle ? 'افتح الهدية' : done ? (know ? 'عيدها من الأول' : 'جرّبها مرة ثانية') : open ? 'انفتحت' : `انطر... ${Math.ceil(WAIT - t)}`}</button>
-            <div role="status">{done && (know
-                ? <p className="lx-out"><b>ثاني مرة تحمست وإنت ناطر</b>لأنك صرت تدري شنو داخلها. وهالحماس اللي قبل الشي اهو اللي يخليك تقوم وتسويه.<small className="gf-n">الرسمة تقرّب الفكرة، مو قياس لمخك.</small></p>
-                : <p className="lx-out"><b>أول مرة تحمست لما انفتحت</b>لأنها مفاجأة وما كنت تدري شنو داخلها. جرّبها مرة ثانية وشوف الفرق.</p>)}</div>
+            <p className="gf-say" key={say}>{say}</p>
+            <button type="button" className="lx-btn" onClick={play} disabled={!idle && !done}>{idle ? 'انطر الهدية' : done ? 'عيدها' : open ? 'انفتحت' : `باقي ${Math.ceil(WAIT - t)}`}</button>
+            <div role="status">{done && <p className="lx-out"><b>الحماس بدا من قبل ما تنفتح</b>وهذا اللي يحركك: إذا تدري إن وراك شي حلو، تقوم وتتحمس من قبل ما تاخذه.<small className="gf-n">الرسمة تقرّب الفكرة، مو قياس لمخك.</small></p>}</div>
         </div>
     );
 };
@@ -89,8 +85,8 @@ export const Blend = ({ need, want }) => {
 
 // ---- 3: الشلة. لونه يصير مثل لونهم
 export const PALS = [
-    [1, 'يتمرنون', true], [3, 'يدرسون ويجتهدون', true], [5, 'يحافظون على صلاتهم', true],
-    [6, 'يقرون', true], [2, 'يسهرون للفجر', false], [4, 'يتحلطمون وايد', false],
+    [1, 'يمشون أو يتمرنون', true], [3, 'يتعلمون شي يديد', true], [5, 'يحافظون على صلاتهم', true],
+    [6, 'يقرون', true], [2, 'يسهرون وايد', false], [4, 'يتحلطمون وايد', false],
 ];
 const PROP = {
     1: <path d="M-9 -5 v10 M9 -5 v10 M-13 -2 v4 M13 -2 v4 M-9 0 h18" stroke="#1E1B3A" strokeWidth="4" strokeLinecap="round" />,

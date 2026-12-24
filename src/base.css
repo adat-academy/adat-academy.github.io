@@ -429,7 +429,7 @@ body:has(.lx-0) [role=progressbar] > div { background: #4338CA; }
 .lp > .lp-node:not([aria-pressed=true]):not(:disabled) { border-color: var(--ix); }
 .lx-try, .lx-out, .lw li { border-color: transparent; }
 .lx h2 { line-height: 1.35; }
-input[type=range].rg-down::-webkit-slider-thumb { background: #64748B; box-shadow: 0 0 10px rgba(100,116,139,.4); } input[type=range].rg-down::-moz-range-thumb { background: #64748B; }
+input[type=range].rg-down::-webkit-slider-thumb { background: #BE123C; box-shadow: 0 0 10px rgba(190,18,60,.35); } input[type=range].rg-down::-moz-range-thumb { background: #BE123C; } input[type=range].rg-up::-webkit-slider-thumb { background: #047857; box-shadow: 0 0 10px rgba(4,120,87,.35); } input[type=range].rg-up::-moz-range-thumb { background: #047857; }
 
 /* ===== رسمات وتمارين القانون الأول ===== */
 .g-dot { transition: r .4s cubic-bezier(.3,1.5,.5,1), fill .4s, stroke .4s; }
@@ -506,7 +506,12 @@ input[type=range].rg-down::-webkit-slider-thumb { background: #64748B; box-shado
 @keyframes blShake { 0%, 100% { transform: none; } 25% { transform: translateX(-2px) rotate(-.8deg); } 75% { transform: translateX(2px) rotate(.8deg); } } @keyframes blSpin { to { transform: rotate(360deg); } } @keyframes stFloat { 50% { transform: translateY(7px); } }
 @keyframes palIn { from { opacity: 0; transform: translateY(26px) scale(.7); } } @keyframes lfSway { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(-12px) rotate(2deg); } } @keyframes lfCloud { to { transform: translateX(16px); } }
 @keyframes csSt { 50% { transform: translateY(-6px); } } @keyframes csSp { 0%, 100% { transform: scale(.5); opacity: .4; } 50% { transform: scale(1.15); opacity: 1; } }
-.gf-key { display: flex; justify-content: center; gap: 1.4rem; margin: .4rem 0 0; font-weight: 700; font-size: .9375rem; } .gf-key span { display: inline-flex; align-items: center; gap: .5rem; } .gf-key i { width: 22px; height: 5px; border-radius: 9px; } .gf-n { display: block; margin-top: .5rem; color: var(--txt); font-weight: 600; font-size: .9rem; }
+.gf-n { display: block; margin-top: .5rem; color: var(--txt); font-weight: 600; font-size: .9rem; }
 .ny-ray { opacity: 0; transition: opacity 1.4s .3s; } .ny[data-on] .ny-ray { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) { .ny-st circle { animation: nyTw 3.2s ease-in-out infinite; } .ny[data-on] .ny-ray { animation: nyRay 5s 2s ease-in-out infinite; } }
 @keyframes nyTw { 50% { opacity: .25; } } @keyframes nyRay { 50% { opacity: .7; } }
+.gf-say { color: var(--ink); font-weight: 900; font-size: 1.125rem; line-height: 1.6; text-align: center; margin: .5rem 0 .2rem !important; min-height: 1.8rem; }
+.cv { border-radius: 22px; padding: 1.1rem; } .cv-t { display: flex; align-items: center; justify-content: space-between; gap: .75rem; font-weight: 900; } .cv-b { display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .8rem; border-radius: 999px; color: #fff; font-size: 1rem; white-space: nowrap; } .cv svg { display: block; width: 100%; height: auto; } .cv svg text { font-family: Tajawal, sans-serif; font-weight: 800; font-size: 15px; }
+.cv-n { font-weight: 900; font-size: 1.5rem; line-height: 1.45; text-align: center; margin: .3rem 0 0; font-variant-numeric: tabular-nums; } .cv-w { text-align: center; font-weight: 700; margin: 0 0 .7rem; font-variant-numeric: tabular-nums; }
+.cv-go { width: 100%; min-height: 52px; margin-top: .9rem; border-radius: 14px; color: #fff; font-weight: 900; font-size: 1.0625rem; } .cv-go:disabled { opacity: .55; }
+@media (prefers-reduced-motion: no-preference) { .gf-say { animation: lxIn .45s cubic-bezier(.22,.8,.24,1) both; } }

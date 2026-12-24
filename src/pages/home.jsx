@@ -160,12 +160,12 @@ const TryCurve = ({ small = false }) => {
             <div className={small ? 'space-y-8' : 'grid grid-cols-2 gap-8'}>
                 <div>
                     <h2 id={`try-t${k}`} className={`hm-kufi text-violet-950 ${small ? 'text-2xl' : 'text-3xl'}`}>جرّب بنفسك: لو تحسّنت ⁦1%⁩؟</h2>
-                    <p className="text-slate-500 font-bold mt-1 mb-4 [text-wrap:balance]">حرّك الشريط وشوف شنو يصير لو تحسّنت كل يوم ⁦1%⁩ بس.</p>
+                    <p className="text-slate-500 font-bold mt-1 mb-4 [text-wrap:balance]">اضغط الزر أو حرّك الشريط، وشوف وين توصل لو تحسّنت كل يوم ⁦1%⁩ بس.</p>
                     <CurveCard up id={`try-up${k}`} small={small} />
                 </div>
                 <div>
                     <h2 className={`hm-kufi text-violet-950 ${small ? 'text-2xl' : 'text-3xl'}`}>جرّب بنفسك: لو تراجعت ⁦1%⁩؟</h2>
-                    <p className="text-slate-500 font-bold mt-1 mb-4 [text-wrap:balance]">حرّك الشريط وشوف شنو يصير لو تراجعت كل يوم ⁦1%⁩ بس.</p>
+                    <p className="text-slate-500 font-bold mt-1 mb-4 [text-wrap:balance]">اضغط الزر أو حرّك الشريط، وشوف وين توصل لو تراجعت كل يوم ⁦1%⁩ بس.</p>
                     <CurveCard id={`try-down${k}`} small={small} />
                 </div>
             </div>
