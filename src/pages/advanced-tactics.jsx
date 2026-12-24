@@ -1,522 +1,148 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { makePersist, LessonShell, Hadith, burst } from '../shared.jsx';
+import { makePersist, store, LessonShell } from '../shared.jsx';
+import { Step, Try, Saying, MoreSayings, Coming, Chips, Plan } from '../step.jsx';
+import { DayScene, DayFilm } from '../law1.jsx';
+import { Fit, Level, Climb, Sort } from '../law5.jsx';
 import { QUIZ } from './quiz-advanced-tactics.js';
 
 const useP = makePersist('advanced-tactics');
+const T = (v) => String(v || '').trim();
+const FIT = [['who', 'ويا منو؟', ['بروحي', 'ويا أحد']], ['place', 'وين؟', ['بالبيت', 'برا البيت']], ['time', 'متى؟', ['الصبح', 'العصر', 'بالليل']]];
+const LEVEL = {
+    easy: ['سهلة وايد', 'سهلة علي', 'إذا ظلت سهلة وايد بتمل منها. زيدها شوي بس.', 'شلون تصعّبها شوي؟', ['أزيدها خمس دقايق', 'أزيدها مرة بالأسبوع', 'أسويها بتركيز أكثر']],
+    ok: ['مناسبة لي', 'مناسبة لي', 'هذا أحسن مكان. كمل عليها، ولما تصير سهلة وايد زيدها شوي.'],
+    hard: ['صعبة وايد', 'صعبة علي', 'إذا ظلت صعبة وايد بتتركها. سهلها شوي عشان تكمل.', 'شلون تسهّلها شوي؟', ['أنقصها للنص', 'أنقصها مرة بالأسبوع', 'أرجع لنسخة الدقيقتين']],
+};
+// شي واحد يركز عليه، حسب العادة نفسها
+const FOCUS = [
+    [/صلاة الليل|صلاه الليل|قيام الليل|أصلي/, ['أصلي بهدوء وما أستعجل', 'أفهم معنى اللي أقراه']],
+    [/قرآن|قران|دعاء|زيارة/, ['أفهم معنى اللي أقراه', 'أقرا على مهلي']],
+    [/ستغفر|سبح|سبّح|أذكار/, ['أنتبه لمعنى اللي أقوله', 'أقولها على مهلي']],
+    [/درس|ذاكر|واجب/, ['أحل قبل ما أشوف الجواب', 'أراجع أغلاطي']],
+    [/قرا|قرأ|كتاب/, ['ألخص اللي قريته بجملة', 'أحط التلفون بعيد']],
+    [/تمر|نادي|رياض|حديد|أركض|مشي/, ['أضبط الحركة قبل ما أزيد', 'أنتبه لنفسي وتعبي']],
+    [/طبخ|أكل صحي|دايت/, ['أجرب أكلة يديدة', 'أنتبه للكمية']],
+    [/وفر|أصرف|فلوس/, ['أكتب كل شي صرفته', 'أسأل نفسي: أحتاجه؟']],
+];
 
+const App = () => {
+    const [fit, setFit] = useP('fit', { habit: '', who: '', place: '', time: '' });
+    const [level, setLevel] = useP('level', { now: '', next: '' });
+    const [focus, setFocus] = useP('focus', '');
+    const [review, setReview] = useP('review', { keep: '', change: '', drop: '' });
 
-        
+    // عادته تمشي معاه لآخر درس
+    const g = (k) => store.get(k, {}) || {};
+    const myHabit = T(g('first-law:intention').action) || T(store.get('index:firstHabit', ''));
+    const myBad = T(g('first-law:invert').habit) || T(g('second-law:invert').habit);
+    useEffect(() => { if (!T(fit.habit) && myHabit) setFit((v) => ({ ...v, habit: myHabit })); }, []);
 
-        const App = () => {
-            
+    const modules = [
+        { id: 1, title: 'اختار اللي يناسبك', icon: 'fa-sliders' },
+        { id: 2, title: 'لا سهلة وايد ولا صعبة وايد', icon: 'fa-scale-balanced' },
+        { id: 3, title: 'لا تسويها وإنت سرحان', icon: 'fa-eye' },
+        { id: 4, title: 'راجع عاداتك', icon: 'fa-clipboard-check' },
+        { id: 5, title: 'خطتك جاهزة', icon: 'fa-file-signature' },
+    ];
 
-            // --- Module 1 State (Genetics & Personality Match) ---
-            const [vibe, setVibe] = useP('vibe', null);
+    // ---- 1: يضبطها على راحته
+    const h = T(fit.habit), chosen = [fit.who, fit.place, fit.time].map(T).filter(Boolean);
+    const fitTxt = h && chosen.length === 3 ? `${h}، ${chosen.join('، ')}.` : '';
+    const renderModule1 = () => (
+        <Step key="s1" law={5} title="اختار اللي يناسبك" idea="العادة اللي تناسبك يسهل عليك تكمل فيها. وإذا ما ارتحت لها، ممكن تغير شلون تسويها بدال ما تتركها." art={<Fit who={fit.who} place={fit.place} time={fit.time} />}>
+            <Try title="شلون ترتاح تسويها؟">
+                <label>شنو عادتك؟<input type="text" maxLength={60} placeholder="مثال: أقرا كل يوم" value={fit.habit} onChange={(e) => setFit({ ...fit, habit: e.target.value })} /></label>
+                {myHabit && h === myHabit && <p className="lx-hint">هذي عادتك من الدروس اللي قبل، وتقدر تغيرها.</p>}
+                {h && FIT.map(([k, q, list]) => <div key={k} role="group" aria-label={q}><div className="lx-gap"></div><p><b>{q}</b></p><Chips items={list.map((x) => [x, x])} value={fit[k]} onPick={(x) => setFit({ ...fit, [k]: fit[k] === x ? '' : x })} /></div>)}
+                <div role="status">{fitTxt && <p className="lx-out"><b>هذا اللي يناسبك</b>{fitTxt} إذا الحين تسويها بشكل ثاني، جربها جذي أسبوع وشوف الفرق.</p>}</div>
+            </Try>
+            <Coming>عرفت شلون تناسبك. الحين نشوف إذا هي سهلة وايد ولا صعبة وايد.</Coming>
+        </Step>
+    );
 
-            // --- Module 2 State (Goldilocks Rule - Flow State Simulator) ---
-            const [difficulty, setDifficulty] = useP('difficulty', 50);
+    // ---- 2: الصعوبة
+    const lv = LEVEL[level.now], nx = T(level.next), needNext = lv && lv[3];
+    const levelTxt = lv && (needNext ? nx && `عادتي ${lv[1]}، فراح ${nx}.` : `عادتي ${lv[1]}، فبكمل عليها مثل ما هي.`);
+    const renderModule2 = () => (
+        <Step key="s2" law={5} title="لا سهلة وايد ولا صعبة وايد" idea="إذا عادتك سهلة وايد تمل منها، وإذا صعبة وايد تتركها. أحسن شي تكون أصعب شوي من اللي تقدر عليه الحين." art={<Level k={level.now} />}>
+            <Try title={h ? `شلون عليك "${h}" الحين؟` : 'شلون عليك عادتك الحين؟'}>
+                <Chips items={Object.keys(LEVEL).map((k) => [LEVEL[k][0], k])} value={level.now} onPick={(k) => setLevel({ now: level.now === k ? '' : k, next: '' })} />
+                <div role="status">{lv && <p className="lx-out">{lv[2]}</p>}</div>
+                {needNext && <><div className="lx-gap"></div><p><b>{lv[3]}</b></p>
+                    <Chips items={lv[4].map((x) => [x, x])} value={nx} onPick={(x) => setLevel({ ...level, next: nx === x ? '' : x })} />
+                    <div className="lx-gap"></div>
+                    <label>أو اكتب شي ثاني<input type="text" maxLength={60} placeholder={level.now === 'easy' ? 'مثال: أزيد صفحتين' : 'مثال: أسويها ثلاث أيام بس'} value={lv[4].includes(nx) ? '' : level.next} onChange={(e) => setLevel({ ...level, next: e.target.value })} /></label></>}
+                <div role="status">{levelTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{levelTxt}</p>}</div>
+            </Try>
+            <Coming>ولما تتعود عليها وايد، تصير تسويها وإنت سرحان. شلون تتطور فيها؟</Coming>
+        </Step>
+    );
 
-            const getFlowState = () => {
-                if (difficulty < 20) return { status: 'dead', text: 'تافه جداً 😴', color: 'text-slate-500', bg: 'bg-slate-800/80', glow: 'rgba(100,116,139,1)', border: 'border-slate-500', desc: 'نفس اللي يلعب فيفا ضد ياهل عمره 4 سنين! مستحيل تكمل لأن مخك طفا من الملل.' };
-                if (difficulty < 45) return { status: 'boredom', text: 'بداية الملل 🥱', color: 'text-sky-400', bg: 'bg-sky-900/40', glow: 'rgba(56,189,248,1)', border: 'border-sky-500', desc: 'الروتين صار مكرر وماكو شي يديد يحفزك وتبي تخلص بسرعة.' };
-                if (difficulty > 85) return { status: 'impossible', text: 'مستحيل ومحبط 💀', color: 'text-rose-600', bg: 'bg-rose-900/60', glow: 'rgba(225,29,72,1)', border: 'border-rose-500', desc: 'نفس اللي يلعب فيفا ضد بطل العالم! راح تكسر اليدة وتهد اللعبة من القهر.' };
-                if (difficulty > 65) return { status: 'anxiety', text: 'ضغط وتوتر 🥵', color: 'text-orange-500', bg: 'bg-orange-900/50', glow: 'rgba(249,115,22,1)', border: 'border-orange-500', desc: 'صعب حيل، قاعد تحرق أعصابك وتستنزف إرادتك وراح تنهّق قريب.' };
-                return { status: 'flow', text: 'منطقة التدفق (الوحش) 👑🔥', color: 'text-amber-400', bg: 'bg-amber-900/60', glow: 'rgba(250,204,21,1)', border: 'border-amber-400', desc: 'هني الإدمان الإيجابي! التحدي أعلى من مستواك بشعرة (نفس لما تلعب ضد رفيجك اللي مستواه مقارب لك)، مخك يفرز دوبامين ومندمج 100%!' };
-            };
-            const flow = getFlowState();
+    // ---- 3: الانتباه
+    const fc = T(focus), focusList = (FOCUS.find(([re]) => re.test(h)) || [0, ['أسويها على مهلي', 'أعدل غلطة وحدة', 'أحط التلفون بعيد']])[1];
+    const focusTxt = fc ? `المرة الياية بركز على شي واحد: ${fc}.` : '';
+    const renderModule3 = () => (
+        <Step key="s3" law={5} title="لا تسويها وإنت سرحان" idea="لما تتعود على الشي، تسويه من غير تفكير. هذا يسهل عليك تكمل، بس ما تتحسن إلا إذا انتبهت لشي واحد وعدلته." art={<Climb on={!!fc} />}>
+            <Try title="انتبه لشي واحد">
+                <p><b>شنو تبي تتحسن فيه المرة الياية؟</b></p>
+                <Chips items={focusList.map((x) => [x, x])} value={fc} onPick={(x) => setFocus(fc === x ? '' : x)} />
+                <div className="lx-gap"></div>
+                <label>أو اكتب شي ثاني<input type="text" maxLength={60} placeholder="مثال: ما أستعجل" value={focusList.includes(fc) ? '' : focus} onChange={(e) => setFocus(e.target.value)} /></label>
+                <div role="status">{focusTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{focusTxt}</p>}</div>
+            </Try>
+            <Saying text="«الفضيلة غلبة العادة، وقال: أفضل العبادة غلبة العادة.»" by="عن الإمام علي (عليه السلام)" src="تصنيف غرر الحكم ودرر الكلم، ح٧٤٧٦ وح٣٩٤٧">من الشروح، آية الله السيد هادي المدرسي في مقالته "تدرّب على التحكّم بعاداتك" (بخصوص الشطر الأول من الحكمة فقط): "من الطبيعي أن نترك ما تعودنا عليه من سوء، غير أن الأمر بحاجة إلى تدريب، يقول أمير المؤمنين عليه السلام: 'الفضيلة غلبة العادة'."</Saying>
+            <Coming>باقي آخر شي: كل فترة توقف وتراجع عاداتك.</Coming>
+        </Step>
+    );
 
-            useEffect(() => {
-                document.documentElement.style.setProperty('--thumb-color', flow.glow);
-            }, [difficulty, flow.glow]);
+    // ---- 4: المراجعة
+    const kp = T(review.keep), cg = T(review.change), dr = T(review.drop);
+    const mine = (store.get('my-habits:habits', []) || []).map((x) => T(x && x.name)).filter(Boolean), keeps = [...new Set([h, ...mine])].filter(Boolean).slice(0, 4);
+    const revTxt = [kp && `بكمل على: ${kp}.`, cg && `بغيّر: ${cg}.`, dr && `بترك: ${dr}.`].filter(Boolean).join(' ');
+    const renderModule4 = () => (
+        <Step key="s4" law={5} title="راجع عاداتك" idea="اللي يفيدك اليوم ممكن ما يفيدك بعد سنة. فكل فترة اسأل نفسك: شنو أكمل عليه؟ شنو أغير؟ وشنو أترك؟" art={<Sort on={[kp, cg, dr]} />}>
+            <Try title="رتبهم بالصناديق">
+                <label>شنو تكمل عليه؟<input type="text" maxLength={80} placeholder="مثال: أقرا كل يوم" value={review.keep} onChange={(e) => setReview({ ...review, keep: e.target.value })} /></label>
+                {keeps.length > 0 && <Chips items={keeps.map((x) => [x, x])} value={kp} onPick={(x) => setReview({ ...review, keep: kp === x ? '' : x })} />}
+                <label className="mt-5">شنو تغيّر؟<input type="text" maxLength={80} placeholder="مثال: وقت التمرين" value={review.change} onChange={(e) => setReview({ ...review, change: e.target.value })} /></label>
+                <label className="mt-5">شنو تترك؟<input type="text" maxLength={80} placeholder="مثال: السهر على التلفون" value={review.drop} onChange={(e) => setReview({ ...review, drop: e.target.value })} /></label>
+                {myBad && <Chips items={[[myBad, myBad]]} value={dr} onPick={(x) => setReview({ ...review, drop: dr === x ? '' : x })} />}
+                <div role="status">{revTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{revTxt}</p>}</div>
+            </Try>
+            <MoreSayings label="كل متى أراجع؟"><p className="lx-tale">صفحة عاداتي فيها "مراجعتي"، تسألك كل أسبوع شنو مشى وشنو ما مشى. وارجع لهالخطوة مرة كل كم شهر، وشوف شنو تغير.</p></MoreSayings>
+            <Saying text="«غَالِبُوا أَنْفُسَكُمْ عَلَى تَرْكِ الْعَادَاتِ تَغْلِبُوهَا، وَجَاهِدُوا أَهْوَاءَكُمْ تَمْلِكُوهَا.»" by="قال أمير المؤمنين الإمام علي (عليه السلام)" src="تصنيف غرر الحكم ودرر الكلم، ح٤٩٣٤">من الشروح، آية الله السيد هادي المدرسي في مقالته "تدرّب على التحكّم بعاداتك" (al-hodaonline.com)، يقول: "غالبوا أنفسكم على ترك العادات تغلبوها، وجاهدوا أهواءكم تملكوها."</Saying>
+            <Coming>الحين نجمع كل اللي كتبته بمكان واحد.</Coming>
+        </Step>
+    );
 
-            // --- Module 3 State (The Habit Trap & Glass Ceiling) ---
-            const [reps, setReps] = useP('reps', 0);
-            const [isFocused, setIsFocused] = useP('isFocused', false);
-            const [isShattered, setIsShattered] = useP('isShattered', false);
-            const [floatingPluses, setFloatingPluses] = useState([]);
+    // ---- 5: الخطة وختام الدورة
+    const PLAN = [
+        ['fa-sliders', 'اللي يناسبني', fitTxt, 1],
+        ['fa-scale-balanced', 'صعوبتها', levelTxt, 2],
+        ['fa-eye', 'اللي بركز عليه', focusTxt, 3],
+        ['fa-clipboard-check', 'مراجعتي', revTxt, 4],
+    ];
+    const got = PLAN.filter((p) => p[2]).length;
+    const SHOTS = [
+        focusTxt && { k: 'round', t: 'قبل كنت أسويها وأنا سرحان، وأنا بنفس المكان.', art: <Climb /> },
+        fitTxt && { k: 'fit', t: fitTxt, art: <Fit who={fit.who} place={fit.place} time={fit.time} /> },
+        levelTxt && { k: 'level', t: levelTxt, art: <Level k="ok" /> },
+        focusTxt && { k: 'climb', t: focusTxt, art: <Climb on /> },
+        revTxt && { k: 'sort', t: revTxt, art: <Sort on={[kp, cg, dr]} /> },
+    ].filter(Boolean);
+    const renderModule5 = (goTo) => (
+        <Step key="s5" law={5} title={got === 4 ? 'خطتك جاهزة' : got ? 'خطتك شبه جاهزة' : 'خطتك تنطرك'} idea={got === 4 ? 'هذا آخر جزء من خطتك، وكله من كلامك.' : got ? `كتبت ${got} من 4. اضغط على الناقص وكمّله.` : 'اضغط على أي وحدة وكمّلها، وكلها ما تاخذ دقايق.'} art={<Plan rows={PLAN} goTo={goTo} />}>
+            {SHOTS.length > 1 && <Try title="قصتك: قبل والحين"><DayFilm label="شغّل القصة" shots={[...SHOTS, { k: 'end', t: 'شوي كل يوم، وتستمر.', art: <DayScene habits={[1, 2, 3, 4, 5].map((id) => ({ id, type: '+' }))} now={null} /> }]} /></Try>}
+            <Try title="وصلت آخر الدورة">
+                <p>عرفت شلون تبني عادتك، وشلون تترك اللي يضرك، وشلون تستمر. كل خطتك بمكان واحد بصفحة عاداتي، وشهادتك تنفتح هناك لما تخلص كل الدروس.</p>
+                <a className="lx-btn lx-go" href="my-habits.html#tab=plan">شوف خطتي كاملة</a>
+            </Try>
+            <Coming>جاوب الاختبار القصير، وبجذي تخلص الدورة.</Coming>
+        </Step>
+    );
 
-            const doHabit = (e) => {
-                if (reps < 12) setReps(r => r + 1);
-                
-                // Floating +1% Effect
-                const rect = e.currentTarget.getBoundingClientRect();
-                const x = Math.random() * (rect.width - 40) + 10; // keep within button
-                const id = Date.now();
-                setFloatingPluses(prev => [...prev, { id, x }]);
-                setTimeout(() => setFloatingPluses(prev => prev.filter(p => p.id !== id)), 1000);
-            };
-            
-            const activateFocus = () => {
-                setIsShattered(true);
-                setTimeout(() => setIsFocused(true), 500);
-            };
-
-            const resetHabit = () => { setReps(0); setIsFocused(false); setIsShattered(false); };
-
-            let skillLevel = 0;
-            if (!isFocused) {
-                skillLevel = Math.min(60, reps * 15); // Caps at 60%
-            } else {
-                skillLevel = Math.min(100, 60 + ((reps - 4) * 10)); // Climbs to 100%
-            }
-
-            // --- Module 4: مراجعة السنة ---
-            const [review, setReview] = useP('review', { keep: '', drop: '', learn: '' });
-            const [purgeDone, setPurgeDone] = useP('purgeDone', false);
-            const runPurge = () => { setPurgeDone(true); burst(['#06b6d4', '#10b981', '#fbbf24']); };
-
-            // --- Module 5 (Dynamic Date) ---
-
-            const modules = [
-                { id: 1, title: 'رادار الجينات', subtitle: 'العب بملعبك', icon: 'fa-dna' },
-                { id: 2, title: 'وزنية الحماس', subtitle: 'جولديلوكس', icon: 'fa-scale-unbalanced' },
-                { id: 3, title: 'فخ العادات', subtitle: 'حاجز الاحتراف', icon: 'fa-chart-line' },
-                { id: 4, title: 'مراجعة السنة', subtitle: 'نظف نظامك', icon: 'fa-clipboard-check' },
-                { id: 5, title: 'الخلاصة', subtitle: 'اللي تطلع فيه', icon: 'fa-crown' },
-            ];
-
-            const renderModule1 = () => (
-                <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="step-intro si-indigo">
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500 rounded-full mix-blend-screen filter blur-[90px] opacity-20 pointer-events-none"></div>
-                        <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10 text-indigo-400">
-                            <i className="fa-solid fa-dna"></i> رادار الجينات (العب بملعبك)
-                        </h2>
-                        <div className="bg-slate-900/80 p-5 rounded-2xl border border-slate-600 relative z-10 flex gap-4 items-start backdrop-blur-md shadow-inner">
-                            <i className="fa-solid fa-fingerprint text-indigo-300 text-3xl mt-1 drop-shadow-md"></i>
-                            <p className="text-slate-300 text-base md:text-lg leading-relaxed font-medium">
-                                الكاتب يقول: <strong className="text-white bg-indigo-500/30 px-2 py-0.5 rounded">"الجينات لا تحدد مصيرك، لكنها تحدد فرصك!"</strong>. 
-                                أكبر غلطة إنك تقلد عادة أو بزنس رفيجك بس لأنها نفعت معاه. اختار العادات اللي تتناسب مع (طبيعتك وشخصيتك)، عشان تصير اللعبة سهلة لك وأنت مستمتع، وصعبة لغيرك!
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="bg-slate-800 p-6 md:p-8 rounded-3xl border border-slate-700 shadow-2xl flex flex-col items-center">
-                        <h3 className="font-bold text-slate-100 text-xl md:text-2xl mb-8 w-full text-right border-b border-slate-700 pb-4"><i className="fa-solid fa-satellite-dish text-indigo-500 mx-2 animate-pulse"></i> اكتشف مسارك السري:</h3>
-                        
-                        <p className="text-slate-400 mb-6 font-bold text-lg">شنو جوك أكثر؟ اختار طبيعتك عشان نعطيك الخلطة الصح:</p>
-
-                        <div className="grid md:grid-cols-3 gap-5 w-full mb-8 relative z-10">
-                            <button 
-                                onClick={() => setVibe('active')}
-                                className={`p-6 rounded-2xl border-2 transition-all duration-300 flex flex-col items-center justify-center gap-4 font-bold text-lg
-                                    ${vibe === 'active' ? 'bg-indigo-600 border-indigo-400 text-white scale-105 shadow-[0_0_30px_rgba(99,102,241,0.5)]' : 'bg-slate-900 border-slate-700 text-slate-400 hover:bg-slate-800 hover:border-indigo-500/50 hover:text-indigo-200'}
-                                `}
-                            >
-                                <div className="text-5xl drop-shadow-md">🏃‍♂️🔥</div>
-                                حركي وما أحب القعدة
-                            </button>
-                            <button 
-                                onClick={() => setVibe('calm')}
-                                className={`p-6 rounded-2xl border-2 transition-all duration-300 flex flex-col items-center justify-center gap-4 font-bold text-lg
-                                    ${vibe === 'calm' ? 'bg-emerald-600 border-emerald-400 text-white scale-105 shadow-[0_0_30px_rgba(16,185,129,0.5)]' : 'bg-slate-900 border-slate-700 text-slate-400 hover:bg-slate-800 hover:border-emerald-500/50 hover:text-emerald-200'}
-                                `}
-                            >
-                                <div className="text-5xl drop-shadow-md">🧘‍♂️🎧</div>
-                                هادي وأحب الرواق
-                            </button>
-                            <button 
-                                onClick={() => setVibe('social')}
-                                className={`p-6 rounded-2xl border-2 transition-all duration-300 flex flex-col items-center justify-center gap-4 font-bold text-lg
-                                    ${vibe === 'social' ? 'bg-amber-600 border-amber-400 text-white scale-105 shadow-[0_0_30px_rgba(245,158,11,0.5)]' : 'bg-slate-900 border-slate-700 text-slate-400 hover:bg-slate-800 hover:border-amber-500/50 hover:text-amber-200'}
-                                `}
-                            >
-                                <div className="text-5xl drop-shadow-md">🗣️🌍</div>
-                                اجتماعي وأحب السوالف
-                            </button>
-                        </div>
-
-                        {vibe === 'active' && (
-                            <div className="w-full bg-slate-900 border border-indigo-500/50 p-6 md:p-8 rounded-2xl animate-in zoom-in shadow-xl text-right">
-                                <div className="grid md:grid-cols-2 gap-4">
-                                    <div className="bg-rose-900/20 p-5 rounded-xl border border-rose-500/30">
-                                        <p className="text-rose-400 font-black mb-3 text-lg"><i className="fa-solid fa-xmark text-xl"></i> العادة الغلط (بتعاني):</p>
-                                        <p className="text-slate-300 font-medium leading-relaxed">بزنس يعتمد عالتصميم المكتبي ساعات طويلة، برمجة، تقرأ كتب مطولة بالغرفة، أو تلعب يوجا وتتأمل.</p>
-                                    </div>
-                                    <div className="bg-emerald-900/20 p-5 rounded-xl border border-emerald-500/30">
-                                        <p className="text-emerald-400 font-black mb-3 text-lg"><i className="fa-solid fa-check text-xl"></i> العادة الصح (بتكسر الدنيا):</p>
-                                        <p className="text-slate-300 font-medium leading-relaxed">بزنس ميداني (عقارات/تصوير)، كروسفت، تسمع بودكاست وأنت تمشي برا، أو تشتغل وأنت واقف (Standing Desk).</p>
-                                    </div>
-                                </div>
-                                <div className="mt-6 text-center font-black bg-indigo-900/40 p-4 rounded-xl border border-indigo-500/40 text-indigo-200 text-lg shadow-inner">
-                                    💡 الزبدة: استغل طاقتك العالية بأشياء حركية، ولا تجبر نفسك عالهدوء المبالغ فيه اللي بيخليك تكتئب!
-                                </div>
-                            </div>
-                        )}
-
-                        {vibe === 'calm' && (
-                            <div className="w-full bg-slate-900 border border-emerald-500/50 p-6 md:p-8 rounded-2xl animate-in zoom-in shadow-xl text-right">
-                                <div className="grid md:grid-cols-2 gap-4">
-                                    <div className="bg-rose-900/20 p-5 rounded-xl border border-rose-500/30">
-                                        <p className="text-rose-400 font-black mb-3 text-lg"><i className="fa-solid fa-xmark text-xl"></i> العادة الغلط (بتعاني):</p>
-                                        <p className="text-slate-300 font-medium leading-relaxed">بزنس يعتمد عالمبيعات المباشرة وإقناع الناس، رياضات جماعية مزعجة، أو دورات فيها تفاعل وجمهور وايد.</p>
-                                    </div>
-                                    <div className="bg-emerald-900/20 p-5 rounded-xl border border-emerald-500/30">
-                                        <p className="text-emerald-400 font-black mb-3 text-lg"><i className="fa-solid fa-check text-xl"></i> العادة الصح (بتكسر الدنيا):</p>
-                                        <p className="text-slate-300 font-medium leading-relaxed">برمجة، تداول أسهم، كتابة، تصميم جرافيك، قراءة كتب دسمة، تمرين حديد بروحك وأنت حاط سماعتك وتسمع قرآن.</p>
-                                    </div>
-                                </div>
-                                <div className="mt-6 text-center font-black bg-emerald-900/40 p-4 rounded-xl border border-emerald-500/40 text-emerald-200 text-lg shadow-inner">
-                                    💡 الزبدة: هدوئك يعني "قوة تركيز وعمق" مو طبيعية، استغله بالمهارات والـ (Deep Work) اللي غيرك يمل منها!
-                                </div>
-                            </div>
-                        )}
-
-                        {vibe === 'social' && (
-                            <div className="w-full bg-slate-900 border border-amber-500/50 p-6 md:p-8 rounded-2xl animate-in zoom-in shadow-xl text-right">
-                                <div className="grid md:grid-cols-2 gap-4">
-                                    <div className="bg-rose-900/20 p-5 rounded-xl border border-rose-500/30">
-                                        <p className="text-rose-400 font-black mb-3 text-lg"><i className="fa-solid fa-xmark text-xl"></i> العادة الغلط (بتعاني):</p>
-                                        <p className="text-slate-300 font-medium leading-relaxed">مشاريع تعزلك عن العالم (مثل البرمجة بروحك)، دراسة بروحك لساعات طويلة راح تخليك تنام!</p>
-                                    </div>
-                                    <div className="bg-emerald-900/20 p-5 rounded-xl border border-emerald-500/30">
-                                        <p className="text-emerald-400 font-black mb-3 text-lg"><i className="fa-solid fa-check text-xl"></i> العادة الصح (بتكسر الدنيا):</p>
-                                        <p className="text-slate-300 font-medium leading-relaxed">بزنس مبيعات أو تسويق، قروبات دراسة (Study Groups)، تعلم لغات بالممارسة، أندية رياضية (بادل/كرة).</p>
-                                    </div>
-                                </div>
-                                <div className="mt-6 text-center font-black bg-amber-900/40 p-4 rounded-xl border border-amber-500/40 text-amber-200 text-lg shadow-inner">
-                                    💡 الزبدة: كاريزماتك ومهاراتك الاجتماعية كنز، أي عادة تبيها أو بزنس تبيه.. اربطه بالناس عشان تبدع!
-                                </div>
-                            </div>
-                        )}
-
-                        <div className="no-print next-link">
-                            <div>
-                            <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-400 text-sm md:text-base font-medium leading-relaxed">عرفت العادة اللي تناسبك. شلون تظل متحمس لها طول الشهر؟</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            );
-
-            const renderModule2 = () => (
-                <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="step-intro si-amber">
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500 rounded-full mix-blend-screen filter blur-[80px] opacity-10 pointer-events-none"></div>
-                        <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10 text-amber-400">
-                            <i className="fa-solid fa-scale-unbalanced"></i> وزنية الحماس (قاعدة جولديلوكس)
-                        </h2>
-                        <div className="bg-slate-900/80 p-5 rounded-2xl border border-slate-600 relative z-10 flex gap-4 items-start backdrop-blur-md shadow-inner">
-                            <i className="fa-solid fa-temperature-half text-amber-300 text-3xl mt-1 drop-shadow-md"></i>
-                            <p className="text-slate-300 text-base md:text-lg leading-relaxed font-medium">
-                                مخنا يموت بشي اسمه "تحدي"، بس بشروط دقيقة جداً! 
-                                إذا العادة سهلة راح <strong className="text-sky-300">تمل</strong>. وإذا العادة مستحيلة راح <strong className="text-rose-400">تحبط وتنسحب</strong>. 
-                                السر الخفي للمحترفين إنهم يلقون <strong className="text-amber-400 bg-amber-900/40 px-2 py-0.5 rounded">"وزنية الحماس"</strong> (تحدي أعلى من مستواك بشعرة وحدة بس!).
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="bg-slate-800 p-6 md:p-8 rounded-3xl border border-slate-700 shadow-2xl text-center">
-                        <h3 className="font-bold text-slate-100 text-xl md:text-2xl mb-6 border-b border-slate-700 pb-4"><i className="fa-solid fa-gamepad text-amber-500 mx-2"></i> مختبر التدفق الذهني:</h3>
-                        
-                        <p className="text-slate-300 mb-6 font-black text-lg bg-slate-900 p-3 rounded-xl border border-slate-700 inline-block px-6">مستواك ومهارتك الحالية بالنص (50). حرك مؤشر "صعوبة التحدي" وشوف مخك شصير فيه:</p>
-                        
-                        <div className="w-full bg-slate-900 p-6 md:p-10 rounded-3xl shadow-[inset_0_4px_20px_rgba(0,0,0,0.5)] border-2 border-slate-700 relative overflow-hidden transition-all duration-500 mt-4">
-                            
-                            {/* Dynamic background glow based on slider */}
-                            <div className={`absolute inset-0 opacity-30 transition-colors duration-500 ${flow.bg}`}></div>
-                            
-                            <div className="relative z-20 mb-10">
-                                {/* Digital Number Display */}
-                                <div className="flex justify-center mb-6">
-                                    <div className={`px-6 py-2 rounded-2xl font-black text-3xl md:text-4xl border-2 shadow-lg transition-all duration-300 ${flow.color} ${flow.bg} ${flow.border} bg-opacity-80 backdrop-blur-sm`}>
-                                        الصعوبة: {difficulty}%
-                                    </div>
-                                </div>
-
-                                <input 
-                                    type="range" 
-                                    min="0" max="100" 
-                                    value={difficulty} 
-                                    onChange={(e) => setDifficulty(Number(e.target.value))} 
-                                    className={`w-full ${flow.status === 'anxiety' || flow.status === 'impossible' ? 'shake-light' : ''}`}
-                                />
-                                <div className="flex justify-between text-xs md:text-sm font-black text-slate-400 mt-6 px-2">
-                                    <span className="text-slate-500">سهل جداً (0)</span>
-                                    <span className="text-amber-500 bg-amber-900/30 px-3 py-1 rounded-full border border-amber-500/30">مستواك الحالي (50)</span>
-                                    <span className="text-rose-500">مستحيل (100)</span>
-                                </div>
-                            </div>
-
-                            <div className={`relative z-10 min-h-[12rem] flex flex-col items-center justify-center p-6 md:p-8 rounded-3xl bg-slate-900/90 border-2 backdrop-blur-xl transition-all duration-500 shadow-2xl
-                                ${flow.status === 'flow' ? 'border-amber-500/80 shadow-[0_0_40px_rgba(250,204,21,0.2)]' : 'border-slate-700'}
-                            `}>
-                                <div className={`text-6xl md:text-7xl mb-4 transition-all duration-500 drop-shadow-xl
-                                    ${flow.status === 'flow' ? 'glow-gold float-anim rounded-full' : ''} 
-                                    ${flow.status === 'anxiety' ? 'shake-light' : ''}
-                                    ${flow.status === 'impossible' ? 'shake-heavy' : ''}
-                                `}>
-                                    {flow.status === 'dead' ? '😴' : flow.status === 'boredom' ? '🥱' : flow.status === 'anxiety' ? '🥵' : flow.status === 'impossible' ? '💀' : '👑🔥'}
-                                </div>
-                                <h4 className={`text-2xl md:text-3xl font-black mb-3 transition-colors duration-500 ${flow.color} drop-shadow-md`}>
-                                    {flow.text}
-                                </h4>
-                                <p className="text-slate-300 font-bold text-base md:text-lg leading-relaxed max-w-2xl bg-slate-800/80 p-4 rounded-xl border border-slate-700/50 mt-2">
-                                    {flow.desc}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="no-print next-link">
-                            <div>
-                            <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-400 text-sm md:text-base font-medium leading-relaxed">بس التكرار الأعمى يوقف مستواك. شلون تصير محترف؟</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            );
-
-            const renderModule3 = () => (
-                <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="step-intro si-emerald">
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500 rounded-full mix-blend-screen filter blur-[90px] opacity-10 pointer-events-none"></div>
-                        <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10 text-emerald-400">
-                            <i className="fa-solid fa-chart-line"></i> فخ العادات (كسر الحاجز)
-                        </h2>
-                        <div className="bg-slate-900/80 p-5 rounded-2xl border border-slate-600 relative z-10 flex gap-4 items-start backdrop-blur-md shadow-inner">
-                            <i className="fa-solid fa-triangle-exclamation text-rose-400 text-3xl mt-1 drop-shadow-md"></i>
-                            <p className="text-slate-300 text-base md:text-lg leading-relaxed font-medium">
-                                الصدمة الأكبر: العادات سلاح ذو حدين! لما تسوي الشي كل يوم، يصير "أوتوماتيكي" (بدون تفكير)، وهني <strong className="text-rose-400 border-b-2 border-rose-500">يوقف تطورك!</strong> (نفس اللي يسوق سيارة له 10 سنين بس مهارته للحين عادية). 
-                                <br/><br/>المعادلة السحرية للاحتراف: <strong className="text-emerald-400 bg-emerald-900/40 px-3 py-1 rounded-lg border border-emerald-500/50 shadow-sm mt-2 inline-block">العادات + الممارسة المتعمدة (التركيز على الغلط وتعديله) = الاحتراف 👑</strong>
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="bg-slate-800 p-6 md:p-8 rounded-3xl border border-slate-700 shadow-2xl flex flex-col items-center text-center">
-                        <h3 className="font-bold text-slate-100 text-xl md:text-2xl mb-8 w-full text-right border-b border-slate-700 pb-4"><i className="fa-solid fa-hammer text-emerald-500 mx-2"></i> محاكي طريق الاحتراف:</h3>
-                        
-                        <p className="text-slate-300 mb-6 font-bold text-lg bg-slate-900 p-3 rounded-xl border border-slate-700 px-6 inline-block">طق زر "تكرار العادة" وشوف مستواك (مهارتك) وين يوقف:</p>
-
-                        <div className="w-full max-w-2xl bg-slate-900 rounded-3xl p-6 md:p-10 shadow-[inset_0_4px_20px_rgba(0,0,0,0.5)] relative overflow-hidden border border-slate-700 mb-8">
-                            
-                            <h4 className="text-white font-black text-xl mb-6 text-right flex justify-between items-end">
-                                <span>نسبة مهارتك (Skill Level):</span>
-                                <span className={`text-sm ${isFocused ? 'text-emerald-400' : 'text-slate-500'}`}>{isFocused ? 'التركيز الذهني: مفعل ✅' : 'التركيز الذهني: معطل ❌'}</span>
-                            </h4>
-                            
-                            {/* Progress Bar Container */}
-                            <div className="w-full bg-slate-800 h-12 md:h-14 rounded-full border-2 border-slate-600 overflow-hidden relative z-10 mb-10 p-1 shadow-inner">
-                                <div 
-                                    className={`h-full rounded-full transition-all duration-700 ease-out flex items-center justify-end px-4 font-black text-lg md:text-xl
-                                        ${skillLevel >= 100 ? 'bg-gradient-to-r from-amber-400 to-yellow-600 text-slate-900 glow-gold' : isFocused ? 'bg-emerald-500 text-white shadow-[0_0_15px_rgba(16,185,129,0.5)]' : 'bg-slate-500 text-white'}
-                                    `}
-                                    style={{ width: `${Math.max(10, skillLevel)}%` }}
-                                >
-                                    {skillLevel}%
-                                </div>
-                                
-                                {/* The Glass ceiling mark */}
-                                {!isShattered && (
-                                    <div className={`absolute top-0 bottom-0 w-2 bg-white/50 backdrop-blur-md border-l border-white shadow-[0_0_10px_rgba(255,255,255,0.8)] z-20 transition-all ${reps >= 4 ? 'bg-rose-500/80 border-rose-400 shadow-[0_0_15px_rgba(244,63,94,0.8)]' : ''}`} style={{left: '60%'}}></div>
-                                )}
-                                
-                                {/* Shatter Animation Element */}
-                                {isShattered && (
-                                    <div className="absolute top-0 bottom-0 w-2 z-20 glass-shatter bg-white" style={{left: '60%'}}></div>
-                                )}
-                            </div>
-
-                            {/* Buttons Area */}
-                            <div className="flex flex-col gap-5 w-full relative">
-                                <button 
-                                    onClick={doHabit}
-                                    disabled={reps >= 12 || (reps >= 4 && !isFocused)}
-                                    className={`relative overflow-hidden px-8 py-5 rounded-2xl font-black text-xl shadow-lg transition-all active:scale-95 flex justify-center items-center gap-3 border-b-4
-                                        ${(reps >= 4 && !isFocused) ? 'bg-slate-800 text-slate-500 border-slate-700 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-800 hover:shadow-[0_0_20px_rgba(99,102,241,0.5)]'}
-                                    `}
-                                >
-                                    <i className="fa-solid fa-repeat"></i> {reps === 0 ? 'ابتدئ الممارسة' : `تكرار العادة (رقم ${reps})`}
-                                    
-                                    {/* Floating +1% effect container inside button relative area */}
-                                    {floatingPluses.map(p => (
-                                        <span key={p.id} className="float-up text-2xl" style={{ left: `${p.x}px`, bottom: '20px' }}>+1%</span>
-                                    ))}
-                                </button>
-                                
-                                {reps >= 4 && !isFocused && !isShattered && (
-                                    <div className="animate-in pop-in bg-rose-900/40 border-2 border-rose-500/50 p-6 rounded-2xl mt-2 text-rose-200 shadow-lg">
-                                        <i className="fa-solid fa-ban text-rose-400 mb-3 text-4xl drop-shadow-md"></i>
-                                        <h4 className="font-black text-xl mb-2 text-white">السقف الزجاجي! (الطيار الآلي)</h4>
-                                        <p className="font-bold mb-5 leading-relaxed text-rose-100">وقفت! دخلت مرحلة الروتين الأعمى، صرت تسويها بدون تركيز فمستحيل تتطور وتتعدى 60%.</p>
-                                        <button 
-                                            onClick={activateFocus}
-                                            className="bg-emerald-500 hover:bg-emerald-400 text-slate-900 px-6 py-4 rounded-xl font-black text-lg w-full shadow-[0_0_20px_rgba(16,185,129,0.5)] transition-all hover:scale-105"
-                                        >
-                                            <i className="fa-solid fa-hammer mr-2"></i> فعل التركيز واكسر الحاجز!
-                                        </button>
-                                    </div>
-                                )}
-
-                                {isFocused && skillLevel < 100 && (
-                                    <div className="animate-in zoom-in text-emerald-300 font-bold bg-emerald-900/30 p-4 rounded-xl border border-emerald-500/30 shadow-inner text-lg">
-                                        <i className="fa-solid fa-check-circle mr-2 text-emerald-400"></i> ممتاز! أنت الحين تقيّم أغلاطك وتركز.. كمل ممارسة!
-                                    </div>
-                                )}
-
-                                {skillLevel >= 100 && (
-                                    <div className="animate-in pop-in text-slate-900 font-black text-3xl bg-gradient-to-r from-yellow-400 to-amber-500 p-6 rounded-2xl border-4 border-amber-200 glow-gold shadow-2xl mt-4">
-                                        <i className="fa-solid fa-crown text-4xl mb-2 block"></i> وصلت مرحلة الاحتراف (Mastery)!
-                                    </div>
-                                )}
-                            </div>
-                            
-                            {(reps > 0) && (
-                                <button onClick={resetHabit} className="mt-8 text-slate-500 hover:text-white text-sm font-bold bg-slate-800 px-4 py-2 rounded-lg transition-colors"><i className="fa-solid fa-rotate-right mr-1"></i> صفر المحاكي وجرب ثاني</button>
-                            )}
-                        </div>
-
-                        <div className="w-full space-y-6 mb-6">
-                            <Hadith text={"«الفضيلة غلبة العادة، وقال: أفضل العبادة غلبة العادة.»"} speaker={"عن الإمام علي (عليه السلام)"} source={"تصنيف غرر الحكم ودرر الكلم، ح٧٤٧٦ وح٣٩٤٧"} dark noteLabel={"📖 من الشروح: آية الله السيد هادي المدرسي"}>
-                                في مقالته "تدرّب على التحكّم بعاداتك" (بخصوص الشطر الأول من الحكمة فقط): "من الطبيعي أن نترك ما تعودنا عليه من سوء، غير أن الأمر بحاجة إلى تدريب، يقول أمير المؤمنين عليه السلام: 'الفضيلة غلبة العادة'."
-                            </Hadith>
-                        </div>
-
-                        <div className="no-print next-link">
-                            <div>
-                            <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-400 text-sm md:text-base font-medium leading-relaxed">الناجحين يراجعون عاداتهم كل سنة. خل نسويها مع بعض بـ (مراجعة السنة).</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            );
-
-            const renderModule4 = () => (
-                <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="step-intro si-cyan">
-                        <div className="absolute top-0 left-0 w-64 h-64 bg-cyan-500 rounded-full mix-blend-screen filter blur-[90px] opacity-10 pointer-events-none"></div>
-                        <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10 text-cyan-400">
-                            <i className="fa-solid fa-clipboard-check"></i> مراجعة السنة (نظف نظامك)
-                        </h2>
-                        <div className="bg-slate-900/80 p-5 rounded-2xl border border-slate-600 relative z-10 flex gap-4 items-start backdrop-blur-md shadow-inner">
-                            <i className="fa-solid fa-magnifying-glass-chart text-cyan-300 text-3xl mt-1 drop-shadow-md"></i>
-                            <p className="text-slate-300 text-base md:text-lg leading-relaxed font-medium">
-                                الشركات الناجحة تسوي جرد أرباح وخساير كل سنة، وأنت كإنسان تبي التميز لازم تسوي <strong className="text-white bg-cyan-900/50 px-2 py-0.5 rounded">"مراجعة سنوية لعاداتك"</strong>. 
-                                الهدف منها: تشوف شنو العادات اللي خدمت قيمك وشخصيتك وتطورها، وشنو العادات اللي صارت عيب عليك ولازم تحذفها وتنظف نظامك منها.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="bg-slate-800 p-6 md:p-8 rounded-3xl border border-slate-700 shadow-2xl flex flex-col items-center">
-                        
-                        <div className="w-full bg-slate-900 p-5 md:p-8 rounded-3xl border border-slate-700 mb-8 max-w-4xl mx-auto">
-                            {!purgeDone ? (
-                                <div className="space-y-6 animate-in">
-                                    <p className="text-slate-300 font-bold">جاوب على ثلاث أسئلة بصراحة، محد بيشوفها غيرك.</p>
-                                    <label className="block">
-                                        <span className="block text-emerald-300 font-black mb-2 text-base md:text-lg">1. شنو الشغلات الزينة (العادات) اللي صارت هالسنة وودك تحافظ عليها؟</span>
-                                        <input type="text" placeholder="اكتب هني" value={review.keep} onChange={e => setReview({...review, keep: e.target.value})} className="w-full min-h-[52px] px-4 rounded-xl border-2 border-slate-600 bg-slate-950 text-white font-bold outline-none focus:border-emerald-400" />
-                                    </label>
-                                    <label className="block">
-                                        <span className="block text-rose-300 font-black mb-2 text-base md:text-lg">2. شنو العادات اللي ضيعت وقتك وهويتك وتبي (تحذفها)؟</span>
-                                        <input type="text" placeholder="اكتب هني" value={review.drop} onChange={e => setReview({...review, drop: e.target.value})} className="w-full min-h-[52px] px-4 rounded-xl border-2 border-slate-600 bg-slate-950 text-white font-bold outline-none focus:border-rose-400" />
-                                    </label>
-                                    <label className="block">
-                                        <span className="block text-amber-300 font-black mb-2 text-base md:text-lg">3. شنو الدرس الأساسي اللي تعلمته عن نفسك هالسنة؟</span>
-                                        <input type="text" placeholder="اكتب هني" value={review.learn} onChange={e => setReview({...review, learn: e.target.value})} className="w-full min-h-[52px] px-4 rounded-xl border-2 border-slate-600 bg-slate-950 text-white font-bold outline-none focus:border-amber-400" />
-                                    </label>
-                                    {(review.keep || review.drop || review.learn) && (
-                                        <button type="button" onClick={runPurge} className="w-full min-h-[56px] bg-cyan-500 hover:bg-cyan-400 text-slate-900 rounded-2xl font-black text-lg flex items-center justify-center gap-2">
-                                            <i className="fa-solid fa-check" aria-hidden="true"></i> خلصت مراجعتي
-                                        </button>
-                                    )}
-                                </div>
-                            ) : (
-                                <div className="animate-in space-y-4">
-                                    <h4 className="text-cyan-300 font-black text-2xl"><i className="fa-solid fa-circle-check ml-2" aria-hidden="true"></i> مراجعتك جاهزة</h4>
-                                    {[['keep', 'كبّرها', 'border-r-emerald-400', 'text-emerald-300'], ['drop', 'شيلها', 'border-r-rose-400', 'text-rose-300'], ['learn', 'تعلمت', 'border-r-amber-400', 'text-amber-300']].filter(([k]) => (review[k] || '').trim()).map(([k, t, bc, tc]) => (
-                                        <div key={k} className={`bg-slate-800 border border-slate-700 rounded-2xl p-4 border-r-4 ${bc}`}>
-                                            <p className={`text-xs font-black mb-1 ${tc}`}>{t}</p>
-                                            <p className="text-white font-bold leading-relaxed">{review[k]}</p>
-                                        </div>
-                                    ))}
-                                    <p className="text-slate-400 font-bold text-sm">رجع لهالمراجعة بعد سنة، وشوف شكثر تغيرت.</p>
-                                    <button type="button" onClick={() => setPurgeDone(false)} className="min-h-[44px] text-cyan-300 font-black text-sm">عدّل أجوبتي</button>
-                                </div>
-                            )}
-                        </div>
-
-                        {purgeDone && (
-                            <Hadith text={"«غَالِبُوا أَنْفُسَكُمْ عَلَى تَرْكِ الْعَادَاتِ تَغْلِبُوهَا، وَجَاهِدُوا أَهْوَاءَكُمْ تَمْلِكُوهَا.»"} speaker={"قال أمير المؤمنين الإمام علي (عليه السلام)"} source={"تصنيف غرر الحكم ودرر الكلم، ح٤٩٣٤"} dark noteLabel={"📖 من الشروح: آية الله السيد هادي المدرسي"}>
-                                في مقالته "تدرّب على التحكّم بعاداتك" (al-hodaonline.com)، يقول: "غالبوا أنفسكم على ترك العادات تغلبوها، وجاهدوا أهواءكم تملكوها."
-                            </Hadith>
-                        )}
-
-                        {purgeDone && (
-                            <div className="no-print w-full bg-slate-900 border-r-4 border-cyan-500 p-6 rounded-2xl flex gap-4 items-center text-right shadow-lg animate-in zoom-in">
-                                <i className="fa-solid fa-forward-step text-cyan-500 text-4xl"></i>
-                                <div>
-                                    <h5 className="font-black text-cyan-400 mb-1 text-xl">الخطوة الياية (الأخيرة):</h5>
-                                    <p className="text-slate-300 text-base md:text-lg font-medium leading-relaxed">بطل! الحين إنت مو بس عرفت تبني عادات، إنت عرفت شلون تختار العادة الصح لجيناتك، وشلون توازن الحماس، وشلون تطورها لي مرحلة الاحتراف، وشلون تنظف نظامك. باقي نجمع هالأربع بالخلاصة، وبعدها تستلم شهادتك.</p>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                </div>
-            );
-
-            const renderModule5 = () => (
-                <div className="animate-in zoom-in-95 duration-700 space-y-6 print-container">
-                    <div className="bg-gradient-to-br from-slate-900 via-yellow-900 to-amber-900 text-white p-5 md:p-12 rounded-3xl shadow-[0_0_50px_rgba(245,158,11,0.2)] relative overflow-hidden border-2 border-amber-500/50 print-border">
-                        <div className="absolute top-[-20%] right-[-10%] w-96 h-96 bg-amber-500 rounded-full mix-blend-screen filter blur-[120px] opacity-40 pointer-events-none"></div>
-                        <div className="absolute bottom-[-20%] left-[-10%] w-96 h-96 bg-yellow-300 rounded-full mix-blend-screen filter blur-[120px] opacity-20 pointer-events-none"></div>
-
-                        <div className="text-center relative z-10 mb-10">
-                            <div className="inline-flex bg-slate-900/50 p-5 md:p-6 rounded-full mb-5 backdrop-blur-md border-2 border-amber-400/70">
-                                <i className="fa-solid fa-crown text-5xl md:text-6xl text-amber-400" aria-hidden="true"></i>
-                            </div>
-                            <h2 className="text-4xl md:text-5xl font-black mb-5 text-transparent bg-clip-text bg-gradient-to-b from-yellow-100 to-amber-500 py-2 leading-relaxed">الخلاصة</h2>
-                            <p className="text-amber-100/90 text-lg md:text-xl font-bold max-w-2xl mx-auto leading-loose">
-                                أنت الحين تعرف شلون تبني عاداتك وتحافظ عليها. اللي باقي إنك تكمل.
-                            </p>
-                        </div>
-
-                        <div className="bg-slate-900/70 backdrop-blur-2xl border-2 border-amber-500/40 p-3 md:p-10 rounded-[2rem] shadow-2xl relative z-10 max-w-4xl mx-auto">
-                            <div className="grid md:grid-cols-2 gap-3 md:gap-10 relative z-10">
-                                <div className="flex gap-4 items-start p-4 bg-slate-800/50 rounded-2xl border border-slate-700/50 hover:bg-slate-800 transition-colors">
-                                    <div className="w-11 h-11 md:w-14 md:h-14 bg-indigo-900/80 text-indigo-400 rounded-2xl flex items-center justify-center shrink-0 border border-indigo-500/50 text-xl md:text-2xl shadow-inner"><i className="fa-solid fa-dna"></i></div>
-                                    <div>
-                                        <h4 className="text-indigo-300 font-black text-xl mb-2">العب بملعبك</h4>
-                                        <p className="text-slate-300 text-base leading-relaxed font-medium">ما راح أقلد غيري، بختار العادات اللي تناسب جيناتي وطبيعتي عشان أسبق الكل بسهولة.</p>
-                                    </div>
-                                </div>
-                                <div className="flex gap-4 items-start p-4 bg-slate-800/50 rounded-2xl border border-slate-700/50 hover:bg-slate-800 transition-colors">
-                                    <div className="w-11 h-11 md:w-14 md:h-14 bg-amber-900/80 text-amber-400 rounded-2xl flex items-center justify-center shrink-0 border border-amber-500/50 text-xl md:text-2xl shadow-inner"><i className="fa-solid fa-scale-unbalanced"></i></div>
-                                    <div>
-                                        <h4 className="text-amber-300 font-black text-xl mb-2">وزنية جولديلوكس</h4>
-                                        <p className="text-slate-300 text-base leading-relaxed font-medium">دايماً بخلي تحدياتي على (حافة قدراتي)، لا صعبة حيل تحبطني ولا سهلة تمللني.</p>
-                                    </div>
-                                </div>
-                                <div className="flex gap-4 items-start p-4 bg-slate-800/50 rounded-2xl border border-slate-700/50 hover:bg-slate-800 transition-colors">
-                                    <div className="w-11 h-11 md:w-14 md:h-14 bg-emerald-900/80 text-emerald-400 rounded-2xl flex items-center justify-center shrink-0 border border-emerald-500/50 text-xl md:text-2xl shadow-inner"><i className="fa-solid fa-chart-line"></i></div>
-                                    <div>
-                                        <h4 className="text-emerald-300 font-black text-xl mb-2">الممارسة المتعمدة</h4>
-                                        <p className="text-slate-300 text-base leading-relaxed font-medium">العادات بروحها تخليني بالطيار الآلي. عشان أحترف، براجع أخطائي وأعدلها بتركيز ذهني.</p>
-                                    </div>
-                                </div>
-                                <div className="flex gap-4 items-start p-4 bg-slate-800/50 rounded-2xl border border-slate-700/50 hover:bg-slate-800 transition-colors">
-                                    <div className="w-11 h-11 md:w-14 md:h-14 bg-cyan-900/80 text-cyan-400 rounded-2xl flex items-center justify-center shrink-0 border border-cyan-500/50 text-xl md:text-2xl shadow-inner"><i className="fa-solid fa-folder-tree"></i></div>
-                                    <div>
-                                        <h4 className="text-cyan-300 font-black text-xl mb-2">نظف نظامك</h4>
-                                        <p className="text-slate-300 text-base leading-relaxed font-medium">كل فترة بسوي جرد حق عاداتي، اللي يفيد هويتي أطوره، واللي يضر أحذفه فوراً.</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <p className="mt-10 text-center text-slate-300 text-lg font-black">"النجاح مو وجهة توصلها، النجاح نظام تعيش فيه طول عمرك."</p>
-                        </div>
-
-                        <div className="no-print mt-10 relative z-10 flex flex-col items-center gap-3 text-center">
-                            <a href="my-habits.html#tab=plan" className="inline-flex items-center gap-2 min-h-[48px] px-6 rounded-2xl border-2 border-amber-400/70 hover:bg-amber-400/10 text-amber-200 font-black transition-colors">استلم شهادتك <i className="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
-                            <p className="text-amber-100/70 text-sm font-bold">تنفتح بصفحة عاداتي لما تخلص كل الدروس.</p>
-                        </div>
-                    </div>
-                </div>
-            );
-
-            return <LessonShell page="advanced-tactics" badge="مرحلة الوحش (التكتيكات المتقدمة)" modules={modules} render={(id) => [null, renderModule1, renderModule2, renderModule3, renderModule4, renderModule5][id]()} quiz={QUIZ} next={{ href: 'summary.html', label: 'الملخص ومختبر العادات' }} finishTitle="التكتيكات المتقدمة" brandIcon="fa-crown" dark />;
-        };
+    return <LessonShell page="advanced-tactics" badge="الختام: شلون تستمر" modules={modules} render={(id, goTo) => [null, renderModule1, renderModule2, renderModule3, renderModule4, () => renderModule5(goTo)][id]()} quiz={QUIZ} next={{ href: 'summary.html', label: 'الملخص' }} finishTitle="آخر درس" />;
+};
 
 createRoot(document.getElementById('root')).render(<App />);

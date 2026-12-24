@@ -17,7 +17,7 @@ const LESSONS = [
     { page: 'second-law', title: 'القانون الثاني', quiz: Q2 },
     { page: 'third-law', title: 'القانون الثالث', quiz: Q3 },
     { page: 'fourth-law', title: 'القانون الرابع', quiz: Q4 },
-    { page: 'advanced-tactics', title: 'التكتيكات المتقدمة', quiz: Q5 },
+    { page: 'advanced-tactics', title: 'شلون تستمر', quiz: Q5 },
 ];
 const pageHref = (p) => (p === 'index' ? 'intro.html' : `${p}.html`);
 const get = (page, key, d) => store.get(`${page}:${key}`, d);
@@ -1289,6 +1289,7 @@ const App = () => {
     // ---------- خطتي ----------
     // كل صف: الجملة، والخانات اللي تتعدل هني، ورابط الخطوة. الخانة: [الاسم، مفتاح التخزين، الحقل، مثال، رقم؟]
     const swap2 = get('second-law', 'swap', {}) || {}, reward4 = get('fourth-law', 'reward', {}) || {}, H4 = Math.round(((Number(inv4.mins) || 0) * (Number(inv4.times) || 0) * 52) / 60), K4 = Math.round((Number(inv4.kd) || 0) * (Number(inv4.times) || 0) * 52);
+    const fit5 = get('advanced-tactics', 'fit', {}) || {}, level5 = get('advanced-tactics', 'level', {}) || {}, rev5 = get('advanced-tactics', 'review', {}) || {};
     const L = (k) => S(store.get(k, ''));
     const plan = [
         { t: 'هويتي', v: S(idx.identity) && `أنا ${S(idx.identity)}`, href: 'intro.html#step-5', f: [['أنا...', 'index:identityData', 'identity', 'قارئ']] },
@@ -1303,6 +1304,10 @@ const App = () => {
         { t: 'مكافأتي', v: S(reward4.gift) && `${S(reward4.habit) ? `بعد ما ${S(reward4.habit)}، ` : ''}على طول ${S(reward4.gift)}`, href: 'fourth-law.html#step-1', f: [['بعد ما...', 'fourth-law:reward', 'habit', 'أقرا كل يوم'], ['على طول...', 'fourth-law:reward', 'gift', 'أشرب شي أحبه']] },
         { t: 'إذا طافني يوم', v: L('fourth-law:comeback') && `أرجع بـ"${L('fourth-law:comeback')}"`, href: 'fourth-law.html#step-2', f: [['بشنو ترجع؟', 'fourth-law:comeback', null, 'أقرا صفحة وحدة']] },
         { t: 'منو يتابع معاي', v: S(contract.partner) && `أتابع عادتي ويا ${S(contract.partner)} ${S(contract.when) || 'آخر كل أسبوع'}`, href: 'fourth-law.html#step-3', f: [['منو الشخص؟', 'fourth-law:contract', 'partner', 'أخوي'], ['متى يسألك؟', 'fourth-law:contract', 'when', 'آخر كل أسبوع']] },
+        { t: 'اللي يناسبني', v: [fit5.who, fit5.place, fit5.time].map(S).filter(Boolean).join('، '), href: 'advanced-tactics.html#step-1', f: [['ويا منو؟', 'advanced-tactics:fit', 'who', 'بروحي'], ['وين؟', 'advanced-tactics:fit', 'place', 'بالبيت'], ['متى؟', 'advanced-tactics:fit', 'time', 'الصبح']] },
+        { t: 'شنو أعدل بصعوبتها', v: S(level5.next), href: 'advanced-tactics.html#step-2', f: [['شنو بتعدل؟', 'advanced-tactics:level', 'next', 'أزيدها خمس دقايق']] },
+        { t: 'اللي بركز عليه', v: L('advanced-tactics:focus'), href: 'advanced-tactics.html#step-3', f: [['شنو الشي الواحد؟', 'advanced-tactics:focus', null, 'أسويها على مهلي']] },
+        { t: 'مراجعتي', v: [S(rev5.keep) && `أكمل: ${S(rev5.keep)}`, S(rev5.change) && `أغير: ${S(rev5.change)}`, S(rev5.drop) && `أترك: ${S(rev5.drop)}`].filter(Boolean).join('، '), href: 'advanced-tactics.html#step-4', f: [['شنو تكمل عليه؟', 'advanced-tactics:review', 'keep', 'أقرا كل يوم'], ['شنو تغير؟', 'advanced-tactics:review', 'change', 'وقت التمرين'], ['شنو تترك؟', 'advanced-tactics:review', 'drop', 'السهر']] },
         { bad: 1, t: 'اللي بتركه', v: S(inv1.habit) && `${S(inv1.habit)}${S(inv1.hide) ? `: ${S(inv1.hide)}` : ''}`, href: 'first-law.html#step-5', f: [['شنو العادة اللي بتتركها؟', 'first-law:invert', 'habit', 'أسهر على التلفون'], ['شلون تبعدها عن عينك؟', 'first-law:invert', 'hide', 'أشحن التلفون برا الغرفة']] },
         { bad: 1, t: 'شنو أخسر بسببها', v: [inv2.c1, inv2.c2, inv2.c3].map(S).filter(Boolean).join('، '), href: 'second-law.html#step-5', f: [['أول شي', 'second-law:invert', 'c1', 'نومي'], ['ثاني شي', 'second-law:invert', 'c2', 'وقتي'], ['ثالث شي', 'second-law:invert', 'c3', 'تركيزي']] },
         { bad: 1, t: 'شنو أسوي بدالها', v: S(swap2.alt), href: 'second-law.html#step-5', f: [['شنو البديل؟', 'second-law:swap', 'alt', 'أتمشى شوي']] },
@@ -1585,7 +1590,7 @@ const App = () => {
                         <ShareCard theme="amber" fileName="shahadat-itmam" title={certName ? `شهادة إتمام 🎓 — ${certName}` : 'شهادة إتمام الدورة 🎓'} subtitle={`أكاديمية العادات • ${new Date().toLocaleDateString('ar-KW-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' })}`}
                             label="صوّر شهادتك وشاركها 🎓"
                             lines={[
-                                { label: 'الدورة', value: 'العادات الذرية: الأساسيات، القوانين الأربعة، والتكتيكات المتقدمة' },
+                                { label: 'الدورة', value: 'العادات الذرية: الأساسيات، القوانين الأربعة، وشلون تستمر' },
                                 { label: 'نتيجة الاختبارات', value: `${score} من ${totalQ}` },
                                 { label: 'هويتي', value: S(idx.identity) && `أنا ${S(idx.identity)}` },
                             ]} />

@@ -72,7 +72,7 @@ const Mfa = ({ sess, onDone, onCancel }) => {
     );
 };
 
-const PAGE_NAMES = { index: 'المقدمة', 'first-law': 'القانون الأول', 'second-law': 'القانون الثاني', 'third-law': 'القانون الثالث', 'fourth-law': 'القانون الرابع', 'advanced-tactics': 'التكتيكات', summary: 'الملخص', 'my-habits': 'عاداتي', about: 'المراجع' };
+const PAGE_NAMES = { index: 'المقدمة', 'first-law': 'القانون الأول', 'second-law': 'القانون الثاني', 'third-law': 'القانون الثالث', 'fourth-law': 'القانون الرابع', 'advanced-tactics': 'شلون تستمر', summary: 'الملخص', 'my-habits': 'عاداتي', about: 'المراجع' };
 const fmtD = (t) => new Date(t).toLocaleString('ar-KW-u-nu-latn', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const ago = (t) => { const m = Math.round((Date.now() - new Date(t)) / 60000); return m < 1 ? 'الحين' : m < 60 ? `قبل ${m} د` : m < 1440 ? `قبل ${Math.round(m / 60)} س` : `قبل ${Math.round(m / 1440)} يوم`; };
 

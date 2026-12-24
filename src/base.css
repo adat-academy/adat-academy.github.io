@@ -480,7 +480,7 @@ body:has(.lx-0) [role=progressbar] > div { background: #4338CA; }
 .lx-chips button { transition: background .35s, color .35s, border-color .35s, transform .2s; } .lx :is(button):active { transform: scale(.97); } .fm-play:active, .lp > .lp-node:active { transform: none; }
 .lx-try input { transition: border-color .3s, box-shadow .3s; }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.lx-1, .lx-2, .lx-3, .lx-4) > * { animation: lxIn .7s cubic-bezier(.22,.8,.24,1) backwards; } :is(.lx-1, .lx-2, .lx-3, .lx-4) > :nth-child(2) { animation-delay: .09s; } :is(.lx-1, .lx-2, .lx-3, .lx-4) > :nth-child(3) { animation-delay: .18s; } :is(.lx-1, .lx-2, .lx-3, .lx-4) > :nth-child(n+4) { animation-delay: .26s; }
+  :is(.lx-1, .lx-2, .lx-3, .lx-4, .lx-5) > * { animation: lxIn .7s cubic-bezier(.22,.8,.24,1) backwards; } :is(.lx-1, .lx-2, .lx-3, .lx-4, .lx-5) > :nth-child(2) { animation-delay: .09s; } :is(.lx-1, .lx-2, .lx-3, .lx-4, .lx-5) > :nth-child(3) { animation-delay: .18s; } :is(.lx-1, .lx-2, .lx-3, .lx-4, .lx-5) > :nth-child(n+4) { animation-delay: .26s; }
   .lx-out { animation: lxIn .6s cubic-bezier(.22,.8,.24,1) backwards; }
   .fm-bar i[data-s=run]::before { animation: fmBar 5.2s linear both; } .fm-shot { animation: fmShot .9s cubic-bezier(.22,.8,.24,1) both; } .fm-cap { animation: lxIn .7s .25s cubic-bezier(.22,.8,.24,1) both; }
 }
@@ -541,3 +541,9 @@ body:has(.lx-0) [role=progressbar] > div { background: #4338CA; }
 @keyframes msOk { from { opacity: 0; } } @keyframes msHops { 50% { transform: translateY(-26px); } }
 body:has(.lx.lx-4) [role=progressbar] > div { background: #B45309; }
 .hc-gold { background: #FCD34D; color: #2E1065; }
+.lx-5 { --c: #7C3AED; --soft: #F6F2FE; --ln: #DDD0FA; } :is(html.dark, .theme-dark) .lx-5 { --c: #C4B5FD; --soft: #1D1440; --ln: #43347E; } body:has(.lx.lx-5) [role=progressbar] > div { background: #7C3AED; }
+.ft-sky { transition: fill .7s ease; } .lv-bar { transition: transform .8s cubic-bezier(.3,.8,.3,1); } .cl-st { transition: transform .8s cubic-bezier(.3,.9,.3,1); } .so-ball { transition: transform .7s cubic-bezier(.5,0,.7,1), opacity .2s ease; }
+@media (prefers-reduced-motion: no-preference) { .lv-jump { animation: lvJump 1.3s linear .55s backwards; } .cl-round { animation: clRound 5s linear infinite; } .cl-up { animation: clUp 1.8s linear .3s backwards; } }
+@keyframes lvJump { 0% { transform: translate(204px, 0); } 35% { transform: translate(140px, 0); } 50% { transform: translate(106px, -78px); } 58% { transform: translate(90px, -88px); } 66% { transform: translate(72px, -78px); } 82%, 100% { transform: none; } }
+@keyframes clRound { 0%, 100% { transform: translate(0, 9px); } 12% { transform: translate(-66px, 6px); } 25% { transform: translate(-96px, -3px); } 38% { transform: translate(-66px, -13px); } 50% { transform: translate(0, -17px); } 62% { transform: translate(66px, -13px); } 75% { transform: translate(96px, -3px); } 88% { transform: translate(66px, 6px); } }
+@keyframes clUp { 0% { transform: translate(222px, 112px); } 10% { transform: translate(196px, 70px); } 22%, 26% { transform: translate(174px, 90px); } 38% { transform: translate(144px, 40px); } 48%, 52% { transform: translate(116px, 60px); } 64% { transform: translate(86px, 10px); } 74%, 78% { transform: translate(58px, 30px); } 90% { transform: translate(28px, -22px); } 100% { transform: none; } }

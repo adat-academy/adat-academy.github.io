@@ -15,7 +15,7 @@ PAGES = [
     ('second-law', 'القانون الثاني', 'القانون الثاني: خلها جذابة | أكاديمية العادات', 'ليش نتحمس، خلطة الإغراءات، تأثير الشلة، وتغيير النظرة.', 'light'),
     ('third-law', 'القانون الثالث', 'القانون الثالث: خلها سهلة | أكاديمية العادات', 'الفعل مو التخطيط، قانون الكسل، قاعدة الدقيقتين، وأتمتة حياتك.', 'light'),
     ('fourth-law', 'القانون الرابع', 'القانون الرابع: خلها ممتعة | أكاديمية العادات', 'المكافأة على طول، الرجعة إذا طافك يوم، منو يتابع معاك، وحساب خسارة العادة الشينة.', 'light'),
-    ('advanced-tactics', 'التكتيكات المتقدمة', 'التكتيكات المتقدمة | أكاديمية العادات', 'العب بملعبك، قاعدة جولديلوكس، الممارسة المتعمدة، ومراجعة نظامك، والخلاصة.', 'dark'),
+    ('advanced-tactics', 'شلون تستمر', 'شلون تستمر | أكاديمية العادات', 'اختار اللي يناسبك، لا سهلة وايد ولا صعبة وايد، انتبه لشي واحد، وراجع عاداتك.', 'light'),
     ('summary', '📖 الملخص', 'الملخص ومختبر العادات | أكاديمية العادات', 'جواهر الكتاب، الخريطة الذرية، أقوال أهل البيت (عليهم السلام)، ومحركات بناء وتدمير العادات مع ميثاقك الشخصي.', 'light'),
     ('my-habits', '⭐ عاداتي', 'عاداتي | أكاديمية العادات', 'لوحتك اليومية: سجّل عاداتك وسلسلتك، راجع اللي تعلمته، شوف خطتك كاملة، وطلّع شهادة إتمام الدورة.', 'light'),
     ('about', 'ℹ️ المراجع', 'عن الموقع والمراجع | أكاديمية العادات', 'عن أكاديمية العادات، منهجنا بالأحاديث ومصادرها، والكتاب، وخصوصية بياناتك.', 'light'),
@@ -100,7 +100,7 @@ LESSON_LIST = [
     ('second-law', 'القانون الثاني', 'خلها جذابة', 'الدوبامين، الإغراءات، الشلة', 7),
     ('third-law', 'القانون الثالث', 'خلها سهلة', 'الفعل، الاحتكاك، الدقيقتين', 7),
     ('fourth-law', 'القانون الرابع', 'خلها ممتعة', 'المكافأة، الرجعة، المتابعة', 6),
-    ('advanced-tactics', 'الختام', 'التكتيكات المتقدمة', 'من جيد لممتاز', 6),
+    ('advanced-tactics', 'الختام', 'شلون تستمر', 'تضبط عادتك وتكمل عليها', 6),
 ]
 
 
@@ -255,8 +255,6 @@ FAVICON = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 view
 def page_html(slug, title, desc, theme, css, js):
     url = f'{SITE}/' if slug == 'home' else f'{SITE}/{fname(slug)}'
     body_cls = 'theme-light bg-slate-100 text-slate-900' if theme == 'light' else 'theme-dark'
-    if slug == 'advanced-tactics':
-        body_cls += ' bg-slate-900 text-slate-100'
     t, d = html.escape(title), html.escape(desc)
     return f'''<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -334,7 +332,7 @@ for slug, label, title, desc, theme in PAGES + HIDDEN:
     open(inp, 'w', encoding='utf-8').write(BASE_CSS + '\n' + page_css)
     cfg = f'{ROOT}/build/{slug}.tw.cjs'
     open(cfg, 'w').write("module.exports = { content: [%s], safelist: [{ pattern: /^(hover:)?shadow-(amber|indigo|emerald|rose|cyan|violet|sky|fuchsia|orange|teal)-500\\/20$/ }], theme: { extend: {} }, plugins: [] };"
-                         % ', '.join(json.dumps(x) for x in [jsx, f'{ROOT}/src/shared.jsx', f'{ROOT}/src/invert.jsx', f'{ROOT}/build.py'] + [f'{ROOT}/src/{m}.jsx' for m in ('curve', 'step', 'ice', 'loop', 'law1', 'law2', 'law3', 'law4') if slug in ('home', 'index', 'first-law', 'second-law', 'third-law', 'fourth-law')]))
+                         % ', '.join(json.dumps(x) for x in [jsx, f'{ROOT}/src/shared.jsx', f'{ROOT}/src/invert.jsx', f'{ROOT}/build.py'] + [f'{ROOT}/src/{m}.jsx' for m in ('curve', 'step', 'ice', 'loop', 'law1', 'law2', 'law3', 'law4', 'law5') if slug in ('home', 'index', 'first-law', 'second-law', 'third-law', 'fourth-law', 'advanced-tactics')]))
     subprocess.run(['npx', 'tailwindcss', '-c', cfg, '-i', inp, '-o', f'{ROOT}/build/{slug}.css', '--minify'], cwd=ROOT, check=True, capture_output=True)
     css = open(f'{ROOT}/build/{slug}.css', encoding='utf-8').read()
     if theme == 'light':

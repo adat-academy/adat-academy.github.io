@@ -66,7 +66,7 @@ const App = () => {
                 {h && <><div className="lx-gap"></div><p><b>شنو تسوي بعدها على طول؟</b> خلها شي بسيط تحبه، وما يخرب عليك عادتك.</p>
                     <Chips items={gifts.map((x) => [x, x])} value={gift} onPick={(x) => setReward({ ...reward, gift: gift === x ? '' : x })} />
                     <div className="lx-gap"></div>
-                    <label>أو اكتب مكافأتك<input type="text" maxLength={50} placeholder="مثال: أقعد بالحوش شوي" value={gifts.includes(gift) ? '' : reward.gift} onChange={(e) => setReward({ ...reward, gift: e.target.value })} /></label></>}
+                    <label>أو اكتب مكافأتك<input type="text" maxLength={50} placeholder="مثال: أشرب كوب شاي" value={gifts.includes(gift) ? '' : reward.gift} onChange={(e) => setReward({ ...reward, gift: e.target.value })} /></label></>}
                 <div role="status">{giftTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{giftTxt}</p>}</div>
             </Try>
             <Saying text="«وعوّد نفسك التصبّر على المكروه، ونِعمَ الخُلُق التصبّر في الحق.»" by="من وصايا أمير المؤمنين الإمام علي (عليه السلام) لابنه الحسن (عليه السلام)" src="نهج البلاغة، الكتاب ٣١">يعني عوّد نفسك تصبر على الشي اللي ما تحبه وتتعب فيه، لأن الصبر بطريق الحق من أحلى الأخلاق. والتصبّر هنا إنك تمسك نفسك وما تنهار ولا تتحلطم لما يصير شي ما يعجبك.</Saying>
@@ -163,11 +163,11 @@ const App = () => {
             </Try>
             <MoreSayings label="قصة مشابك الورق"><p className="lx-tale">يذكر الكاتب موظف مبيعات اسمه ترنت ديرسميد، حط جدامه علبتين، وحدة فيها 120 مشبك ورق والثانية فاضية. كل ما يسوي اتصال ينقل مشبك، لين يخلصون. شوفة المشابك وهي تنتقل خلته يكمل كل يوم. وعلامة الصح بعاداتي نفس الفكرة.</p></MoreSayings>
             <Saying text="«أصعب السياسات نقل العادات.»" by="عن الإمام علي (عليه السلام)" src="تصنيف غرر الحكم ودرر الكلم، ح٧٤٧٩">يعني أصعب شي تديره هو إنك تنقل عادة أو تغيّرها، لأن العادة إذا ثبتت صارت مثل الطبع. عشان جذي تغييرها يبيله صبر وجهاد وتدرّج، واللي ينجح فيه سوّى أصعب شي.</Saying>
-            <Coming>خلصت القوانين الأربعة. جاوب الاختبار القصير، وبعدها التكتيكات المتقدمة.</Coming>
+            <Coming>خلصت القوانين الأربعة. جاوب الاختبار القصير، وبعدها آخر درس: شلون تستمر.</Coming>
         </Step>
     );
 
-    return <LessonShell page="fourth-law" badge="القانون الرابع: خلها ممتعة" modules={modules} render={(id, goTo) => [null, renderModule1, renderModule2, renderModule3, renderModule4, () => renderModule5(goTo)][id]()} quiz={QUIZ} next={{ href: 'advanced-tactics.html', label: 'التكتيكات المتقدمة' }} finishTitle="القانون الرابع" />;
+    return <LessonShell page="fourth-law" badge="القانون الرابع: خلها ممتعة" modules={modules} render={(id, goTo) => [null, renderModule1, renderModule2, renderModule3, renderModule4, () => renderModule5(goTo)][id]()} quiz={QUIZ} next={{ href: 'advanced-tactics.html', label: 'شلون تستمر' }} finishTitle="القانون الرابع" />;
 };
 
 createRoot(document.getElementById('root')).render(<App />);

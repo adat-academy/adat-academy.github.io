@@ -437,7 +437,7 @@ const CEL_LINE = {
     'second-law': 'عرفت شلون تخلي العادة شي تشتاق له.',
     'third-law': 'تعلمت شلون تصغّر الخطوة لين تصير سهلة.',
     'fourth-law': 'عرفت شلون تخلي العادة ممتعة عشان ترجع لها.',
-    'advanced-tactics': 'تعلمت شلون تثبّت عاداتك وتطورها على المدى الطويل.',
+    'advanced-tactics': 'عرفت شلون تستمر على عادتك وتضبطها كل فترة.',
 };
 export const CelLogo = ({ size }) => (
     <div className="cel-logo" style={{ width: size, height: size }} aria-hidden="true">
@@ -571,7 +571,7 @@ const StepsSheet = ({ name, open, onClose, all, current, visited, stepWord, badg
 
 
 // ================= الزبدة: سطر واحد فوق كل خطوة =================
-const STEPS_OF = { index: 'خطوات المقدمة', 'first-law': 'خطوات القانون الأول', 'second-law': 'خطوات القانون الثاني', 'third-law': 'خطوات القانون الثالث', 'fourth-law': 'خطوات القانون الرابع', 'advanced-tactics': 'خطوات التكتيكات' };
+const STEPS_OF = { index: 'خطوات المقدمة', 'first-law': 'خطوات القانون الأول', 'second-law': 'خطوات القانون الثاني', 'third-law': 'خطوات القانون الثالث', 'fourth-law': 'خطوات القانون الرابع', 'advanced-tactics': 'خطوات الدرس' };
 export const TLDR = {
     index: [
         'جيمس كلير رجع من إصابة خطيرة بعادات صغيرة، مو بقفزة وحدة.',
@@ -609,13 +609,13 @@ export const TLDR = {
         'احسب شكثر تخسر من العادة الشينة بالفلوس والوقت.',
     ],
     'advanced-tactics': [
-        'اختار عادات تناسب طبيعتك، لا تقلد غيرك.',
-        'خل التحدي أصعب من مستواك بشعرة بس.',
-        'التكرار يثبتك، بس اللي يطورك إنك تصلح أغلاطك.',
-        'راجع عاداتك كل فترة، خل اللي يخدمك وشيل الباقي.',
+        'سوّ عادتك بالطريقة اللي ترتاح لها، لا تقلد غيرك.',
+        'خلها أصعب شوي من اللي تقدر عليه الحين.',
+        'انتبه لشي واحد كل مرة، وبتتحسن.',
+        'راجع عاداتك كل فترة: أكمل، أغير، أترك.',
     ],
 };
-export const READ_MIN = { index: 10, 'first-law': 10, 'second-law': 10, 'third-law': 10, 'fourth-law': 10, 'advanced-tactics': 12 };
+export const READ_MIN = { index: 10, 'first-law': 10, 'second-law': 10, 'third-law': 10, 'fourth-law': 10, 'advanced-tactics': 8 };
 const Tldr = ({ text, dark }) => (text ? (
     <div className={`tldr${dark ? ' tldr-dark' : ''}`}><span className="tldr-eb">الزبدة</span><p>{text}</p></div>
 ) : null);
@@ -623,7 +623,7 @@ const Tldr = ({ text, dark }) => (text ? (
 // ================= غيّر عادته بنص الدروس؟ نسأله مرة وحدة =================
 // كل خانة: [مفتاح التخزين، الحقل].
 const HABIT_SLOTS = {
-    good: [['index:firstHabit'], ['first-law:intention', 'action'], ['first-law:stacking', 'newAction'], ['second-law:bundle', 'need'], ['third-law:easy', 'habit'], ['third-law:bigGoal'], ['fourth-law:reward', 'habit'], ['fourth-law:contract', 'habit']],
+    good: [['index:firstHabit'], ['first-law:intention', 'action'], ['first-law:stacking', 'newAction'], ['second-law:bundle', 'need'], ['third-law:easy', 'habit'], ['third-law:bigGoal'], ['fourth-law:reward', 'habit'], ['fourth-law:contract', 'habit'], ['advanced-tactics:fit', 'habit']],
     bad: [['first-law:invert', 'habit'], ['second-law:invert', 'habit'], ['third-law:invert', 'habit'], ['fourth-law:invert', 'habit']],
 };
 const slotGet = ([k, f]) => { const v = store.get(k, f ? {} : ''); return S0(f ? (v || {})[f] : v); };
