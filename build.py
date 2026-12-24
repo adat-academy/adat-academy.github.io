@@ -334,7 +334,7 @@ for slug, label, title, desc, theme in PAGES + HIDDEN:
     open(inp, 'w', encoding='utf-8').write(BASE_CSS + '\n' + page_css)
     cfg = f'{ROOT}/build/{slug}.tw.cjs'
     open(cfg, 'w').write("module.exports = { content: [%s], safelist: [{ pattern: /^(hover:)?shadow-(amber|indigo|emerald|rose|cyan|violet|sky|fuchsia|orange|teal)-500\\/20$/ }], theme: { extend: {} }, plugins: [] };"
-                         % ', '.join(json.dumps(x) for x in [jsx, f'{ROOT}/src/shared.jsx', f'{ROOT}/src/invert.jsx', f'{ROOT}/build.py'] + [f'{ROOT}/src/{m}.jsx' for m in ('curve', 'step', 'ice', 'loop', 'law1', 'law2') if slug in ('home', 'index', 'first-law', 'second-law')]))
+                         % ', '.join(json.dumps(x) for x in [jsx, f'{ROOT}/src/shared.jsx', f'{ROOT}/src/invert.jsx', f'{ROOT}/build.py'] + [f'{ROOT}/src/{m}.jsx' for m in ('curve', 'step', 'ice', 'loop', 'law1', 'law2', 'law3') if slug in ('home', 'index', 'first-law', 'second-law', 'third-law')]))
     subprocess.run(['npx', 'tailwindcss', '-c', cfg, '-i', inp, '-o', f'{ROOT}/build/{slug}.css', '--minify'], cwd=ROOT, check=True, capture_output=True)
     css = open(f'{ROOT}/build/{slug}.css', encoding='utf-8').read()
     if theme == 'light':

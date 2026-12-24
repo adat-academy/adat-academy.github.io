@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Guy, Defs, Item, cut } from './law1.jsx';
 
-const Room = ({ children, label }) => (
+export const Room = ({ children, label }) => (
     <svg viewBox="0 0 340 216" role="img" aria-label={label}>
         <Defs />
         <g clipPath="url(#gClip)"><rect width="340" height="216" fill="url(#gWall)" /><rect y="172" width="340" height="44" fill="url(#gFloor)" />{children}</g>
     </svg>
 );
-const Shade = ({ x, y = 198, r = 34 }) => <ellipse cx={x} cy={y} rx={r} ry="5" fill="#3B1E8F" opacity=".25" />;
+export const Shade = ({ x, y = 198, r = 34 }) => <ellipse cx={x} cy={y} rx={r} ry="5" fill="#3B1E8F" opacity=".25" />;
 
 // ---- 1: الهدية. الحماس يرتفع وهو ناطر، يبقى عالي لما تنفتح، وبعدين يهدى
 const WAIT = 5, END = 8.4;

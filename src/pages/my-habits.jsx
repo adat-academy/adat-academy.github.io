@@ -1200,7 +1200,7 @@ const App = () => {
         { t: 'نظام اللصقة', v: S(stacking.current) && S(stacking.newAction) && `بعد ما ${S(stacking.current)}، راح ${S(stacking.newAction)}`, href: 'first-law.html' },
         { t: 'بيئتي', v: [S(env.goodCue) && `بارز: ${S(env.goodCue)}`, S(env.badCue) && `مخفي: ${S(env.badCue)}`].filter(Boolean).join(' • '), href: 'first-law.html' },
         { t: 'خلطة الإغراءات', v: S(bundle.need) && `${S(bundle.need)}${S(bundle.want) ? ` ← وبعدها ${S(bundle.want)}` : ''}`, href: 'second-law.html' },
-        { t: 'نظرتي اليديدة', v: S(mindset.benefit) && `مو مجبور، عندي فرصة ${S(mindset.benefit)}`, href: 'second-law.html' },
+        { t: 'نظرتي اليديدة', v: S(mindset.benefit) && `عندي فرصة ${S(mindset.benefit)}`, href: 'second-law.html' },
         { t: 'قاعدة الدقيقتين', v: S(smallGoal), href: 'third-law.html' },
         { t: 'سهّلت الزين / صعّبت الشين', v: [S(friction.good), S(friction.bad)].filter(Boolean).join(' • '), href: 'third-law.html' },
         { t: 'عقد التوريط', v: S(contract.habit) && S(contract.partner) && `${S(contract.habit)} — وإلا أدفع ${contract.amount} د.ك حق ${S(contract.partner)}`, href: 'fourth-law.html' },

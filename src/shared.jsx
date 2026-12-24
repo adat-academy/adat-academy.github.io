@@ -599,7 +599,7 @@ export const TLDR = {
         'التخطيط مو إنجاز، اللي يفرق إنك تبدأ.',
         'سهّل خطوات الزين، وصعّب خطوات الشين.',
         'صغّر أي عادة يديدة لين تاخذ دقيقتين بس.',
-        'خل قرار واحد أو تطبيق يلتزم عنك بدال إرادتك.',
+        'قرر مرة وحدة، وخلها تمشي بروحها كل يوم.',
         'حط حاجز بينك وبين العادة الشينة قبل لا تضعف.',
     ],
     'fourth-law': [
@@ -622,10 +622,10 @@ const Tldr = ({ text, dark }) => (text ? (
 ) : null);
 
 // ================= غيّر عادته بنص الدروس؟ نسأله مرة وحدة =================
-// كل خانة: [مفتاح التخزين، الحقل]. الثالث والرابع ينضافون هني لما يتجددون.
+// كل خانة: [مفتاح التخزين، الحقل]. الرابع ينضاف هني لما يتجددون.
 const HABIT_SLOTS = {
-    good: [['index:firstHabit'], ['first-law:intention', 'action'], ['first-law:stacking', 'newAction'], ['second-law:bundle', 'need']],
-    bad: [['first-law:invert', 'habit'], ['second-law:invert', 'habit']],
+    good: [['index:firstHabit'], ['first-law:intention', 'action'], ['first-law:stacking', 'newAction'], ['second-law:bundle', 'need'], ['third-law:easy', 'habit'], ['third-law:bigGoal']],
+    bad: [['first-law:invert', 'habit'], ['second-law:invert', 'habit'], ['third-law:invert', 'habit']],
 };
 const slotGet = ([k, f]) => { const v = store.get(k, f ? {} : ''); return S0(f ? (v || {})[f] : v); };
 const readSlots = () => Object.fromEntries(Object.values(HABIT_SLOTS).flat().map((s) => [s.join('.'), slotGet(s)]));
@@ -636,9 +636,12 @@ const toReview = (kind) => {
         (S0(it.time) || S0(it.location)) && ['وقتها ومكانها', 'first-law', 2],
         S0(g('first-law:env').goodCue) && ['الشي اللي يذكرك فيها', 'first-law', 4],
         S0(store.get('second-law:nice', '')) && ['الشي اللي تجهزه لها', 'second-law', 2],
+        (g('third-law:easy').picks || []).length > 0 && ['شلون تسهّلها', 'third-law', 2],
+        S0(store.get('third-law:smallGoal', '')) && ['نسخة الدقيقتين', 'third-law', 3],
     ] : [
         (S0(i1.cue) || S0(i1.hide)) && ['شلون تخفيها', 'first-law', 5],
         (S0(i2.c1) || S0(g('second-law:swap').alt)) && ['شنو تخسر بسببها وبديلها', 'second-law', 5],
+        (g('third-law:invert').devices || []).length > 0 && ['شلون تصعّبها', 'third-law', 5],
     ]).filter(Boolean);
 };
 const HabitChange = ({ page, goTo }) => {

@@ -1,489 +1,211 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { makePersist, LessonShell, Hadith, burst } from '../shared.jsx';
-import { Invert3, DiderotCard, PaperClipCard } from '../invert.jsx';
+import { makePersist, store, LessonShell } from '../shared.jsx';
+import { Step, Try, Saying, MoreSayings, Coming, Chips, Plan } from '../step.jsx';
+import { DayScene, DayFilm, badKind } from '../law1.jsx';
+import { Road, Clear, Tiny, Auto, Wall } from '../law3.jsx';
 import { QUIZ } from './quiz-third-law.js';
 
 const useP = makePersist('third-law');
+const T = (v) => String(v || '').trim();
+const and = (l) => l.join(' و');
+const find = (list, t, any) => (list.find(([re]) => re.test(t)) || [0, any])[1];
 
-        
+// اللعبة: كل "فعل" يقربه من العلم، وكل "تخطيط" يخليه يركض بمكانه
+const GAME = [
+    ['أدور وصفات أكل صحي بالتلفون', 0, 'تدوير الوصفات تخطيط. للحين ما تغير أكلك.'],
+    ['أمشي ربع ساعة', 1, 'هذا فعل. مشيت وتحركت من مكانك.'],
+    ['أسوي جدول دراسة بثلاث ألوان', 0, 'الجدول تخطيط. للحين ما درست شي.'],
+    ['أحل مسألة وحدة', 1, 'هذا فعل، حتى لو مسألة وحدة.'],
+    ['أقول "ببلش من السبت"', 0, 'هذا تخطيط. السبت يجي ويروح.'],
+    ['أستغفر الله عشر مرات الحين', 1, 'هذا فعل، وما خذ منك دقيقة.'],
+];
+// شنو يجهز قبل العادة، حسب العادة نفسها
+const PREP = [
+    [/صلاة الليل|صلاه الليل|قيام الليل/, ['أنام مبجر', 'أفرش السجادة', 'أضبط المنبه قبل الفجر']],
+    [/قرآن|قران|دعاء|زيارة/, ['أحط المصحف بمكان أشوفه', 'أحدد الصفحة من قبل', 'أختار وقت هادي']],
+    [/ستغفر|سبح|سبّح|أذكار/, ['أحط السبحة بمخباتي', 'أربطها بطريق الدوام', 'أحطها يم سريري']],
+    [/درس|ذاكر|واجب/, ['أفتح الكتاب على الصفحة', 'أرتب الطاولة', 'أحط الدفتر والقلم جدامي']],
+    [/قرا|قرأ|كتاب/, ['أحط الكتاب على المخدة', 'أحط مؤشر على الصفحة', 'أقرّب الليت من السرير']],
+    [/تمر|نادي|رياض|مشي|أركض|حديد/, ['أجهز ملابسي من الليل', 'أحط جوتي عند الباب', 'أعبي غرشة الماي']],
+    [/طبخ|أكل صحي|دايت/, ['أقطع الخضرة من قبل', 'أطلع المقادير', 'أختار الطبخة من الليل']],
+    [/رتب|نظف|أغسل/, ['أحط أدوات التنظيف قريبة', 'أبدأ بغرفة وحدة', 'أحط سلة للأشياء الزايدة']],
+    [/ماي/, ['أعبي الغرشة من الليل', 'أحطها على الطاولة', 'أخلي وحدة بالسيارة']],
+    [/وفر|أصرف|فلوس/, ['أكتب لستة قبل السوق', 'أحدد مبلغ الأسبوع', 'أمسح تطبيقات الشراء']],
+    [/تلفون|سوشال/, ['أحط التلفون بغرفة ثانية', 'أطفي الإشعارات', 'أحط كتاب مكانه']],
+];
+const TINY = [
+    [/صلاة الليل|صلاه الليل|قيام الليل/, ['أتوضا وأفرش السجادة', 'أصلي ركعتين']],
+    [/قرآن|قران/, ['أقرا آية وحدة', 'أفتح المصحف']],
+    [/دعاء|زيارة/, ['أقرا أول سطرين']],
+    [/ستغفر|سبح|سبّح|أذكار/, ['أستغفر الله ١٠ مرات']],
+    [/درس|ذاكر|واجب/, ['أحل سؤال واحد', 'أفتح الكتاب وأقرا سطر']],
+    [/قرا|قرأ|كتاب/, ['أقرا صفحة وحدة', 'أقرا سطرين']],
+    [/مشي/, ['ألبس جوتي وأطلع من الباب', 'أمشي دقيقتين']],
+    [/تمر|نادي|رياض|أركض|حديد/, ['ألبس ملابس التمرين', 'أتمرن دقيقتين بالبيت']],
+    [/طبخ|أكل صحي|دايت/, ['أقطع خضرة وحدة', 'آكل تفاحة']],
+    [/رتب|نظف|أغسل/, ['أرتب السرير', 'أرتب طاولة وحدة']],
+    [/ماي/, ['أشرب نص قلاص']],
+    [/وفر|فلوس/, ['أحط ربع دينار على صوب']],
+    [/نام|نوم/, ['أطفي الليت وأتمدد']],
+    [/تلفون|سوشال/, ['أحط التلفون بعيد دقيقتين']],
+];
+const AUTO = [[1, 'تطبيق يقفل السوشال بوقت محدد'], [2, 'تحويل تلقائي للتوفير أول الشهر'], [4, 'عدم الإزعاج يشتغل كل ليلة الساعة 10'], [3, 'أكل صحي يوصلني كل أسبوع'], [7, 'فواتيري تندفع بروحها'], [5, 'ألغي اشتراك يضيع وقتي']];
+const HARD = {
+    phone: ['أقفل التطبيق بوقت محدد', 'أمسح التطبيق من تلفوني', 'أشحن التلفون برا الغرفة'],
+    game: ['أعطي أحد من أهلي يد السوني', 'أفصل الجهاز بعد كل مرة', 'أطلع أدرس برا البيت'],
+    jar: ['ما أشتريه حق البيت', 'أمسح تطبيق التوصيل', 'ما أحفظ بطاقتي بالتطبيق'],
+    cup: ['ما أشتريه حق البيت', 'أمشي من طريق ثاني', 'ما أحفظ بطاقتي بالتطبيق'],
+    box: ['أبعده عن مكاني', 'أبطل أشتريه', 'أطلب من أحد يساعدني'],
+};
+const BUY = ['ما أحفظ بطاقتي بالتطبيقات', 'أنطر يوم قبل ما أشتري', 'أمسح تطبيقات الشراء'];
 
-        const App = () => {
-            
+const App = () => {
+    const [game, setGame] = useP('game', { i: 0, pos: 0, ans: null, right: 0 });
+    const [friction, setFriction] = useP('friction', { good: '', bad: '' }); // تقراها صفحة "خطتي"
+    const [easy, setEasy] = useP('easy', () => ({ habit: '', picks: [], own: T((store.get('third-law:friction', {}) || {}).good) }));
+    const [big, setBig] = useP('bigGoal', '');
+    const [small, setSmall] = useP('smallGoal', '');
+    const [auto, setAuto] = useP('auto', () => (store.get('third-law:autoTools', []) || []).filter((x) => x && x.checked && x.id !== 6).map((x) => x.id));
+    const [inv, setInv] = useP('invert', { habit: '', devices: [], own: '' });
 
-            // --- Module 1 State (Motion vs Action Game) ---
-            const [actions, setActions] = useP('actions', [
-                { id: 1, text: 'أسأل ربعي بالديوانية "شنو أحسن نادي؟" وأنا أبلع شاورما 🍔', isAction: false, status: null },
-                { id: 2, text: 'أبطل الدفتر الحين وأحل مسألة رياضيات وحدة بس 📝', isAction: true, status: null },
-                { id: 3, text: 'أسوي جدول دراسي بـ 3 ألوان وأسطره.. وبعدين أنام 😴', isAction: false, status: null },
-                { id: 4, text: 'ألبس جوتي الرياضة وأمشي بالممشى ربع ساعة 🚶‍♂️', isAction: true, status: null },
-                { id: 5, text: 'أنزل 5 تطبيقات حق الدايت وأشتري ملابس رياضة وأخليهم بالكبت 🛍️', isAction: false, status: null },
-                { id: 6, text: 'أمسك تلفوني وأحط قيد وقت على الانستغرام الحين عشان أركز ⏱️', isAction: true, status: null },
-                { id: 7, text: 'أقول "بصلي صلاة الليل باجر إن شاء الله" وأنام 😴', isAction: false, status: null },
-                { id: 8, text: 'أستغفر الحين ١٠ مرات قبل ما أنام 🤲', isAction: true, status: null },
-            ]);
-            const [score, setScore] = useP('score', 0);
+    // عادته والعادة الشينة يوصلون جاهزين من الدروس اللي قبل
+    const g = (k) => store.get(k, {}) || {};
+    const myHabit = T(g('first-law:intention').action) || T(store.get('index:firstHabit', ''));
+    const myBad = T(g('first-law:invert').habit) || T(g('second-law:invert').habit);
+    useEffect(() => {
+        if (!T(easy.habit) && myHabit) setEasy((v) => ({ ...v, habit: myHabit }));
+        if (!T(big) && myHabit) setBig(myHabit);
+        if (!T(inv.habit) && myBad) setInv((v) => ({ ...v, habit: myBad }));
+    }, []);
 
-            const answeredCount = actions.filter(a => a.status !== null).length;
-            const gameFinished = answeredCount === actions.length;
+    const modules = [
+        { id: 1, title: 'ابدأ، لا تخطط بس', icon: 'fa-person-running' },
+        { id: 2, title: 'سهّل الطريق', icon: 'fa-road' },
+        { id: 3, title: 'قاعدة الدقيقتين', icon: 'fa-stopwatch' },
+        { id: 4, title: 'خلها تمشي بروحها', icon: 'fa-toggle-on' },
+        { id: 5, title: 'اقلب القانون: خلها صعبة', icon: 'fa-lock' },
+        { id: 6, title: 'خطتك جاهزة', icon: 'fa-file-signature' },
+    ];
 
-            const checkAction = (id, userChoice) => {
-                setActions(actions.map(a => {
-                    if(a.id === id) {
-                        const correct = a.isAction === userChoice;
-                        if(correct && a.status === null) setScore(s => s + 1);
-                        return { ...a, status: correct ? 'correct' : 'wrong' };
-                    }
-                    return a;
-                }));
-            };
+    // ---- 1: تخطيط ولا فعل؟
+    const over = game.i >= GAME.length, q = GAME[Math.min(game.i, GAME.length - 1)], did = game.ans !== null;
+    const answer = (a) => setGame({ ...game, ans: a, pos: game.pos + q[1], right: game.right + (a === q[1] ? 1 : 0) });
+    const mode = over ? 'act' : did ? (q[1] ? 'act' : 'plan') : null;
+    const renderModule1 = () => (
+        <Step key="s1" law={3} title="ابدأ، لا تخطط بس" idea="التخطيط يحسسك إنك سويت شي، وإنت للحين بمكانك. اللي يقربك من هدفك هو الفعل، حتى لو كان صغير." art={<Road pos={game.pos} mode={mode} say={did ? q[2] : ''} />}>
+            <Try title={over ? 'وصلت للعلم' : 'تخطيط ولا فعل؟'}>
+                {over ? <><p className="lx-out"><b>جاوبت {game.right} من {GAME.length} صح</b>كل فعل قربك من العلم، وكل تخطيط خلاك تركض بمكانك. خطط شوي، وبعدها ابدأ على طول.</p><button type="button" className="lx-btn lx-alt" onClick={() => setGame({ i: 0, pos: 0, ans: null, right: 0 })}>العبها مرة ثانية</button></> : <>
+                    <p>جملة {game.i + 1} من {GAME.length}. جاوب وشوف الشخصية تتقدم ولا تركض بمكانها.</p>
+                    <p className="gm-q">{q[0]}</p>
+                    {!did ? <div className="gm-b"><button type="button" className="lx-btn lx-alt" onClick={() => answer(0)}>تخطيط</button><button type="button" className="lx-btn lx-alt" onClick={() => answer(1)}>فعل</button></div>
+                        : <><p className="lx-out" role="status"><b>{game.ans === q[1] ? 'صح' : 'مو صح'}</b>{q[2]}</p><button type="button" className="lx-btn" onClick={() => setGame({ ...game, i: game.i + 1, ans: null })}>{game.i === GAME.length - 1 ? 'شوف النتيجة' : 'اللي بعدها'}</button></>}
+                </>}
+            </Try>
+            <Coming>عرفت إن الفعل اهو المهم. الحين نسهّل عليك تبدأ فيه.</Coming>
+        </Step>
+    );
 
-            const resetGame = () => {
-                setActions(actions.map(a => ({...a, status: null})));
-                setScore(0);
-            };
+    // ---- 2: سهّل الطريق
+    const eh = T(easy.habit), prepBase = find(PREP, eh, ['أجهز أغراضها من الليل', 'أحطها بمكان أشوفه', 'أحدد وقتها من قبل']);
+    const prep = [...new Set([...prepBase, ...easy.picks])], ready = [...easy.picks, T(easy.own)].filter(Boolean);
+    const easyTxt = eh && ready.length ? `عشان ${eh} بسهولة، راح ${and(ready)}.` : '';
+    const saveEasy = (v) => { setEasy(v); setFriction({ ...friction, good: and([...v.picks, T(v.own)].filter(Boolean)) }); };
+    const renderModule2 = () => (
+        <Step key="s2" law={3} title="سهّل الطريق" idea="مخك يختار الأسهل دايماً. كل شي تجهزه من قبل يشيل عقبة من طريقك، لين يصير الباقي إنك تبدأ بس." art={<Clear n={ready.length} />}>
+            <Try title="شيل الصناديق">
+                <label>شنو عادتك؟<input type="text" maxLength={60} placeholder="مثال: أقرا كل يوم" value={easy.habit} onChange={(e) => saveEasy({ ...easy, habit: e.target.value, picks: [] })} /></label>
+                {myHabit && eh === myHabit && <p className="lx-hint">هذي عادتك من الدروس اللي قبل، وتقدر تغيرها.</p>}
+                {eh && <><div className="lx-gap"></div><p><b>شنو تقدر تجهز لها من قبل؟</b> كل اختيار يشيل صندوق.</p>
+                    <div className="lx-chips">{prep.map((x) => <button key={x} type="button" aria-pressed={easy.picks.includes(x)} onClick={() => saveEasy({ ...easy, picks: easy.picks.includes(x) ? easy.picks.filter((y) => y !== x) : [...easy.picks, x] })}>{x}</button>)}</div>
+                    <div className="lx-gap"></div>
+                    <label>أو اكتب شي ثاني<input type="text" maxLength={60} placeholder="مثال: أطلع كل شي أحتاجه من الليل" value={easy.own} onChange={(e) => saveEasy({ ...easy, own: e.target.value })} /></label></>}
+                <div role="status">{easyTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{easyTxt}</p>}</div>
+            </Try>
+            <Coming>وإذا العادة نفسها كبيرة عليك؟ نصغرها لين تاخذ دقيقتين.</Coming>
+        </Step>
+    );
 
-            // --- Module 2 State (Reduce Friction) ---
-            const [friction, setFriction] = useP('friction', { good: '', bad: '' });
+    // ---- 3: الدقيقتين
+    const bg = T(big), sm = T(small).replace(/^راح\s+/, '').replace(/\.$/, ''), first = bg && bg === T(store.get('index:firstHabit', '')) ? T(store.get('index:firstStep', '')) : '';
+    const tinyList = [...new Set([first, ...find(TINY, bg, ['أسويها دقيقتين وأوقف', 'أسوي أول خطوة منها بس'])].filter(Boolean))];
+    const tinyTxt = bg && sm ? `بدال ما أفكر بالعادة كاملة، أبدأ بـ"${sm}".` : '';
+    const renderModule3 = () => (
+        <Step key="s3" law={3} title="قاعدة الدقيقتين" idea="ابدأ عادتك بنسخة صغيرة تاخذ دقيقتين بس. أول شي تتعود إنك تبدأ كل يوم، وبعدها تكبّرها شوي شوي." art={<Tiny on={!!(bg && sm)} />}>
+            <Try title="صغّر عادتك">
+                <label>شنو العادة اللي تحسها كبيرة؟<input type="text" maxLength={60} placeholder="مثال: أقرا كتاب كامل" value={big} onChange={(e) => { setBig(e.target.value); setSmall(''); }} /></label>
+                {bg && <><div className="lx-gap"></div><p><b>شنو نسختها اللي تاخذ دقيقتين؟</b></p>
+                    <Chips items={tinyList.map((x) => [x, x])} value={sm} onPick={(x) => setSmall(sm === x ? '' : x)} />
+                    <div className="lx-gap"></div>
+                    <label>أو اكتب نسختك<input type="text" maxLength={80} placeholder="مثال: أقرا سطر واحد" value={tinyList.includes(sm) ? '' : small} onChange={(e) => setSmall(e.target.value)} /></label></>}
+                <div role="status">{tinyTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{tinyTxt}</p>}</div>
+            </Try>
+            <MoreSayings label="ومتى أكبّرها؟"><p className="lx-tale">لما تصير تسويها كل يوم بدون ما تفكر فيها، زيدها شوي. وإذا يوم ثقلت عليك، ارجع لنسخة الدقيقتين. المهم ما تقطعها.</p></MoreSayings>
+            <Saying text="«ذلّلوا أنفسكم بترك العادات، وقودوها إلى فعل الطاعات، وحمّلوها أعباء المغارم، وحلّوها بفعل المكارم، وصونوها عن دنس المآثم.»" by="عن الإمام علي (عليه السلام)" src="تصنيف غرر الحكم ودرر الكلم، ح٤٧٩٧">يعني ليّن نفسك وسهّل عليها تنقاد لك بإنك تترك العادات الشينة، وبعدها قودها لفعل الطاعات، وعوّدها تتحمّل تعب العطاء، وزيّنها بالأخلاق الحلوة، واحمها من الذنوب. فترك العادة الشينة هو أول خطوة عشان نفسك تمشي ورا الخير.</Saying>
+            <Coming>وفيه أشياء تقدر تقررها مرة وحدة، وبعدها تمشي بروحها.</Coming>
+        </Step>
+    );
 
-            // --- Module 3 State (2-Minute Shrinker) ---
-            const [bigGoal, setBigGoal] = useP('bigGoal', '');
-            const [smallGoal, setSmallGoal] = useP('smallGoal', '');
-            const [isShrinking, setIsShrinking] = useState(false);
+    // ---- 4: قرار واحد
+    const autoList = AUTO.filter(([id]) => auto.includes(id)).map((x) => x[1]);
+    const autoTxt = autoList.length ? `بشغّلها مرة وحدة: ${autoList.join('، ')}.` : '';
+    const renderModule4 = () => (
+        <Step key="s4" law={3} title="خلها تمشي بروحها" idea="في أشياء تقررها مرة وحدة، وبعدها تصير من غير ما تفكر فيها. هذي اسمها الأتمتة، وتريحك من إنك تعتمد على مزاجك." art={<Auto on={autoList.length > 0} />}>
+            <Try title="شغّل المفتاح">
+                <p>شنو اللي يفيدك من هذيل؟ اختار 2 بالكثير، عشان تسويهم صج.</p>
+                <div className="lx-chips">{AUTO.map(([id, x]) => { const on = auto.includes(id); return <button key={id} type="button" aria-pressed={on} disabled={!on && autoList.length > 1} onClick={() => setAuto(on ? auto.filter((y) => y !== id) : [...auto, id])}>{x}</button>; })}</div>
+                <div role="status">{autoTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{autoTxt} ضبطها اليوم وانساها.</p>}</div>
+            </Try>
+            <Coming>سهّلنا العادة الزينة. والعادة الشينة نسوي لها العكس.</Coming>
+        </Step>
+    );
 
-            const shrinkGoal = () => {
-                if(!bigGoal.trim()) return;
-                setIsShrinking(true);
-                setTimeout(() => {
-                    let result = "راح أسوي هالشغلة لمدة دقيقتين بس وأوقف!";
-                    const norm = (w) => w.replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase();
-                    const goal = norm(bigGoal);
-                    const has = (w) => goal.indexOf(norm(w)) !== -1;
-                    
-                    if(has('كتاب') || has('قراءة') || has('اقرا')) result = "راح أبطل الكتاب وأقرا صفحة وحدة بس وأصكه.";
-                    else if(has('نادي') || has('رياضة') || has('تمرين') || has('حديد') || has('اركض') || has('مشي')) result = "راح ألبس جوتي الرياضة وأوقف عند الباب بس.";
-                    else if(has('دراسة') || has('مذاكرة') || has('واجب') || has('ادرس') || has('امتحان')) result = "راح أبطل الدفتر وأكتب سطر واحد بس.";
-                    else if(has('قرآن') || has('صلاة') || has('اصلي')) result = "راح أفرش سيادتي / راح أبطل المصحف وأقرا آية وحدة.";
-                    else if(has('استغفار') || has('استغفر')) result = "راح أستغفر 10 مرات بس وأخلص.";
-                    else if(has('عاشوراء') || has('زيارة')) result = "راح أقرا سطرين بس من زيارة عاشوراء.";
-                    else if(has('صلوات') || has('محمد وآل محمد')) result = "راح أصلي على محمد وآل محمد 3 مرات بس.";
-                    else if(has('دايت') || has('رجيم') || has('اكل')) result = "راح أكل تفاحة الحين أو أشرب قلاص ماي.";
-                    else if(has('نوم') || has('انام') || has('سهر')) result = "راح أطفي الليت وأنسدح بفراشي لمدة دقيقتين.";
-                    else result = "راح أبدأ بالخطوة الأولى بس لمدة 120 ثانية!";
-                    
-                    setSmallGoal(result);
-                    setIsShrinking(false);
-                }, 1000);
-            };
+    // ---- 5: خلها صعبة
+    const bh = T(inv.habit), kind = badKind(bh).kind, hardBase = /أشتري|اشتري|أصرف|شوبنق|تسوق/.test(bh) ? BUY : HARD[kind];
+    const walls = [...(inv.devices || []), T(inv.own)].filter(Boolean), hard = [...new Set([...hardBase, ...(inv.devices || [])])];
+    const hardTxt = bh && walls.length ? `عشان ما ${bh}، راح ${and(walls)}.` : '';
+    const saveInv = (v) => { setInv(v); setFriction({ ...friction, bad: and([...v.devices, T(v.own)].filter(Boolean)) }); };
+    const renderModule5 = () => (
+        <Step key="s5" law={3} title="خلها صعبة" idea="كل ما صارت العادة الشينة أصعب، قل ما تسويها. فخذ اليوم قرار يصعبها عليك باجر، وهذا اسمه جهاز الالتزام.">
+            <Try title="ابنِ الجدار">
+                <label>شنو العادة اللي تبي تتركها؟<input type="text" maxLength={60} placeholder="مثال: أسهر على التلفون" value={inv.habit} onChange={(e) => saveInv({ ...inv, habit: e.target.value, devices: [] })} /></label>
+                {bh && bh === myBad && <p className="lx-hint">هذي اللي كتبتها قبل، وتقدر تغيرها.</p>}
+                <div className="hd"><Wall n={bh ? walls.length : 0} kind={kind} /></div>
+                {bh && <><p><b>شلون تصعبها على نفسك؟</b> كل اختيار يعلّي الجدار.</p>
+                    <div className="lx-chips">{hard.map((x) => <button key={x} type="button" aria-pressed={inv.devices.includes(x)} onClick={() => saveInv({ ...inv, devices: inv.devices.includes(x) ? inv.devices.filter((y) => y !== x) : [...inv.devices, x] })}>{x}</button>)}</div>
+                    <div className="lx-gap"></div>
+                    <label>أو اكتب شي ثاني<input type="text" maxLength={70} placeholder="مثال: أخليها بالسيارة" value={inv.own} onChange={(e) => saveInv({ ...inv, own: e.target.value })} /></label></>}
+                <div role="status">{hardTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{hardTxt}</p>}</div>
+            </Try>
+            <MoreSayings label="قصة عوليس والبحر"><p className="lx-tale">بأسطورة يونانية، عوليس كان يدري إن صوت الحوريات يسحب البحارة للهلاك. فقبل ما يوصل، طلب من ربعه يربطونه بعمود السفينة. ما اعتمد على إرادته وقتها، قرر من قبل. وإنت نفس الشي: قرر قبل لحظة الضعف.</p></MoreSayings>
+            <Saying text="«إن الحلال طيّب وما هو بحرام ولكني أكره أن أعوّد نفسي ما لم أعوّدها.»" full="«أُتي أمير المؤمنين (عليه السلام) بخوان فالوذج فوضع بين يديه ونظر إلى صفائه وحسنه، فوجأ بإصبعه فيه حتى بلغ أسفله ثم سلّها ولم يأخذ منه شيئاً وتلمّظ إصبعه، وقال: إن الحلال طيّب وما هو بحرام ولكني أكره أن أعوّد نفسي ما لم أعوّدها، إرفعوه عني، فرفعوه.»" by="الإمام علي (عليه السلام)، عن حبّة العرني" src="المحاسن، للبرقي، ج٢ ص٤٠٩">الفالوذج نوع حلو. الإمام علي (عليه السلام) قال إنه حلال وطيب، بس ما بغى يعوّد نفسه عليه. وذكر السيد حسين نجيب محمد بكتابه "الشفاء في الغذاء" (ص٥٣٣-٥٣٦) إن هالموقف يبين مبدأ تربوي: تبتعد عن الشي اللي ما تعودت عليه حتى لو كان مباح.</Saying>
+            <Coming>الحين نجمع كل اللي كتبته بمكان واحد.</Coming>
+        </Step>
+    );
 
-            // --- Module 4 State (Automation Toggles) ---
-            const [autoTools, setAutoTools] = useP('autoTools', [
-                { id: 1, text: 'تطبيق يقفل الانستغرام والتيك توك وقت دراستي 📱', checked: false },
-                { id: 2, text: 'استقطاع 10% من راتبي/مكافأتي تلقائياً للتوفير 💰', checked: false },
-                { id: 3, text: 'أشترك بخدمة توصل لي أكل صحي كل يوم للبيت 🥗', checked: false },
-                { id: 4, text: 'أخلي تلفوني على وضع (عدم الإزعاج) تلقائياً الساعة 10 بالليل 🌙', checked: false },
-                { id: 5, text: 'ألغي اشتراك نتفلكس عشان ما أسهر وأضيع وقتي 🚫', checked: false },
-                { id: 6, text: 'منبّه يذكرني بصلاة الليل قبل الفجر 🌙', checked: false },
-            ]);
+    // ---- 6: الخطة
+    const PLAN = [
+        ['fa-road', 'شلون أسهّلها', easyTxt, 2],
+        ['fa-stopwatch', 'نسخة الدقيقتين', tinyTxt, 3],
+        ['fa-toggle-on', 'تمشي بروحها', autoTxt, 4],
+        ['fa-lock', 'اللي صعّبته', hardTxt, 5],
+    ];
+    const got = PLAN.filter((p) => p[2]).length;
+    const SHOTS = [
+        tinyTxt && { k: 'big', t: 'قبل كنت أشوف العادة كبيرة، فأأجلها.', art: <Tiny /> },
+        tinyTxt && { k: 'tiny', t: `الحين أبدأ بـ"${sm}".`, art: <Tiny on /> },
+        easyTxt && { k: 'easy', t: easyTxt, art: <Clear n={3} /> },
+        autoTxt && { k: 'auto', t: 'وفي أشياء شغّلتها مرة وحدة، وتمشي بروحها.', art: <Auto on /> },
+        hardTxt && { k: 'hard', t: hardTxt, art: <Wall n={3} kind={kind} /> },
+    ].filter(Boolean);
+    const renderModule6 = (goTo) => (
+        <Step key="s6" law={3} title={got === 4 ? 'خطتك جاهزة' : got ? 'خطتك شبه جاهزة' : 'خطتك تنطرك'} idea={got === 4 ? 'كل القانون الثالث هني، وكله من كلامك.' : got ? `كتبت ${got} من 4. اضغط على الناقص وكمّله.` : 'اضغط على أي وحدة وكمّلها، وكلها ما تاخذ دقايق.'} art={<Plan rows={PLAN} goTo={goTo} />}>
+            {SHOTS.length > 1 && <Try title="قصتك: قبل والحين"><DayFilm label="شغّل القصة" shots={[...SHOTS, { k: 'end', t: 'السهل يتكرر، واللي يتكرر يصير عادة.', art: <DayScene habits={[1, 2, 3, 4, 5].map((id) => ({ id, type: '+' }))} now={null} /> }]} /></Try>}
+            <Coming>جاوب الاختبار القصير، وبعدها القانون الرابع: شلون تخلي العادة تستانس منها فتكررها.</Coming>
+        </Step>
+    );
 
-            const toggleAuto = (id) => {
-                setAutoTools(autoTools.map(t => t.id === id ? { ...t, checked: !t.checked } : t));
-            };
-            
-            const autoScore = autoTools.filter(t => t.checked).length;
-            const rank = autoScore === 0 ? { emoji: '😴', label: 'عادي (تعتمد على المزاج)', color: 'text-slate-500' } : autoScore <= 2 ? { emoji: '👍', label: 'مبتدئ ذكي', color: 'text-emerald-400' } : autoScore <= 4 ? { emoji: '🔥', label: 'محترف أتمتة', color: 'text-amber-400' } : { emoji: '👾', label: 'هكر العادات الأعظم!', color: 'text-violet-400 animate-pulse' };
-
-            const [inv, setInv] = useP('invert', { devices: [], own: '' });
-
-            const modules = [
-                { id: 1, title: 'لا تقص على روحك', subtitle: 'حركة ولا فعل؟', icon: 'fa-person-running' },
-                { id: 2, title: 'قانون الكسل', subtitle: 'قلل الاحتكاك', icon: 'fa-sliders' },
-                { id: 3, title: 'قاعدة الدقيقتين', subtitle: 'الماكينة السحرية', icon: 'fa-stopwatch' },
-                { id: 4, title: 'أتمتة حياتك', subtitle: 'هكر العادات', icon: 'fa-microchip' },
-                { id: 5, title: 'اقلب القانون', subtitle: 'خلها صعبة', icon: 'fa-lock' },
-                { id: 6, title: 'وثيقة السهولة', subtitle: 'الخلاصة', icon: 'fa-file-signature' },
-            ];
-
-            const renderModule1 = () => (
-                <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="step-intro si-sky">
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-sky-500 rounded-full mix-blend-screen filter blur-[80px] opacity-20 pointer-events-none"></div>
-                        <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
-                            <i className="fa-solid fa-person-running text-sky-400"></i> لا تقص على روحك!
-                        </h2>
-                        <div className="bg-white/10 p-5 rounded-2xl border border-white/20 relative z-10 flex gap-4 items-start backdrop-blur-sm">
-                            <i className="fa-solid fa-brain text-sky-300 text-3xl mt-1"></i>
-                            <p className="text-sky-50 text-base md:text-lg leading-relaxed font-medium">
-                                أكبر فخ نطيح فيه هو إننا نخلط بين <strong className="text-amber-300 bg-amber-500/20 px-2 rounded">"التخطيط (الحركة)"</strong> وبين <strong className="text-emerald-300 bg-emerald-500/20 px-2 rounded">"الإنجاز (الفعل)"</strong>. 
-                                التخطيط يعطيك إحساس إنك قاعد تسوي شي مفيد، بس بالصج أنت قاعد بمكانك وماكو نتيجة فعلية!
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm">
-                        <div className="flex flex-col md:flex-row justify-between items-center mb-6 border-b pb-4 gap-4">
-                            <h3 className="font-bold text-slate-800 text-lg md:text-xl"><i className="fa-solid fa-gamepad text-sky-500 mx-2"></i> لعبة التخطيط ولا الإنجاز:</h3>
-                            <div className="flex items-center gap-3 w-full md:w-auto">
-                                <div className="bg-slate-100 h-2 w-full md:w-32 rounded-full overflow-hidden">
-                                    <div className="bg-sky-500 h-full transition-all duration-300" style={{width: `${(answeredCount/actions.length)*100}%`}}></div>
-                                </div>
-                                <span className="bg-slate-800 text-white font-black px-4 py-1.5 rounded-full text-sm shrink-0">السكور: {score}/{actions.length}</span>
-                            </div>
-                        </div>
-                        <p className="text-sm text-slate-500 mb-6 font-medium">طق على كل جملة وقول هل هذي مجرد (تخطيط ووهم) ولا (فعل وإنجاز صجي)؟</p>
-                        
-                        <div className="grid md:grid-cols-2 gap-4 mb-6">
-                            {actions.map(action => (
-                                <div key={action.id} className={`p-5 rounded-2xl border-2 transition-all flex flex-col gap-4 relative overflow-hidden
-                                    ${action.status === 'correct' ? 'border-emerald-400 bg-emerald-50 shadow-md scale-[1.02]' : action.status === 'wrong' ? 'border-rose-400 bg-rose-50 opacity-80' : 'border-slate-200 bg-slate-50 hover:border-sky-300'}
-                                `}>
-                                    {action.status === 'correct' && <div className="absolute -left-4 -top-4 text-7xl opacity-10 text-emerald-500"><i className="fa-solid fa-check-circle"></i></div>}
-                                    {action.status === 'wrong' && <div className="absolute -left-4 -top-4 text-7xl opacity-10 text-rose-500"><i className="fa-solid fa-circle-xmark"></i></div>}
-                                    
-                                    <span className="font-bold text-slate-700 text-base md:text-lg z-10 leading-relaxed">{action.text}</span>
-                                    
-                                    <div className="flex gap-2 z-10 mt-auto pt-2">
-                                        <button 
-                                            onClick={() => checkAction(action.id, false)}
-                                            disabled={action.status !== null}
-                                            className={`flex-1 py-2 rounded-xl font-bold text-sm transition-colors ${action.status !== null ? 'opacity-50 cursor-not-allowed' : 'bg-white border border-slate-300 hover:bg-amber-100 hover:text-amber-700 hover:border-amber-300 text-slate-600 shadow-sm'}`}
-                                        >
-                                            <i className="fa-solid fa-cloud mr-1"></i> تخطيط (وهم)
-                                        </button>
-                                        <button 
-                                            onClick={() => checkAction(action.id, true)}
-                                            disabled={action.status !== null}
-                                            className={`flex-1 py-2 rounded-xl font-bold text-sm transition-colors ${action.status !== null ? 'opacity-50 cursor-not-allowed' : 'bg-white border border-slate-300 hover:bg-emerald-100 hover:text-emerald-700 hover:border-emerald-300 text-slate-600 shadow-sm'}`}
-                                        >
-                                            <i className="fa-solid fa-fire mr-1"></i> فعل (إنجاز)
-                                        </button>
-                                    </div>
-                                    
-                                    {action.status === 'correct' && <p className="text-emerald-600 text-sm font-black text-center animate-in zoom-in">صح عليك! كفو 👏</p>}
-                                    {action.status === 'wrong' && <p className="text-rose-600 text-sm font-black text-center animate-in zoom-in">غلط! لا تقص على روحك 😅</p>}
-                                </div>
-                            ))}
-                        </div>
-
-                        {gameFinished && (
-                            <div className="bg-slate-900 text-white p-8 rounded-3xl text-center mb-8 pop-in shadow-xl relative overflow-hidden">
-                                <div className="relative z-10">
-                                    <div className="text-6xl mb-4">
-                                        {score === actions.length ? '🏆' : score >= 4 ? '🔥' : '🤡'}
-                                    </div>
-                                    <h4 className="text-2xl font-black mb-2">
-                                        {score === actions.length ? 'أنت وحش الإنجاز!' : score >= 4 ? 'مستواك حلو بس ركز!' : 'ملك الوهم والتخطيط!'}
-                                    </h4>
-                                    <p className="text-slate-300 font-medium mb-6">يبت {score} من {actions.length} صح. تذكر دايماً: دقيقة وحدة من الفعل أحسن من شهر تخطيط.</p>
-                                    <button onClick={resetGame} className="bg-sky-500 hover:bg-sky-600 text-white px-6 py-2 rounded-full font-bold transition-colors">
-                                        <i className="fa-solid fa-rotate-right mr-2"></i> العب مرة ثانية
-                                    </button>
-                                </div>
-                            </div>
-                        )}
-
-                        <div className="next-link">
-                            <div>
-                            <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">المهم تبدأ. بس شلون تسهل الفعل لما يكون ثقيل؟</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            );
-
-            const renderModule2 = () => (
-                <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="step-intro si-orange">
-                        <div className="absolute top-0 left-0 w-64 h-64 bg-amber-400 rounded-full mix-blend-screen filter blur-[80px] opacity-30 pointer-events-none"></div>
-                        <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
-                            <i className="fa-solid fa-sliders text-amber-200"></i> قانون الكسل العالمي!
-                        </h2>
-                        <div className="bg-black/10 p-5 rounded-2xl border border-white/20 relative z-10 flex gap-4 items-start backdrop-blur-sm">
-                            <i className="fa-solid fa-bed text-amber-200 text-3xl mt-1"></i>
-                            <p className="text-orange-50 text-base md:text-lg leading-relaxed font-medium">
-                                اعترف: الإنسان بطبعه يدور الراحة ويحب الكسل! الكاتب يقولك لا تحارب هالشي، بل استغله لصالحك. 
-                                <strong className="text-white bg-orange-800/50 px-2 rounded">قلل الاحتكاك (الخطوات) للشي الزين، وزيد الخطوات للشي الشين.</strong>
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="grid lg:grid-cols-2 gap-6">
-                        {/* Reduce Friction */}
-                        <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col hover:border-emerald-300 transition-colors">
-                            <div className="flex items-center gap-4 border-b border-slate-100 pb-4 mb-5">
-                                <div className="bg-emerald-100 text-emerald-600 w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shadow-sm shrink-0">
-                                    <i className="fa-solid fa-down-long"></i>
-                                </div>
-                                <div>
-                                    <h3 className="font-black text-slate-800 text-xl">قلل خطوات العادة الزينة</h3>
-                                    <p className="text-xs text-slate-500 font-medium">خلها أسهل من شرب الماي!</p>
-                                </div>
-                            </div>
-                            
-                            <div className="space-y-4 mt-auto">
-                                <div>
-                                    <label className="block text-sm font-bold text-slate-600 mb-2">العادة الزينة اللي تبي تسهلها:</label>
-                                    <input type="text" placeholder="مثال: أجهز لبس النادي عند باب غرفتي" value={friction.good} onChange={e => setFriction({...friction, good: e.target.value})} className="w-full p-4 rounded-xl border border-slate-200 outline-none focus:border-emerald-500 focus:bg-white bg-slate-50 transition-colors font-bold text-base"/>
-                                </div>
-                                {/* Quick Tags */}
-                                <div className="flex flex-wrap gap-2">
-                                    <span className="text-xs font-bold text-slate-400 mt-1 mr-1">اقتراحات:</span>
-                                    <button onClick={() => setFriction({...friction, good: 'أجهز لبس النادي وأحطه عند باب الدار من بالليل'})} className="text-xs bg-slate-100 hover:bg-emerald-100 hover:text-emerald-700 text-slate-600 px-3 py-1.5 rounded-lg font-medium transition-colors border border-slate-200">لبس النادي</button>
-                                    <button onClick={() => setFriction({...friction, good: 'أقصص فواكه وأحطها بعلبة بالثلاجة عشان آكلها بسرعة'})} className="text-xs bg-slate-100 hover:bg-emerald-100 hover:text-emerald-700 text-slate-600 px-3 py-1.5 rounded-lg font-medium transition-colors border border-slate-200">فواكه جاهزة</button>
-                                    <button onClick={() => setFriction({...friction, good: 'أبطل الكتاب وأخليه مفتوح على مخدتي'})} className="text-xs bg-slate-100 hover:bg-emerald-100 hover:text-emerald-700 text-slate-600 px-3 py-1.5 rounded-lg font-medium transition-colors border border-slate-200">كتاب عالمخدة</button>
-                                    <button onClick={() => setFriction({...friction, good: 'أحط دعاء زيارة عاشوراء مفتوح على جنب سريري'})} className="text-xs bg-slate-100 hover:bg-emerald-100 hover:text-emerald-700 text-slate-600 px-3 py-1.5 rounded-lg font-medium transition-colors border border-slate-200">زيارة عاشوراء جنب السرير</button>
-                                </div>
-                                <p className="text-sm text-emerald-800 font-bold bg-emerald-50 p-4 rounded-xl border border-emerald-100 leading-relaxed"><i className="fa-solid fa-check-circle mr-1 text-emerald-500"></i> جذي أنت شلت عقبة التجهيز، وصار الشي بويْهك جاهز!</p>
-                            </div>
-                        </div>
-
-                        {/* Increase Friction */}
-                        <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col hover:border-rose-300 transition-colors">
-                            <div className="flex items-center gap-4 border-b border-slate-100 pb-4 mb-5">
-                                <div className="bg-rose-100 text-rose-600 w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shadow-sm shrink-0">
-                                    <i className="fa-solid fa-up-long"></i>
-                                </div>
-                                <div>
-                                    <h3 className="font-black text-slate-800 text-xl">زيد خطوات العادة الشينة</h3>
-                                    <p className="text-xs text-slate-500 font-medium">حط بينك وبينها مليون عقبة!</p>
-                                </div>
-                            </div>
-                            
-                            <div className="space-y-4 mt-auto">
-                                <div>
-                                    <label className="block text-sm font-bold text-slate-600 mb-2">العادة الشينة اللي تبي تصعبها:</label>
-                                    <input type="text" placeholder="مثال: أمسح تطبيق المطاعم وأخش بطاقتي" value={friction.bad} onChange={e => setFriction({...friction, bad: e.target.value})} className="w-full p-4 rounded-xl border border-slate-200 outline-none focus:border-rose-500 focus:bg-white bg-slate-50 transition-colors font-bold text-base"/>
-                                </div>
-                                {/* Quick Tags */}
-                                <div className="flex flex-wrap gap-2">
-                                    <span className="text-xs font-bold text-slate-400 mt-1 mr-1">اقتراحات:</span>
-                                    <button onClick={() => setFriction({...friction, bad: 'أفصل واير السوني وأخشه بالكبت وقت الامتحانات'})} className="text-xs bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-600 px-3 py-1.5 rounded-lg font-medium transition-colors border border-slate-200">خش واير السوني</button>
-                                    <button onClick={() => setFriction({...friction, bad: 'أحط باسورد طويل ومعقد حق الانستغرام وأسوي تسجيل خروج'})} className="text-xs bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-600 px-3 py-1.5 rounded-lg font-medium transition-colors border border-slate-200">باسورد معقد للتطبيقات</button>
-                                </div>
-                                <p className="text-sm text-rose-800 font-bold bg-rose-50 p-4 rounded-xl border border-rose-100 leading-relaxed"><i className="fa-solid fa-shield mr-1 text-rose-500"></i> جذي إذا اشتهيت تسويها، بتتعايز تطوف هالعقبات، وراح تبطل وتريح!</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <Hadith text={"«أُتي أمير المؤمنين (عليه السلام) بخوان فالوذج فوضع بين يديه ونظر إلى صفائه وحسنه، فوجأ بإصبعه فيه حتى بلغ أسفله ثم سلّها ولم يأخذ منه شيئاً وتلمّظ إصبعه، وقال: إن الحلال طيّب وما هو بحرام ولكني أكره أن أعوّد نفسي ما لم أعوّدها، إرفعوه عني، فرفعوه.»"} speaker={"عن حبّة العرني قال"} source={"المحاسن، للبرقي، ج٢ ص٤٠٩"} noteLabel={"📖 من الشروح: السيد حسين نجيب محمد"}>
-                        في كتابه "الشفاء في الغذاء في طب النبي والأئمة (عليهم السلام)" (ص٥٣٣-٥٣٦): يُظهر هذا الموقف مبدأً تربوياً إسلامياً، وهو الامتناع عما لم يعتده الإنسان حتى لو كان مباحاً؛ فقد رفع الإمام علي نفسه عن الانجذاب للملذات الزائدة، مفضلاً الزهد البسيط على الترف المادي، مما يعكس التزامه بنمط حياة متقشف يشبه سيرة النبي (صلى الله عليه وآله).
-                    </Hadith>
-
-                    <div className="next-link">
-                        <div>
-                        <h5 className="next-link-h">الياي</h5>
-                            <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">وإذا العادة نفسها كبيرة وتخوّف؟ فيه قاعدة تخليك تبدأ بدقيقتين بس.</p>
-                        </div>
-                    </div>
-                </div>
-            );
-
-            const renderModule3 = () => (
-                <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="step-intro si-teal">
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-teal-400 rounded-full mix-blend-screen filter blur-[80px] opacity-30 pointer-events-none"></div>
-                        <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
-                            <i className="fa-solid fa-stopwatch text-teal-200"></i> قاعدة الدقيقتين ⏱️ (قص على مخك)
-                        </h2>
-                        <div className="bg-white/10 p-5 rounded-2xl border border-white/20 relative z-10 flex gap-4 items-start backdrop-blur-sm">
-                            <i className="fa-solid fa-wand-magic-sparkles text-teal-200 text-3xl mt-1"></i>
-                            <p className="text-teal-50 text-base md:text-lg leading-relaxed font-medium">
-                                مخك يخاف من الشغلات الكبيرة. كلمة "بدرس حق الفاينل" تخرع! بس "ببطل الدفتر وبس" سهلة حيل. 
-                                دايماً صغر أي عادة يديدة وخليها <strong className="text-white bg-teal-800/60 px-2 py-0.5 rounded">تاخذ دقيقتين بس!</strong> الهدف مو الإنجاز، الهدف إنك تكتسب عادة (الحضور والبدء).
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col items-center">
-                        <div className="w-full border-b border-slate-100 pb-5 mb-6 flex items-center justify-between">
-                            <h3 className="font-bold text-slate-800 text-xl md:text-2xl"><i className="fa-solid fa-compress text-teal-500 mx-2"></i> ماكينة تصغير الأهداف العِملاقة:</h3>
-                            <i className="fa-solid fa-gears text-3xl text-slate-300 gear-spin hidden md:block"></i>
-                        </div>
-                        
-                        <div className="w-full space-y-4 mb-8">
-                            <div className="bg-slate-50 p-6 rounded-2xl border-2 border-slate-200 transition-all hover:border-teal-200 hover:shadow-md">
-                                <label className="block text-sm font-bold text-slate-600 mb-3"><i className="fa-solid fa-mountain mr-1 text-slate-400"></i> شنو هدفك الكبير اللي يخرع ويتعب؟</label>
-                                <input 
-                                    type="text" 
-                                    placeholder="مثال: أبي أقرأ كتاب 300 صفحة / بركض 5 كيلو / بدرس 3 ساعات" 
-                                    value={bigGoal} 
-                                    onChange={e => {setBigGoal(e.target.value); setSmallGoal('');}} 
-                                    className="w-full p-4 rounded-xl border border-slate-300 bg-white outline-none focus:border-teal-500 font-bold text-base md:text-lg transition-colors"
-                                />
-                            </div>
-
-                            <div className="flex justify-center relative z-10 py-4">
-                                <button 
-                                    onClick={shrinkGoal}
-                                    disabled={!bigGoal || isShrinking}
-                                    className="bg-gradient-to-r from-teal-500 to-emerald-500 text-white px-8 py-4 rounded-full font-black text-lg shadow-lg hover:from-teal-600 hover:to-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:scale-105 active:scale-95 flex items-center gap-3 border-4 border-white"
-                                >
-                                    {isShrinking ? <i className="fa-solid fa-spinner fa-spin text-xl"></i> : <i className="fa-solid fa-compress text-xl"></i>}
-                                    {isShrinking ? 'جاري تصغير الهدف ومعالجته...' : 'صغّر الهدف الحين!'}
-                                </button>
-                            </div>
-
-                            {smallGoal && (
-                                <div className={`bg-teal-50 p-6 md:p-8 rounded-2xl border-2 border-teal-400 text-center shadow-inner relative overflow-hidden ${isShrinking ? '' : 'shrink-anim'}`}>
-                                    <div className="absolute top-0 right-0 w-32 h-32 bg-teal-200 rounded-full mix-blend-multiply filter blur-2xl opacity-50"></div>
-                                    <h4 className="text-sm font-bold text-teal-700 mb-4 uppercase tracking-widest"><i className="fa-solid fa-check-circle"></i> النسخة السهلة المبرمجة:</h4>
-                                    <p className="text-2xl md:text-3xl font-black text-teal-900 leading-relaxed relative z-10 drop-shadow-sm">
-                                        "{smallGoal}"
-                                    </p>
-                                    <p className="text-teal-700 font-bold mt-5 text-sm md:text-base bg-white/60 p-3 rounded-xl border border-teal-200 inline-block relative z-10 shadow-sm">
-                                        بمجرد ما تبدأ وتطوف الدقيقتين، مخك راح يندمج وتكمل غصبن عليك! (السحب أسهل من الدفع)
-                                    </p>
-                                </div>
-                            )}
-                        </div>
-
-                        <div className="w-full mb-8 rounded-2xl border border-teal-200 bg-teal-50 p-5 md:p-6">
-                            <h4 className="font-black text-teal-900 text-lg mb-3">فيه قاعدتين للدقيقتين، لا تخلط بينهم</h4>
-                            <div className="grid sm:grid-cols-2 gap-3">
-                                <div className="bg-white rounded-xl p-4 border border-teal-100">
-                                    <p className="font-black text-teal-800">عادة يديدة؟</p>
-                                    <p className="text-slate-700 font-medium leading-relaxed">ابدأها بدقيقتين، وكبّرها بعدين.</p>
-                                </div>
-                                <div className="bg-white rounded-xl p-4 border border-teal-100">
-                                    <p className="font-black text-teal-800">شغلة سريعة؟</p>
-                                    <p className="text-slate-700 font-medium leading-relaxed">إذا تاخذ أقل من دقيقتين، مثل رد على رسالة، خلصها الحين.</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <Hadith text={"«ذلّلوا أنفسكم بترك العادات، وقودوها إلى فعل الطاعات، وحمّلوها أعباء المغارم، وحلّوها بفعل المكارم، وصونوها عن دنس المآثم.»"} speaker={"عن الإمام علي (عليه السلام)"} source={"تصنيف غرر الحكم ودرر الكلم، ح٤٧٩٧"}>
-                            يعني ليّن نفسك وسهّل عليها تنقاد لك بإنك تترك العادات الشينة، وبعدها قودها لفعل الطاعات، وعوّدها تتحمّل تعب العطاء، وزيّنها بالأخلاق الحلوة، واحمها من الذنوب. فترك العادة الشينة هو أول خطوة عشان نفسك تمشي ورا الخير.
-                        </Hadith>
-
-                        <div className="next-link">
-                            <div>
-                            <h5 className="next-link-h">الياي</h5>
-                                <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">وفيه عادات تقدر تخلي التكنولوجيا تسويها عنك.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            );
-
-            const renderModule4 = () => (
-                <div className="animate-in space-y-6 md:space-y-8">
-                    <div className="step-intro si-violet">
-                        <div className="absolute top-0 left-0 w-64 h-64 bg-violet-500 rounded-full mix-blend-screen filter blur-[80px] opacity-20 pointer-events-none"></div>
-                        <h2 className="text-2xl md:text-3xl font-black mb-4 flex items-center gap-3 relative z-10">
-                            <i className="fa-solid fa-microchip text-violet-400"></i> أتمتة حياتك (هكر العادات) 👾
-                        </h2>
-                        <div className="bg-white/10 p-5 rounded-2xl border border-white/20 relative z-10 flex gap-4 items-start backdrop-blur-sm">
-                            <i className="fa-solid fa-robot text-violet-300 text-3xl mt-1"></i>
-                            <p className="text-violet-50 text-base md:text-lg leading-relaxed font-medium">
-                                أقوى طريقة عشان تضمن التزامك هي إنك تستخدم التكنولوجيا أو تتخذ <strong className="text-white bg-violet-500/50 px-2 py-0.5 rounded">قرار واحد بس يريحك طول العمر</strong>. 
-                                جذي أنت تسحب القرار من يد "إرادتك الضعيفة" وتخليه يشتغل بروحه أوتوماتيك!
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col lg:flex-row gap-8">
-                        
-                        <div className="flex-1 space-y-6">
-                            <div>
-                                <h3 className="font-bold text-slate-800 text-xl md:text-2xl mb-2"><i className="fa-solid fa-toggle-on text-violet-500 mx-2"></i> لوحة تحكم حياتك:</h3>
-                                <p className="text-sm text-slate-500 font-medium">فعل الأدوات اللي تبي تشغلها عشان تقفل على روحك وتجبر نفسك عالصح:</p>
-                            </div>
-                            
-                            <div className="space-y-3">
-                                {autoTools.map(tool => (
-                                    <div key={tool.id} className={`flex items-center justify-between p-4 rounded-xl border-2 transition-all cursor-pointer
-                                        ${tool.checked ? 'border-violet-500 bg-violet-50 shadow-sm' : 'border-slate-200 bg-slate-50 hover:bg-slate-100 hover:border-violet-200'}
-                                    `} onClick={() => toggleAuto(tool.id)}>
-                                        <span className={`font-bold text-sm md:text-base w-4/5 leading-relaxed ${tool.checked ? 'text-violet-900' : 'text-slate-700'}`}>{tool.text}</span>
-                                        
-                                        {/* Custom Toggle Switch */}
-                                        <div className="relative inline-block w-12 mr-3 align-middle select-none transition duration-200 ease-in shrink-0">
-                                            <input type="checkbox" checked={tool.checked} readOnly className="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer z-10 top-0 transition-all duration-300"/>
-                                            <label className={`toggle-label block overflow-hidden h-6 rounded-full cursor-pointer transition-colors duration-300 ${tool.checked ? 'bg-violet-500' : 'bg-slate-300'}`}></label>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="w-full lg:w-1/3 bg-slate-900 p-6 md:p-8 rounded-3xl text-center shadow-xl border border-violet-500/30 relative overflow-hidden flex flex-col justify-center">
-                            <i className="fa-solid fa-shield-halved absolute -right-4 -bottom-4 text-8xl text-violet-500 opacity-10 pointer-events-none"></i>
-                            
-                            <div className="relative z-10 mb-6">
-                                <div className="text-6xl mb-4 transition-transform duration-300">
-                                    {rank.emoji}
-                                </div>
-                                <h4 className="text-white font-black text-xl mb-1">رتبتك كـ "هكر":</h4>
-                                <p className={`text-xl font-black transition-colors duration-300 ${rank.color}`}>
-                                    {rank.label}
-                                </p>
-                            </div>
-
-                            <div className="bg-slate-800 p-4 rounded-xl border border-slate-700 relative z-10">
-                                <p className="text-violet-200 font-medium text-sm leading-relaxed">لما تقفل انستغرام ببرنامج، ما راح تحتاج "تقاوم" عشان ما تبطله وقت الدراسة، لأن أصلاً مقفول! أنت جذي شريت راحتك وحطيت مستقبلك بيد التكنولوجيا مو بيد مزاجك.</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="next-link">
-                        <div>
-                        <h5 className="next-link-h">الياي</h5>
-                            <p className="text-slate-700 text-sm md:text-base font-medium leading-relaxed">باقي نقلب القانون ونصعّب الشين، وبعدها نوقع وثيقة السهولة.</p>
-                        </div>
-                    </div>
-                </div>
-            );
-
-            const renderModule5 = () => (
-                <div className="animate-in zoom-in-95 duration-500 space-y-6">
-                    <div className="bg-gradient-to-br from-slate-900 via-sky-900 to-teal-900 text-white p-8 md:p-12 rounded-3xl shadow-2xl relative overflow-hidden border border-teal-500/50">
-                        <div className="absolute top-0 right-0 w-full h-1 bg-gradient-to-r from-transparent via-white to-transparent opacity-30 pointer-events-none"></div>
-                        <div className="absolute bottom-0 left-0 w-64 h-64 bg-emerald-500 rounded-full mix-blend-screen filter blur-[100px] opacity-30 pointer-events-none"></div>
-                        
-                        <div className="text-center relative z-10 mb-10">
-                            <div className="inline-flex bg-white/10 p-5 rounded-full mb-5 shadow-xl backdrop-blur-sm border border-white/20">
-                                <i className="fa-solid fa-file-signature text-6xl text-amber-400 drop-shadow-md"></i>
-                            </div>
-                            <h2 className="text-3xl md:text-4xl font-black mb-3 text-transparent bg-clip-text bg-gradient-to-r from-teal-300 to-emerald-300 py-2 leading-relaxed">وثيقة السهولة! 📜</h2>
-                            <p className="text-sky-200 text-base md:text-lg font-medium">أنت طبقت القانون الثالث (خلها سهلة) باحترافية. هذي خطتك الجاهزة للتنفيذ من باجر:</p>
-                        </div>
-
-                        <div className="grid md:grid-cols-2 gap-6 relative z-10 max-w-4xl mx-auto">
-                            <div className="bg-slate-900/60 backdrop-blur-md border border-amber-500/30 p-6 md:p-8 rounded-2xl hover:bg-slate-800/80 transition-colors shadow-lg">
-                                <h4 className="text-amber-400 font-bold mb-4 flex items-center gap-2 text-xl"><i className="fa-solid fa-sliders"></i> قانون الكسل:</h4>
-                                <p className="text-white text-base md:text-lg leading-relaxed font-medium">عشان ألتزم راح أخليها سهلة بـ: <br/><strong className="text-emerald-300">"{friction.good || '[تجهيز العادة الزينة]'}"</strong>.<br/><br/> وعشان أقطع الشين راح أصعبه بـ: <br/><strong className="text-rose-300">"{friction.bad || '[تصعيب العادة الشينة]'}"</strong>.</p>
-                            </div>
-                            
-                            <div className="bg-slate-900/60 backdrop-blur-md border border-teal-500/30 p-6 md:p-8 rounded-2xl hover:bg-slate-800/80 transition-colors shadow-lg">
-                                <h4 className="text-teal-400 font-bold mb-4 flex items-center gap-2 text-xl"><i className="fa-solid fa-stopwatch"></i> قاعدة الدقيقتين:</h4>
-                                <p className="text-white text-base md:text-lg leading-relaxed font-medium">بدال لا أخاف من الهدف الكبير <span className="text-slate-400 text-sm">({bigGoal || '...'})</span>، راح أقص على مخي وأبدأ بالنسخة المصغرة: <br/><strong className="text-teal-300 bg-teal-500/20 px-2 py-1 rounded inline-block mt-3 border border-teal-500/30 shadow-sm">"{smallGoal || '[النسخة المصغرة]'}"</strong>.</p>
-                            </div>
-
-                            <div className="bg-slate-900/60 backdrop-blur-md border border-violet-500/30 p-6 md:p-8 rounded-2xl md:col-span-2 hover:bg-slate-800/80 transition-colors shadow-lg">
-                                <div className="flex justify-between items-center mb-5 border-b border-white/10 pb-4">
-                                    <h4 className="text-violet-300 font-black flex items-center gap-2 text-xl"><i className="fa-solid fa-lock"></i> هكر العادات (الأتمتة):</h4>
-                                    <span className="bg-violet-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">رتبتك: {rank.label} {rank.emoji}</span>
-                                </div>
-                                <div className="grid md:grid-cols-2 gap-4">
-                                    {autoTools.map(tool => tool.checked && (
-                                        <div key={tool.id} className="bg-violet-900/40 p-4 rounded-xl border border-violet-500/50 shadow-inner">
-                                            <p className="text-white font-medium text-sm md:text-base"><i className="fa-solid fa-check-circle text-emerald-400 mr-2"></i> {tool.text}</p>
-                                        </div>
-                                    ))}
-                                    {autoScore === 0 && (
-                                        <p className="text-slate-400 italic md:col-span-2 text-center p-4 bg-white/5 rounded-xl border border-white/5">ما اخترت أدوات أتمتة للحين. راح تعتمد على إرادتك بس!</p>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-
-                        
-                    </div>
-                </div>
-            );
-
-            return <LessonShell page="third-law" badge="القانون الثالث: خلها سهلة" modules={modules} render={(id) => [null, renderModule1, renderModule2, renderModule3, renderModule4, () => <Invert3 inv={inv} setInv={setInv} />, renderModule5][id]()} quiz={QUIZ} next={{ href: 'fourth-law.html', label: 'القانون الرابع' }} finishTitle="القانون الثالث" />;
-        };
+    return <LessonShell page="third-law" badge="القانون الثالث: خلها سهلة" modules={modules} render={(id, goTo) => [null, renderModule1, renderModule2, renderModule3, renderModule4, renderModule5, () => renderModule6(goTo)][id]()} quiz={QUIZ} next={{ href: 'fourth-law.html', label: 'القانون الرابع' }} finishTitle="القانون الثالث" />;
+};
 
 createRoot(document.getElementById('root')).render(<App />);
