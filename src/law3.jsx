@@ -45,13 +45,14 @@ export const Tiny = ({ on }) => (
     </Room>
 );
 
-// ---- 4: الدومنة. يدفع أول قطعة، والباقي يطيح بروحه لين النهاية
+// ---- 4: كورة على نزلة. يدفعها مرة وحدة، وتكمل بروحها لين النهاية
 export const Auto = ({ on }) => (
-    <Room label={on ? 'دفع أول قطعة، والباقي طاح بروحه لين وصل للنهاية' : 'قطع دومنة واقفة، تنطر أحد يدفع أول وحدة'}>
-        <circle className="cz-halo" cx="42" cy="146" r="60" fill="url(#gHalo)" style={{ opacity: on ? 1 : 0, transitionDelay: on ? '1.5s' : '0s' }} />
-        <path className="dm-star" d="M42 118 l8.5 18.5 l20 2.5 l-15 13.5 l4 20 l-17.5 -10 l-17.5 10 l4 -20 l-15 -13.5 l20 -2.5Z" style={{ fill: on ? '#F59E0B' : '#CDBBEF', transitionDelay: on ? '1.5s' : '0s' }} />
-        {[5, 4, 3, 2, 1, 0].map((i) => <g key={i} className="dm" style={{ transformOrigin: `${222 - i * 27}px 198px`, transform: on ? `rotate(${i === 5 ? -78 : -58}deg)` : 'none', transitionDelay: on ? `${0.25 + i * 0.2}s` : `${(5 - i) * 0.05}s` }}><rect x={222 - i * 27} y="138" width="13" height="60" rx="4" fill="#4330B8" /><circle cx={228.5 - i * 27} cy="152" r="2.6" fill="#fff" /><path d={`M${224.5 - i * 27} 168 h8`} stroke="#A78BFA" strokeWidth="2" /><circle cx={228.5 - i * 27} cy="183" r="2.6" fill="#fff" /></g>)}
-        <g key={on ? 'on' : 'off'} className={on ? 'dm-push' : ''}><Shade x={274} /><Guy x={274} y={198} mood={on ? 'happy' : 'look'} to={[-4, 1]} /></g>
+    <Room label={on ? 'دفع الكورة مرة وحدة، وكملت بروحها لين وصلت للنجمة' : 'الكورة واقفة فوق النزلة، تنطر دفعة وحدة'}>
+        <circle className="cz-halo" cx="44" cy="170" r="60" fill="url(#gHalo)" style={{ opacity: on ? 1 : 0, transitionDelay: on ? '1.6s' : '0s' }} />
+        <path d="M340 112 H230 C180 112 150 198 92 198 H0 V216 H340Z" fill="url(#gWood)" /><path d="M340 112 H230 C180 112 150 198 92 198 H0" fill="none" stroke="#CDBBEF" strokeWidth="5" />
+        <path className="bl-star" d="M42 144 l8 17 l18.5 2.5 l-13.5 13 l3.5 18.5 l-16.5 -9 l-16.5 9 l3.5 -18.5 l-13.5 -13 l18.5 -2.5Z" style={{ fill: on ? '#F59E0B' : '#CDBBEF', transitionDelay: on ? '1.6s' : '0s' }} />
+        <g key={on ? 'r' : 's'} className={on ? 'bl-roll' : ''} style={{ transform: on ? 'translate(-138.0px, 86.0px)' : 'none' }}><g transform="translate(230.0 97.0)"><g className={on ? 'bl-spin' : ''}><circle r="14" fill="#EC4899" /><path d="M-14 0 H14 M0 -14 C8 -6 8 6 0 14" fill="none" stroke="#fff" strokeWidth="3" /></g></g></g>
+        <g key={on ? 'on' : 'off'} className={on ? 'bl-push' : ''}><Guy x={282} y={111} s={0.95} mood={on ? 'happy' : 'look'} to={[-4, 1]} /></g>
     </Room>
 );
 

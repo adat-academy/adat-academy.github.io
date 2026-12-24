@@ -150,8 +150,8 @@ const App = () => {
     const autoList = AUTO.filter(([id]) => auto.includes(id)).map((x) => x[1]);
     const autoTxt = autoList.length ? `بضبطها مرة وحدة: ${autoList.join('، ')}.` : '';
     const renderModule4 = () => (
-        <Step key="s4" law={3} title="خلها تمشي بروحها" idea="في أشياء تضبطها مرة وحدة، وبعدها تمشي بروحها، مثل الدومنة. مثلاً تضبط تحويل التوفير مرة، وكل شهر ينحط المبلغ بروحه." art={<Auto on={autoList.length > 0} />}>
-            <Try title="ادفع أول قطعة">
+        <Step key="s4" law={3} title="خلها تمشي بروحها" idea="في أشياء تضبطها مرة وحدة، وبعدها تمشي بروحها، مثل كورة تدفعها من فوق نزلة. مثلاً تضبط تحويل التوفير مرة، وكل شهر ينحط المبلغ بروحه." art={<Auto on={autoList.length > 0} />}>
+            <Try title="ادفع الكورة">
                 <p>شنو اللي تبي تضبطه مرة وتخلص منه؟ اختار 2 بالكثير، عشان تضبطهم صج.</p>
                 <div className="lx-chips">{AUTO.map(([id, x]) => { const on = auto.includes(id); return <button key={id} type="button" aria-pressed={on} disabled={!on && autoList.length > 1} onClick={() => setAuto(on ? auto.filter((y) => y !== id) : [...auto, id])}>{x}</button>; })}</div>
                 <div role="status">{autoTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{autoTxt}</p>}</div>
