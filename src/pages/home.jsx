@@ -9,7 +9,7 @@ const LESSONS = [
     { page: 'first-law', href: 'first-law.html', eyebrow: 'القانون الأول', title: 'خلها واضحة', sub: 'لاحظ عاداتك، متى ووين، اللصقة', icon: 'fa-eye', steps: 7, tone: 'sky' },
     { page: 'second-law', href: 'second-law.html', eyebrow: 'القانون الثاني', title: 'خلها جذابة', sub: 'الدوبامين، الإغراءات، الشلة', icon: 'fa-wand-magic-sparkles', steps: 7, tone: 'rose' },
     { page: 'third-law', href: 'third-law.html', eyebrow: 'القانون الثالث', title: 'خلها سهلة', sub: 'الفعل، تسهيل الطريق، الدقيقتين', icon: 'fa-bolt', steps: 7, tone: 'emerald' },
-    { page: 'fourth-law', href: 'fourth-law.html', eyebrow: 'القانون الرابع', title: 'خلها مشبعة', sub: 'المكافأة، الرجعة، المتابعة', icon: 'fa-gift', steps: 6, tone: 'amber' },
+    { page: 'fourth-law', href: 'fourth-law.html', eyebrow: 'القانون الرابع', title: 'خلها ممتعة', sub: 'المكافأة، الرجعة، المتابعة', icon: 'fa-gift', steps: 6, tone: 'amber' },
     { page: 'advanced-tactics', href: 'advanced-tactics.html', eyebrow: 'الختام', title: 'التكتيكات المتقدمة', sub: 'من جيد لممتاز', icon: 'fa-mountain-sun', steps: 6, tone: 'indigo' },
 ];
 // لون كل قانون (نفس ألوان المنهج)
@@ -138,7 +138,7 @@ const LAWS = [
     { n: '1', eb: 'القانون الأول', t: 'خلها واضحة', s: 'راح تتعلم شلون تصمم عاداتك وتحط لها وقت ومكان واضح.', e: '👀', c: 'sky' },
     { n: '2', eb: 'القانون الثاني', t: 'خلها جذابة', s: 'تربط العادة بشي تحبه، وتختار ناس يشجعونك.', e: '✨', c: 'rose' },
     { n: '3', eb: 'القانون الثالث', t: 'خلها سهلة', s: 'عادات سهلة بدقيقتين.', e: '⚡', c: 'emerald' },
-    { n: '4', eb: 'القانون الرابع', t: 'خلها مشبعة', s: 'تكافئ نفسك على طول، وتشوف سلسلتك تكبر.', e: '🎁', c: 'amber' },
+    { n: '4', eb: 'القانون الرابع', t: 'خلها ممتعة', s: 'تكافئ نفسك على طول، وتشوف سلسلتك تكبر.', e: '🎁', c: 'amber' },
 ];
 const LAW_BOX = {
     sky: 'bg-sky-50 border-sky-200', rose: 'bg-rose-50 border-rose-200', emerald: 'bg-emerald-50 border-emerald-200', amber: 'bg-amber-50 border-amber-200',

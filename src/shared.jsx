@@ -646,7 +646,7 @@ const toReview = (kind) => {
         Number(g('fourth-law:invert').times) > 0 && ['حساب خسارتها', 'fourth-law', 4],
     ]).filter(Boolean);
 };
-const HabitChange = ({ page, goTo }) => {
+export const HabitChange = ({ page, goTo }) => {
     const [ask, setAsk] = useState(null), [done, setDone] = useState(null), shown = useRef(false);
     shown.current = !!done;
     useEffect(() => {
@@ -695,7 +695,7 @@ const HabitChange = ({ page, goTo }) => {
                 {done && done.kept && <p>"{from}" باقية بعاداتي مع أيامها.</p>}
             </div>
             {!done ? <div className="hc-b"><button type="button" onClick={apply}>أي، بكل الدروس</button><button type="button" className="hc-no" onClick={close}>لا، بس هني</button></div>
-                : <div className="hc-b">{done.add && <a href="my-habits.html#tab=today&add" onClick={() => store.set('my-habits:add', to, true)}>ضيف "{to}" بعاداتي</a>}<button type="button" className={done.add ? 'hc-no' : ''} onClick={close}>تمام</button></div>}
+                : <div className="hc-b">{done.add && <a href="my-habits.html#tab=today&add" onClick={() => { store.set('my-habits:add', to, true); if (page === 'my-habits') setTimeout(() => window.location.reload(), 40); }}>ضيف "{to}" بعاداتي</a>}<button type="button" className={done.add ? 'hc-no' : ''} onClick={close}>تمام</button></div>}
         </section>
     );
 };

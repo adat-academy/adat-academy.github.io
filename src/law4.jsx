@@ -2,7 +2,7 @@ import React from 'react';
 import { Guy, Item } from './law1.jsx';
 import { Room, Shade } from './law2.jsx';
 
-// رسمات القانون الرابع: خلها مشبعة. نفس الشخصية، وكل حركة هي الفكرة نفسها
+// رسمات القانون الرابع: خلها ممتعة. نفس الشخصية، وكل حركة هي الفكرة نفسها
 const at = (x, y = 0) => ({ transform: `translate(${x}px, ${y}px)` });
 const TX = { fontFamily: 'Tajawal, sans-serif', fontWeight: 900 };
 const STAR = 'M0 -24 l7 15 l16.5 2.2 l-12 11.5 l3 16.3 l-14.5 -8 l-14.5 8 l3 -16.3 l-12 -11.5 l16.5 -2.2Z';

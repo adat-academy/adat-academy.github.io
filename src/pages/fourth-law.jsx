@@ -167,7 +167,7 @@ const App = () => {
         </Step>
     );
 
-    return <LessonShell page="fourth-law" badge="القانون الرابع: خلها مشبعة" modules={modules} render={(id, goTo) => [null, renderModule1, renderModule2, renderModule3, renderModule4, () => renderModule5(goTo)][id]()} quiz={QUIZ} next={{ href: 'advanced-tactics.html', label: 'التكتيكات المتقدمة' }} finishTitle="القانون الرابع" />;
+    return <LessonShell page="fourth-law" badge="القانون الرابع: خلها ممتعة" modules={modules} render={(id, goTo) => [null, renderModule1, renderModule2, renderModule3, renderModule4, () => renderModule5(goTo)][id]()} quiz={QUIZ} next={{ href: 'advanced-tactics.html', label: 'التكتيكات المتقدمة' }} finishTitle="القانون الرابع" />;
 };
 
 createRoot(document.getElementById('root')).render(<App />);
