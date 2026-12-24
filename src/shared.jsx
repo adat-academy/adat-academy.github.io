@@ -34,6 +34,12 @@ export const makePersist = (page) => function usePersisted(key, initial) {
         return saved;
     });
     const firstWrite = useRef(true);
+    // إذا تغيرت العادة بكل الدروس مرة وحدة، الصفحة المفتوحة تاخذ القيمة اليديدة
+    useEffect(() => {
+        const pull = (e) => { if ((e.detail || []).includes(storageKey)) setValue(store.get(storageKey, value)); };
+        window.addEventListener('habit-sync', pull);
+        return () => window.removeEventListener('habit-sync', pull);
+    }, [storageKey, value]);
     useEffect(() => { store.set(storageKey, value, firstWrite.current); firstWrite.current = false; }, [storageKey, value]);
     return [value, setValue];
 };
@@ -615,6 +621,80 @@ const Tldr = ({ text, dark }) => (text ? (
     <div className={`tldr${dark ? ' tldr-dark' : ''}`}><span className="tldr-eb">الزبدة</span><p>{text}</p></div>
 ) : null);
 
+// ================= غيّر عادته بنص الدروس؟ نسأله مرة وحدة =================
+// كل خانة: [مفتاح التخزين، الحقل]. الثالث والرابع ينضافون هني لما يتجددون.
+const HABIT_SLOTS = {
+    good: [['index:firstHabit'], ['first-law:intention', 'action'], ['first-law:stacking', 'newAction'], ['second-law:bundle', 'need']],
+    bad: [['first-law:invert', 'habit'], ['second-law:invert', 'habit']],
+};
+const slotGet = ([k, f]) => { const v = store.get(k, f ? {} : ''); return S0(f ? (v || {})[f] : v); };
+const readSlots = () => Object.fromEntries(Object.values(HABIT_SLOTS).flat().map((s) => [s.join('.'), slotGet(s)]));
+const PAGE_FILE = { index: 'intro' };
+const toReview = (kind) => {
+    const g = (k) => store.get(k, {}) || {}, it = g('first-law:intention'), i1 = g('first-law:invert'), i2 = g('second-law:invert');
+    return (kind === 'good' ? [
+        (S0(it.time) || S0(it.location)) && ['وقتها ومكانها', 'first-law', 2],
+        S0(g('first-law:env').goodCue) && ['الشي اللي يذكرك فيها', 'first-law', 4],
+        S0(store.get('second-law:nice', '')) && ['الشي اللي تجهزه لها', 'second-law', 2],
+    ] : [
+        (S0(i1.cue) || S0(i1.hide)) && ['شلون تخفيها', 'first-law', 5],
+        (S0(i2.c1) || S0(g('second-law:swap').alt)) && ['شنو تخسر بسببها وبديلها', 'second-law', 5],
+    ]).filter(Boolean);
+};
+const HabitChange = ({ page, goTo }) => {
+    const [ask, setAsk] = useState(null), [done, setDone] = useState(null), shown = useRef(false);
+    shown.current = !!done;
+    useEffect(() => {
+        let timer = 0;
+        const check = () => {
+            const el = document.activeElement;
+            if (el && /^(INPUT|TEXTAREA)$/.test(el.tagName) && el.type !== 'range') return; // للحين يكتب
+            const was = store.get('habit-seen', null), now = readSlots();
+            if (!was) { store.set('habit-seen', now, true); return; }
+            const seen = { ...now }; let found = null;
+            for (const kind of Object.keys(HABIT_SLOTS)) {
+                const ids = HABIT_SLOTS[kind].map((s) => s.join('.'));
+                for (const id of ids) {
+                    if (!now[id] && was[id]) { seen[id] = was[id]; continue; } // مسحها وللحين ما كتب بدالها
+                    if (was[id] && now[id] !== was[id] && ids.some((o) => o !== id && now[o] === was[id])) { seen[id] = was[id]; found = { kind, from: was[id], to: now[id] }; } // ينحفظ لين يجاوب
+                }
+            }
+            store.set('habit-seen', seen, true);
+            if (found) { setDone(null); setAsk(found); } else if (!shown.current) setAsk(null);
+        };
+        const later = () => { clearTimeout(timer); timer = setTimeout(check, 300); };
+        later();
+        document.addEventListener('focusout', later); document.addEventListener('click', later);
+        return () => { clearTimeout(timer); document.removeEventListener('focusout', later); document.removeEventListener('click', later); };
+    }, []);
+    if (!ask) return null;
+    const { kind, from, to } = ask, close = () => { store.set('habit-seen', readSlots(), true); setAsk(null); setDone(null); };
+    const apply = () => {
+        const keys = [];
+        HABIT_SLOTS[kind].forEach((s) => {
+            if (slotGet(s) !== from) return;
+            const [k, f] = s;
+            store.set(k, f ? { ...store.get(k, {}), [f]: to } : to); keys.push(k);
+        });
+        store.set('habit-seen', readSlots(), true);
+        window.dispatchEvent(new CustomEvent('habit-sync', { detail: keys }));
+        const mine = kind === 'good' ? store.get('my-habits:habits', []) || [] : [], has = (n) => mine.some((h) => h && S0(h.name) === n);
+        setDone({ review: toReview(kind), kept: has(from), add: has(from) && !has(to) && mine.length < 5 });
+    };
+    return (
+        <section className="hc no-print" role="region" aria-label="تغيير العادة">
+            <div aria-live="polite">
+                <h2>{done ? 'تغيرت بكل الدروس' : kind === 'good' ? 'غيرت عادتك' : 'غيرت العادة اللي تبي تتركها'}</h2>
+                {!done && <><p className="hc-r"><s>{from}</s><i className="fa-solid fa-arrow-left" aria-hidden="true"></i><b>{to}</b></p><p>نغيرها بباقي خطتك بعد؟</p></>}
+                {done && done.review.length > 0 && <><p>راجع هالأشياء، يمكن ما تناسب "{to}":</p><ul>{done.review.map(([label, pg, st]) => <li key={label}><a href={`${PAGE_FILE[pg] || pg}.html#step-${st}`} onClick={(e) => { if (pg === page) { e.preventDefault(); goTo(st); close(); } }}>{label}<i className="fa-solid fa-chevron-left" aria-hidden="true"></i></a></li>)}</ul></>}
+                {done && done.kept && <p>"{from}" باقية بعاداتي مع أيامها.</p>}
+            </div>
+            {!done ? <div className="hc-b"><button type="button" onClick={apply}>أي، بكل الدروس</button><button type="button" className="hc-no" onClick={close}>لا، بس هني</button></div>
+                : <div className="hc-b">{done.add && <a href="my-habits.html#tab=today&add" onClick={() => store.set('my-habits:add', to, true)}>ضيف "{to}" بعاداتي</a>}<button type="button" className={done.add ? 'hc-no' : ''} onClick={close}>تمام</button></div>}
+        </section>
+    );
+};
+
 export const LessonShell = ({ page, badge, modules, render, quiz, next, finishTitle, stepWord = 'خطوة', dark = false }) => {
     const useP = makePersist(page);
     const all = [...modules, { id: modules.length + 1, title: 'اختبر نفسك', icon: 'fa-circle-question', isQuiz: true }];
@@ -731,6 +811,7 @@ export const LessonShell = ({ page, badge, modules, render, quiz, next, finishTi
                 </div>
             </main>
 
+            <HabitChange page={page} goTo={goTo} />
             <StepsSheet name={STEPS_OF[page] || 'خطوات الدرس'} open={sheet} onClose={() => setSheet(false)} all={all} current={current} visited={visited} stepWord={stepWord} badge={title} dark={dark} tldr={TLDR[page] || []} mins={READ_MIN[page]}
                 onPick={(id) => { setSheet(false); goTo(id); }} />
             {celebrate && page === 'first-law' && !(store.get('my-habits:habits', []) || []).length ? <UnlockHabits next={next} onClose={() => setCelebrate(false)} /> : celebrate && <Celebration page={page} title={finishTitle} next={next} score={score} total={Object.keys(answers).length === quiz.length ? quiz.length : 0} onClose={() => setCelebrate(false)} onReview={() => { setCelebrate(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />}

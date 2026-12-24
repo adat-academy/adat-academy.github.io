@@ -1050,7 +1050,14 @@ const HabitDetail = ({ h, checks, today, onToggle, onRemind, onDesign, onWhy, on
 const App = () => {
     const [habits, setHabits] = useP('habits', []);
     const [checks, setChecks] = useP('checks', {});
-    const [editing, setEditing] = useState(null); // null | {} (يديدة) | habit
+    const [editing, setEditing] = useState(null);
+    // جاي من درس بعد ما غيّر عادته: نفتح له الإضافة واسمها جاهز
+    useEffect(() => {
+        const name = /[#&]add\b/.test(window.location.hash || '') ? store.get('my-habits:add', '') : '';
+        if (!name) return;
+        store.set('my-habits:add', '', true); history.replaceState(null, '', window.location.pathname);
+        if (habits.length < 5 && !habits.some((h) => h.name === name)) setEditing({ name });
+    }, []); // null | {} (يديدة) | habit
     const [reminding, setReminding] = useState(null);
     const [designing, setDesigning] = useState(null); // { habit, focus }
     const [whyFor, setWhyFor] = useState(null);
