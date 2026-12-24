@@ -18,6 +18,13 @@ export const Saying = ({ text, by, src, full, children }) => (
         <details><summary>{full ? 'الحديث كامل وشرحه' : 'شنو يعني؟'}</summary>{full && <blockquote className="lx-full">{full}</blockquote>}<p>{children}</p></details>
     </figure>
 );
+// إضافة اختيارية: مسكرة لين يضغطها، عشان الخطوة ما تطول
+export const Extra = ({ title, done, children }) => (
+    <details className="lx-try lx-ex">
+        <summary><span><b>{title}</b><small>{done || 'إضافة اختيارية'}</small></span><i className="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+        {children}
+    </details>
+);
 export const Coming = ({ children }) => <p className="lx-next"><b>الياي</b>{children}</p>;
 export const Chips = ({ items, value, onPick }) => <div className="lx-chips">{items.map(([label, v]) => <button key={label} type="button" aria-pressed={value === v} onClick={() => onPick(v, label)}>{label}</button>)}</div>;
 export const MoreSayings = ({ label, children }) => <details className="lx-more"><summary>{label}</summary>{children}</details>;

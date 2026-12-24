@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { makePersist, store, LessonShell } from '../shared.jsx';
-import { Step, Try, Saying, MoreSayings, Coming, Chips, Plan } from '../step.jsx';
+import { Step, Try, Saying, MoreSayings, Extra, Coming, Chips, Plan } from '../step.jsx';
 import { DayScene, DayFilm, badKind } from '../law1.jsx';
 import { Gift, Blend, Circle, PALS, Lift, Night, Cost, Cozy, Swap } from '../law2.jsx';
 import { QUIZ } from './quiz-second-law.js';
@@ -91,7 +91,7 @@ const App = () => {
                 <Chips items={WANTS} value={want} onPick={pickWant} />
                 <div role="status">{need && want && <p className="lx-out"><b>خلطتك جاهزة</b>{mixTxt}</p>}</div>
             </Try>
-            {need && <Try title="شلون تخلي العادة نفسها أحلى؟">
+            {need && <Extra title="شلون تخلي العادة نفسها أحلى؟" done={niceTxt}>
                 <p>الخلطة تعطيك شي حلو بعد العادة. وهني تجهّز شي بسيط تحبه يكون وياك وإنت تسويها، فيصير وقتها أحلى.</p>
                 <div className="hd"><Cozy nice={T(nice)} /></div>
                 <p><b>شنو تجهّز قبل ما {need}؟</b></p>
@@ -99,7 +99,7 @@ const App = () => {
                 <div className="lx-gap"></div>
                 <label>أو اكتب شي ثاني<input type="text" maxLength={40} placeholder="مثال: دفتر أحبه" value={NS.includes(T(nice)) ? '' : nice} onChange={(e) => setNice(e.target.value)} /></label>
                 <div role="status">{niceTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{niceTxt}</p>}</div>
-            </Try>}
+            </Extra>}
             <Coming>وفيه شي ثاني يحمسك للعادة، وهو الناس اللي تقعد معاهم.</Coming>
         </Step>
     );
@@ -122,7 +122,7 @@ const App = () => {
                 <div className="lx-chips">{PALS.map(([id, label]) => <button key={id} type="button" aria-pressed={circle.includes(id)} onClick={() => toggle(id)}>{label}</button>)}</div>
                 <div role="status">{circle.length > 0 && <p className="lx-out">{say}</p>}</div>
                 <div className="lx-gap"></div>
-                <label>منو من اللي تعرفهم عنده العادة اللي تبيها؟<input type="text" maxLength={40} placeholder="مثال: أخوي، الوالدة، زميل بالدوام" value={buddy} onChange={(e) => setBuddy(e.target.value)} /></label>
+                <label>منو من اللي تعرفهم عنده العادة اللي تبيها؟<input type="text" maxLength={40} placeholder="مثال: أخوي، رفيجي، زميل بالدوام" value={buddy} onChange={(e) => setBuddy(e.target.value)} /></label>
                 {T(buddy) && <><p className="lx-hint">شلون تستفيدون من بعض؟ إذا عادتك تسويها بروحك، مثل القراية، يناسبك "نذكّر بعض فيها" أو "أسأل عن السر".</p><Chips items={Object.keys(HOW).map((x) => [x, x])} value={how} onPick={(x) => setHow(how === x ? '' : x)} /></>}
                 <div role="status">{palTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{palTxt}</p>}</div>
             </Try>
@@ -177,17 +177,17 @@ const App = () => {
                 {(own || costs.length < 3) && <><div className="lx-gap"></div><label>أو اكتب شي ثاني<input type="text" maxLength={90} placeholder="مثال: وقتي ويا أهلي" value={own} onChange={(e) => saveLoss(lossSel, e.target.value)} /></label></>}
                 <div role="status">{bh && costs.length > 0 && <p className="lx-out"><b>تذكرها قبل ما تسويها</b>{lossTxt}</p>}</div>
             </Try>
-            {bh && <Try title="شنو تسوي بدالها؟">
-                <p>إنت تسوي العادة الشينة لأنها تعطيك شي تبيه. إذا لقيت شي ثاني يعطيك نفسه، يسهل عليك تتركها.</p>
+            {bh && <Extra title="شنو تسوي بدالها؟" done={altTxt}>
+                <p>إنت تسوي العادة الشينة لأنها تعطيك شي تبيه. إذا لقيت شي ثاني يعطيك نفسه، يسهل عليك تركها.</p>
                 <p><b>ليش تسويها؟</b></p>
                 <Chips items={Object.keys(NEED).map((x) => [x, x])} value={swap.why} onPick={(x) => setSwap({ why: swap.why === x ? '' : x, alt: '' })} />
                 {way && <><div className="hd"><Swap kind={badKind(bh).kind} on={!!alt} /></div>
                     <p><b>اختار شي يعطيك نفس الشعور</b></p>
                     <Chips items={way[1].map((x) => [x, x])} value={alt} onPick={(x) => setSwap({ ...swap, alt: alt === x ? '' : x })} />
                     <div className="lx-gap"></div>
-                    <label>أو اكتب شي ثاني<input type="text" maxLength={50} placeholder="مثال: أقعد ويا الوالدة" value={way[1].includes(alt) ? '' : swap.alt} onChange={(e) => setSwap({ ...swap, alt: e.target.value })} /></label></>}
+                    <label>أو اكتب شي ثاني<input type="text" maxLength={50} placeholder="مثال: أزرع بالحوش" value={way[1].includes(alt) ? '' : swap.alt} onChange={(e) => setSwap({ ...swap, alt: e.target.value })} /></label></>}
                 <div role="status">{altTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{altTxt}</p>}</div>
-            </Try>}
+            </Extra>}
             <MoreSayings label="وإذا اللي حولك يسوونها؟"><p className="lx-tale">نفس ما الناس اللي حولك يخلون العادة الزينة عادية، يقدرون يخلون الشينة عادية بعد. إذا كلكم تسوونها سوا، غيّر الشي اللي تسوونه أو المكان. مثلاً بدال كل يوم مطعم، مرة تمشون ومرة تطبخون.</p></MoreSayings>
             <Coming>الحين نجمع كل اللي كتبته بمكان واحد.</Coming>
         </Step>

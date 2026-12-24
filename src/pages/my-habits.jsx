@@ -712,7 +712,7 @@ const MuhasabaSheet = ({ day, entry, summary, onSave, onClose }) => {
                 <p className="font-bold leading-loose" style={{ fontFamily: 'Amiri, serif', fontSize: '1.15rem' }}>«{HADITH_M.text}»</p>
                 <footer className="text-xs text-violet-300 font-bold mt-2">{HADITH_M.by} — {HADITH_M.src}</footer>
             </blockquote>
-            <div className="mb-4"><PrivacyNote>محاسبتك سر بينك وبين ربك. <strong>ما يقدر يقراها أحد غيرك، حتى إحنا</strong>.</PrivacyNote></div>
+            <div className="mb-4"><PrivacyNote>محاسبتك سر بينك وبين الله عز وجل. <strong>ما يقدر يقراها أحد غيرك، حتى إحنا</strong>.</PrivacyNote></div>
             {summary.length > 0 && (
                 <div className="bg-slate-50 rounded-2xl p-3 mb-4">
                     <p className="text-xs font-black text-slate-500 mb-2">يومك بالأرقام:</p>
@@ -723,7 +723,7 @@ const MuhasabaSheet = ({ day, entry, summary, onSave, onClose }) => {
                 <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-4 space-y-2">
                     <label htmlFor="m-good" className="font-black text-emerald-800 block">🤲 شنو سويت زين اليوم؟</label>
                     <p className="text-xs font-bold text-emerald-700/80">احمد الله عليه، واطلب منه الزيادة.</p>
-                    <textarea id="m-good" rows={2} value={f.good} onChange={(e) => up('good')(e.target.value)} placeholder="ساعدت أمي / صليت بوقتها / قريت 10 صفحات" className="w-full p-3 rounded-xl border-2 border-emerald-200 bg-white font-bold outline-none focus:border-emerald-500" />
+                    <textarea id="m-good" rows={2} value={f.good} onChange={(e) => up('good')(e.target.value)} placeholder="ساعدت أهلي / صليت بوقتها / قريت 10 صفحات" className="w-full p-3 rounded-xl border-2 border-emerald-200 bg-white font-bold outline-none focus:border-emerald-500" />
                     <label className="flex items-center gap-2 font-bold text-emerald-800 text-sm"><input type="checkbox" checked={!!f.thanks} onChange={(e) => up('thanks')(e.target.checked)} className="w-5 h-5 accent-emerald-600" /> حمدت الله وطلبت الزيادة</label>
                 </div>
                 <div className="rounded-2xl border-2 border-rose-200 bg-rose-50 p-4 space-y-2">
