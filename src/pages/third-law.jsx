@@ -56,7 +56,7 @@ const HARD = {
     game: ['أعطي أحد من أهلي يد السوني', 'أفصل الجهاز بعد كل مرة', 'أطلع أدرس برا البيت'],
     jar: ['ما أشتريه حق البيت', 'أمسح تطبيق التوصيل', 'ما أحفظ بطاقتي بالتطبيق'],
     cup: ['ما أشتريه حق البيت', 'أمشي من طريق ثاني', 'ما أحفظ بطاقتي بالتطبيق'],
-    box: ['أبعده عن مكاني', 'أبطل أشتريه', 'أطلب من أحد يساعدني'],
+    box: ['أبعده عن مكاني', 'ما أشتريه', 'أطلب من أحد يساعدني'],
 };
 const BUY = ['ما أحفظ بطاقتي بالتطبيقات', 'أنطر يوم قبل ما أشتري', 'أمسح تطبيقات الشراء'];
 
@@ -80,7 +80,7 @@ const App = () => {
     }, []);
 
     const modules = [
-        { id: 1, title: 'خطط شوي، وبعدها ابدأ', icon: 'fa-person-running' },
+        { id: 1, title: 'خطط، وبعدها ابدأ', icon: 'fa-person-running' },
         { id: 2, title: 'سهّل الطريق', icon: 'fa-road' },
         { id: 3, title: 'قاعدة الدقيقتين', icon: 'fa-stopwatch' },
         { id: 4, title: 'خلها تمشي بروحها', icon: 'fa-forward' },
@@ -93,7 +93,7 @@ const App = () => {
     const answer = (a) => setGame({ ...game, ans: a, pos: game.pos + (q[1] === 'act' ? 1 : 0), right: game.right + (a === isAct ? 1 : 0) });
     const mode = over ? 'act' : did ? q[1] : null;
     const renderModule1 = () => (
-        <Step key="s1" law={3} title="خطط شوي، وبعدها ابدأ" idea="التخطيط مهم لأنه يبين لك الطريق، بس بروحه ما يوصلك. الفعل اهو اللي يوصلك. فخطط شوي، وبعدها ابدأ على طول." art={<Road pos={game.pos} mode={mode} map={game.i > 0 || did} say={did ? q[2] : ''} />}>
+        <Step key="s1" law={3} title="خطط، وبعدها ابدأ" idea="التخطيط مهم لأنه يبين لك الطريق، بس بروحه ما يوصلك. الفعل اهو اللي يوصلك. فخطط، وبعدها ابدأ على طول." art={<Road pos={game.pos} mode={mode} map={game.i > 0 || did} say={did ? q[2] : ''} />}>
             <Try title={over ? 'وصلت للعلم' : 'تخطيط ولا فعل؟'}>
                 {over ? <><p className="lx-out"><b>جاوبت {game.right} من {GAME.length} صح</b>خطة وحدة كفت تبين لك الطريق، واللي وصلك للعلم اهو الفعل. الباقي كان تخطيط زايد.</p><button type="button" className="lx-btn lx-alt" onClick={() => setGame({ i: 0, pos: 0, ans: null, right: 0 })}>العبها مرة ثانية</button></> : <>
                     <p>جملة {game.i + 1} من {GAME.length}. واحد يبي يمشي كل يوم. جاوب وشوف شنو يصير له.</p>
@@ -163,7 +163,7 @@ const App = () => {
     // ---- 5: خلها صعبة
     const bh = T(inv.habit), kind = badKind(bh).kind, hardBase = /أشتري|اشتري|أصرف|شوبنق|تسوق/.test(bh) ? BUY : HARD[kind];
     const walls = [...(inv.devices || []), T(inv.own)].filter(Boolean), hard = [...new Set([...hardBase, ...(inv.devices || [])])];
-    const hardTxt = bh && walls.length ? `عشان ما ${bh}، راح ${and(walls)}.` : '';
+    const hardTxt = bh && walls.length ? `عشان ما ${bh}، قررت ${and(walls)}.` : '';
     const saveInv = (v) => { setInv(v); setFriction({ ...friction, bad: and([...v.devices, T(v.own)].filter(Boolean)) }); };
     const renderModule5 = () => (
         <Step key="s5" law={3} title="خلها صعبة" idea="كل ما صارت العادة الشينة أصعب، قل ما تسويها. فخذ اليوم قرار يقفلها عليك باجر، مثل إنك تمسح التطبيق قبل ما يجي وقت الدراسة.">
@@ -174,10 +174,9 @@ const App = () => {
                 {bh && <><p><b>شلون تصعبها على نفسك؟</b> كل اختيار يعلّي الجدار.</p>
                     <div className="lx-chips">{hard.map((x) => <button key={x} type="button" aria-pressed={inv.devices.includes(x)} onClick={() => saveInv({ ...inv, devices: inv.devices.includes(x) ? inv.devices.filter((y) => y !== x) : [...inv.devices, x] })}>{x}</button>)}</div>
                     <div className="lx-gap"></div>
-                    <label>أو اكتب شي ثاني<input type="text" maxLength={70} placeholder="مثال: أخليها بالسيارة" value={inv.own} onChange={(e) => saveInv({ ...inv, own: e.target.value })} /></label></>}
+                    <label>أو اكتب شي ثاني<input type="text" maxLength={70} placeholder="مثال: أخليها بغرفة ثانية" value={inv.own} onChange={(e) => saveInv({ ...inv, own: e.target.value })} /></label></>}
                 <div role="status">{hardTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{hardTxt}</p>}</div>
             </Try>
-            <Saying text="«إن الحلال طيّب وما هو بحرام ولكني أكره أن أعوّد نفسي ما لم أعوّدها.»" full="«أُتي أمير المؤمنين (عليه السلام) بخوان فالوذج فوضع بين يديه ونظر إلى صفائه وحسنه، فوجأ بإصبعه فيه حتى بلغ أسفله ثم سلّها ولم يأخذ منه شيئاً وتلمّظ إصبعه، وقال: إن الحلال طيّب وما هو بحرام ولكني أكره أن أعوّد نفسي ما لم أعوّدها، إرفعوه عني، فرفعوه.»" by="الإمام علي (عليه السلام)، عن حبّة العرني" src="المحاسن، للبرقي، ج٢ ص٤٠٩" note="المقصود الملذات الزايدة مثل الحلو الفاخر، مو الأشياء الزينة. العادة اللي تنفعك ابدأ فيها حتى لو ما تعودت عليها.">الفالوذج نوع حلو. الإمام علي (عليه السلام) قال إنه حلال وطيب، بس ما بغى يعوّد نفسه عليه. وذكر السيد حسين نجيب محمد بكتابه "الشفاء في الغذاء" (ص٥٣٣-٥٣٦) إن هالموقف يبين مبدأ تربوي: ما تعوّد نفسك على الملذات الزايدة حتى لو كانت مباحة.</Saying>
             <Coming>الحين نجمع كل اللي كتبته بمكان واحد.</Coming>
         </Step>
     );

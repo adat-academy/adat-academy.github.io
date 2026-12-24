@@ -30,6 +30,7 @@ const App = () => {
         if (!intention.action) setIntention((v) => ({ ...v, action: firstHabit }));
         if (!stacking.current && !stacking.newAction) setStacking((v) => ({ ...v, newAction: firstHabit }));
     }, []);
+    useEffect(() => { if (/^أبطل أشتريه/.test(inv.hide || '')) setInv((v) => ({ ...v, hide: v.hide.replace('أبطل', 'ما') })); }, []); // كلمة قديمة
     const Mine = ({ v }) => (firstHabit && v === firstHabit ? <p className="lx-hint">هذي العادة اللي اخترتها بأول صفحة، وتقدر تغيرها.</p> : null);
 
     const modules = [
@@ -139,7 +140,7 @@ const App = () => {
     const bads = habits.filter((h) => h.type === '-').map((h) => T(h.text)).slice(0, 4);
     const shut = !!T(inv.hide); // الكبت يتسكر من كلامه
     const trap = badKind(T(inv.habit));
-    const hideTxt = `بدال ما ${T(inv.habit)}، راح ${T(inv.hide).replace(/^ب(شحن|مسح|طفي|حط)/, 'أ$1')}.`;
+    const hideTxt = `بدال ما ${T(inv.habit)}، ${/^ما /.test(T(inv.hide)) ? 'قررت' : 'راح'} ${T(inv.hide).replace(/^ب(شحن|مسح|طفي|حط)/, 'أ$1')}.`;
     const renderModule5 = () => (
         <Step key="l5" law={1} title="خلها مخفية" idea={'العادة الزينة نخليها قدام العين، والعادة الشينة نخش اللي يذكرنا فيها. اللي ما تشوفه ما تشتهيه.'}>
             <Try title="خش اللي يذكرك فيها">
