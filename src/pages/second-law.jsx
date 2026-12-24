@@ -121,11 +121,12 @@ const App = () => {
                 <p>أهلك أو ربعك أو زملاءك. اختار اللي ينطبق عليهم، وشوف شلون يتغير لون الشخصية اللي بالنص.</p>
                 <div className="lx-chips">{PALS.map(([id, label]) => <button key={id} type="button" aria-pressed={circle.includes(id)} onClick={() => toggle(id)}>{label}</button>)}</div>
                 <div role="status">{circle.length > 0 && <p className="lx-out">{say}</p>}</div>
-                <div className="lx-gap"></div>
+            </Try>
+            <Extra title="منو يعينك على عادتك؟" done={palTxt}>
                 <label>منو من اللي تعرفهم عنده العادة اللي تبيها؟<input type="text" maxLength={40} placeholder="مثال: أخوي، رفيجي، زميل بالدوام" value={buddy} onChange={(e) => setBuddy(e.target.value)} /></label>
                 {T(buddy) && <><p className="lx-hint">شلون تستفيدون من بعض؟ إذا عادتك تسويها بروحك، مثل القراية، يناسبك "نذكّر بعض فيها" أو "أسأل عن السر".</p><Chips items={Object.keys(HOW).map((x) => [x, x])} value={how} onPick={(x) => setHow(how === x ? '' : x)} /></>}
                 <div role="status">{palTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{palTxt}</p>}</div>
-            </Try>
+            </Extra>
             <Saying text="«عادة الكرام الجود، وقال: عادة الكرام حسن الصنيعة، وقال: سنّة الكرام الوفاء بالعهود.»" by="عن الإمام علي (عليه السلام)" src="تصنيف غرر الحكم ودرر الكلم، ح٨٤٩٧ وح٨٧٥١ وح٥٢٨٣">يعني الكرماء ينعرفون بعاداتهم: الجود عادتهم، والمعاملة الزينة والفعل الحلو عادتهم، والوفاء بالوعد طبع ثابت فيهم. فالكرم مو موقف واحد، الكرم عادات يومية.</Saying>
             <Coming>وإذا الشي ثقيل عليك ولازم تسويه بروحك؟ غيّر كلمة وحدة.</Coming>
         </Step>
