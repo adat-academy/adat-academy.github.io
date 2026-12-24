@@ -16,7 +16,7 @@ npm ci
 
 | تبي تعدل… | الملف |
 |---|---|
-| درس (المقدمة، القوانين، التكتيكات، الملخص) | `src/pages/<الصفحة>.jsx` |
+| درس (المقدمة، القوانين، شلون تستمر) والملخص | `src/pages/<الصفحة>.jsx` |
 | أسئلة الاختبار وشرح الأجوبة الغلط | `src/pages/quiz-<الصفحة>.js` (كل سؤال: `step` = رقم الخطوة اللي فيها الجواب، `why` = ليش كل خيار غلط) |
 | صفحة عاداتي (العادات، المحاسبة، أتركها، ٣٠ يوم، المراجعة) | `src/pages/my-habits.jsx` |
 | برنامج الـ ٣٠ يوم | `src/pages/program30.js` |
@@ -39,13 +39,11 @@ cd dist && python3 -m http.server 8000   # افتح http://localhost:8000
 ## النشر
 
 ```bash
-python3 build.py
-git clone https://github.com/adat-academy/adat-academy.github.io ../adat-live   # مرة وحدة
-cp dist/* ../adat-live/
-cd ../adat-live && git add -A && git commit -m "وصف التعديل" && git push
+bash tools/publish.sh --dry "وصف التعديل"   # تجربة بدون رفع
+bash tools/publish.sh "وصف التعديل"         # ينشر
 ```
 
-بعد دقيقة تقريباً يتحدث الموقع. **ارفع الكود المصدري بعد** (`git push` من مجلد `adat-src`) عشان ما يضيع تعديلك.
+السكربت يرفع الكود على `source` والملفات المبنية على `main`. القواعد والحالة الكاملة بملف `CLAUDE.md`.
 
 ## قواعد مهمة
 
@@ -53,4 +51,5 @@ cd ../adat-live && git add -A && git commit -m "وصف التعديل" && git pu
 - **قاعدة البيانات (Supabase):** الجداول مقفلة، والموقع يكلمها بس عن طريق الدوال: `log_visit`, `sync_save`, `sync_load`, `sync_delete`, `admin_stats`. ملفات `supabase.sql` و`supabase2.sql` فيها كل الإعداد. المفتاح اللي بالكود (`sb_publishable_…`) عام وعادي يكون ظاهر. **لا تحط أي مفتاح سري (`sb_secret_…`) بالكود أبداً.**
 - **التشفير:** بيانات المزامنة تتشفر بالجهاز (AES-GCM) بمفتاح مشتق من كود المستخدم. لا تغير `lookupId` أو `cryptoKey` في `src/cloud.js`، لأن أي تغيير يخلي كل البيانات المحفوظة ما تنقرا.
 - **الحماية (CSP):** `build.py` يحسب بصمة كل سكربت تلقائي. لا تضيف سكربت من موقع خارجي إلا إذا أضفته للسياسة.
+- `tools/checks/`: الفحوصات. `tools/preview.py`: نسخة التجربة.
 - `tools/legacy/`: سكربتات استخدمناها مرة وحدة لتحويل الموقع القديم. ما تحتاجها.

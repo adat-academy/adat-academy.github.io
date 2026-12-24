@@ -1,0 +1,148 @@
+From 4f481e6f87e0028ec6a4e7b85fdecb45c5594b30 Mon Sep 17 00:00:00 2001
+From: adat <adat@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 01:28:36 +0300
+Subject: [PATCH 1/2] =?UTF-8?q?=D8=A3=D8=AA=D8=B1=D9=83=D9=87=D8=A7:=20?=
+ =?UTF-8?q?=D8=B2=D8=B1=20=D8=AA=D8=B1=D8=A7=D8=AC=D8=B9=20=D8=A8=D8=B9?=
+ =?UTF-8?q?=D8=AF=20=D8=A7=D9=84=D8=B7=D9=8A=D8=AD=D8=A9=D8=8C=20=D9=88?=
+ =?UTF-8?q?=D9=82=D8=A7=D8=A6=D9=85=D8=A9=20=D8=A7=D9=84=D8=B7=D9=8A=D8=AD?=
+ =?UTF-8?q?=D8=A7=D8=AA=20=D9=85=D8=B9=20=D8=A7=D9=84=D9=85=D8=B3=D8=AD=20?=
+ =?UTF-8?q?=D8=AF=D8=A7=D8=AE=D9=84=20=D8=AE=D8=B7=D8=A9=20=D8=A7=D9=84?=
+ =?UTF-8?q?=D9=83=D8=B3=D8=B1=D8=8C=20=D9=88=D8=A7=D9=84=D8=AE=D8=B7=D8=A9?=
+ =?UTF-8?q?=20=D8=A8=D9=86=D9=81=D8=B3=D8=AC=D9=8A?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ src/pages/my-habits.jsx | 42 ++++++++++++++++++++++++++++++++++-------
+ 1 file changed, 35 insertions(+), 7 deletions(-)
+
+diff --git a/src/pages/my-habits.jsx b/src/pages/my-habits.jsx
+index 36f7f2c..eac50cb 100644
+--- a/src/pages/my-habits.jsx
++++ b/src/pages/my-habits.jsx
+@@ -574,18 +574,22 @@ const bestClean = (b) => {
+ const topOf = (arr) => { const c = {}; arr.filter(Boolean).forEach((x) => { c[x] = (c[x] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]; };
+ const hourBand = (h) => (h < 6 ? 'آخر الليل' : h < 12 ? 'الصبح' : h < 16 ? 'الظهر' : h < 19 ? 'العصر' : 'بالليل');
+ 
+-const BadSheet = ({ initial, onSave, onClose, onDelete }) => {
++const fmtSlipDay = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' });
++const BadSheet = ({ initial, onSave, onClose, onDelete, onSlips }) => {
+     const [f, setF] = useState(() => ({ name: '', emoji: '🚫', cost: '', invisible: '', unattractive: '', difficult: '', unsatisfying: '', ...initial }));
+     const [askDel, setAskDel] = useState(false);
++    const [askSlip, setAskSlip] = useState(null);
++    const slipList = (f.slips || []).map((x, i) => ({ ...x, i })).sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : b.i - a.i));
++    const delSlip = (i) => { const ns = (f.slips || []).filter((_, k) => k !== i); setF((x) => ({ ...x, slips: ns })); setAskSlip(null); if (onSlips) onSlips(ns); };
+     const up = (k) => (v) => setF((x) => ({ ...x, [k]: v }));
+     const editing = !!(initial && initial.id);
+     return (
+-        <Sheet spiral tone="rose" title={editing ? 'خطة الكسر' : 'عادة أبي أتركها'} onClose={onClose} labelId="bad-t">
++        <Sheet spiral title={editing ? 'خطة الكسر' : 'عادة أبي أتركها'} onClose={onClose} labelId="bad-t">
+             <form onSubmit={(e) => { e.preventDefault(); if (S(f.name)) onSave({ ...f, name: S(f.name) }); }} className="space-y-4">
+                 <PrivacyNote />
+                 <Field id="b-name" label="شنو العادة؟" value={f.name} onChange={up('name')} ph="مثال: أقعد على التلفون قبل النوم" autoFocus={!editing} />
+                 <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="رمز العادة">
+-                    {['🚫', '📱', '🚬', '🍩', '🎮', '😴', '💸', '🗣️'].map((em) => <button key={em} type="button" role="radio" aria-checked={f.emoji === em} onClick={() => up('emoji')(em)} className={`w-11 h-11 rounded-xl text-xl border-2 ${f.emoji === em ? 'border-rose-500 bg-rose-50' : 'border-transparent bg-slate-100'}`}>{em}</button>)}
++                    {['🚫', '📱', '🚬', '🍩', '🎮', '😴', '💸', '🗣️'].map((em) => <button key={em} type="button" role="radio" aria-checked={f.emoji === em} onClick={() => up('emoji')(em)} className={`w-11 h-11 rounded-xl text-xl border-2 ${f.emoji === em ? 'border-violet-500 bg-violet-50' : 'border-transparent bg-slate-100'}`}>{em}</button>)}
+                 </div>
+                 <Field id="b-cost" label="ليش تبي تتركها؟ شنو تكلفك؟" value={f.cost} onChange={up('cost')} ph="ساعتين نوم كل ليلة / 5 د.ك بالأسبوع" />
+                 <p className="font-black text-slate-700 pt-2">اقلب القوانين الأربعة عليها:</p>
+@@ -593,8 +597,24 @@ const BadSheet = ({ initial, onSave, onClose, onDelete }) => {
+                 <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[1]}`}><Field id="b-una" label="2. خلها منفّرة: شنو بتخسر منها؟" value={f.unattractive} onChange={up('unattractive')} ph="أصحى تعبان وأخرب يومي" /></div>
+                 <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[2]}`}><Field id="b-dif" label="3. خلها صعبة: شنو بيصعّبها؟" value={f.difficult} onChange={up('difficult')} ph="أطلع التطبيق من الشاشة الرئيسية" /></div>
+                 <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[3]}`}><Field id="b-uns" label="4. خلها مو مشبعة: منو يحاسبك أو شنو الثمن؟" value={f.unsatisfying} onChange={up('unsatisfying')} ph="أخوي يحاسبني، وكل طيحة = 1 د.ك صدقة" /></div>
++                {editing && slipList.length > 0 && (
++                    <div className="pt-2">
++                        <p className="font-black text-slate-700 mb-2">طيحاتك ({slipList.length})</p>
++                        <ul className="divide-y divide-slate-100 bg-slate-50 rounded-2xl px-3">
++                            {slipList.slice(0, 20).map((x) => (
++                                <li key={x.i} className="py-2.5 flex items-center gap-2">
++                                    <span className="flex-1 min-w-0 text-sm"><span className="block font-black text-slate-800">{fmtSlipDay(x.d)}{x.h !== null && x.h !== undefined ? ` · ${hourBand(x.h)}` : ''}</span>{[x.feel, x.where, x.note].filter((v) => S(v)).length > 0 && <span className="block font-bold text-slate-500 truncate">{[x.feel, x.where, x.note].filter((v) => S(v)).join(' · ')}</span>}</span>
++                                    {askSlip === x.i ? (
++                                        <span className="shrink-0 flex items-center gap-1"><button type="button" onClick={() => delSlip(x.i)} className="min-h-[40px] bg-rose-600 text-white font-bold px-3 rounded-lg text-sm">امسحها</button><button type="button" onClick={() => setAskSlip(null)} className="min-h-[40px] px-2 text-slate-500 font-bold text-sm">لا</button></span>
++                                    ) : <button type="button" onClick={() => setAskSlip(x.i)} aria-label={`امسح طيحة ${fmtSlipDay(x.d)}`} className="shrink-0 w-10 h-10 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-white"><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>}
++                                </li>
++                            ))}
++                        </ul>
++                        <p className="text-xs font-bold text-slate-500 mt-2">سجلت طيحة بالغلط؟ امسحها والعداد يرجع يحسب صح.</p>
++                    </div>
++                )}
+                 <div className="flex gap-2">
+-                    <button type="submit" disabled={!S(f.name)} className="flex-1 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white font-black py-4 rounded-2xl">{editing ? 'احفظ' : 'ابدأ العداد'}</button>
++                    <button type="submit" disabled={!S(f.name)} className="flex-1 bg-violet-700 hover:bg-violet-800 disabled:opacity-50 text-white font-black py-4 rounded-2xl">{editing ? 'احفظ' : 'ابدأ العداد'}</button>
+                     <button type="button" onClick={onClose} className="px-5 bg-slate-100 text-slate-600 font-bold rounded-2xl">إلغاء</button>
+                 </div>
+                 {editing && (askDel ? (
+@@ -620,7 +640,7 @@ const SlipSheet = ({ bad, onSave, onClose }) => {
+                 </div>
+                 <div>
+                     <span className="block font-black text-slate-700 text-sm mb-2">شنو كنت تحس قبلها؟</span>
+-                    <div className="flex flex-wrap gap-1.5">{FEELINGS.map((x) => <button key={x} type="button" aria-pressed={feel === x} onClick={() => setFeel(feel === x ? '' : x)} className={`px-3 py-2 rounded-xl text-sm font-bold border-2 ${feel === x ? 'bg-rose-600 border-rose-600 text-white' : 'bg-white border-slate-200 text-slate-600'}`}>{x}</button>)}</div>
++                    <div className="flex flex-wrap gap-1.5">{FEELINGS.map((x) => <button key={x} type="button" aria-pressed={feel === x} onClick={() => setFeel(feel === x ? '' : x)} className={`px-3 py-2 rounded-xl text-sm font-bold border-2 ${feel === x ? 'bg-violet-700 border-violet-700 text-white' : 'bg-white border-slate-200 text-slate-600'}`}>{x}</button>)}</div>
+                 </div>
+                 <Field id="s-where" label="وين كنت؟" value={where} onChange={setWhere} ph="بالفراش / بالسيارة / بالدوام" />
+                 <Field id="s-note" label="ملاحظة (اختياري)" value={note} onChange={setNote} ph="شنو اللي صار؟" />
+@@ -633,6 +653,8 @@ const SlipSheet = ({ bad, onSave, onClose }) => {
+ const BadList = ({ bads, setBads, onFlash }) => {
+     const [edit, setEdit] = useState(null);
+     const [slip, setSlip] = useState(null);
++    const [undo, setUndo] = useState(null);
++    useEffect(() => { if (!undo) return undefined; const tm = setTimeout(() => setUndo(null), 7000); return () => clearTimeout(tm); }, [undo]);
+     const save = (f) => {
+         if (f.id) setBads(bads.map((b) => (b.id === f.id ? { ...b, ...f } : b)));
+         else setBads([...bads, { ...f, id: Date.now().toString(36), started: dayStr(), slips: [] }]);
+@@ -688,8 +710,14 @@ const BadList = ({ bads, setBads, onFlash }) => {
+                     </article>
+                 );
+             })}
+-            {edit && <BadSheet initial={edit} onClose={() => setEdit(null)} onSave={save} onDelete={() => { setBads(bads.filter((x) => x.id !== edit.id)); setEdit(null); onFlash('انمسحت'); }} />}
+-            {slip && <SlipSheet bad={slip} onClose={() => setSlip(null)} onSave={(x) => { setBads(bads.map((b) => (b.id === slip.id ? { ...b, slips: [...(b.slips || []), x] } : b))); setSlip(null); onFlash('انسجلت. ابدأ من جديد الحين 💪'); }} />}
++            {edit && <BadSheet initial={edit} onClose={() => setEdit(null)} onSave={save} onSlips={(ns) => setBads(bads.map((b) => (b.id === edit.id ? { ...b, slips: ns } : b)))} onDelete={() => { setBads(bads.filter((x) => x.id !== edit.id)); setEdit(null); onFlash('انمسحت'); }} />}
++            {slip && <SlipSheet bad={slip} onClose={() => setSlip(null)} onSave={(x) => { const before = bads.find((b) => b.id === slip.id); setBads(bads.map((b) => (b.id === slip.id ? { ...b, slips: [...(b.slips || []), x] } : b))); setSlip(null); setUndo({ id: slip.id, slips: (before && before.slips) || [], at: Date.now() }); }} />}
++            {undo && (
++                <div role="status" className="fixed bottom-24 lg:bottom-6 inset-x-0 mx-auto z-[10002] w-[min(92vw,420px)] bg-slate-900 text-white rounded-2xl shadow-xl px-4 py-2.5 flex items-center gap-3 animate-in">
++                    <span className="flex-1 font-bold text-sm">انسجلت. ابدأ من جديد الحين 💪</span>
++                    <button type="button" onClick={() => { setBads(bads.map((b) => (b.id === undo.id ? { ...b, slips: undo.slips } : b))); setUndo(null); onFlash('رجّعناها ✅'); }} className="shrink-0 min-h-[40px] px-3 rounded-xl bg-white/10 hover:bg-white/20 font-black text-amber-300 text-sm">تراجع</button>
++                </div>
++            )}
+         </section>
+     );
+ };
+-- 
+2.43.0
+
+
+From b2944747560dfdd02dce85889d9f1d20f8318655 Mon Sep 17 00:00:00 2001
+From: adat <adat@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 01:31:36 +0300
+Subject: [PATCH 2/2] =?UTF-8?q?=D8=A3=D8=AA=D8=B1=D9=83=D9=87=D8=A7:=20?=
+ =?UTF-8?q?=D8=B9=D9=84=D8=A7=D9=85=D8=A9=20=D9=85=D9=85=D9=86=D9=88=D8=B9?=
+ =?UTF-8?q?=20=D8=B9=D9=84=D9=89=20=D8=B1=D9=85=D8=B2=20=D8=A7=D9=84=D8=B9?=
+ =?UTF-8?q?=D8=A7=D8=AF=D8=A9?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ src/pages/my-habits.jsx | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/src/pages/my-habits.jsx b/src/pages/my-habits.jsx
+index eac50cb..d80bc17 100644
+--- a/src/pages/my-habits.jsx
++++ b/src/pages/my-habits.jsx
+@@ -685,7 +685,10 @@ const BadList = ({ bads, setBads, onFlash }) => {
+                 return (
+                     <article key={b.id} style={{ '--i': bi }} className="bd-card rounded-3xl overflow-hidden bg-white border border-slate-200 shadow-[0_12px_30px_-24px_rgba(76,29,149,.45)]">
+                         <div className="text-white p-4 md:p-5 flex items-center gap-3" style={{ background: 'linear-gradient(160deg, #2E1065 0%, #1E0B45 100%)' }}>
+-                            <span className="w-12 h-12 md:w-14 md:h-14 shrink-0 rounded-2xl bg-violet-300/15 flex items-center justify-center text-2xl md:text-3xl" aria-hidden="true">{b.emoji || '🚫'}</span>
++                            <span className="relative w-12 h-12 md:w-14 md:h-14 shrink-0 rounded-2xl bg-violet-300/15 flex items-center justify-center text-2xl md:text-3xl" aria-hidden="true">
++                                {b.emoji || '🚫'}
++                                {(b.emoji || '🚫') !== '🚫' && <svg viewBox="0 0 48 48" className="absolute inset-0 w-full h-full pointer-events-none"><circle cx="24" cy="24" r="17" fill="none" stroke="#FB7185" strokeWidth="3.5" /><line x1="12" y1="12" x2="36" y2="36" stroke="#FB7185" strokeWidth="3.5" strokeLinecap="round" /></svg>}
++                            </span>
+                             <div className="flex-1 min-w-0"><p className="font-black text-lg leading-snug">{b.name}</p>{S(b.cost) && <p className="text-violet-300 text-xs font-bold mt-0.5">تكلفني: {S(b.cost)}</p>}</div>
+                             <div className="text-center shrink-0"><p key={c.days} className="hc-pop text-4xl md:text-5xl font-black leading-none tabular-nums text-amber-300">{c.days}</p><p className="text-[11px] font-bold text-violet-300 mt-1">يوم بدونها</p></div>
+                         </div>
+-- 
+2.43.0
+
