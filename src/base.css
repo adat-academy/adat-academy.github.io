@@ -506,3 +506,7 @@ input[type=range].rg-down::-webkit-slider-thumb { background: #64748B; box-shado
 @keyframes blShake { 0%, 100% { transform: none; } 25% { transform: translateX(-2px) rotate(-.8deg); } 75% { transform: translateX(2px) rotate(.8deg); } } @keyframes blSpin { to { transform: rotate(360deg); } } @keyframes stFloat { 50% { transform: translateY(7px); } }
 @keyframes palIn { from { opacity: 0; transform: translateY(26px) scale(.7); } } @keyframes lfSway { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(-12px) rotate(2deg); } } @keyframes lfCloud { to { transform: translateX(16px); } }
 @keyframes csSt { 50% { transform: translateY(-6px); } } @keyframes csSp { 0%, 100% { transform: scale(.5); opacity: .4; } 50% { transform: scale(1.15); opacity: 1; } }
+.gf-key { display: flex; justify-content: center; gap: 1.4rem; margin: .4rem 0 0; font-weight: 700; font-size: .9375rem; } .gf-key span { display: inline-flex; align-items: center; gap: .5rem; } .gf-key i { width: 22px; height: 5px; border-radius: 9px; } .gf-n { display: block; margin-top: .5rem; color: var(--txt); font-weight: 600; font-size: .9rem; }
+.ny-ray { opacity: 0; transition: opacity 1.4s .3s; } .ny[data-on] .ny-ray { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) { .ny-st circle { animation: nyTw 3.2s ease-in-out infinite; } .ny[data-on] .ny-ray { animation: nyRay 5s 2s ease-in-out infinite; } }
+@keyframes nyTw { 50% { opacity: .25; } } @keyframes nyRay { 50% { opacity: .7; } }

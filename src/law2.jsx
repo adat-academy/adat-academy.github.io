@@ -9,31 +9,35 @@ const Room = ({ children, label }) => (
 );
 const Shade = ({ x, y = 198, r = 34 }) => <ellipse cx={x} cy={y} rx={r} ry="5" fill="#3B1E8F" opacity=".25" />;
 
-// ---- 1: الهدية. الحماس يرتفع وهو ناطر، وينزل بعد ما تنفتح
-const WAIT = 5, END = 7.6;
-const level = (t) => (t <= WAIT ? 0.12 + 0.88 * Math.pow(t / WAIT, 1.7) : 0.24 + 0.76 * Math.exp(-(t - WAIT) * 1.9));
+// ---- 1: الهدية مرتين. أول مرة مفاجأة فالحماس يطلع لما تنفتح، وثاني مرة يطلع وهو ناطر
+const WAIT = 4.2, END = 7;
+const level = (t, r) => (t <= WAIT ? (r === 1 ? 0.13 + 0.05 * Math.sin(t * 2.2) : 0.13 + 0.87 * Math.pow(t / WAIT, 1.5))
+    : r === 1 ? 0.13 + 0.05 * Math.sin(WAIT * 2.2) + 0.85 * Math.min(1, (t - WAIT) / 0.45) * Math.exp(-Math.max(0, t - WAIT - 0.7) * 0.75) : 0.3 + 0.7 * Math.exp(-(t - WAIT) * 1.3));
 export const Gift = () => {
-    const [t, setT] = useState(-1);
+    const [t, setT] = useState(-1), [r, setR] = useState(1);
     const raf = useRef(0);
     useEffect(() => () => cancelAnimationFrame(raf.current), []);
-    const play = () => {
+    const play = (round) => {
+        setR(round);
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setT(END); return; }
         let t0 = 0; cancelAnimationFrame(raf.current);
         const tick = (now) => { if (!t0) t0 = now; const v = Math.min(END, (now - t0) / 1000); setT(v); if (v < END) raf.current = requestAnimationFrame(tick); };
         raf.current = requestAnimationFrame(tick);
     };
     const idle = t < 0, open = t >= WAIT, done = t >= END, k = idle ? 0 : Math.min(1, t / WAIT);
-    const X = (v) => 318 - (296 * v) / END, Y = (v) => 306 - 62 * level(v);
-    const pts = idle ? '' : Array.from({ length: 80 }, (_, i) => (t * i) / 79).map((v) => `${X(v).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
-    const shake = open || idle ? 0 : Math.sin(t * (9 + 13 * k)) * (1 + 6 * k * k), pop = open ? Math.min(1, (t - WAIT) / 0.5) : 0, e = 1 - Math.pow(1 - pop, 3);
+    const X = (v) => 318 - (296 * v) / END, Y = (v) => 306 - 62 * level(v, r);
+    const path = (to, rr) => Array.from({ length: 90 }, (_, i) => (to * i) / 89).map((v) => `${X(v).toFixed(1)},${(306 - 62 * level(v, rr)).toFixed(1)}`).join(' ');
+    const know = r === 2; // يدري شنو داخلها
+    const shake = open || idle ? 0 : know ? Math.sin(t * (9 + 13 * k)) * (1 + 6 * k * k) : Math.sin(t * 5) * 1.2, pop = open ? Math.min(1, (t - WAIT) / 0.5) : 0, e = 1 - Math.pow(1 - pop, 3);
     return (
         <div>
-            <svg viewBox="0 0 340 326" role="img" aria-label={done ? 'خط الحماس وصل أعلى نقطة قبل ما تنفتح الهدية، وبعدها نزل' : 'هدية مسكرة، وخط الحماس تحتها'}>
+            <svg viewBox="0 0 340 326" role="img" aria-label={!done ? 'هدية مسكرة، وتحتها خط الحماس' : know ? 'ثاني مرة: خط الحماس ارتفع وهو ناطر، قبل ما تنفتح الهدية' : 'أول مرة: خط الحماس ارتفع لما انفتحت الهدية'}>
                 <Defs />
                 <g clipPath="url(#gClip)">
                     <rect width="340" height="216" fill="url(#gWall)" /><rect y="172" width="340" height="44" fill="url(#gFloor)" />
-                    <circle cx="224" cy="140" r={56 + 34 * k} fill="url(#gHalo)" opacity={idle ? 0.25 : open ? 0.9 - 0.6 * pop : 0.25 + 0.65 * k} />
-                    <Shade x={92} /><Guy x={92} y={198 - (open || idle ? 0 : Math.abs(Math.sin(t * 7)) * 7 * k)} mood={open ? 'happy' : 'look'} to={[4, 1]} />
+                    <circle cx="224" cy="140" r={56 + 34 * k} fill="url(#gHalo)" opacity={idle ? 0.25 : open ? 0.9 - 0.4 * pop : know ? 0.25 + 0.65 * k : 0.25} />
+                    <Shade x={92} /><Guy x={92} y={198 - (open || idle ? 0 : Math.abs(Math.sin(t * 7)) * (know ? 8 * k : 0))} mood={open ? 'happy' : 'look'} to={[4, 1]} />
+                    {know && !open && <g className="a-in"><circle cx="112" cy="104" r="4" fill="#fff" /><circle cx="122" cy="92" r="6" fill="#fff" /><circle cx="144" cy="66" r="25" fill="#fff" /><path transform="translate(144 67) scale(.68)" d="M0 -24 L7 -8 L24 -6 L11 5 L15 22 L0 13 L-15 22 L-11 5 L-24 -6 L-7 -8Z" fill="#FFC93C" /></g>}
                     <Shade x={224} r={44} />
                     <g transform={`rotate(${shake.toFixed(2)} 224 196) translate(224 196)`}>
                         {open && <g transform={`translate(0 ${-46 - 44 * e}) scale(${0.3 + 0.7 * e})`}><path d="M0 -24 L7 -8 L24 -6 L11 5 L15 22 L0 13 L-15 22 L-11 5 L-24 -6 L-7 -8Z" fill="#FFC93C" stroke="#fff" strokeWidth="3" strokeLinejoin="round" /></g>}
@@ -43,11 +47,15 @@ export const Gift = () => {
                     {open && Array.from({ length: 14 }, (_, i) => { const a = (i * 137.5 * Math.PI) / 180, r = (40 + (i % 5) * 16) * e, f = Math.min(1, (t - WAIT) / 1.8); return <rect key={i} x="-3" y="-5" width="6" height="10" rx="1.5" fill={['#F43F5E', '#10B981', '#3B82F6', '#F59E0B'][i % 4]} opacity={1 - f} transform={`translate(${224 + Math.cos(a) * r} ${124 + Math.sin(a) * r + 60 * f * f}) rotate(${i * 40 + 200 * f})`} />; })}
                 </g>
                 <path d="M322 312 H18" stroke="var(--ln)" strokeWidth="3" strokeLinecap="round" /><text x="322" y="238" fill="var(--txt)">الحماس</text>
-                {open && <g className="a-in"><path d={`M${X(WAIT)} 234 V312`} stroke="var(--c)" strokeWidth="2" strokeDasharray="4 5" /><text x={X(WAIT) - 8} y="240" textAnchor="start" fill="var(--c)">انفتحت</text></g>}
-                {!idle && <><polyline points={pts} fill="none" stroke="var(--c)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /><circle cx={X(t)} cy={Y(t)} r="7.5" fill="var(--c)" stroke="var(--card)" strokeWidth="3" /></>}
+                {open && <g className="a-in"><path d={`M${X(WAIT)} 238 V312`} stroke="var(--c)" strokeWidth="2" strokeDasharray="4 5" /><text x={X(WAIT) - 8} y="233" textAnchor="start" fill="var(--c)">انفتحت</text></g>}
+                {know && <g><polyline points={path(END, 1)} fill="none" stroke="#94A3B8" strokeWidth="4" strokeLinecap="round" strokeDasharray="1 8" /></g>}
+                {!idle && <><polyline points={path(t, r)} fill="none" stroke="var(--c)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /><circle cx={X(t)} cy={Y(t)} r="7.5" fill="var(--c)" stroke="var(--card)" strokeWidth="3" /></>}
             </svg>
-            <button type="button" className="lx-btn" onClick={play} disabled={!idle && !done}>{idle ? 'انطر الهدية' : done ? 'عيدها' : open ? 'انفتحت' : `انطر... ${Math.ceil(WAIT - t)}`}</button>
-            <div role="status">{done && <p className="lx-out"><b>شفت الخط؟</b>أعلى نقطة كانت وإنت ناطر، وأول ما انفتحت الهدية نزل. الرسمة مثال يقرّب الفكرة، مو قياس لمخك.</p>}</div>
+            {know && <p className="gf-key"><span><i style={{ background: '#94A3B8' }}></i>أول مرة</span><span><i style={{ background: 'var(--c)' }}></i>ثاني مرة</span></p>}
+            <button type="button" className="lx-btn" onClick={() => play(idle ? 1 : know ? 1 : 2)} disabled={!idle && !done}>{idle ? 'افتح الهدية' : done ? (know ? 'عيدها من الأول' : 'جرّبها مرة ثانية') : open ? 'انفتحت' : `انطر... ${Math.ceil(WAIT - t)}`}</button>
+            <div role="status">{done && (know
+                ? <p className="lx-out"><b>ثاني مرة تحمست وإنت ناطر</b>لأنك صرت تدري شنو داخلها. وهالحماس اللي قبل الشي اهو اللي يخليك تقوم وتسويه.<small className="gf-n">الرسمة تقرّب الفكرة، مو قياس لمخك.</small></p>
+                : <p className="lx-out"><b>أول مرة تحمست لما انفتحت</b>لأنها مفاجأة وما كنت تدري شنو داخلها. جرّبها مرة ثانية وشوف الفرق.</p>)}</div>
         </div>
     );
 };
@@ -109,8 +117,25 @@ export const Circle = ({ ids }) => {
 };
 
 // ---- 4: الصخرة تصير بالون
+export const Night = ({ on }) => (
+    <svg viewBox="0 0 340 216" role="img" aria-label={on ? 'ليل ونجوم، ونور نازل على سجادته' : 'ليل، وصخرة مكتوب عليها ثقيل على راسه'}>
+        <Defs />
+        <defs><linearGradient id="nySky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#120B33" /><stop offset="1" stopColor="#3B2A78" /></linearGradient><linearGradient id="nyRay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFF3C4" stopOpacity=".75" /><stop offset="1" stopColor="#FFF3C4" stopOpacity=".08" /></linearGradient></defs>
+        <g clipPath="url(#gClip)" className="lf ny" data-on={on || undefined}>
+            <rect width="340" height="216" fill="url(#nySky)" />
+            <g className="ny-st" fill="#FFF3C4">{[[40, 40], [84, 78], [118, 30], [226, 26], [262, 88], [304, 120], [22, 112], [198, 62], [142, 72], [316, 52]].map(([x, y], i) => <circle key={x} cx={x} cy={y} r={i % 3 ? 2 : 3.2} style={{ animationDelay: `${i * 0.35}s` }} />)}</g>
+            <path d="M286 30 a20 20 0 1 0 14 34 a17 17 0 0 1 -14 -34Z" fill="#FFE9A8" />
+            <path d="M0 186 Q170 174 340 186 V216 H0Z" fill="#241A57" />
+            <path className="ny-ray" d="M150 0 H190 L236 204 H104Z" fill="url(#nyRay)" />
+            <path d="M118 190 H222 L238 210 H102Z" fill="#0F9D76" /><path d="M128 194 H212 L222 206 H118Z" fill="none" stroke="#FDE68A" strokeWidth="2.5" />
+            <g className="lf-sq"><Guy x={170} y={200} s={0.95} mood={on ? 'happy' : 'tired'} /></g>
+            <Rock word="ثقيل" />
+        </g>
+    </svg>
+);
+const Rock = ({ word }) => <g className="lf-rock"><path d="M122 132 L112 104 L132 76 L172 68 L212 80 L228 108 L216 132Z" fill="#64748B" /><path d="M132 76 L148 98 L112 104 M148 98 L172 68 M148 98 L156 132" fill="none" stroke="#475569" strokeWidth="2.5" strokeLinejoin="round" /><text x="186" y="112" textAnchor="middle" fill="#fff" style={{ fontSize: 19 }}>{word}</text></g>;
 export const Lift = ({ on }) => (
-    <svg viewBox="0 0 340 216" role="img" aria-label={on ? 'كلمة فرصة صارت بالون يرفعه' : 'كلمة لازم صخرة ثقيلة على راسه'}>
+    <svg viewBox="0 0 340 216" role="img" aria-label={on ? 'كلمة فرصة صارت بالون يرفعه' : 'صخرة مكتوب عليها ثقيل على راسه'}>
         <Defs />
         <defs><linearGradient id="lfSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#BFE3FF" /><stop offset="1" stopColor="#F3E4FF" /></linearGradient></defs>
         <g clipPath="url(#gClip)" className="lf" data-on={on || undefined}>
@@ -122,7 +147,7 @@ export const Lift = ({ on }) => (
                 <g className="lf-bal"><path d="M170 112 C168 122 172 130 170 138" fill="none" stroke="#9D174D" strokeWidth="2.5" /><path d="M170 108 C134 86 132 22 170 22 C208 22 206 86 170 108Z" fill="#EC4899" /><path d="M164 112 L170 106 L176 112Z" fill="#BE185D" /><path d="M150 44 C152 36 158 32 162 31" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".8" /><text x="170" y="70" textAnchor="middle" fill="#fff" style={{ fontSize: 17 }}>فرصة</text></g>
                 <g className="lf-sq"><Guy x={170} y={196} s={0.8} mood={on ? 'happy' : 'tired'} /></g>
             </g>
-            <g className="lf-rock"><path d="M122 132 L112 104 L132 76 L172 68 L212 80 L228 108 L216 132Z" fill="#64748B" /><path d="M132 76 L148 98 L112 104 M148 98 L172 68 M148 98 L156 132" fill="none" stroke="#475569" strokeWidth="2.5" strokeLinejoin="round" /><text x="186" y="112" textAnchor="middle" fill="#fff" style={{ fontSize: 19 }}>لازم</text></g>
+            <Rock word="ثقيل" />
         </g>
     </svg>
 );
