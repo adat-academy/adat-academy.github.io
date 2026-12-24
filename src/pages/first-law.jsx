@@ -53,7 +53,7 @@ const App = () => {
     const good = count('+'), bad = count('-');
     const verdict = !bad ? 'يومك زين. الحين نضيف عليه عادة يديدة.' : bad > good ? 'اللي يضرك أكثر. عادي، أول خطوة إنك عرفته.' : bad === good ? 'اللي ينفعك قد اللي يضرك. وبالدرس نقلل اللي يضرك.' : 'اللي ينفعك أكثر. كمّل عليه، وبالدرس نقلل اللي يضرك.';
     const renderModule1 = () => (
-        <Step key="l1" law={1} title="لاحظ عاداتك" idea="نص يومك تسويه بدون ما تحس. فأول خطوة إنك تعرف شنو ينفعك وشنو يضرك."
+        <Step key="l1" law={1} title="لاحظ عاداتك" idea="قريب نص اللي تسويه كل يوم، تسويه وبالك بشي ثاني. فأول شي لاحظ عاداتك، وشوف شنو ينفعك وشنو يضرك."
             art={<DayScene habits={habits} now={now ? now.id : null} />}>
             <Try title={now ? 'هالعادة تنفعك ولا تضرك؟' : habits.length ? 'هذا يومك' : 'شنو تسوي كل يوم؟'}>
                 {now ? (
@@ -82,7 +82,7 @@ const App = () => {
     const planOk = T(intention.action) && T(intention.time) && T(intention.location);
     const planTxt = `راح ${T(intention.action)} الساعة ${T(intention.time)} في ${T(intention.location)}.`;
     const renderModule2 = () => (
-        <Step key="l2" law={1} title="متى؟ ووين؟" idea={<>"باجر ببلش" ما تكفي. إذا حددت الوقت والمكان، صار أسهل تسويها. وهذي اسمها "نية التنفيذ".</>}
+        <Step key="l2" law={1} title="متى؟ ووين؟" idea={<>"باجر ببلش" ما تكفي. حدد الساعة والمكان، ولما يجي وقتها ما تحتاج تفكر. وهذي اسمها "نية التنفيذ".</>}
             art={<WhenScene time={T(intention.time)} place={T(intention.location)} />}>
             <Try title="كمّل الجملة">
                 <label className="lx-line">أنا راح<input type="text" placeholder="أقرا صفحتين" value={intention.action} onChange={setInt('action')} /></label>
@@ -140,7 +140,7 @@ const App = () => {
     const bads = habits.filter((h) => h.type === '-').map((h) => T(h.text)).slice(0, 4);
     const shut = !!T(inv.hide); // الكبت يتسكر من كلامه
     const trap = badKind(T(inv.habit));
-    const hideTxt = `بدال ما ${T(inv.habit)}، ${/^ما /.test(T(inv.hide)) ? 'قررت' : 'راح'} ${T(inv.hide).replace(/^ب(شحن|مسح|طفي|حط)/, 'أ$1')}.`;
+    const hideTxt = `عشان ما ${T(inv.habit)}، ${/^ما /.test(T(inv.hide)) ? 'قررت' : 'راح'} ${T(inv.hide).replace(/^ب(شحن|مسح|طفي|حط)/, 'أ$1')}.`;
     const renderModule5 = () => (
         <Step key="l5" law={1} title="خلها مخفية" idea={'العادة الزينة نخليها قدام العين، والعادة الشينة نخش اللي يذكرنا فيها. اللي ما تشوفه ما تشتهيه.'}>
             <Try title="خش اللي يذكرك فيها">

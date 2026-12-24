@@ -93,7 +93,7 @@ const App = () => {
     const answer = (a) => setGame({ ...game, ans: a, pos: game.pos + (q[1] === 'act' ? 1 : 0), right: game.right + (a === isAct ? 1 : 0) });
     const mode = over ? 'act' : did ? q[1] : null;
     const renderModule1 = () => (
-        <Step key="s1" law={3} title="خطط، وبعدها ابدأ" idea="التخطيط مهم لأنه يبين لك الطريق، بس بروحه ما يوصلك. الفعل اهو اللي يوصلك. فخطط، وبعدها ابدأ على طول." art={<Road pos={game.pos} mode={mode} map={game.i > 0 || did} say={did ? q[2] : ''} />}>
+        <Step key="s1" law={3} title="خطط، وبعدها ابدأ" idea="التخطيط يبين لك الطريق، والفعل اهو اللي يوصلك. فإذا خلصت خطتك، لا تقعد تعدل فيها. ابدأ اليوم." art={<Road pos={game.pos} mode={mode} map={game.i > 0 || did} say={did ? q[2] : ''} />}>
             <Try title={over ? 'وصلت للعلم' : 'تخطيط ولا فعل؟'}>
                 {over ? <><p className="lx-out"><b>جاوبت {game.right} من {GAME.length} صح</b>خطة وحدة كفت تبين لك الطريق، واللي وصلك للعلم اهو الفعل. الباقي كان تخطيط زايد.</p><button type="button" className="lx-btn lx-alt" onClick={() => setGame({ i: 0, pos: 0, ans: null, right: 0 })}>العبها مرة ثانية</button></> : <>
                     <p>جملة {game.i + 1} من {GAME.length}. واحد يبي يمشي كل يوم. جاوب وشوف شنو يصير له.</p>
@@ -166,7 +166,7 @@ const App = () => {
     const hardTxt = bh && walls.length ? `عشان ما ${bh}، قررت ${and(walls)}.` : '';
     const saveInv = (v) => { setInv(v); setFriction({ ...friction, bad: and([...v.devices, T(v.own)].filter(Boolean)) }); };
     const renderModule5 = () => (
-        <Step key="s5" law={3} title="خلها صعبة" idea="كل ما صارت العادة الشينة أصعب، قل ما تسويها. فخذ اليوم قرار يقفلها عليك باجر، مثل إنك تمسح التطبيق قبل ما يجي وقت الدراسة.">
+        <Step key="s5" law={3} title="خلها صعبة" idea="زيد خطوة بينك وبين العادة الشينة، وبتسويها أقل. وأقوى شي تاخذ اليوم قرار يقفلها عليك باجر، مثل إنك تمسح التطبيق قبل ما يجي وقت الدراسة.">
             <Try title="ابنِ الجدار">
                 <label>شنو العادة اللي تبي تتركها؟<input type="text" maxLength={60} placeholder="مثال: أسهر على التلفون" value={inv.habit} onChange={(e) => saveInv({ ...inv, habit: e.target.value, devices: [] })} /></label>
                 {bh && bh === myBad && <p className="lx-hint">هذي اللي كتبتها قبل، وتقدر تغيرها.</p>}

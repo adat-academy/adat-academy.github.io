@@ -47,16 +47,16 @@ const SOURCES = [
 
 const Block = ({ icon, title, children }) => (
     <section className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm">
-        <h2 className="text-xl md:text-2xl font-black text-slate-800 mb-4 flex items-center gap-2"><i className={`fa-solid ${icon} text-indigo-500`} aria-hidden="true"></i> {title}</h2>
+        <h2 className="text-xl md:text-2xl font-black text-slate-800 mb-4 flex items-center gap-2"><i className={`fa-solid ${icon} text-violet-600`} aria-hidden="true"></i> {title}</h2>
         <div className="text-slate-600 font-medium leading-relaxed space-y-3 text-base md:text-lg">{children}</div>
     </section>
 );
 
 const App = () => (
     <div className="max-w-4xl mx-auto p-4 md:p-8 space-y-6 md:space-y-8 pb-20">
-        <header className="bg-gradient-to-br from-slate-900 to-indigo-900 text-white p-6 md:p-10 rounded-[2rem] shadow-xl">
+        <header className="bg-gradient-to-br from-violet-950 to-violet-800 text-white p-6 md:p-10 rounded-[2rem] shadow-xl">
             <h1 className="text-3xl md:text-5xl font-black mb-3">عن الموقع والمراجع</h1>
-            <p className="text-indigo-100 text-base md:text-lg font-medium">شنو هالموقع، ومن وين جبنا المعلومات، وشلون نتعامل مع بياناتك.</p>
+            <p className="text-violet-100 text-base md:text-lg font-medium">شنو هالموقع، ومن وين جبنا المعلومات، وشلون نتعامل مع بياناتك.</p>
         </header>
 
         <section className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm border-r-4" style={{ borderRightColor: '#8B5CF6' }}>
@@ -70,7 +70,7 @@ const App = () => (
         </Block>
 
         <Block icon="fa-triangle-exclamation" title="تنبيه مهم">
-            <p>الموقع مبادرة تعليمية مستقلة، <strong>مو تابع لجيمس كلير ولا لناشر الكتاب</strong>. أفكار الكتاب معروضة بتصرف وتبسيط وبأمثلة من واقعنا، والاقتباسات مترجمة. ننصحك تقرأ الكتاب الأصلي.</p>
+            <p>الموقع مبادرة تعليمية مستقلة، <strong>مو تابع لجيمس كلير ولا لناشر الكتاب</strong>. أفكار الكتاب معروضة بتصرف وتبسيط وبأمثلة من واقعنا، والاقتباسات مترجمة. ننصحك تقرا الكتاب الأصلي.</p>
         </Block>
 
         <Block icon="fa-scale-balanced" title="منهجنا بالأحاديث">
@@ -80,11 +80,11 @@ const App = () => (
         </Block>
 
         <section className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm">
-            <h2 className="text-xl md:text-2xl font-black text-slate-800 mb-5 flex items-center gap-2"><i className="fa-solid fa-book-quran text-indigo-500" aria-hidden="true"></i> مصادر الأحاديث بالموقع</h2>
+            <h2 className="text-xl md:text-2xl font-black text-slate-800 mb-5 flex items-center gap-2"><i className="fa-solid fa-book-quran text-violet-600" aria-hidden="true"></i> مصادر الأحاديث بالموقع</h2>
             <div className="space-y-6">
                 {SOURCES.map((g) => (
                     <div key={g.where}>
-                        <h3 className="font-black text-indigo-700 mb-3">{g.where}</h3>
+                        <h3 className="font-black text-violet-700 mb-3">{g.where}</h3>
                         <ul className="space-y-2">
                             {g.items.map(([t, who, src]) => (
                                 <li key={t} className="bg-slate-50 border border-slate-200 rounded-2xl p-4">
@@ -104,10 +104,10 @@ const App = () => (
 
         <Block icon="fa-user-lock" title="خصوصيتك">
             <p>كل اللي تكتبه بالموقع (خططك، عاداتك، محاسبتك، نتايج اختباراتك) <strong>ينحفظ على جهازك</strong>.</p>
-            <p><strong>حفظ عاداتك بكود (اختياري):</strong> إذا ضغطت «احفظ عاداتي» من صفحة <a href="my-habits.html#tab=plan" className="text-indigo-600 underline whitespace-nowrap">عاداتي <i className="fa-solid fa-chevron-left text-[10px]" aria-hidden="true"></i></a>، تنحفظ نسخة من بياناتك أونلاين، <strong>مشفّرة على جهازك قبل ما تطلع</strong> بكود سري عندك بس. الكود نفسه ما يوصلنا، فحتى إحنا ما نقدر نقرا عاداتك ولا محاسبتك. ما نطلب إيميل ولا اسم. وإذا ضيعت الكود، ما نقدر نرجع البيانات، فاحفظه بمكان آمن.</p>
-            <p><strong>عدد الزيارات:</strong> نحسب الزيارات بشكل مجهول عشان نعرف كم شخص يستفيد من الموقع. كل جهاز ياخذ رقم عشوائي، ونسجل بس الصفحة ووقت الزيارة. ما نجمع اسمك ولا موقعك ولا أي شي تكتبه. وعشان نمنع العبث بالموقع، نستخدم بصمة مشفّرة من عنوان الإنترنت (IP) ما تنقلب لعنوانك، وتنمسح بعد يومين.</p>
+            <p><strong>حفظ عاداتك بكود (اختياري):</strong> إذا ضغطت «احفظ عاداتي» من صفحة <a href="my-habits.html#tab=plan" className="text-violet-700 underline whitespace-nowrap">عاداتي </a>، تنحفظ نسخة من بياناتك أونلاين، <strong>مشفّرة على جهازك قبل ما تطلع</strong> بكود سري عندك بس. الكود نفسه ما يوصلنا، فحتى إحنا ما نقدر نقرا عاداتك ولا محاسبتك. ما نطلب إيميل ولا اسم. وإذا ضيعت الكود، ما نقدر نرجع البيانات، فاحفظه بمكان آمن.</p>
+            <p><strong>عدد الزيارات:</strong> نحسب الزيارات بشكل مجهول عشان نعرف كم شخص يستفيد من الموقع. كل جهاز ياخذ رقم عشوائي، ونسجل بس الصفحة ووقت الزيارة، وأي رابط من حساباتنا وصلك للموقع. ما نجمع اسمك ولا موقعك ولا أي شي تكتبه. وعشان نمنع العبث بالموقع، نستخدم بصمة مشفّرة من عنوان الإنترنت (IP) ما تنقلب لعنوانك، وتنمسح بعد يومين.</p>
             <p><strong>رسائل الاقتراحات:</strong> إذا أرسلت لنا ملاحظة من زر «عندك اقتراح»، توصلنا عن طريق خدمة Formspree: رسالتك، واسم الصفحة، وإيميلك إذا كتبته. الخدمة تشوف عنوان الإنترنت (IP) مثل أي موقع، فلا تكتب بالرسالة شي خاص ما تبيه يوصلنا.</p>
-            <p>إذا مسحت بيانات المتصفح وما كنت حافظ عاداتك بكود، بتروح بياناتك، فخذ نسخة احتياطية من صفحة <a href="my-habits.html#tab=plan" className="text-indigo-600 underline whitespace-nowrap">عاداتي <i className="fa-solid fa-chevron-left text-[10px]" aria-hidden="true"></i></a>.</p>
+            <p>إذا مسحت بيانات المتصفح وما كنت حافظ عاداتك بكود، بتروح بياناتك، فخذ نسخة احتياطية من صفحة <a href="my-habits.html#tab=plan" className="text-violet-700 underline whitespace-nowrap">عاداتي </a>.</p>
         </Block>
     </div>
 );

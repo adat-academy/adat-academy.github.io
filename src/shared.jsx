@@ -301,7 +301,7 @@ export const Quiz = ({ questions, answers, setAnswers, extra = {}, setExtra = ()
     const finished = answeredCount === questions.length;
     const card = dark ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200';
     const qText = dark ? 'text-white' : 'text-slate-800';
-    const optBase = dark ? 'bg-slate-800 border-slate-700 text-slate-200 hover:border-indigo-400' : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-indigo-400 hover:bg-indigo-50';
+    const optBase = dark ? 'bg-slate-800 border-slate-700 text-slate-200 hover:border-violet-400' : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-violet-400 hover:bg-violet-50';
     const setX = (i, v) => setExtra({ ...extra, [i]: { ...(extra[i] || {}), ...v } });
     const stepTitle = (n) => { const m = steps.find((x) => x.id === n); return m ? m.title : ''; };
 
@@ -310,9 +310,9 @@ export const Quiz = ({ questions, answers, setAnswers, extra = {}, setExtra = ()
             <div className={`flex items-center justify-between gap-3 p-4 rounded-2xl border ${card}`}>
                 <span className={`font-bold text-sm md:text-base ${dark ? 'text-slate-300' : 'text-slate-600'}`}>جاوبت {answeredCount} من {questions.length}</span>
                 <div className={`flex-1 h-2 rounded-full overflow-hidden ${dark ? 'bg-slate-800' : 'bg-slate-100'}`}>
-                    <div className="h-full bg-gradient-to-l from-indigo-500 to-emerald-500 transition-all duration-500" style={{ width: `${(answeredCount / questions.length) * 100}%` }}></div>
+                    <div className="h-full bg-gradient-to-l from-violet-500 to-emerald-500 transition-all duration-500" style={{ width: `${(answeredCount / questions.length) * 100}%` }}></div>
                 </div>
-                <span className="font-black text-sm md:text-base text-indigo-500">النتيجة: {score}</span>
+                <span className={`font-black text-sm md:text-base ${dark ? 'text-violet-300' : 'text-violet-700'}`}>النتيجة: {score}</span>
             </div>
 
             {questions.map((q, i) => {
@@ -330,7 +330,7 @@ export const Quiz = ({ questions, answers, setAnswers, extra = {}, setExtra = ()
                 const locked = answered && !retrying;
                 return (
                     <div key={i} id={`q-${i}`} className={`p-5 md:p-6 rounded-2xl border-2 scroll-mt-24 ${card}`}>
-                        <p className={`font-black text-base md:text-lg mb-4 leading-relaxed ${qText}`}><span className="text-indigo-500 ml-1">{i + 1}.</span> {q.q}</p>
+                        <p className={`font-black text-base md:text-lg mb-4 leading-relaxed ${qText}`}><span className={`ml-1 ${dark ? 'text-violet-300' : 'text-violet-700'}`}>{i + 1}.</span> {q.q}</p>
                         <div className="grid gap-2">
                             {order.map((j, pos) => {
                                 const isRight = j === q.answer;
@@ -386,12 +386,12 @@ export const Quiz = ({ questions, answers, setAnswers, extra = {}, setExtra = ()
 
                                 <div className="flex flex-wrap gap-2">
                                     {q.step && onReview && (
-                                        <button type="button" onClick={() => onReview(q.step, i)} className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm border-2 ${dark ? 'border-amber-500/50 text-amber-300 hover:bg-amber-500/10' : 'border-indigo-200 text-indigo-700 bg-indigo-50 hover:bg-indigo-100'}`}>
+                                        <button type="button" onClick={() => onReview(q.step, i)} className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm border-2 ${dark ? 'border-amber-500/50 text-amber-300 hover:bg-amber-500/10' : 'border-violet-200 text-violet-700 bg-violet-50 hover:bg-violet-100'}`}>
                                             <i className="fa-solid fa-book-open" aria-hidden="true"></i> راجع الدرس: {stepTitle(q.step) || `الخطوة ${q.step}`}
                                         </button>
                                     )}
                                     {!closed && !retrying && (
-                                        <button type="button" onClick={() => setX(i, { retry: true })} className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm ${dark ? 'bg-slate-800 text-slate-200 hover:bg-slate-700' : 'bg-slate-900 text-white hover:bg-indigo-600'}`}>
+                                        <button type="button" onClick={() => setX(i, { retry: true })} className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm ${dark ? 'bg-slate-800 text-slate-200 hover:bg-slate-700' : 'bg-slate-900 text-white hover:bg-violet-600'}`}>
                                             <i className="fa-solid fa-rotate-right" aria-hidden="true"></i> جرّب مرة ثانية
                                         </button>
                                     )}
@@ -401,7 +401,7 @@ export const Quiz = ({ questions, answers, setAnswers, extra = {}, setExtra = ()
                                         </button>
                                     )}
                                 </div>
-                                {retrying && <p className={`text-sm font-bold ${dark ? 'text-amber-300' : 'text-indigo-600'}`}>👆 اختار جواب ثاني من فوق</p>}
+                                {retrying && <p className={`text-sm font-bold ${dark ? 'text-amber-300' : 'text-violet-700'}`}>👆 اختار جواب ثاني من فوق</p>}
                             </div>
                         )}
                     </div>
@@ -409,10 +409,10 @@ export const Quiz = ({ questions, answers, setAnswers, extra = {}, setExtra = ()
             })}
 
             {finished && (
-                <div className="bg-gradient-to-l from-indigo-600 to-purple-600 text-white p-6 md:p-8 rounded-3xl text-center shadow-xl zoom-in-95">
+                <div className="bg-gradient-to-l from-violet-800 to-violet-600 text-white p-6 md:p-8 rounded-3xl text-center shadow-xl zoom-in-95">
                     <div className="text-5xl mb-3">{score === questions.length ? '🏆' : score >= questions.length - 1 ? '🔥' : '💪'}</div>
                     <h4 className="text-2xl font-black mb-2">يبت {score} من {questions.length}!</h4>
-                    <p className="text-indigo-100 font-medium mb-5">{score === questions.length ? 'فل مارك! فاهم الدرس عدل.' : score >= questions.length - 1 ? 'مستوى حلو، باقيلك شعرة.' : 'عادي، راجع الخطوات اللي غلطت فيها من أزرار «راجع الدرس» وجرّب مرة ثانية.'}</p>
+                    <p className="text-violet-100 font-medium mb-5">{score === questions.length ? 'فل مارك! فاهم الدرس عدل.' : score >= questions.length - 1 ? 'مستوى حلو، باقي لك شعرة.' : 'عادي، راجع الخطوات اللي غلطت فيها من أزرار «راجع الدرس» وجرّب مرة ثانية.'}</p>
                     <button type="button" onClick={() => { setAnswers({}); setExtra({}); }} className="bg-white/15 hover:bg-white/25 border border-white/30 px-5 py-2 rounded-full font-bold">
                         <i className="fa-solid fa-rotate-right ml-2" aria-hidden="true"></i> عيد الاختبار
                     </button>
@@ -486,7 +486,7 @@ export const CelLogo = ({ size }) => (
         <svg className="cel-rings" viewBox="0 0 100 100"><circle className="r1" cx="50" cy="50" r="40" /><circle className="r2" cx="50" cy="50" r="49" /></svg>
         <div className="cel-flash"></div>
         <div className="cel-mk" dangerouslySetInnerHTML={{ __html: LOGO_SVG }}></div>
-        <img className="cel-real" src="icon-512.png" alt="" />
+        <img className="cel-real" src="logo.webp" alt="" />
         <div className="cel-shine"></div>
     </div>
 );
@@ -624,7 +624,7 @@ export const TLDR = {
         'كل عادة تمشي بأربع خطوات: إشارة، رغبة، فعل، مكافأة.',
     ],
     'first-law': [
-        'أول خطوة إنك تنتبه، نص يومك تسويه بدون لا تحس.',
+        'أول خطوة إنك تلاحظ، لأن قريب نص يومك يمشي بروحه.',
         'لا تقول "بسوي". قول بسوي كذا، الساعة كذا، بالمكان كذا.',
         'لا تدور وقت يديد، ألصق العادة اليديدة بشي أصلاً تسويه كل يوم.',
         'البيئة أقوى من الإرادة، خل إشارة الزين قدام عينك.',
@@ -775,7 +775,7 @@ export const LessonShell = ({ page, badge, modules, render, quiz, next, finishTi
     const canFinish = quizDone || !!store.get(`done:${page}`, false);
     const finish = () => { markDone(page); setCelebrate(true); };
     const toNextQ = () => { const el = document.getElementById(`q-${leftQ[0]}`); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-    const leftLabel = leftQ.length === 1 ? 'باقيلك سؤال واحد' : leftQ.length === 2 ? 'باقيلك سؤالين' : `باقيلك ${leftQ.length} أسئلة`;
+    const leftLabel = leftQ.length === 1 ? 'باقي لك سؤال واحد' : leftQ.length === 2 ? 'باقي لك سؤالين' : `باقي لك ${leftQ.length} أسئلة`;
     const mod = all[current - 1];
     const nextMod = all[current];
     const title = String(badge).replace(/:\s*/, ' · ');
@@ -784,8 +784,8 @@ export const LessonShell = ({ page, badge, modules, render, quiz, next, finishTi
         page: 'bg-slate-900 text-slate-100', head: 'bg-slate-900/90 border-slate-800', eyebrow: 'text-slate-400', h: 'text-white', btn: 'bg-slate-800 border-slate-700 text-slate-100 hover:border-amber-400',
         track: 'bg-slate-800', bar: 'bg-amber-400', step: 'text-amber-400', border: 'border-slate-800', prev: 'text-slate-300 hover:text-white', nextBtn: 'bg-amber-400 text-slate-900 hover:bg-amber-300',
     } : {
-        page: 'bg-slate-50 text-slate-900', head: 'bg-white border-slate-200', eyebrow: 'text-slate-500', h: 'text-slate-900', btn: 'bg-white border-slate-300 text-slate-800 hover:border-indigo-400',
-        track: 'bg-slate-200', bar: 'bg-indigo-600', step: 'text-indigo-600', border: 'border-slate-200', prev: 'text-slate-500 hover:text-slate-900', nextBtn: 'btn-ink',
+        page: 'bg-slate-50 text-slate-900', head: 'bg-white border-slate-200', eyebrow: 'text-slate-500', h: 'text-slate-900', btn: 'bg-white border-slate-300 text-slate-800 hover:border-violet-400',
+        track: 'bg-slate-200', bar: 'bg-violet-600', step: 'text-violet-700', border: 'border-slate-200', prev: 'text-slate-500 hover:text-slate-900', nextBtn: 'btn-ink',
     };
 
     return (

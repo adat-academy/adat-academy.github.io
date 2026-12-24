@@ -44,7 +44,7 @@ const daysLabel = (days) => {
 const fmtTime = (t) => {
     if (!t) return '';
     const [h, m] = t.split(':').map(Number);
-    const ap = h < 4 ? 'بالليل' : h < 12 ? 'الصبح' : h < 16 ? 'الظهر' : h < 19 ? 'العصر' : 'بالليل';
+    const ap = h < 4 ? 'بالليل' : h < 12 ? 'الصبح' : h < 15 ? 'الظهر' : h < 18 ? 'العصر' : h < 19 ? 'المغرب' : 'بالليل';
     return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${ap}`;
 };
 const EMOJIS = ['⭐', '📖', '🏃', '💧', '🤲', '🧘', '🥗', '💪', '😴', '📵', '✍️', '🧠'];
@@ -109,19 +109,19 @@ const streakInfo = (checks, h) => {
     const firstCheck = Object.keys(checks).filter((k) => checks[k]).sort()[0];
     const created = [h.created || today, firstCheck || today].sort()[0];
     const due = (d) => isDue(h, d);
-    // السلسلة الحالية
-    let cur = 0;
+    // السلسلة الحالية. نفس قاعدة الدرس «لا تفوتها مرتين»: يوم واحد يطوفك ما يكسرها، يومين ورا بعض يكسرونها
+    let cur = 0, gap = 0;
     let d = today;
     if (!(due(d) && checks[d])) d = addDays(d, -1); // اليوم ما خلص للحين؟ عادي نبدأ من أمس
     for (let guard = 0; guard < 800 && d >= created; guard++) {
-        if (due(d)) { if (checks[d]) cur += 1; else break; }
+        if (due(d)) { if (checks[d]) { cur += 1; gap = 0; } else if (++gap > 1) break; }
         d = addDays(d, -1);
     }
     // أطول سلسلة
-    let best = 0, run = 0;
+    let best = 0, run = 0; gap = 0;
     for (let x = created, g = 0; x <= today && g < 2000; x = addDays(x, 1), g++) {
         if (!due(x)) continue;
-        if (checks[x]) { run += 1; best = Math.max(best, run); } else if (x !== today) run = 0;
+        if (checks[x]) { run += 1; gap = 0; best = Math.max(best, run); } else if (x !== today && ++gap > 1) run = 0;
     }
     best = Math.max(best, cur);
     const total = Object.keys(checks).filter((k) => checks[k]).length;
@@ -514,13 +514,13 @@ const RewardCard = ({ h, reward, onSave, onHide }) => {
     );
 };
 // طافه يوم؟ نذكره بأصغر نسخة كتبها، ويقدر يغيرها أو يسكر التذكير أو يصلح التسجيل
-const MissCard = ({ h, small, prev, miss, today, onSmall, onForgot, onHide }) => {
+const MissCard = ({ h, small, prev, miss, cur, today, onSmall, onForgot, onHide }) => {
     const [edit, setEdit] = useState(false);
     const day = prev === addDays(today, -1) ? 'أمس' : `يوم ${DAYS[wd(prev)].long}`;
     return (
         <div className="mt-3 bg-violet-50 border border-violet-200 rounded-2xl px-4 py-3" role="group" aria-label={`رجعة ${h.name}`}>
             <div className="flex items-start gap-2">
-                <p className="flex-1 font-bold text-slate-800 text-[15px] leading-relaxed" role="status">{miss > 1 ? 'طافتك كم مرة، عادي. المهم ترجع اليوم.' : `${day} طافتك، عادي. المهم ترجع اليوم.`}{!edit && small && <span className="block font-black text-violet-800 mt-1">ارجع بـ: {small}</span>}</p>
+                <p className="flex-1 font-bold text-slate-800 text-[15px] leading-relaxed" role="status">{miss > 1 ? 'طافتك كم مرة، عادي. المهم ترجع اليوم.' : cur > 1 ? `${day} طافتك، عادي. سلسلتك ${countDays(cur)} ما انكسرت، سوّها اليوم.` : `${day} طافتك، عادي. المهم ترجع اليوم.`}{!edit && small && <span className="block font-black text-violet-800 mt-1">ارجع بـ: {small}</span>}</p>
                 <button type="button" onClick={onHide} aria-label="سكّر التذكير لليوم" className="shrink-0 w-11 h-11 -mt-1 -ml-2 rounded-full text-slate-500 hover:bg-violet-100"><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
             {edit ? (
@@ -1502,7 +1502,7 @@ const App = () => {
                                         {info.doneToday && <span className="hc-ring rounded-full" aria-hidden="true"></span>}
                                     </button>
                                 </div>
-                                {showMiss && <MissCard h={h} small={smallOf(h)} prev={info.prev} miss={info.miss} today={today} onSmall={(v) => saveLine(h, { twoMin: v })} onHide={() => setMissHide({ ...missHide, [h.id]: today })} onForgot={() => { toggleDay(h.id, info.prev); flash('انحسبت لك'); }} />}
+                                {showMiss && <MissCard h={h} small={smallOf(h)} prev={info.prev} miss={info.miss} cur={info.cur} today={today} onSmall={(v) => saveLine(h, { twoMin: v })} onHide={() => setMissHide({ ...missHide, [h.id]: today })} onForgot={() => { toggleDay(h.id, info.prev); flash('انحسبت لك'); }} />}
                                 {rewardFor === h.id && info.doneToday && rewardOf(h) && <RewardCard h={h} reward={rewardOf(h)} onSave={(v) => saveLine(h, { reward: v })} onHide={() => setRewardFor((x) => (x === h.id ? null : x))} />}
                             </article>
                         );
@@ -1620,7 +1620,7 @@ const App = () => {
                 {doneCount === LESSONS.length ? (
                     <div className="space-y-5 text-center">
                         <div className="bg-gradient-to-br from-violet-950 to-violet-800 text-white rounded-3xl p-6 md:p-10 border-2 border-amber-300/60 shadow-xl">
-                            <img src="icon-512.png" alt="شعار أكاديمية العادات" width="96" height="96" className="w-24 h-24 mx-auto mb-4 rounded-full border-2 border-amber-300" />
+                            <img src="logo.webp" alt="شعار أكاديمية العادات" width="96" height="96" className="w-24 h-24 mx-auto mb-4 rounded-full border-2 border-amber-300" />
                             <p className="text-amber-200 font-bold mb-2">أكاديمية العادات تعطي هالشهادة حق</p>
                             <input type="text" maxLength={40} value={certName} onChange={(e) => setCertName(e.target.value)} placeholder="اكتب اسمك هني" aria-label="اسمك" className="w-full max-w-md mx-auto block p-3 rounded-xl bg-black/30 border-2 border-amber-400/50 text-center text-2xl font-black text-white outline-none focus:border-amber-300 mb-3" />
                             <p className="text-amber-100 font-bold">على إتمام دورة "العادات الذرية" كاملة</p>

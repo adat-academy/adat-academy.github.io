@@ -76,7 +76,7 @@ const App = () => {
     const atomBox = (
         <section className="lx-atom">
             <h3>ليش سماها "الذرية"؟</h3>
-            <div><p><b>صغيرة</b>مثل الذرة، بالكاد تحس فيها.</p><p><b>وقوية</b>إذا تكررت كل يوم، تغيّر حياتك.</p></div>
+            <div><p><b>صغيرة</b>مثل الذرة، ما تنشاف من صغرها.</p><p><b>وقوية</b>إذا تكررت كل يوم، تغيّر حياتك.</p></div>
         </section>
     );
     const storyPath = (
@@ -165,7 +165,7 @@ const App = () => {
                 <label>شنو هدفك؟<input type="text" placeholder="مثال: أبي جسم رياضي" value={goal} onChange={(e) => setGoal(e.target.value)} /></label>
                 <label className="mt-4">وشنو بتسوي كل يوم؟<input type="text" placeholder="مثال: أتمرن ربع ساعة" value={system} onChange={(e) => setSystem(e.target.value)} /></label>
                 {picked && system === picked && <p className="lx-hint">هذي العادة اللي اخترتها بأول صفحة، وتقدر تغيرها.</p>}
-                <div role="status">{goal.trim() && system.trim() && <p className="lx-out"><b>خلاص اتفقنا</b>تركيزك كل يوم على "{system.trim()}"، و"{goal.trim()}" يجي مع الوقت.</p>}</div>
+                <div role="status">{goal.trim() && system.trim() && <p className="lx-out"><b>خلاص اتفقنا</b>ركّز كل يوم على "{system.trim()}"، وهدفك "{goal.trim()}" يجي مع الوقت.</p>}</div>
             </Try>
             <Saying text="«الْعَادَةُ طَبْعٌ ثَانٍ.»" by="قال أمير المؤمنين الإمام علي (عليه السلام)" src="تصنيف غرر الحكم ودرر الكلم، ح٧٤٧٧">يعني العادة إذا ثبتت فيك، تصير مثل طبعك اللي انولدت فيه: تسويها بدون تعب ولا تفكير، كأنها جزء منك.</Saying>
             <Coming>النظام قوي، بس عشان يدوم لازم تتغير نظرتك لنفسك.</Coming>

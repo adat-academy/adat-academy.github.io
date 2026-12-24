@@ -173,6 +173,8 @@ def nav(slug, theme):
 </dialog>'''
 
 
+INAPP = '<div id="inapp" class="inapp no-print" role="region" aria-label="فتح الموقع بالمتصفح" hidden></div>\n<script>' + re.sub(r'^\s*//.*\n', '', open(f'{ROOT}/src/inapp.js', encoding='utf-8').read(), flags=re.M) + '</script>'
+
 NAV_SCRIPT = """<script>
 (function(){
     function get(k){try{return JSON.parse(localStorage.getItem('habits-v2:'+k));}catch(e){return null;}}
@@ -242,7 +244,9 @@ var k='habits-v2:vid',v=localStorage.getItem(k);
 if(!v||!/^[0-9a-f-]{36}$/.test(v)){v=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,function(){return(Math.random()*16|0).toString(16)});localStorage.setItem(k,v);}
 if(localStorage.getItem('habits-v2:noTrack'))return;
 var sa=!!((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone);
-fetch('https://walixuktutraviixqmdp.supabase.co/rest/v1/rpc/log_visit',{method:'POST',keepalive:true,headers:{apikey:'sb_publishable_gZGkBtC8905CqS_cNtw2CA_q2RIIYqH','Content-Type':'application/json'},body:JSON.stringify({p_visitor:v,p_page:'""" + slug + """',p_standalone:sa})}).catch(function(){});
+function log(p){fetch('https://walixuktutraviixqmdp.supabase.co/rest/v1/rpc/log_visit',{method:'POST',keepalive:true,headers:{apikey:'sb_publishable_gZGkBtC8905CqS_cNtw2CA_q2RIIYqH','Content-Type':'application/json'},body:JSON.stringify({p_visitor:v,p_page:p,p_standalone:sa})}).catch(function(){});}
+log('""" + slug + """');
+var f=(location.search.match(/[?&]f=([a-z0-9_-]{1,20})(?:&|$)/i)||[])[1];if(f){log('from:'+f.toLowerCase());history.replaceState(null,'',location.pathname+location.hash);}
 }catch(e){}})();
 </script>"""
 
@@ -256,6 +260,9 @@ def page_html(slug, title, desc, theme, css, js):
     url = f'{SITE}/' if slug == 'home' else f'{SITE}/{fname(slug)}'
     body_cls = 'theme-light bg-slate-100 text-slate-900' if theme == 'light' else 'theme-dark'
     t, d = html.escape(title), html.escape(desc)
+    # كل درس له صورته لما ينرسل رابطه بالواتساب
+    og = f'og-{fname(slug)[:-5]}.jpg'
+    if not os.path.exists(f'{ROOT}/src/static/{og}'): og = 'og.jpg'
     return f'''<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -263,7 +270,7 @@ def page_html(slug, title, desc, theme, css, js):
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{t}</title>
     <meta name="description" content="{d}">{'<meta name="robots" content="noindex,nofollow">' if slug == 'admin' else ''}
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#1E0B45">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="ar_KW">
     <meta property="og:site_name" content="أكاديمية العادات">
@@ -271,15 +278,15 @@ def page_html(slug, title, desc, theme, css, js):
     <meta property="og:description" content="{d}">
     <meta property="og:url" content="{url}">
     <link rel="canonical" href="{url}">
-    <meta property="og:image" content="{SITE}/og.jpg">
+    <meta property="og:image" content="{SITE}/{og}">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="أكاديمية العادات: شلون تبني عادات تغيّر حياتك، ١٪ كل يوم">
+    <meta property="og:image:alt" content="{t}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{t}">
     <meta name="twitter:description" content="{d}">
-    <meta name="twitter:image" content="{SITE}/og.jpg">
+    <meta name="twitter:image" content="{SITE}/{og}">
     <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="icon-512.png">
@@ -295,8 +302,9 @@ def page_html(slug, title, desc, theme, css, js):
 </head>
 <body class="{body_cls} overflow-x-hidden">
 {nav(slug, theme)}
+{INAPP if slug != 'admin' else ''}
 {NAV_SCRIPT}
-<div id="root"></div>
+<{'main' if slug in ('home', 'my-habits', 'about') else 'div'} id="root"></{'main' if slug in ('home', 'my-habits', 'about') else 'div'}>
 <noscript><p style="padding:24px;text-align:center">هالصفحة تحتاج JavaScript عشان تشتغل.</p></noscript>
 <script>{js}</script>
 {FEEDBACK}
@@ -348,6 +356,39 @@ import shutil as _sh
 for _f in os.listdir(f'{ROOT}/src/static'):
     _sh.copy(f'{ROOT}/src/static/{_f}', f'{OUT}/{_f}')
 
+# ---------- 404.html: صفحة الرابط الغلط (قبل كانت صفحة GitHub بالإنجليزي) ----------
+_P404 = '''<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>هالصفحة مو موجودة | أكاديمية العادات</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#1E0B45">
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;900&display=swap" rel="stylesheet">
+    <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(110% 80% at 50% 20%,#6D28D9 0%,#4C1D95 45%,#1E0B45 100%);color:#EDE9FE;font-family:'Tajawal',sans-serif;text-align:center;line-height:1.7}
+    main{padding:32px 24px;max-width:420px}
+    img{width:112px;height:112px;border-radius:50%}
+    h1{margin:18px 0 6px;font-size:34px;font-weight:900;line-height:1.3;color:#fff}
+    p{margin:0 0 26px;font-size:18px;font-weight:500}
+    a{display:flex;align-items:center;justify-content:center;min-height:54px;margin-top:12px;border-radius:16px;font-size:18px;font-weight:900;text-decoration:none}
+    .a{background:#fff;color:#2E1065}.b{border:2px solid rgba(255,255,255,.4);color:#fff}
+    a:focus-visible{outline:3px solid #FCD34D;outline-offset:3px}
+    </style>
+</head>
+<body><main>
+    <img src="/logo.webp" alt="" width="112" height="112">
+    <h1>هالصفحة مو موجودة</h1>
+    <p>يمكن الرابط ناقص أو تغيّر مكانه. عاداتك واللي كتبته محفوظين مثل ما هم.</p>
+    <a class="a" href="/index.html">الصفحة الرئيسية</a>
+    <a class="b" href="/my-habits.html">عاداتي</a>
+</main></body>
+</html>
+'''
+open(f'{OUT}/404.html', 'w', encoding='utf-8').write(_P404)
+
 # ---------- robots.txt + sitemap.xml (عشان قوقل يلقى الصفحات) ----------
 import datetime as _dt
 _today = _dt.date.today().isoformat()
@@ -367,7 +408,7 @@ manifest = {
     "name": "أكاديمية العادات", "short_name": "العادات", "lang": "ar", "dir": "rtl",
     "description": "دورة تفاعلية باللهجة الكويتية لبناء العادات، مع لوحة يومية لمتابعة عاداتك.",
     "start_url": "index.html", "scope": "./", "display": "standalone",
-    "background_color": "#0f172a", "theme_color": "#0f172a",
+    "background_color": "#1E0B45", "theme_color": "#1E0B45",
     "icons": [
         {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
         {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
@@ -382,6 +423,6 @@ json.dump(manifest, open(f'{OUT}/manifest.webmanifest', 'w', encoding='utf-8'), 
 import hashlib
 pages = [fname(p[0]) for p in PAGES]
 ver = hashlib.md5(b''.join(open(f'{OUT}/{p}', 'rb').read() for p in pages if os.path.exists(f'{OUT}/{p}'))).hexdigest()[:8]
-sw = open(f'{ROOT}/src/sw.js', encoding='utf-8').read().replace('__VERSION__', ver).replace('__PAGES__', json.dumps(pages + ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'og.png']))
+sw = open(f'{ROOT}/src/sw.js', encoding='utf-8').read().replace('__VERSION__', ver).replace('__PAGES__', json.dumps(pages + ['./', 'manifest.webmanifest', 'icon-192.png', 'logo.webp']))
 open(f'{OUT}/sw.js', 'w', encoding='utf-8').write(sw)
 print('pwa files ok, cache', ver)

@@ -72,7 +72,9 @@ const Mfa = ({ sess, onDone, onCancel }) => {
     );
 };
 
-const PAGE_NAMES = { index: 'المقدمة', 'first-law': 'القانون الأول', 'second-law': 'القانون الثاني', 'third-law': 'القانون الثالث', 'fourth-law': 'القانون الرابع', 'advanced-tactics': 'شلون تستمر', summary: 'الملخص', 'my-habits': 'عاداتي', about: 'المراجع' };
+const FROM = { ig: 'بايو انستقرام', tt: 'بايو تيك توك', sc: 'سناب شات', x: 'إكس', wa: 'واتساب', yt: 'يوتيوب' };
+const fromName = (c) => FROM[c] || (/^s\d+$/.test(c) ? `ستوري يوم ${+c.slice(1)}` : c);
+const PAGE_NAMES = { home: 'الرئيسية', about: 'عن الموقع', index: 'المقدمة', 'first-law': 'القانون الأول', 'second-law': 'القانون الثاني', 'third-law': 'القانون الثالث', 'fourth-law': 'القانون الرابع', 'advanced-tactics': 'شلون تستمر', summary: 'الملخص', 'my-habits': 'عاداتي', about: 'المراجع' };
 const fmtD = (t) => new Date(t).toLocaleString('ar-KW-u-nu-latn', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const ago = (t) => { const m = Math.round((Date.now() - new Date(t)) / 60000); return m < 1 ? 'الحين' : m < 60 ? `قبل ${m} د` : m < 1440 ? `قبل ${Math.round(m / 60)} س` : `قبل ${Math.round(m / 1440)} يوم`; };
 
@@ -159,6 +161,7 @@ const App = () => {
     }
 
     const daily = (data && data.daily) || [];
+    const all = (data && data.pages) || [], from = all.filter((p) => p.page.startsWith('from:')).sort((a, b) => b.visitors - a.visitors), seen = all.filter((p) => !p.page.startsWith('from:'));
     const maxV = Math.max(1, ...daily.map((x) => x.sessions));
     return (
         <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-6 pb-16">
@@ -217,9 +220,18 @@ const App = () => {
                 </section>
 
                 <section className="bg-white rounded-3xl border border-slate-200 p-5">
+                    <h2 className="font-black text-slate-800 mb-1">من وين يايين</h2>
+                    <p className="text-xs font-bold text-slate-400 mb-3">ينحسب بس اللي دش من رابط فيه علامة، مثل adat-academy.github.io/?f=ig للبايو و ‎?f=s05‎ لستوري يوم 5.</p>
+                    {from.length === 0 ? <p className="text-slate-400 font-bold">ما في أحد دش من رابط فيه علامة للحين.</p> : (
+                        <ul className="space-y-2">{from.map((p) => (
+                            <li key={p.page} className="flex items-center gap-3"><span className="w-28 font-bold text-slate-700 text-sm">{fromName(p.page.slice(5))}</span><span className="flex-1 h-3 bg-slate-100 rounded-full overflow-hidden"><span className="block h-full bg-emerald-500" style={{ width: `${(p.visitors / Math.max(1, ...from.map((x) => x.visitors))) * 100}%` }}></span></span><span className="w-14 text-left font-black text-slate-700 text-sm">{p.visitors}</span></li>
+                        ))}</ul>)}
+                </section>
+
+                <section className="bg-white rounded-3xl border border-slate-200 p-5">
                     <h2 className="font-black text-slate-800 mb-3">أكثر الصفحات</h2>
-                    <ul className="space-y-2">{(data.pages || []).map((p) => {
-                        const max = Math.max(1, ...(data.pages || []).map((x) => x.views));
+                    <ul className="space-y-2">{seen.map((p) => {
+                        const max = Math.max(1, ...seen.map((x) => x.views));
                         return <li key={p.page} className="flex items-center gap-3"><span className="w-28 font-bold text-slate-700 text-sm">{PAGE_NAMES[p.page] || p.page}</span><span className="flex-1 h-3 bg-slate-100 rounded-full overflow-hidden"><span className="block h-full bg-indigo-500" style={{ width: `${(p.views / max) * 100}%` }}></span></span><span className="text-xs font-black text-slate-500 w-24 text-left">{p.views} / {p.visitors} زائر</span></li>;
                     })}</ul>
                 </section>

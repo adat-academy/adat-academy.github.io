@@ -165,7 +165,7 @@ const App = () => {
     const costs = [...lossSel, T(own)].filter(Boolean);
     const saveLoss = (sel, mine) => { setLossSel(sel); setOwn(mine); const l = [...sel, T(mine)].filter(Boolean); setInv({ ...inv, c1: l[0] || '', c2: l[1] || '', c3: l[2] || '' }); };
     const lose = (x) => (lossSel.includes(x) ? saveLoss(lossSel.filter((c) => c !== x), own) : costs.length < 3 && saveLoss([...lossSel, x], own));
-    const bh = T(inv.habit), lossTxt = `إذا ${bh}، بخسر ${and(costs)}.`;
+    const bh = T(inv.habit), lossTxt = `كل ما ${bh}، أخسر ${and(costs)}.`;
     const way = NEED[swap.why], alt = T(swap.alt), altTxt = bh && way && alt ? `${way[0]}، راح ${alt} بدال ما ${bh}.` : '';
     const renderModule5 = () => (
         <Step key="s5" law={2} title="خلها منفّرة" idea="منفّرة يعني ما تشتهيها. العادة الشينة تجذبك لأنك تشوف متعتها بس، فإذا شفت اللي تخسره منها تخف رغبتك فيها.">

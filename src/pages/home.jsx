@@ -29,16 +29,16 @@ const between = (a, b) => { let n = 0, d = a; while (d < b && n < 5000) { d = ad
 const fmtTime = (t) => {
     if (!t) return '';
     const [h, m] = t.split(':').map(Number);
-    const ap = h < 4 ? 'بالليل' : h < 12 ? 'الصبح' : h < 16 ? 'الظهر' : h < 19 ? 'العصر' : 'بالليل';
+    const ap = h < 4 ? 'بالليل' : h < 12 ? 'الصبح' : h < 15 ? 'الظهر' : h < 18 ? 'العصر' : h < 19 ? 'المغرب' : 'بالليل';
     return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${ap}`;
 };
 // السلسلة الحالية لعادة (نفس حسبة صفحة عاداتي)
 const curStreak = (c, h, today) => {
     const first = Object.keys(c).filter((k) => c[k]).sort()[0];
     const created = [h.created || today, first || today].sort()[0];
-    let cur = 0, d = today;
+    let cur = 0, gap = 0, d = today;
     if (!(isDue(h, d) && c[d])) d = addDays(d, -1);
-    for (let g = 0; g < 800 && d >= created; g++) { if (isDue(h, d)) { if (c[d]) cur += 1; else break; } d = addDays(d, -1); }
+    for (let g = 0; g < 800 && d >= created; g++) { if (isDue(h, d)) { if (c[d]) { cur += 1; gap = 0; } else if (++gap > 1) break; } d = addDays(d, -1); }
     return cur;
 };
 
@@ -107,7 +107,8 @@ const Ring = ({ value, total, size = 76 }) => {
     );
 };
 
-const greet = () => { const h = new Date().getHours(); return h < 4 ? 'سهرانين؟' : h < 12 ? 'صباح الخير' : h < 17 ? 'هلا والله' : 'مساء الخير'; };
+// «صباح الخير يا قارئ» حلوة، بس «يا شخص رياضي» لا. فننادي بالهوية إذا كانت كلمة وحدة بس
+const greet = (me) => { const h = new Date().getHours(), n = me && !/\s/.test(me.trim()) ? ` يا ${me.trim()}` : ''; return h < 4 ? `للحين سهران${n}؟` : `${h < 12 ? 'صباح الخير' : h < 17 ? 'هلا والله' : 'مساء الخير'}${n}`; };
 const Gem = ({ on = true, s = 14, c = '#FCD34D' }) => <svg width={s} height={Math.round(s * 1.3)} viewBox="0 0 30 39" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-2px' }}><path d="M15 2 L28 19.5 L15 37 L2 19.5 Z" fill={on ? c : 'none'} stroke={on ? c : '#fff'} strokeWidth="2.6" strokeLinejoin="round" opacity={on ? 1 : 0.35} /></svg>;
 const STYLE = `
     .hm{--hm-dot:#fff;background:radial-gradient(1100px 480px at 85% -10%,#F3EEFF 0%,rgba(255,255,255,0) 60%),#F8F7FC}
@@ -135,9 +136,9 @@ const STYLE = `
 // الزاير اليديد
 // ===================================================================
 const LAWS = [
-    { n: '1', eb: 'القانون الأول', t: 'خلها واضحة', s: 'راح تتعلم شلون تصمم عاداتك وتحط لها وقت ومكان واضح.', e: '👀', c: 'sky' },
+    { n: '1', eb: 'القانون الأول', t: 'خلها واضحة', s: 'تحط لعادتك وقت ومكان، وشي قدام عينك يذكرك فيها.', e: '👀', c: 'sky' },
     { n: '2', eb: 'القانون الثاني', t: 'خلها جذابة', s: 'تربط العادة بشي تحبه، وتختار ناس يشجعونك.', e: '✨', c: 'rose' },
-    { n: '3', eb: 'القانون الثالث', t: 'خلها سهلة', s: 'عادات سهلة بدقيقتين.', e: '⚡', c: 'emerald' },
+    { n: '3', eb: 'القانون الثالث', t: 'خلها سهلة', s: 'تبدأ عادتك بنسخة تاخذ دقيقتين بس.', e: '⚡', c: 'emerald' },
     { n: '4', eb: 'القانون الرابع', t: 'خلها ممتعة', s: 'تكافئ نفسك على طول، وتشوف سلسلتك تكبر.', e: '🎁', c: 'amber' },
 ];
 const LAW_BOX = {
@@ -277,7 +278,7 @@ const Landing = () => (
                     <span className="cel-solo shrink-0" style={{ width: 56 }} aria-hidden="true"><CelLogo size={56} /></span>
                 </div>
                 <h1 className="hm-kufi text-[2rem] sm:text-5xl leading-[1.3] mt-3">شلون نبني عادات تغيّر حياتنا بحيث نتحسن <span className="text-amber-300 whitespace-nowrap"><bdi dir="ltr">1%</bdi> كل يوم</span></h1>
-                <p className="text-violet-100 font-bold text-base leading-relaxed mt-3">راح ندرس ونطبق منهج كتاب «العادات الذرية» اللي هدفه يغيّر عاداتنا أو يحسّنها أو يثبّتها بصورة يومية، على طريقة دورة تفاعلية.</p>
+                <p className="text-violet-100 font-bold text-base leading-relaxed mt-3">دروس قصيرة من كتاب «العادات الذرية»، وكل درس تطبقه على عادتك إنت. وتخلص الدورة وعندك خطة مكتوبة من كلامك.</p>
                 <a href={START} className="mt-6 flex items-center justify-center gap-2 min-h-[56px] bg-white text-violet-900 font-black text-lg rounded-2xl hover:bg-violet-50">ابدأ الدورة <i className="fa-solid fa-chevron-left text-sm" aria-hidden="true"></i></a>
                 <p className="text-center text-violet-100 text-sm font-bold mt-3"><i className="fa-solid fa-lock text-xs ml-1" aria-hidden="true"></i> كل شي محفوظ بجهازك</p>
             </header>
@@ -285,7 +286,7 @@ const Landing = () => (
             <Facts i={1} />
             <section className="hm-rise" style={{ '--i': 2 }} aria-labelledby="learn-t">
                 <h2 id="learn-t" className="hm-kufi text-violet-950 text-2xl">شنو بتتعلم؟</h2>
-                <p className="text-slate-500 font-bold text-sm mb-3">أربع قوانين لفهم وتغيير وتحسين عاداتنا للأبد.</p>
+                <p className="text-slate-500 font-bold text-sm mb-3">أربع قوانين تبني فيهم العادة الزينة، ونقلبهم عشان تترك الشينة.</p>
                 <ol className="space-y-2.5">
                     {LAWS.map((l) => (
                         <li key={l.n} className="flex items-start gap-3 bg-white rounded-2xl border border-slate-200 p-4">
@@ -317,7 +318,7 @@ const Landing = () => (
                 <span className="cel-solo relative mx-auto mb-5" style={{ width: 96 }} aria-hidden="true"><CelLogo size={96} /></span>
                 <p className="relative inline-flex text-sm font-black bg-white/15 border border-white/20 rounded-full px-4 py-1.5">دورة تفاعلية باللهجة الكويتية</p>
                 <h1 className="relative hm-kufi text-5xl xl:text-6xl leading-[1.3] mt-6">شلون نبني عادات تغيّر حياتنا<br />بحيث نتحسن <span className="text-amber-300 whitespace-nowrap"><bdi dir="ltr">1%</bdi> كل يوم</span></h1>
-                <p className="relative text-violet-100 font-bold text-xl leading-relaxed mt-5 max-w-2xl mx-auto">راح ندرس ونطبق منهج كتاب «العادات الذرية» اللي هدفه يغيّر عاداتنا أو يحسّنها أو يثبّتها بصورة يومية، على طريقة دورة تفاعلية.</p>
+                <p className="relative text-violet-100 font-bold text-xl leading-relaxed mt-5 max-w-2xl mx-auto">دروس قصيرة من كتاب «العادات الذرية»، وكل درس تطبقه على عادتك إنت. وتخلص الدورة وعندك خطة مكتوبة من كلامك.</p>
                 <a href={START} className="relative mt-8 inline-flex items-center gap-3 min-h-[60px] px-10 bg-white text-violet-900 font-black text-xl rounded-2xl hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,.5)] transition-all">ابدأ الدورة <i className="fa-solid fa-chevron-left text-base" aria-hidden="true"></i></a>
             </header>
 
@@ -325,7 +326,7 @@ const Landing = () => (
 
             <section className="max-w-4xl mx-auto" aria-labelledby="learn-t2">
                 <h2 id="learn-t2" className="hm-kufi text-violet-950 text-4xl">شنو بتتعلم؟</h2>
-                <p className="text-slate-500 font-bold mt-1 mb-6">أربع قوانين لفهم وتغيير وتحسين عاداتنا للأبد.</p>
+                <p className="text-slate-500 font-bold mt-1 mb-6">أربع قوانين تبني فيهم العادة الزينة، ونقلبهم عشان تترك الشينة.</p>
                 <ol className="grid grid-cols-2 gap-4">
                     {LAWS.map((l, i) => (
                         <li key={l.n} className={`hm-rise group rounded-3xl border p-6 transition-transform hover:-translate-y-1 ${LAW_BOX[l.c]}`} style={{ '--i': 5 + i }}>
@@ -384,7 +385,7 @@ const InstallHint = ({ i }) => {
         return () => { window.removeEventListener('adat-install', on); window.removeEventListener('appinstalled', done); };
     }, []);
     const ios = isIOS();
-    if (hidden || (!prompt && !ios)) return null;
+    if (hidden || window.adatInApp || (!prompt && !ios)) return null;
     const later = () => { setHidden(true); store.set('installHint', Date.now() + 30 * 864e5); };
     const add = async () => {
         if (prompt) { prompt.prompt(); try { const r = await prompt.userChoice; if (r && r.outcome === 'accepted') { setHidden(true); store.set('installHint', Date.now() + 3650 * 864e5); } } catch (e) { /* */ } window.adatInstall = null; setPrompt(null); }
@@ -406,7 +407,7 @@ const InstallHint = ({ i }) => {
             {howTo && !prompt && (
                 <ol className="mt-3 space-y-2 text-sm font-bold text-slate-700">
                     <li className="flex items-center gap-2"><span className="w-6 h-6 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center text-xs shrink-0">1</span>افتح الموقع من سفاري</li>
-                    <li className="flex items-center gap-2"><span className="w-6 h-6 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center text-xs shrink-0">2</span>اضغط زر المشاركة <i className="fa-solid fa-arrow-up-from-bracket text-violet-600" aria-label="(المربع اللي فيه سهم لفوق)"></i> تحت</li>
+                    <li className="flex items-center gap-2"><span className="w-6 h-6 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center text-xs shrink-0">2</span>اضغط زر المشاركة <i className="fa-solid fa-arrow-up-from-bracket text-violet-600" aria-label="(المربع اللي فيه سهم لفوق)"></i>، وإذا ما لقيته اضغط <b dir="ltr">•••</b></li>
                     <li className="flex items-center gap-2"><span className="w-6 h-6 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center text-xs shrink-0">3</span>اختار «إضافة إلى الشاشة الرئيسية»</li>
                 </ol>
             )}
@@ -451,7 +452,7 @@ const Dashboard = ({ d0 }) => {
                         <svg width="260" height="260" className="absolute -top-[90px] -left-[90px] opacity-35 pointer-events-none" aria-hidden="true"><circle cx="130" cy="130" r="110" fill="none" stroke="#C4B5FD" strokeWidth="1.2" strokeDasharray="2 10" /></svg>
                         <div className="relative flex items-center gap-4">
                             <div className="flex-1 min-w-0">
-                                <p className="text-violet-300 font-bold text-sm flex items-center gap-2"><img src="icon-192.png" alt="" width="26" height="26" className="lg:hidden w-[26px] h-[26px] rounded-full ring-1 ring-violet-300/30" />{greet()}{d.identity ? ` يا ${d.identity}` : ''}</p>
+                                <p className="text-violet-300 font-bold text-sm flex items-center gap-2"><img src="icon-192.png" alt="" width="26" height="26" className="lg:hidden w-[26px] h-[26px] rounded-full ring-1 ring-violet-300/30" />{greet(d.identity)}</p>
                                 <h1 className="hm-kufi text-3xl md:text-4xl mt-0.5 leading-tight">{title}</h1>
                                 {best > 0 ? <p className="text-violet-100 font-bold text-sm mt-1.5"><Gem /> أطول سلسلة: {countDays(best)}</p>
                                     : <p className="text-violet-100 font-bold text-sm mt-1.5">⁦1%⁩ كل يوم = أحسن بـ 37 مرة بعد سنة</p>}
