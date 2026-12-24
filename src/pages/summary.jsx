@@ -6,13 +6,13 @@ const useP = makePersist('summary');
 const confetti = (opts) => burst(opts && opts.colors);
 
 const quotes = [
-                { text: "لا ترتقي لمستوى أهدافك، بل تسقط لمستوى أنظمتك.", desc: "الهدف يعطيك اتجاه، بس النظام اهو اللي يمشيك. الخاسر والفائز ثنينهم عندهم نفس الهدف، الفرق بالروتين اليومي!", icon: 'fa-bullseye', color: 'from-amber-400 to-orange-600', shadow: 'shadow-amber-500/20' },
+                { text: "لا ترتقي لمستوى أهدافك، بل تسقط لمستوى أنظمتك.", desc: "الهدف يعطيك اتجاه، بس النظام اهو اللي يمشيك. الفايز والخسران ثنينهم عندهم نفس الهدف، الفرق بالروتين اليومي!", icon: 'fa-bullseye', color: 'from-amber-400 to-orange-600', shadow: 'shadow-amber-500/20' },
                 { text: "النجاح نتاج عادات يومية، لا تحوّلات تحدث مرة واحدة في العمر.", desc: "لا تنطر اللحظة المثالية. النجاح الحقيقي عبارة عن أفعال مكررة ومملة تسويها كل يوم بتركيز.", icon: 'fa-gem', color: 'from-blue-400 to-indigo-600', shadow: 'shadow-indigo-500/20' },
-                { text: "كل فعل تقوم به هو تصويت للشخص الذي ترغب في أن تصبحه.", desc: "تغيير الهوية هو السر. لا تقول (أنا بحاول أقرأ)، قول (أنا قارئ). كل ما تبطل كتاب، أنت تثبت هويتك.", icon: 'fa-fingerprint', color: 'from-emerald-400 to-teal-600', shadow: 'shadow-emerald-500/20' },
-                { text: "البيئة هي اليد الخفية التي تشكل السلوك البشري.", desc: "الإرادة تخلص وتتعب. هندس دارك: خل الزين بارز وبويْهك، وخش الشين بالدرج أو امسحه من تلفونك.", icon: 'fa-couch', color: 'from-rose-400 to-red-600', shadow: 'shadow-rose-500/20' },
-                { text: "العادات هي الفائدة المركبة لتطوير الذات.", desc: "تطور 1% كل يوم يخليك أحسن بـ 37 ضعف بعد سنة! التغيير الصغير يتراكم وينفجر فجأة بدون لا تحس.", icon: 'fa-arrow-trend-up', color: 'from-cyan-400 to-blue-600', shadow: 'shadow-cyan-500/20' },
+                { text: "كل فعل تقوم به هو تصويت للشخص الذي ترغب في أن تصبحه.", desc: "تغيير الهوية هو السر. لا تقول \"بحاول أقرا\"، قول \"أنا قارئ\". كل مرة تفتح كتاب، تثبت لنفسك هالشي.", icon: 'fa-fingerprint', color: 'from-emerald-400 to-teal-600', shadow: 'shadow-emerald-500/20' },
+                { text: "البيئة هي اليد الخفية التي تشكل السلوك البشري.", desc: "الإرادة تخلص وتتعب. رتّب دارك: خل الزين قدام عينك، وخش الشين أو امسحه من تلفونك.", icon: 'fa-couch', color: 'from-rose-400 to-red-600', shadow: 'shadow-rose-500/20' },
+                { text: "العادات هي الفائدة المركبة لتطوير الذات.", desc: "تطور 1% كل يوم يخليك أحسن بـ 37 مرة بعد سنة! التغيير الصغير يتجمع ويبين مرة وحدة.", icon: 'fa-arrow-trend-up', color: 'from-cyan-400 to-blue-600', shadow: 'shadow-cyan-500/20' },
                 { text: "المحترفون يلتزمون بالجدول، والهواة يسمحون للحياة باعتراض طريقهم.", desc: "المزاج يوم فوق ويوم تحت. المحترف يسوي اللي عليه حتى لو ماله خلق، ولو ينجز دقيقتين بس!", icon: 'fa-calendar-check', color: 'from-violet-400 to-purple-600', shadow: 'shadow-violet-500/20' },
-                { text: "يجب أن تهتم بمسارك الحالي أكثر من اهتمامك بنتيجتك الحالية.", desc: "مو مهم وين أنت الحين، المهم اتجاه حياتك لوين رايح. عادة صغيرة زينة اليوم، بعد سنين تصير نتيجة ضخمة، حتى لو الحين ما تحس بفرق.", icon: 'fa-route', color: 'from-sky-400 to-blue-600', shadow: 'shadow-sky-500/20' },
+                { text: "يجب أن تهتم بمسارك الحالي أكثر من اهتمامك بنتيجتك الحالية.", desc: "مو مهم وين إنت الحين، المهم اتجاه حياتك لوين رايح. عادة صغيرة زينة اليوم، بعد سنين تصير نتيجة ضخمة، حتى لو الحين ما تحس بفرق.", icon: 'fa-route', color: 'from-sky-400 to-blue-600', shadow: 'shadow-sky-500/20' },
                 { text: "أنجح طريقة لتغيير عاداتك هي أن تركّز على من تريد أن تصبح، لا على ما تريد أن تحققه.", desc: "بدل تركز على الهدف بروحه، اسأل نفسك: أي شخص يسوي هالعادة؟ وحاول تصير هالشخص. هذا أقوى من أي هدف.", icon: 'fa-user-pen', color: 'from-violet-400 to-fuchsia-600', shadow: 'shadow-fuchsia-500/20' },
                 { text: "الوقت يُكبّر الفارق بين النجاح والفشل، ويضاعف كل ما تغذّيه به.", desc: "العادة الزينة والعادة الشينة ثنينهم يكبرون مع الوقت. الوقت مو صديقك أو عدوك بروحه، هو مكبّر لأي شي تعوّده.", icon: 'fa-hourglass-half', color: 'from-orange-400 to-red-600', shadow: 'shadow-orange-500/20' },
                 { text: "الأهداف جيدة لتحديد الاتجاه، لكن الأنظمة هي الأفضل لتحقيق التقدم.", desc: "الهدف يقولك وين تبي توصل، بس النظام هو اللي يمشيك يوم بيوم. بدون نظام، الهدف يبقى بس حلم بالهوا.", icon: 'fa-compass', color: 'from-teal-400 to-emerald-600', shadow: 'shadow-teal-500/20' }
@@ -43,15 +43,15 @@ const GOOD_Q = [
 const BAD_Q = [
     ['target', 'شنو العادة اللي تبي تتركها؟', 'سمّها بوضوح.', 'مثال: السهر على التلفون / الأكل الجاهز', false],
     ['hide', 'شلون تخفي إشاراتها؟', 'عكس القانون الأول: خلها مخفية.', 'مثال: بمسح تطبيقات التوصيل وأحط التلفون بدار ثانية وقت النوم', true],
-    ['mindset', 'بتربح شنو لو تركتها؟', 'عكس القانون الثاني: خلها قبيحة بعينك.', 'مثال: أوفر فلوس حق سفرتي أو أصير صحي وأخف', true],
+    ['mindset', 'شنو بتكسب لو تركتها؟', 'عكس القانون الثاني: خلها منفّرة.', 'مثال: أوفر فلوس حق سفرتي أو أصير صحي وأخف', true],
     ['hard', 'شلون تصعّبها؟', 'عكس القانون الثالث: زيد الخطوات بينك وبينها.', 'مثال: ألغي حفظ بطاقة البنك / أقفل البرامج بكلمة سر طويلة', false],
     ['partner', 'منو يتابع معاك؟', 'واحد تثق فيه يسألك عنها كل أسبوع.', 'مثال: أخوي / رفيجي', false],
 ];
 const MAP = [
-    { n: 1, c: 'sky', b: ['خلها واضحة', 'النية والبيئة', 'استخدم معادلة (الوقت + المكان). وهندس بيئتك عشان تكون إشارة العادة الزينة جدام عينك دايماً.'], x: ['خلها مخفية', 'نظف بيئتك، امسح التطبيقات، خش ألعابك، وابتعد عن المثيرات بالكامل (لا تعتمد على الإرادة).'] },
-    { n: 2, c: 'rose', b: ['خلها جذابة', 'خلطة الإغراءات', 'اربط العادة الغثيثة (دراسة) بشي ممتع تحبه (تطالع مسلسل). ورافق ناس يشوفون هالعادة طبيعية.'], x: ['خلها قبيحة', 'برمج مخك يكرهها. ركز على أضرارها المستقبلية وعلى الفوائد اللي بتكسبها لو تركتها.'] },
-    { n: 3, c: 'emerald', b: ['خلها سهلة', 'قاعدة الدقيقتين', 'قلل خطوات البدء. صغر العادة اليديدة لنسخة تاخذ دقيقتين بس! (ألبس جوتي الرياضة وأوقف عند الباب).'], x: ['خلها صعبة', 'زيد الخطوات بينك وبينها. ألغِ حفظ بطاقاتك البنكية، واقفل البرامج بكلمات سر طويلة ومعقدة.'] },
-    { n: 4, c: 'amber', b: ['خلها ممتعة', 'المكافأة الفورية', 'عط نفسك مكافأة صغيرة فوراً بعد الإنجاز لبرمجة مخك. وتتبع عادتك بالتقويم (ولا تكسر السلسلة).'], x: ['خلها مو ممتعة', 'احسب شكثر تخسر منها بالسنة، وخل واحد تثق فيه يسألك عنها كل أسبوع.'] },
+    { n: 1, c: 'sky', b: ['خلها واضحة', 'النية والبيئة', 'حدد وقتها ومكانها، وحط اللي يذكرك فيها قدام عينك.'], x: ['خلها مخفية', 'خش اللي يذكرك فيها، مثل إنك تمسح التطبيق أو تحطه بمكان بعيد. اللي ما تشوفه ما تشتهيه.'] },
+    { n: 2, c: 'rose', b: ['خلها جذابة', 'خلطة الإغراءات', 'خل الشي اللي تحبه يصير بعد الشي اللي تتكاسل عنه. واقعد ويا ناس هالعادة عندهم عادية.'], x: ['خلها منفّرة', 'شوفها على حقيقتها: شنو تخسر بسببها، وشنو بتكسب لو تركتها.'] },
+    { n: 3, c: 'emerald', b: ['خلها سهلة', 'قاعدة الدقيقتين', 'جهز لها من قبل، وابدأ بنسخة صغيرة تاخذ دقيقتين بس، مثل صفحة وحدة بدال كتاب.'], x: ['خلها صعبة', 'زيد الخطوات بينك وبينها، وخذ اليوم قرار يقفلها عليك باجر.'] },
+    { n: 4, c: 'amber', b: ['خلها ممتعة', 'المكافأة الفورية', 'خذ مكافأة صغيرة على طول بعد ما تخلصها. وإذا طافك يوم، ارجع اليوم اللي بعده.'], x: ['احسب خسارتها', 'احسب شكثر تخسر منها بالسنة، وخل واحد تثق فيه يسألك عنها كل أسبوع.'] },
 ];
 const TONE = {
     sky: 'bg-sky-50 text-sky-700', rose: 'bg-rose-50 text-rose-700', emerald: 'bg-emerald-50 text-emerald-700', amber: 'bg-amber-50 text-amber-700',
@@ -104,8 +104,8 @@ const App = () => {
         if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done).catch(fallback);
         else fallback();
     };
-    const goodText = `العهد الشخصي (بناء عادة):\nأنا أثبت هويتي كـ (${good.identity}).\nراح (${good.target}) الساعة (${good.time}) في (${good.location}).\nومجهز بيئتي بـ (${good.env}).\nعشان أسهلها، مباشرة بعد ما (${good.anchor}) راح أبدأ بنسخة الدقيقتين: (${good.twoMin}).\nوبس أخلص راح أكافئ نفسي بـ (${good.reward}).`;
-    const badText = `بروتوكول التدمير:\nأتعهد بتدمير عادة (${bad.target}).\nالإخفاء: (${bad.hide}).\nتغيير النظرة: تركي لها فرصة عشان (${bad.mindset}).\nالتصعيب: راح أصعبها وأعقدها بـ (${bad.hard}).\nالمتابعة: (${bad.partner}) يتابع معاي ويسألني عنها كل أسبوع.`;
+    const goodText = `خطتي عشان أبني عادة:\nمنو أبي أصير: ${good.identity}.\nالعادة: ${good.target}.\nمتى ووين: ${good.time}، ${good.location}.\nبعد شنو: ${good.anchor}.\nشلون أجهز لها: ${good.env}.\nنسخة الدقيقتين: ${good.twoMin}.\nمكافأتي: ${good.reward}.`;
+    const badText = `خطتي عشان أترك عادة:\nالعادة: ${bad.target}.\nشلون أخفيها: ${bad.hide}.\nشنو بكسب لو تركتها: ${bad.mindset}.\nشلون أصعّبها: ${bad.hard}.\nاللي يتابع معاي كل أسبوع: ${bad.partner}.`;
 
     const MENU = [
         { k: 'quotes', g: 'read', e: '💎', bg: 'bg-amber-50', t: 'جواهر الكتاب', s: `${quotes.length} جمل تختصر الكتاب` },
@@ -268,10 +268,10 @@ const App = () => {
                         <p className="text-xs font-black text-emerald-700 mb-1">🔨 بناء عادة</p>
                         <h3 className="text-2xl font-black text-slate-900 mb-3">{good.target}</h3>
                         <ul className="space-y-2 text-[16px] leading-loose text-slate-700 font-medium list-none p-0 m-0">
-                            <li><strong className="text-slate-900">الهوية:</strong> راح أثبت هويتي كـ ({good.identity}).</li>
-                            <li><strong className="text-slate-900">النية:</strong> التنفيذ الساعة ({good.time}) في ({good.location}).</li>
-                            <li><strong className="text-slate-900">اللصقة والبيئة:</strong> بعد ({good.anchor}) راح أبدأ. ومجهز بيئتي بـ ({good.env}).</li>
-                            <li><strong className="text-slate-900">التسهيل والمكافأة:</strong> النسخة المصغرة هي ({good.twoMin}). والمكافأة ({good.reward}).</li>
+                            <li><strong className="text-slate-900">منو أبي أصير:</strong> {good.identity}.</li>
+                            <li><strong className="text-slate-900">متى ووين:</strong> {good.time}، {good.location}.</li>
+                            <li><strong className="text-slate-900">بعد شنو:</strong> {good.anchor}. <strong className="text-slate-900">وشلون أجهز لها:</strong> {good.env}.</li>
+                            <li><strong className="text-slate-900">نسخة الدقيقتين:</strong> {good.twoMin}. <strong className="text-slate-900">ومكافأتي:</strong> {good.reward}.</li>
                         </ul>
                         <div className="no-print mt-4 flex flex-col gap-2">
                             
@@ -284,8 +284,8 @@ const App = () => {
                         <p className="text-xs font-black text-rose-700 mb-1">💣 ترك عادة</p>
                         <h3 className="text-2xl font-black text-slate-900 mb-3 line-through decoration-rose-500">{bad.target}</h3>
                         <ul className="space-y-2 text-[16px] leading-loose text-slate-700 font-medium list-none p-0 m-0">
-                            <li><strong className="text-slate-900">الإخفاء والعقلية:</strong> راح أخفيها بـ ({bad.hide}). وتركي لها فرصة لـ ({bad.mindset}).</li>
-                            <li><strong className="text-slate-900">التصعيب:</strong> راح أصعب الخطوات بـ ({bad.hard}).</li>
+                            <li><strong className="text-slate-900">شلون أخفيها:</strong> {bad.hide}. <strong className="text-slate-900">وشنو بكسب لو تركتها:</strong> {bad.mindset}.</li>
+                            <li><strong className="text-slate-900">شلون أصعّبها:</strong> {bad.hard}.</li>
                             <li><strong className="text-slate-900">المتابعة:</strong> بتابعها كل أسبوع ويا <strong className="text-rose-700">{bad.partner}</strong>.</li>
                         </ul>
                         <div className="no-print mt-4 flex flex-col gap-2">
@@ -308,7 +308,7 @@ const App = () => {
     const body = {
         quotes: () => Quotes(), map: () => MapView(), hadith: () => HadithList(), pact: () => Pact(),
         build: () => Stepper({ qs: GOOD_Q, data: good, setData: setGood, step: gStep, setStep: setGStep, color: G, title: 'ابنِ عادة زينة', sub: 'جاوب سؤال سؤال، وتطلع لك خطة كاملة.', sentence: goodSentence, ready: goodReady, onDone: () => go('pact') }),
-        break: () => Stepper({ qs: BAD_Q, data: bad, setData: setBad, step: bStep, setStep: setBStep, color: R, title: 'اترك عادة شينة', sub: 'نطبق القوانين بالعكس عشان تنسف العادة.', sentence: badSentence, ready: badReady, onDone: () => go('pact') }),
+        break: () => Stepper({ qs: BAD_Q, data: bad, setData: setBad, step: bStep, setStep: setBStep, color: R, title: 'اترك عادة شينة', sub: 'نطبق القوانين بالعكس عشان تترك العادة.', sentence: badSentence, ready: badReady, onDone: () => go('pact') }),
     };
 
 

@@ -101,6 +101,7 @@ const THEMES = {
     rose: ['#4c0519', '#be123c', '#fda4af'],
     sky: ['#082f49', '#0369a1', '#7dd3fc'],
     amber: ['#1c1917', '#b45309', '#fcd34d'],
+    royal: ['#1e1340', '#5b21b6', '#fcd34d'],
     pink: ['#500724', '#9d174d', '#f9a8d4'],
 };
 
@@ -476,7 +477,7 @@ const Celebration = ({ page, title, next, score, total, onClose, onReview }) => 
             <h2 id="celebration-title" className="cel-tt cel-ln" style={{ '--d': 1, fontSize: 36 }}>خلصت الدورة<br />كاملة</h2>
             <p className="cel-sb cel-ln" style={{ '--d': 2 }}>ماستك اكتملت. اللي باقي إنك تحافظ على لمعتها كل يوم.</p>
             <div className="cel-ln" style={{ '--d': 3, marginTop: 18 }}><Gems n={fill ? 6 : 5} size={22} /></div>
-            <p className="cel-mt cel-ln" style={{ '--d': 3 }}>صقلت 6 من 6 دروس</p>
+            <p className="cel-mt cel-ln" style={{ '--d': 3 }}>خلصت 6 من 6 دروس</p>
             <div className="cel-ln cel-acts" style={{ '--d': 5 }}>
                 <a href="my-habits.html#tab=plan" className="cel-btn">استلم شهادتك <i className="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
                 <a href="my-habits.html#tab=today" className="cel-ghost">روح لعاداتي <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
@@ -501,7 +502,7 @@ const Celebration = ({ page, title, next, score, total, onClose, onReview }) => 
                     )}
                     <div style={{ textAlign: 'right' }}>
                         {total > 0 && <p className="cel-lbl">نتيجتك بالاختبار</p>}
-                        <p className="cel-mt" style={{ marginTop: 4 }}>صقلت {doneN} من {COURSE.length} دروس</p>
+                        <p className="cel-mt" style={{ marginTop: 4 }}>خلصت {doneN} من {COURSE.length} دروس</p>
                         <div style={{ marginTop: 8 }}><Gems n={fill ? doneN : doneN - 1} size={18} /></div>
                     </div>
                 </div>

@@ -12,7 +12,7 @@ import { markChanged, pushNow, enableSync, linkDevice, disableSync, syncMeta, on
 
 const useP = makePersist('my-habits');
 const LESSONS = [
-    { page: 'index', title: 'الأساسيات', quiz: Q0 },
+    { page: 'index', title: 'المقدمة', quiz: Q0 },
     { page: 'first-law', title: 'القانون الأول', quiz: Q1 },
     { page: 'second-law', title: 'القانون الثاني', quiz: Q2 },
     { page: 'third-law', title: 'القانون الثالث', quiz: Q3 },
@@ -1197,6 +1197,7 @@ const App = () => {
         .filter((s) => !habits.some((h) => h.name === s)).slice(0, 4);
 
     const draft = habits.length === 0 ? firstHabitDraft() : null;
+    const ideas = suggestions.filter((x) => !draft || x !== S(draft.name));
     const flash = (t) => { setToast(t); setTimeout(() => setToast(''), 2600); };
     const saveHabit = (f) => {
         toLesson(f);
@@ -1295,13 +1296,13 @@ const App = () => {
         { t: 'هويتي', v: S(idx.identity) && `أنا ${S(idx.identity)}`, href: 'intro.html#step-5', f: [['أنا...', 'index:identityData', 'identity', 'قارئ']] },
         { t: 'متى ووين', v: S(intention.action) && `راح ${S(intention.action)}${S(intention.time) ? ` الساعة ${S(intention.time)}` : ''}${S(intention.location) ? ` في ${S(intention.location)}` : ''}`, href: 'first-law.html#step-2', f: [['شنو عادتك؟', 'first-law:intention', 'action', 'أقرا كل يوم'], ['الساعة كم؟', 'first-law:intention', 'time', '9'], ['وين؟', 'first-law:intention', 'location', 'الصالة']] },
         { t: 'اللصقة', v: S(stacking.current) && S(stacking.newAction) && `بعد ما ${S(stacking.current)}، راح ${S(stacking.newAction)}`, href: 'first-law.html#step-3', f: [['بعد ما...', 'first-law:stacking', 'current', 'أشرب قهوتي'], ['راح...', 'first-law:stacking', 'newAction', 'أقرا صفحتين']] },
-        { t: 'اللي يذكرني فيها', v: S(env.goodCue), href: 'first-law.html#step-4', f: [['شنو تحط جدامك؟', 'first-law:env', 'goodCue', 'كتاب على المخدة']] },
+        { t: 'اللي يذكرني فيها', v: S(env.goodCue), href: 'first-law.html#step-4', f: [['شنو تحط قدامك؟', 'first-law:env', 'goodCue', 'كتاب على المخدة']] },
         { t: 'خلطتي', v: S(bundle.need) && S(bundle.want) && `${S(bundle.current) ? `بعد ما ${S(bundle.current)}، ` : ''}راح ${S(bundle.need)}، وبعدها ${S(bundle.want)}`, href: 'second-law.html#step-2', f: [['بعد ما...', 'second-law:bundle', 'current', 'أرد البيت'], ['راح...', 'second-law:bundle', 'need', 'أرتب البيت'], ['وبعدها...', 'second-law:bundle', 'want', 'أشوف حلقة']] },
         { t: 'اللي أجهزه لها', v: L('second-law:nice'), href: 'second-law.html#step-2', f: [['شنو تجهز قبلها؟', 'second-law:nice', null, 'كوب شاي أو قهوة']] },
         { t: 'نظرتي اليديدة', v: S(mindset.benefit) && `عندي فرصة ${S(mindset.benefit)}`, href: 'second-law.html#step-4', f: [['شنو الشي الثقيل عليك؟', 'second-law:mindset', 'chore', 'أدرس'], ['عندي فرصة...', 'second-law:mindset', 'benefit', 'أتعلم شي ينفعني']] },
         { t: 'شلون أسهّلها', v: S(friction.good), href: 'third-law.html#step-2', f: [['شنو تجهز من قبل؟', 'third-law:friction', 'good', 'أحط الكتاب على المخدة']] },
         { t: 'نسخة الدقيقتين', v: S(smallGoal), href: 'third-law.html#step-3', f: [['شنو أصغر نسخة من عادتك؟', 'third-law:smallGoal', null, 'أقرا صفحة وحدة']] },
-        { t: 'مكافأتي', v: S(reward4.gift) && `${S(reward4.habit) ? `بعد ما ${S(reward4.habit)}، ` : ''}على طول ${S(reward4.gift)}`, href: 'fourth-law.html#step-1', f: [['بعد ما...', 'fourth-law:reward', 'habit', 'أقرا كل يوم'], ['على طول...', 'fourth-law:reward', 'gift', 'أشرب شي أحبه']] },
+        { t: 'مكافأتي', v: S(reward4.gift) && `${S(reward4.habit) ? `بعد ما ${S(reward4.habit).replace(/\s*(كل يوم|يومياً)$/, '')}، ` : ''}على طول ${S(reward4.gift)}`, href: 'fourth-law.html#step-1', f: [['بعد ما...', 'fourth-law:reward', 'habit', 'أقرا كل يوم'], ['على طول...', 'fourth-law:reward', 'gift', 'أشرب شي أحبه']] },
         { t: 'إذا طافني يوم', v: L('fourth-law:comeback') && `أرجع بـ"${L('fourth-law:comeback')}"`, href: 'fourth-law.html#step-2', f: [['بشنو ترجع؟', 'fourth-law:comeback', null, 'أقرا صفحة وحدة']] },
         { t: 'منو يتابع معاي', v: S(contract.partner) && `أتابع عادتي ويا ${S(contract.partner)} ${S(contract.when) || 'آخر كل أسبوع'}`, href: 'fourth-law.html#step-3', f: [['منو الشخص؟', 'fourth-law:contract', 'partner', 'أخوي'], ['متى يسألك؟', 'fourth-law:contract', 'when', 'آخر كل أسبوع']] },
         { t: 'اللي يناسبني', v: [fit5.who, fit5.place, fit5.time].map(S).filter(Boolean).join('، '), href: 'advanced-tactics.html#step-1', f: [['ويا منو؟', 'advanced-tactics:fit', 'who', 'بروحي'], ['وين؟', 'advanced-tactics:fit', 'place', 'بالبيت'], ['متى؟', 'advanced-tactics:fit', 'time', 'الصبح']] },
@@ -1390,7 +1391,7 @@ const App = () => {
                 {tab === 'today' && identityVotes.length > 0 && <p className="relative mt-3 inline-flex bg-white/15 border border-white/20 font-black text-xs px-3 py-1.5 rounded-full">🗳️ {identityVotes[0][1]} صوت لإنك {identityVotes[0][0]}</p>}
                 {tab !== 'today' ? null : nextLesson ? (
                     <a href={pageHref(nextLesson.page)} className="relative mt-4 pt-3.5 border-t border-violet-300/20 flex items-center justify-between gap-3 min-h-[44px] text-violet-300 hover:text-white font-bold text-sm transition-colors">
-                        <span>صقلت {doneCount} من {LESSONS.length} دروس · <span className="font-black">كمّل <i className="fa-solid fa-chevron-left text-[10px]" aria-hidden="true"></i></span></span>
+                        <span>خلصت {doneCount} من {LESSONS.length} دروس · <span className="font-black">كمّل <i className="fa-solid fa-chevron-left text-[10px]" aria-hidden="true"></i></span></span>
                         <span className="flex gap-1.5" aria-hidden="true">{LESSONS.map((l, i) => <Gem key={l.page} on={!!done[i]} s={15} c="#FFFFFF" />)}</span>
                     </a>
                 ) : (
@@ -1496,10 +1497,10 @@ const App = () => {
                 )}
                 {habits.length > 0 && <p className="mt-4 text-xs font-bold text-slate-500 text-center">💡 اضغط على العادة عشان تشوف أسبوعها وتسجل يوم نسيته.</p>}
                 {habits.length >= 5 && <p className="mt-2 text-slate-500 font-bold text-sm text-center">وصلت 5 عادات. ركّز عليهم أول قبل لا تزيد 💪</p>}
-                {habits.length < 5 && suggestions.length > 0 && (
+                {habits.length < 5 && ideas.length > 0 && (
                     <div className="mt-5 flex flex-wrap gap-2 items-center">
                         <span className="text-xs font-bold text-slate-400">من خطتك بالدروس:</span>
-                        {suggestions.map((sg) => <button key={sg} type="button" onClick={() => setEditing(fill({ name: sg }))} className="text-xs bg-white hover:bg-violet-50 border border-slate-200 hover:border-violet-300 text-slate-700 px-3 py-1.5 rounded-lg font-bold">+ {sg}</button>)}
+                        {ideas.map((sg) => <button key={sg} type="button" onClick={() => setEditing(fill({ name: sg }))} className="text-xs bg-white hover:bg-violet-50 border border-slate-200 hover:border-violet-300 text-slate-700 px-3 py-1.5 rounded-lg font-bold">+ {sg}</button>)}
                     </div>
                 )}
                 <div className="mt-6"><PrivacyNote /></div>
@@ -1581,16 +1582,16 @@ const App = () => {
             <Section id="certificate" icon="fa-graduation-cap" title="شهادة إتمام الدورة" sub={doneCount === LESSONS.length ? 'خلصت كل الدروس! اكتب اسمك وطلّع شهادتك.' : 'تنفتح لما تخلص كل الدروس.'}>
                 {doneCount === LESSONS.length ? (
                     <div className="space-y-5 text-center">
-                        <div className="bg-gradient-to-br from-slate-900 via-amber-900 to-yellow-800 text-white rounded-3xl p-6 md:p-10 border-2 border-amber-400/60 shadow-xl">
+                        <div className="bg-gradient-to-br from-violet-950 to-violet-800 text-white rounded-3xl p-6 md:p-10 border-2 border-amber-300/60 shadow-xl">
                             <div className="text-6xl mb-3">🎓</div>
-                            <p className="text-amber-200 font-bold mb-2">أكاديمية العادات تشهد إن</p>
+                            <p className="text-amber-200 font-bold mb-2">أكاديمية العادات تعطي هالشهادة حق</p>
                             <input type="text" maxLength={40} value={certName} onChange={(e) => setCertName(e.target.value)} placeholder="اكتب اسمك هني" aria-label="اسمك" className="w-full max-w-md mx-auto block p-3 rounded-xl bg-black/30 border-2 border-amber-400/50 text-center text-2xl font-black text-white outline-none focus:border-amber-300 mb-3" />
-                            <p className="text-amber-100 font-bold">خلص دورة "العادات الذرية" كاملة بنتيجة <span className="text-amber-300 font-black">{score} من {totalQ}</span> بالاختبارات</p>
+                            <p className="text-amber-100 font-bold">على إتمام دورة "العادات الذرية" كاملة، بنتيجة <span className="text-amber-300 font-black">{score} من {totalQ}</span> بالاختبارات</p>
                         </div>
-                        <ShareCard theme="amber" fileName="shahadat-itmam" title={certName ? `شهادة إتمام 🎓 — ${certName}` : 'شهادة إتمام الدورة 🎓'} subtitle={`أكاديمية العادات • ${new Date().toLocaleDateString('ar-KW-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' })}`}
-                            label="صوّر شهادتك وشاركها 🎓"
+                        <ShareCard theme="royal" className="!bg-violet-700 !text-white !border-violet-200 !shadow-none" fileName="shahadat-itmam" title={certName ? `شهادة إتمام 🎓 — ${certName}` : 'شهادة إتمام الدورة 🎓'} subtitle={`أكاديمية العادات • ${new Date().toLocaleDateString('ar-KW-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' })}`}
+                            label="صوّر شهادتك وشاركها"
                             lines={[
-                                { label: 'الدورة', value: 'العادات الذرية: الأساسيات، القوانين الأربعة، وشلون تستمر' },
+                                { label: 'الدورة', value: 'العادات الذرية: المقدمة، القوانين الأربعة، وشلون تستمر' },
                                 { label: 'نتيجة الاختبارات', value: `${score} من ${totalQ}` },
                                 { label: 'هويتي', value: S(idx.identity) && `أنا ${S(idx.identity)}` },
                             ]} />

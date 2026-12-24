@@ -25,7 +25,7 @@ export const Gift = () => {
     const idle = t < 0, open = t >= WAIT, done = t >= END, k = idle ? 0 : Math.min(1, t / WAIT);
     const X = (v) => 318 - (296 * v) / END, Y = (v) => 300 - 62 * level(v);
     const pts = idle ? '' : Array.from({ length: 90 }, (_, i) => (t * i) / 89).map((v) => `${X(v).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
-    const say = idle ? 'هديتك جدامك. اضغط الزر وانطرها تنفتح.' : !open ? 'للحين مسكرة، والحماس يرتفع.' : t < WAIT + 1.7 ? 'انفتحت! والحماس للحين عالي.' : 'وبعدها يهدى شوي شوي.';
+    const say = idle ? 'هديتك قدامك. اضغط الزر وانطرها تنفتح.' : !open ? 'للحين مسكرة، والحماس يرتفع.' : t < WAIT + 1.7 ? 'انفتحت! والحماس للحين عالي.' : 'وبعدها يهدى شوي شوي.';
     const shake = open || idle ? 0 : Math.sin(t * (9 + 13 * k)) * (1 + 6 * k * k), pop = open ? Math.min(1, (t - WAIT) / 0.5) : 0, e = 1 - Math.pow(1 - pop, 3);
     return (
         <div>

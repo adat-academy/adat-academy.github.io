@@ -50,7 +50,7 @@ export const Follow = ({ on }) => (
 export const Bill = ({ kind, kd = 0, hrs = 0 }) => {
     const rows = [kd > 0 && [kd.toLocaleString('en-US'), 'دينار'], hrs > 0 && [hrs.toLocaleString('en-US'), 'ساعة']].filter(Boolean), on = rows.length > 0;
     return (
-        <Room label={on ? `فاتورة السنة: ${rows.map((r) => r.join(' ')).join(' و')}` : 'العادة الشينة جدامه، والفاتورة للحين فاضية'}>
+        <Room label={on ? `فاتورة السنة: ${rows.map((r) => r.join(' ')).join(' و')}` : 'العادة الشينة قدامه، والفاتورة للحين فاضية'}>
             <path d="M242 160 H318 V168 H242Z" fill="#6B4DB3" /><path d="M252 168 V198 M308 168 V198" stroke="#6B4DB3" strokeWidth="7" strokeLinecap="round" />
             <circle className="cz-halo" cx="280" cy="122" r="60" fill="url(#gHalo)" style={{ opacity: on ? 0.15 : 1 }} /><Item k={kind} x={280} y={kind === 'jar' ? 130 : 133} z={1.15} />
             <rect x="112" y="14" width="116" height="14" rx="7" fill="#3B2A78" />

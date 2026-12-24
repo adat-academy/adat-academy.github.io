@@ -216,7 +216,7 @@ const App = () => {
             render={(id) => [null, renderModule1, renderModule2, renderModule3, renderModule4, renderModule5, renderModule6][id]()}
             quiz={QUIZ}
             next={{ href: 'first-law.html', label: 'القانون الأول' }}
-            finishTitle="الأساسيات"
+            finishTitle="المقدمة"
         />
     );
 };

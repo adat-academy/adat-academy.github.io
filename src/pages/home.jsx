@@ -459,7 +459,7 @@ const Dashboard = ({ d0 }) => {
                             {due.length > 0 && <Ring value={doneToday} total={due.length} />}
                         </div>
                         <div className="relative mt-4 pt-3.5 border-t border-violet-300/20 flex items-center justify-between gap-3">
-                            <span className="text-violet-300 font-bold text-sm">صقلت {doneN} من {d.lessons.length} دروس</span>
+                            <span className="text-violet-300 font-bold text-sm">خلصت {doneN} من {d.lessons.length} دروس</span>
                             <span className="flex gap-1.5" aria-hidden="true">{d.lessons.map((l) => <Gem key={l.page} on={l.done} s={15} c="#FFFFFF" />)}</span>
                         </div>
                     </header>

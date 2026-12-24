@@ -37,7 +37,7 @@ export const Clear = ({ n = 0 }) => {
 
 // ---- 3: الجدار العالي يصغر لين يصير درجة، ويصعد عليها
 export const Tiny = ({ on }) => (
-    <Room label={on ? 'الجدار صار درجة صغيرة، وصعد عليها' : 'جدار عالي جدامه، والبداية صعبة'}>
+    <Room label={on ? 'الجدار صار درجة صغيرة، وصعد عليها' : 'جدار عالي قدامه، والبداية صعبة'}>
         <rect className="tn-wall" x="40" y="48" width="150" height="150" rx="10" fill="url(#gWood)" style={{ transform: on ? 'scaleY(.21)' : 'none' }} />
         <g className="cz-halo" style={{ opacity: on ? 0 : 1 }}><path d="M40 98 H190 M40 148 H190 M115 48 V98 M78 98 V148 M152 98 V148 M115 148 V198" stroke="#5B3FA8" strokeWidth="3" /><rect x="66" y="106" width="98" height="34" rx="10" fill="#fff" /><text x="115" y="129" textAnchor="middle" fill="#4330B8" style={{ fontSize: 17, fontWeight: 900 }}>كبيرة علي</text></g>
         <text className="cz-halo" x="115" y="188" textAnchor="middle" fill="#fff" style={{ fontSize: 16, fontWeight: 900, opacity: on ? 1 : 0 }}>دقيقتين</text>
