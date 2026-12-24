@@ -429,7 +429,6 @@ body:has(.lx-0) [role=progressbar] > div { background: #4338CA; }
 .lp > .lp-node:not([aria-pressed=true]):not(:disabled) { border-color: var(--ix); }
 .lx-try, .lx-out, .lw li { border-color: transparent; }
 .lx h2 { line-height: 1.35; }
-input[type=range].rg-down::-webkit-slider-thumb { background: #BE123C; box-shadow: 0 0 10px rgba(190,18,60,.35); } input[type=range].rg-down::-moz-range-thumb { background: #BE123C; } input[type=range].rg-up::-webkit-slider-thumb { background: #047857; box-shadow: 0 0 10px rgba(4,120,87,.35); } input[type=range].rg-up::-moz-range-thumb { background: #047857; }
 
 /* ===== رسمات وتمارين القانون الأول ===== */
 .g-dot { transition: r .4s cubic-bezier(.3,1.5,.5,1), fill .4s, stroke .4s; }
@@ -515,3 +514,7 @@ input[type=range].rg-down::-webkit-slider-thumb { background: #BE123C; box-shado
 .cv-n { font-weight: 900; font-size: 1.5rem; line-height: 1.45; text-align: center; margin: .3rem 0 0; font-variant-numeric: tabular-nums; } .cv-w { text-align: center; font-weight: 700; margin: 0 0 .7rem; font-variant-numeric: tabular-nums; }
 .cv-go { width: 100%; min-height: 52px; margin-top: .9rem; border-radius: 14px; color: #fff; font-weight: 900; font-size: 1.0625rem; } .cv-go:disabled { opacity: .55; }
 @media (prefers-reduced-motion: no-preference) { .gf-say { animation: lxIn .45s cubic-bezier(.22,.8,.24,1) both; } }
+.cv { background: var(--kb); border: 1px solid var(--kl); color: var(--kt); } .cv-up { --k: #4338CA; --kb: #F1F1FE; --kl: #CFCDFA; --kt: #3D465C; --kh: #2E2A78; } .cv-dn { --k: #64748B; --kb: #F6F7FA; --kl: #DFE3EB; --kt: #3D465C; --kh: #3D465C; }
+:is(html.dark, .theme-dark) .cv-up { --k: #6D6AF0; --kb: #171640; --kl: #37348A; --kt: #C6CEDD; --kh: #E4E3FF; } :is(html.dark, .theme-dark) .cv-dn { --k: #64748B; --kb: #131B2E; --kl: #2C384F; --kt: #C6CEDD; --kh: #DCE2EE; }
+.cv-b, .cv-go { background: var(--k); } .cv-t, .cv-n { color: var(--kh); } .cv-dn input[type=range]::-webkit-slider-thumb { background: #64748B; box-shadow: none; } .cv-dn input[type=range]::-moz-range-thumb { background: #64748B; }
+.cz-dim { transition: opacity .7s ease; } .cz-halo { transition: opacity .7s ease; } .sw-bad, .sw-new { transition: transform .8s cubic-bezier(.3,.8,.3,1), opacity .6s ease; }

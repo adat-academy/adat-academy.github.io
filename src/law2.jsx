@@ -164,3 +164,35 @@ export const Cost = ({ kind, costs }) => {
         </Room>
     );
 };
+
+// ---- 2: شي بسيط يخلي وقت العادة أحلى. الغرفة تنوّر والشي يطلع على الطاولة
+const NICE = {
+    cup: <g><path d="M-16 -26 H16 L12 0 H-12Z" fill="#fff" /><path d="M15 -21 c13 -1 12 15 -2 14" fill="none" stroke="#fff" strokeWidth="4" /><path d="M-13 -20 H13 L12 -13 H-12Z" fill="#B45309" /><path d="M-5 -34 q-5 -7 0 -13 M6 -34 q-5 -7 0 -13" fill="none" stroke="#B79CF0" strokeWidth="3" strokeLinecap="round" /></g>,
+    lamp: <g><path d="M-14 0 H14 M0 0 V-26" stroke="#6B4DB3" strokeWidth="6" strokeLinecap="round" /><path d="M-13 -50 H13 L24 -24 H-24Z" fill="#F59E0B" /></g>,
+    sound: <g><path d="M-20 -14 a20 20 0 0 1 40 0" fill="none" stroke="#4338CA" strokeWidth="6" /><rect x="-27" y="-18" width="13" height="19" rx="6" fill="#EC4899" /><rect x="14" y="-18" width="13" height="19" rx="6" fill="#EC4899" /></g>,
+    scent: <g><rect x="-15" y="-27" width="30" height="27" rx="7" fill="#EC4899" /><rect x="-6" y="-37" width="12" height="11" rx="3" fill="#F59E0B" /><g fill="#B79CF0"><circle cx="-14" cy="-44" r="3.5" /><circle cx="-23" cy="-36" r="2.5" /><circle cx="-24" cy="-49" r="3" /></g></g>,
+    wear: <path d="M-11 -40 L-28 -30 L-21 -17 L-15 -20 V0 H15 V-20 L21 -17 L28 -30 L11 -40 Q0 -30 -11 -40Z" fill="#0EA5E9" strokeLinejoin="round" />,
+    mat: <g><rect x="-30" y="-15" width="60" height="15" rx="7.5" fill="#0F9D76" /><circle cx="-22" cy="-7.5" r="4.5" fill="none" stroke="#FFE9A8" strokeWidth="2.5" /><path d="M14 -15 V0 M21 -15 V0" stroke="#FFE9A8" strokeWidth="2.5" /></g>,
+    star: <path d="M0 -44 l6.5 14 l15.5 2 l-11.5 10.5 l3 15.5 l-13.5 -7.5 l-13.5 7.5 l3 -15.5 l-11.5 -10.5 l15.5 -2Z" fill="#F59E0B" />,
+};
+const niceKind = (x) => (/شاي|قهوة|قلاص|ماي|كوب|عصير|أشرب/.test(x) ? 'cup' : /سجاد/.test(x) ? 'mat' : /عطر|(^|\s)ريحة|بخور/.test(x) ? 'scent' : /أسمع|سماع|صوت/.test(x) ? 'sound' : /ملابس|جوتي/.test(x) ? 'wear' : /مكان|إضاءة|ليت/.test(x) ? 'lamp' : 'star');
+export const Cozy = ({ nice }) => (
+    <Room label={nice ? `جهّز ${nice}، والغرفة نوّرت وصار مستانس` : 'غرفة عادية تنطر شي بسيط يحليها'}>
+        <circle className="cz-halo" cx="222" cy="112" r="92" fill="url(#gHalo)" style={{ opacity: nice ? 1 : 0 }} />
+        <path d="M168 154 H276 V163 H168Z" fill="#6B4DB3" /><path d="M182 163 V198 M262 163 V198" stroke="#6B4DB3" strokeWidth="7" strokeLinecap="round" />
+        {nice ? <g key={niceKind(nice)} transform="translate(222 154) scale(1.25)"><g className="a-pop">{NICE[niceKind(nice)]}</g></g> : <text x="222" y="142" textAnchor="middle" fill="#6B4DB3" style={{ fontSize: 34, fontWeight: 900 }}>؟</text>}
+        <Shade x={92} /><Guy x={92} y={198} mood={nice ? 'happy' : 'look'} to={[4, -1]} />
+        <rect className="cz-dim" width="340" height="216" fill="#1E1B3A" style={{ opacity: nice ? 0 : 0.16 }} />
+    </Room>
+);
+
+// ---- 5: البديل. العادة الشينة تطلع برا، والبديل يدخل مكانها
+export const Swap = ({ kind, on }) => (
+    <Room label={on ? 'العادة الشينة راحت، والبديل صار مكانها' : 'العادة الشينة على الطاولة'}>
+        <circle className="cz-halo" cx="222" cy="112" r="86" fill="url(#gHalo)" style={{ opacity: on ? 1 : 0 }} />
+        <path d="M176 160 H264 V168 H176Z" fill="#6B4DB3" /><path d="M188 168 V198 M252 168 V198" stroke="#6B4DB3" strokeWidth="7" strokeLinecap="round" />
+        <g className="sw-bad" style={{ transform: on ? 'translate(130px,0)' : 'none', opacity: on ? 0 : 1 }}><Item k={kind} x={220} y={kind === 'jar' ? 126 : 130} z={1.45} /></g>
+        <g className="sw-new" style={{ transform: on ? 'none' : 'translate(0,-150px)', opacity: on ? 1 : 0 }}><circle cx="220" cy="126" r="31" fill="#10B981" /><path d="M206 127 l10 10 l19 -21" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" /></g>
+        <Shade x={84} /><Guy x={84} y={198} mood={on ? 'happy' : 'look'} to={[4, -1]} />
+    </Room>
+);

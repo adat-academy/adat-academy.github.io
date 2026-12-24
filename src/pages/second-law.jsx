@@ -3,12 +3,28 @@ import { createRoot } from 'react-dom/client';
 import { makePersist, store, LessonShell } from '../shared.jsx';
 import { Step, Try, Saying, MoreSayings, Coming, Chips, Plan } from '../step.jsx';
 import { DayScene, DayFilm, badKind } from '../law1.jsx';
-import { Gift, Blend, Circle, PALS, Lift, Night, Cost } from '../law2.jsx';
+import { Gift, Blend, Circle, PALS, Lift, Night, Cost, Cozy, Swap } from '../law2.jsx';
 import { QUIZ } from './quiz-second-law.js';
 
 const useP = makePersist('second-law');
 const T = (v) => String(v || '').trim();
 const LOSS = ['فلوسي', 'نومي', 'صحتي', 'وقتي', 'تركيزي', 'مزاجي'];
+// شي بسيط يخلي وقت العادة أحلى، حسب العادة نفسها
+const NICE = [
+    [/صل|قرآن|قران|استغفر|تسبيح|أسبّح|أدعي|دعاء|أذكار/, ['سجادة مريحة', 'عطر أحبه', 'مكان هادي']],
+    [/تمر|نادي|رياض|مشي|أمشي|أركض|حديد/, ['ملابس أحبها', 'شي أسمعه', 'غرشة ماي باردة']],
+    [/درس|ذاكر|قرا|قرأ|كتاب|أكتب|شغل|أتعلم/, ['كوب شاي أو قهوة', 'مكان مرتب', 'إضاءة مريحة']],
+    [/رتب|نظف|طبخ|أغسل|أكوي/, ['شي أسمعه', 'ريحة حلوة', 'ملابس مريحة']],
+    [/ماي/, ['قلاص أحبه', 'ماي بارد وليمون']],
+];
+// ليش يسوي العادة الشينة: [بداية الجملة، بدايل تعطيه نفس الشي]
+const NEED = {
+    'عشان أرتاح': ['إذا بغيت أرتاح', ['أتمدد ربع ساعة', 'أشرب شاي بهدوء', 'أسبح بماي دافي']],
+    'تضييع وقت': ['إذا عندي وقت فاضي', ['أمشي ربع ساعة', 'أقرا صفحتين', 'أرتب شي صغير']],
+    'عشان أستانس': ['إذا بغيت أستانس', ['أطلع أتمشى', 'أسوي أكلة أحبها', 'ألعب لعبة ويا أهلي']],
+    'عشان أقعد ويا الناس': ['إذا بغيت أقعد ويا الناس', ['أقعد ويا أهلي', 'أتصل على أحد أحبه', 'أعزم أحد على شاي']],
+    'لأن ضايق خلقي': ['إذا ضاق خلقي', ['أتوضا وأصلي ركعتين', 'أكلم أحد أرتاح له', 'أطلع أتمشى']],
+};
 const and = (l) => l.join(' و');
 
 const App = () => {
@@ -18,6 +34,8 @@ const App = () => {
     const [how, setHow] = useP('buddyHow', '');
     const [mindset, setMindset] = useP('mindset', { chore: '', benefit: '' });
     const [inv, setInv] = useP('invert', { habit: '', c1: '', c2: '', c3: '' });
+    const [nice, setNice] = useP('nice', '');
+    const [swap, setSwap] = useP('swap', { why: '', alt: '' });
     // الاختيارات الجاهزة بروحها، واللي يكتبه بيده بروحه
     const had = [inv.c1, inv.c2, inv.c3].map(T).filter(Boolean);
     const [lossSel, setLossSel] = useState(() => had.filter((c) => LOSS.includes(c)));
@@ -60,6 +78,8 @@ const App = () => {
 
     // ---- 2: الخلطة
     const mixTxt = `${cur ? `بعد ما ${cur}، ` : ''}راح ${need}، وبعدها ${want}.`;
+    const NS = (NICE.find(([re]) => re.test(need)) || [0, ['مكان مرتب', 'ريحة حلوة', 'كوب شاي أو قهوة']])[1];
+    const niceTxt = need && T(nice) ? `قبل ما ${need}، بجهّز ${T(nice)}.` : '';
     const renderModule2 = () => (
         <Step key="s2" law={2} title="خلطة الإغراءات" idea="خل الشي اللي تحبه يصير بعد الشي اللي تتكاسل عنه. فتسوي الأول وإنت متحمس حق الثاني." art={<Blend need={need} want={want} />}>
             <Try title="سو خلطتك">
@@ -71,6 +91,15 @@ const App = () => {
                 <Chips items={WANTS} value={want} onPick={pickWant} />
                 <div role="status">{need && want && <p className="lx-out"><b>خلطتك جاهزة</b>{mixTxt}</p>}</div>
             </Try>
+            {need && <Try title="شلون تخلي العادة نفسها أحلى؟">
+                <p>الخلطة تعطيك شي حلو بعد العادة. وهني تجهّز شي بسيط تحبه يكون وياك وإنت تسويها، فيصير وقتها أحلى.</p>
+                <div className="hd"><Cozy nice={T(nice)} /></div>
+                <p><b>شنو تجهّز قبل ما {need}؟</b></p>
+                <Chips items={NS.map((x) => [x, x])} value={T(nice)} onPick={(x) => setNice(T(nice) === x ? '' : x)} />
+                <div className="lx-gap"></div>
+                <label>أو اكتب شي ثاني<input type="text" maxLength={40} placeholder="مثال: دفتر أحبه" value={NS.includes(T(nice)) ? '' : nice} onChange={(e) => setNice(e.target.value)} /></label>
+                <div role="status">{niceTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{niceTxt}</p>}</div>
+            </Try>}
             <Coming>وفيه شي ثاني يحمسك للعادة، وهو الناس اللي تقعد معاهم.</Coming>
         </Step>
     );
@@ -106,7 +135,7 @@ const App = () => {
     const chore = T(mindset.chore).replace(/^لازم\s+/, ''), gain = T(mindset.benefit).replace(/^عندي فرصة\s+/, '');
     const pray = /صلاة الليل|صلاه الليل|قيام الليل/.test(chore);
     const WHY = [
-        [/صلاة الليل|صلاه الليل|قيام الليل/, ['أنال شرف المؤمن', 'أختلي بربي والناس نايمة']],
+        [/صلاة الليل|صلاه الليل|قيام الليل/, ['أنال شرف المؤمن', 'أناجي الله عز وجل والناس نايمة']],
         [/درس|ذاكر|دراس/, ['أتعلم شي ينفعني', 'أفتح لنفسي باب شغل أحبه']],
         [/تمر|نادي|رياض|مشي|أمشي/, ['أصير أقوى', 'أحافظ على صحتي']],
         [/وفر|أوفر|فلوس|أصرف/, ['أشتري اللي أبيه بدون دين', 'أرتاح آخر الشهر']],
@@ -136,6 +165,7 @@ const App = () => {
     const saveLoss = (sel, mine) => { setLossSel(sel); setOwn(mine); const l = [...sel, T(mine)].filter(Boolean); setInv({ ...inv, c1: l[0] || '', c2: l[1] || '', c3: l[2] || '' }); };
     const lose = (x) => (lossSel.includes(x) ? saveLoss(lossSel.filter((c) => c !== x), own) : costs.length < 3 && saveLoss([...lossSel, x], own));
     const bh = T(inv.habit), lossTxt = `إذا ${bh}، بخسر ${and(costs)}.`;
+    const way = NEED[swap.why], alt = T(swap.alt), altTxt = bh && way && alt ? `${way[0]}، راح ${alt} بدال ما ${bh}.` : '';
     const renderModule5 = () => (
         <Step key="s5" law={2} title="خلها منفّرة" idea="منفّرة يعني ما تشتهيها. العادة الشينة تجذبك لأنك تشوف متعتها بس، فإذا شفت اللي تخسره منها تخف رغبتك فيها.">
             <Try title="شوفها على حقيقتها">
@@ -147,6 +177,17 @@ const App = () => {
                 {(own || costs.length < 3) && <><div className="lx-gap"></div><label>أو اكتب شي ثاني<input type="text" maxLength={90} placeholder="مثال: وقتي ويا أهلي" value={own} onChange={(e) => saveLoss(lossSel, e.target.value)} /></label></>}
                 <div role="status">{bh && costs.length > 0 && <p className="lx-out"><b>تذكرها قبل ما تسويها</b>{lossTxt}</p>}</div>
             </Try>
+            {bh && <Try title="شنو تسوي بدالها؟">
+                <p>إنت تسوي العادة الشينة لأنها تعطيك شي تبيه. إذا لقيت شي ثاني يعطيك نفسه، يسهل عليك تتركها.</p>
+                <p><b>ليش تسويها؟</b></p>
+                <Chips items={Object.keys(NEED).map((x) => [x, x])} value={swap.why} onPick={(x) => setSwap({ why: swap.why === x ? '' : x, alt: '' })} />
+                {way && <><div className="hd"><Swap kind={badKind(bh).kind} on={!!alt} /></div>
+                    <p><b>اختار شي يعطيك نفس الشعور</b></p>
+                    <Chips items={way[1].map((x) => [x, x])} value={alt} onPick={(x) => setSwap({ ...swap, alt: alt === x ? '' : x })} />
+                    <div className="lx-gap"></div>
+                    <label>أو اكتب شي ثاني<input type="text" maxLength={50} placeholder="مثال: أقعد ويا الوالدة" value={way[1].includes(alt) ? '' : swap.alt} onChange={(e) => setSwap({ ...swap, alt: e.target.value })} /></label></>}
+                <div role="status">{altTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{altTxt}</p>}</div>
+            </Try>}
             <MoreSayings label="وإذا اللي حولك يسوونها؟"><p className="lx-tale">نفس ما الناس اللي حولك يخلون العادة الزينة عادية، يقدرون يخلون الشينة عادية بعد. إذا كلكم تسوونها سوا، غيّر الشي اللي تسوونه أو المكان. مثلاً بدال كل يوم مطعم، مرة تمشون ومرة تطبخون.</p></MoreSayings>
             <Coming>الحين نجمع كل اللي كتبته بمكان واحد.</Coming>
         </Step>
@@ -154,10 +195,10 @@ const App = () => {
 
     // ---- 6: الخطة
     const PLAN = [
-        ['fa-blender', 'خلطتي', need && want && mixTxt, 2],
+        ['fa-blender', 'خلطتي', need && want && [mixTxt, niceTxt].filter(Boolean).join(' '), 2],
         ['fa-users', 'اللي وياي', palTxt, 3],
         ['fa-arrows-rotate', 'نظرتي', chore && gain && newTxt, 4],
-        ['fa-face-grimace', 'اللي بتركه', bh && costs.length > 0 && lossTxt, 5],
+        ['fa-face-grimace', 'اللي بتركه', bh && costs.length > 0 && [lossTxt, altTxt].filter(Boolean).join(' '), 5],
     ];
     const got = PLAN.filter((p) => p[2]).length;
     const SHOTS = [
@@ -166,9 +207,10 @@ const App = () => {
         need && want && { k: 'mix', t: mixTxt, art: <Blend need={need} want={want} /> },
         palTxt && { k: 'pal', t: palTxt, art: <Circle ids={[1, 6]} /> },
         bh && costs.length > 0 && { k: 'cost', t: lossTxt, art: <Cost kind={badKind(bh).kind} costs={costs} /> },
+        altTxt && { k: 'swap', t: altTxt, art: <Swap kind={badKind(bh).kind} on /> },
     ].filter(Boolean);
     const renderModule6 = (goTo) => (
-        <Step key="s6" law={2} title={got === 4 ? 'خطتك جاهزة' : got ? 'خطتك شبه جاهزة' : 'خطتك تنطرك'} idea={got === 4 ? 'كل القانون الثاني بأربع جمل، وكلها من كلامك.' : got ? `كتبت ${got} من 4. اضغط على الناقص وكمّله.` : 'اضغط على أي وحدة وكمّلها، وكلها ما تاخذ دقايق.'} art={<Plan rows={PLAN} goTo={goTo} />}>
+        <Step key="s6" law={2} title={got === 4 ? 'خطتك جاهزة' : got ? 'خطتك شبه جاهزة' : 'خطتك تنطرك'} idea={got === 4 ? 'كل القانون الثاني هني، وكله من كلامك.' : got ? `كتبت ${got} من 4. اضغط على الناقص وكمّله.` : 'اضغط على أي وحدة وكمّلها، وكلها ما تاخذ دقايق.'} art={<Plan rows={PLAN} goTo={goTo} />}>
             {SHOTS.length > 1 && <Try title="قصتك: قبل والحين"><DayFilm label="شغّل القصة" shots={[...SHOTS, { k: 'end', t: 'العادة اللي تتحمس لها أسهل من اللي تغصب نفسك عليها.', art: <DayScene habits={[1, 2, 3, 4, 5].map((id) => ({ id, type: '+' }))} now={null} /> }]} /></Try>}
             <Coming>جاوب الاختبار القصير، وبعدها القانون الثالث: شلون تخلي العادة سهلة.</Coming>
         </Step>
