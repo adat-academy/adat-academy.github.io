@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { store, dayStr, addDays, burst, sparkle, CelLogo } from '../shared.jsx';
-import { CurveCard, daysWord } from '../curve.jsx';
+import { CurveCard, countDays } from '../curve.jsx';
 
 // ===== بيانات المستخدم (كلها من جهازه) =====
 const LESSONS = [
@@ -453,7 +453,7 @@ const Dashboard = ({ d0 }) => {
                             <div className="flex-1 min-w-0">
                                 <p className="text-violet-300 font-bold text-sm flex items-center gap-2"><img src="icon-192.png" alt="" width="26" height="26" className="lg:hidden w-[26px] h-[26px] rounded-full ring-1 ring-violet-300/30" />{greet()}{d.identity ? ` يا ${d.identity}` : ''}</p>
                                 <h1 className="hm-kufi text-3xl md:text-4xl mt-0.5 leading-tight">{title}</h1>
-                                {best > 0 ? <p className="text-violet-100 font-bold text-sm mt-1.5"><Gem /> أطول سلسلة عندك: <span className="tabular-nums">{best}</span> {daysWord(best)}</p>
+                                {best > 0 ? <p className="text-violet-100 font-bold text-sm mt-1.5"><Gem /> أطول سلسلة: {countDays(best)}</p>
                                     : <p className="text-violet-100 font-bold text-sm mt-1.5">⁦1%⁩ كل يوم = أحسن بـ 37 مرة بعد سنة</p>}
                             </div>
                             {due.length > 0 && <Ring value={doneToday} total={due.length} />}
@@ -505,7 +505,7 @@ const Dashboard = ({ d0 }) => {
                                                 <span className="w-11 h-11 shrink-0 rounded-2xl bg-violet-50 flex items-center justify-center text-2xl" aria-hidden="true">{h.emoji || '⭐'}</span>
                                                 <span className="flex-1 min-w-0">
                                                     <span className="block font-black text-slate-900 truncate">{h.name}</span>
-                                                    <span className="block text-xs font-bold text-slate-500 truncate">{meta || 'اليوم'}{cur > 0 && <span key={cur} className="hc-pop inline-block text-violet-700 mr-1.5"> · <Gem s={11} /> {cur} {daysWord(cur)}</span>}</span>
+                                                    <span className="block text-xs font-bold text-slate-500 truncate">{meta || 'اليوم'}{cur > 0 && <span key={cur} className="hc-pop inline-block text-violet-700 mr-1.5"> · <Gem s={11} /> {countDays(cur)}</span>}</span>
                                                 </span>
                                                 <button type="button" onClick={() => toggle(h)} aria-pressed={on} aria-label={`${on ? 'شيل تسجيل' : 'سجّل'} ${h.name}`}
                                                     className={`relative shrink-0 w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 ${on ? 'bg-violet-700 text-white shadow-[0_10px_20px_-8px_rgba(109,40,217,.8)]' : 'border-[3px] border-violet-300 text-violet-300 hover:border-violet-500 hover:text-violet-500 active:scale-95'}`}>

@@ -424,31 +424,45 @@ export const Quiz = ({ questions, answers, setAnswers, extra = {}, setExtra = ()
 // ================= شاشة المبروك والانتقال =================
 // ================= لحظة انفتاح عاداتي (بعد القانون الأول) =================
 const S0 = (v) => (typeof v === 'string' ? v.trim() : '');
+// الوقت اللي كتبه بكلامه ("5 العصر"، "9 ونص بالليل") نحوله لساعة. وإذا ما نعرف الصبح ولا بالليل، نرجع فاضي وما نخمن
+export const clockOf = (text) => {
+    const t = S0(text).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)), m = t.match(/(\d{1,2})(?:\s*[:.٫]\s*(\d{2}))?/);
+    if (!m) return '';
+    let h = Number(m[1]), mm = m[2] ? Number(m[2]) : /إلا ربع|الا ربع/.test(t) ? -15 : /ونص/.test(t) ? 30 : /وربع/.test(t) ? 15 : /وثلث/.test(t) ? 20 : 0;
+    if (h > 23 || mm > 59) return '';
+    if (h <= 12) {
+        const am = /صبح|صباح|فجر|ضحى|(^|[\s\d])ص($|\s)|am/i.test(t), pm = /ظهر|عصر|مغرب|عشا|مسا|(^|[\s\d])م($|\s)|pm/i.test(t), night = /ليل/.test(t);
+        if (am) h %= 12; else if (/ظهر/.test(t) && h >= 10 && h < 12) h += 0; else if (pm) h = (h % 12) + 12; else if (night) h = h === 12 ? 0 : h < 5 ? h : h + 12;
+        else if (h) return '';
+    }
+    const x = (h * 60 + mm + 1440) % 1440;
+    return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`;
+};
 export const firstHabitDraft = () => {
     const it = store.get('first-law:intention', {}) || {}, st = store.get('first-law:stacking', {}) || {};
     const name = S0(st.newAction) || S0(it.action);
     if (!name) return null;
-    return { name, place: S0(it.location), stack: S0(st.current) ? `بعد ما ${S0(st.current)}` : '', when: S0(it.time) };
+    return { name, place: S0(it.location), stack: S0(st.current) ? `بعد ما ${S0(st.current)}` : '', when: S0(it.time), time: clockOf(it.time) };
 };
 const UnlockHabits = ({ next, onClose }) => {
     const d = firstHabitDraft();
-    useEffect(() => { burst(['#fbbf24', '#10b981', '#6366f1', '#f43f5e']); }, []);
+    useEffect(() => { burst(['#fbbf24', '#8b5cf6', '#c4b5fd', '#6d28d9']); }, []);
     return (
         <div className="fixed inset-0 z-[10000] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="unlock-title">
             <div className="bg-white text-slate-900 rounded-[2rem] p-6 md:p-8 max-w-md w-full text-center zoom-in-95">
-                <div className="w-[72px] h-[72px] mx-auto rounded-full bg-indigo-600 text-white flex items-center justify-center text-3xl mb-4" aria-hidden="true"><i className="fa-solid fa-lock-open"></i></div>
+                <div className="w-[72px] h-[72px] mx-auto rounded-full bg-violet-700 text-white flex items-center justify-center text-3xl mb-4" aria-hidden="true"><i className="fa-solid fa-lock-open"></i></div>
                 <p className="text-sm font-black text-amber-700 mb-1">خلصت القانون الأول</p>
                 <h2 id="unlock-title" className="text-3xl font-black mb-3">انفتحت عاداتي!</h2>
-                <p className="text-slate-600 font-medium leading-relaxed mb-5">{d ? 'عادتك من خطتك تنتظرك هناك، ضيفها بضغطة وسجل أول يوم.' : 'الحين تقدر تحط عاداتك وتسجلها كل يوم.'}</p>
+                <p className="text-slate-600 font-medium leading-relaxed mb-5">{d ? 'عادتك من خطتك تنطرك هناك، ضيفها بضغطة وسجل أول يوم.' : 'الحين تقدر تحط عاداتك وتسجلها كل يوم.'}</p>
                 {d && (
                     <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-right mb-5">
                         <p className="font-black text-lg">{d.name}</p>
                         {(d.when || d.place) && <p className="text-sm font-bold text-slate-600">{[d.when, d.place].filter(Boolean).join(' · ')}</p>}
-                        {d.stack && <p className="text-sm font-bold text-indigo-700">اللصقة: {d.stack}</p>}
+                        {d.stack && <p className="text-sm font-bold text-violet-700">اللصقة: {d.stack}</p>}
                     </div>
                 )}
-                <a href="my-habits.html#tab=today" className="w-full min-h-[56px] bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl flex items-center justify-center gap-2 text-lg">روح لعاداتي <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
-                {next && <a href={next.href} className="mt-2 min-h-[48px] text-indigo-700 font-black flex items-center justify-center gap-2">بعدين، ودني لـ{next.label} <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>}
+                <a href="my-habits.html#tab=today" className="w-full min-h-[56px] bg-violet-700 hover:bg-violet-800 text-white font-black rounded-2xl flex items-center justify-center gap-2 text-lg">روح لعاداتي <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
+                {next && <a href={next.href} className="mt-2 min-h-[48px] text-violet-700 font-black flex items-center justify-center gap-2">بعدين، ودني لـ {next.label} <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>}
                 <button type="button" onClick={onClose} className="min-h-[44px] text-slate-500 font-bold text-sm">خلني أراجع الدرس</button>
             </div>
         </div>
@@ -532,11 +546,11 @@ const Celebration = ({ page, title, next, score, total, onClose, onReview }) => 
                         <div style={{ marginTop: 8 }}><Gems n={fill ? doneN : doneN - 1} size={18} /></div>
                     </div>
                 </div>
-                {next && <><div className="cel-hr cel-ln" style={{ '--d': 4 }}></div><p className="cel-nx cel-ln" style={{ '--d': 4 }}>الدرس الجاي: <b>{next.label}</b></p></>}
+                {next && <><div className="cel-hr cel-ln" style={{ '--d': 4 }}></div><p className="cel-nx cel-ln" style={{ '--d': 4 }}>الدرس الياي: <b>{next.label}</b></p></>}
                 <div className="cel-ln cel-acts" style={{ '--d': 5 }}>
                     {low ? (<>
                         <button type="button" onClick={onReview} className="cel-btn">راجع الأسئلة اللي فاتتك</button>
-                        {next && <a href={next.href} className="cel-ghost cel-white">يلا نكمل للدرس الجاي <i className="fa-solid fa-arrow-left" aria-hidden="true"></i></a>}
+                        {next && <a href={next.href} className="cel-ghost cel-white">يلا نكمل للدرس الياي <i className="fa-solid fa-arrow-left" aria-hidden="true"></i></a>}
                     </>) : (<>
                         {next ? <a href={next.href} className="cel-btn">يلا نكمل <i className="fa-solid fa-arrow-left" aria-hidden="true"></i></a> : <button type="button" onClick={onClose} className="cel-btn">تمام</button>}
                         <button type="button" onClick={onClose} className="cel-ghost">خلني أراجع الدرس</button>

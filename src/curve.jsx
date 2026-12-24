@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Guy } from './law1.jsx';
 
+// "يوم واحد"، "يومين"، "5 أيام"، "12 يوم"
+export const countDays = (n) => (n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : `${n} ${daysWord(n)}`);
 export const daysWord = (n) => (n === 1 ? 'يوم' : n === 2 ? 'يومين' : n <= 10 ? 'أيام' : 'يوم');
 
 // الشخصية تمشي سنة كاملة: بطاقة تصعد (تتقدم) وبطاقة تنزل (تتراجع)

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { makePersist, store, ShareCard, drawCert, dayStr, addDays, REVIEW_GAPS, shuffleOrder, burst, sparkle, firstHabitDraft, HabitChange } from '../shared.jsx';
+import { countDays } from '../curve.jsx';
 import { QUIZ as Q0 } from './quiz-index.js';
 import { QUIZ as Q1 } from './quiz-first-law.js';
 import { QUIZ as Q2 } from './quiz-second-law.js';
@@ -46,6 +47,13 @@ const fmtTime = (t) => {
     return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${ap}`;
 };
 const EMOJIS = ['⭐', '📖', '🏃', '💧', '🤲', '🧘', '🥗', '💪', '😴', '📵', '✍️', '🧠'];
+// شكل العادة يطلع بروحه من اسمها، ويقدر يغيره
+const EMOJI_OF = [['🤲', /صل[يا]|صلاة|صلاه|دعاء|ستغفر|سبح|سبّح|أذكار|قرآن|قران|زيارة/], ['📵', /تلفون|تيك|انستا|سناب|سوشال/], ['💪', /حديد|أوزان|ضغط/], ['🏃', /تمر|مشي|أركض|رياض|نادي|سباح/], ['📖', /قرا|قرأ|كتاب|درس|ذاكر|واجب/], ['✍️', /أكتب|كتابة|دفتر/], ['💧', /ماي|ماء/], ['🥗', /أكل|آكل|دايت|طبخ|خضار|فواكه/], ['😴', /أنام|نوم|أقوم مبجر/], ['🧠', /أتعلم|لغة|إنجليزي|انجليزي|أحفظ/], ['🧘', /تنفس|أهدى/]];
+const emojiOf = (name) => (EMOJI_OF.find(([, re]) => re.test(S(name))) || ['⭐'])[0];
+const BAD_EMOJI = [['📱', /سهر|تلفون|تيك|انستا|سناب|تطبيق|سوشال/], ['🚬', /دخ|زقار|سجاير|فيب/], ['🍩', /حلا|سكر|أكل|آكل|مطعم|شيبس|بيبسي/], ['🎮', /سوني|لعب|قيم/], ['💸', /فلوس|أصرف|شراء|أشتري/]];
+// متى بدت العادة عنده: يوم ما ضافها أو أول علامة صح
+const startOf = (h, checks) => [h.created, Object.keys(checks || {}).filter((k) => checks[k]).sort()[0]].filter(Boolean).sort()[0];
+const votesWord = (n) => (n === 1 ? 'صوت واحد' : n === 2 ? 'صوتين' : `${n} ${n <= 10 ? 'أصوات' : 'صوت'}`);
 
 // ---------- تذكير بالكالندر ----------
 const icsEscape = (t) => String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
@@ -224,30 +232,31 @@ const LEADS = [[0, 'وقتها بالضبط'], [5, 'قبل 5 دقايق'], [15, 
 
 // ---------- إضافة / تعديل عادة ----------
 const HabitSheet = ({ initial, onSave, onClose, onDelete }) => {
-    const [f, setF] = useState(() => ({ name: '', emoji: '⭐', twoMin: '', time: '', ...initial, days: daysOf(initial || {}) }));
+    const [f, setF] = useState(() => ({ name: '', emoji: emojiOf(initial && initial.name), twoMin: '', time: '', ...initial, days: daysOf(initial || {}) }));
+    const [picked, setPicked] = useState(!!(initial && initial.id)); // إذا اختار الشكل بنفسه ما نغيره
     const [askDel, setAskDel] = useState(false);
     const up = (k, v) => setF((x) => ({ ...x, [k]: v }));
     const editing = !!(initial && initial.id);
-    const [when, setWhen] = useState(() => (initial && !initial.prayer && (initial.time || initial.stack) ? 'other' : 'prayer'));
+    const [when, setWhen] = useState(() => (initial && !initial.prayer && (initial.time || initial.stack || initial.said) ? 'other' : 'prayer'));
     const [five, setFive] = useState(() => !!store.get('my-habits:prayer5', false) || (initial && ['dhuhr', 'asr', 'maghrib', 'isha'].includes(initial.prayer)));
     const setFiveP = (v) => { setFive(v); store.set('my-habits:prayer5', v); if (f.prayer && !(v ? PR5 : PR3).includes(f.prayer)) up('prayer', ''); };
     return (
         <Sheet spiral title={editing ? 'عدّل العادة' : 'عادة يديدة ✨'} onClose={onClose} labelId="habit-sheet-t">
-            <form onSubmit={(e) => { e.preventDefault(); if (S(f.name)) onSave({ ...f, name: S(f.name), twoMin: S(f.twoMin), reward: S(f.reward), prayer: when === 'prayer' ? (f.prayer || '') : '' }); }} className="space-y-5">
+            <form onSubmit={(e) => { e.preventDefault(); const { said, ...rest } = f; if (S(f.name)) onSave({ ...rest, name: S(f.name), twoMin: S(f.twoMin), reward: S(f.reward), prayer: when === 'prayer' ? (f.prayer || '') : '' }); }} className="space-y-5">
                 <div>
                     <label htmlFor="hs-name" className="block font-black text-slate-700 mb-2">شنو العادة؟</label>
-                    <input id="hs-name" autoFocus={!TOUCH} type="text" maxLength={60} value={f.name} onChange={(e) => up('name', e.target.value)} placeholder="مثال: أقرأ 10 صفحات" className="w-full p-3.5 rounded-xl border-2 border-slate-200 focus:border-violet-500 outline-none font-bold text-lg" />
+                    <input id="hs-name" autoFocus={!TOUCH} type="text" maxLength={60} value={f.name} onChange={(e) => { const v = e.target.value; setF((x) => ({ ...x, name: v, emoji: picked ? x.emoji : emojiOf(v) })); }} placeholder="مثال: أقرا 10 صفحات" className="w-full p-3.5 rounded-xl border-2 border-slate-200 focus:border-violet-500 outline-none font-bold text-lg" />
                 </div>
                 <div>
                     <span className="block font-black text-slate-700 mb-2">اختار لها شكل</span>
                     <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="رمز العادة">
-                        {EMOJIS.map((em) => <button key={em} type="button" role="radio" aria-checked={f.emoji === em} onClick={() => up('emoji', em)} className={`w-11 h-11 rounded-xl text-xl border-2 ${f.emoji === em ? 'border-violet-500 bg-violet-50' : 'border-transparent bg-slate-100 hover:bg-slate-200'}`}>{em}</button>)}
+                        {EMOJIS.map((em) => <button key={em} type="button" role="radio" aria-checked={f.emoji === em} onClick={() => { setPicked(true); up('emoji', em); }} className={`w-11 h-11 rounded-xl text-xl border-2 ${f.emoji === em ? 'border-violet-500 bg-violet-50' : 'border-transparent bg-slate-100 hover:bg-slate-200'}`}>{em}</button>)}
                     </div>
                 </div>
                 <div>
                     <label htmlFor="hs-two" className="block font-black text-slate-700 mb-1">نسخة الدقيقتين <span className="text-slate-400 font-bold text-sm">(اختياري)</span></label>
-                    <p className="text-xs text-slate-500 font-medium mb-2">أصغر نسخة من العادة تسويها حتى بأسوأ يوم. مثال: «أقرأ صفحة وحدة».</p>
-                    <input id="hs-two" type="text" maxLength={60} value={f.twoMin} onChange={(e) => up('twoMin', e.target.value)} placeholder="مثال: أفتح الكتاب وأقرأ صفحة" className="w-full p-3 rounded-xl border-2 border-slate-200 focus:border-violet-500 outline-none font-bold" />
+                    <p className="text-xs text-slate-500 font-medium mb-2">أصغر نسخة من العادة تسويها حتى بأسوأ يوم. مثال: «أقرا صفحة وحدة».</p>
+                    <input id="hs-two" type="text" maxLength={60} value={f.twoMin} onChange={(e) => up('twoMin', e.target.value)} placeholder="مثال: أفتح الكتاب وأقرا صفحة" className="w-full p-3 rounded-xl border-2 border-slate-200 focus:border-violet-500 outline-none font-bold" />
                 </div>
                 <div>
                     <label htmlFor="hs-reward" className="block font-black text-slate-700 mb-1">مكافأتك بعدها <span className="text-slate-400 font-bold text-sm">(اختياري)</span></label>
@@ -278,6 +287,7 @@ const HabitSheet = ({ initial, onSave, onClose, onDelete }) => {
                                 <input id="hs-time" type="time" value={f.time} onChange={(e) => up('time', e.target.value)} className="p-3 rounded-xl border-2 border-slate-200 focus:border-violet-500 outline-none font-bold text-lg" />
                                 {f.time && <button type="button" onClick={() => up('time', '')} className="text-sm font-bold text-slate-500 hover:text-rose-600 px-2 min-h-[44px]">بدون وقت</button>}
                             </div>
+                            {S(f.said) && !f.time && <p className="text-sm font-bold text-violet-700">كتبت بالدرس: «{S(f.said)}». حدد الساعة هني، الصبح ولا بالليل.</p>}
                             <div>
                                 <label htmlFor="hs-stack" className="block font-black text-slate-600 text-sm mb-1">أو بعد عادة ثانية <span className="text-slate-400 font-bold">(اختياري)</span></label>
                                 <input id="hs-stack" type="text" maxLength={60} value={f.stack || ''} onChange={(e) => up('stack', e.target.value)} placeholder="مثال: بعد ما أشرب قهوتي" className="w-full p-3 rounded-xl border-2 border-slate-200 focus:border-violet-500 outline-none font-bold" />
@@ -370,7 +380,7 @@ const RemindPrompt = ({ habit, onClose, onSaveTime }) => {
             <p className="-mt-3 mb-4 text-emerald-700 font-black text-sm flex items-center gap-1.5"><i className="fa-solid fa-circle-check" aria-hidden="true"></i> انضافت عادتك</p>
             <div className="bg-slate-50 rounded-2xl p-3.5 flex items-center gap-3 mb-4">
                 <span className="w-11 h-11 shrink-0 rounded-xl bg-white flex items-center justify-center text-2xl" aria-hidden="true">{habit.emoji || '⭐'}</span>
-                <span className="flex-1 min-w-0"><span className="block font-black text-slate-900">{habit.name}</span><span className="block text-sm font-bold text-slate-500">{daysLabel(days)} · {time ? fmtTime(time) : 'ما حددت لها وقت'}</span></span>
+                <span className="flex-1 min-w-0"><span className="block font-black text-slate-900">{habit.name}</span><span className="block text-sm font-bold text-slate-500">{daysLabel(days)} · {time ? fmtTime(time) : S(habit.stack) || (PRAYERS[habit.prayer] ? `بعد ${PRAYERS[habit.prayer]}` : 'ما حددت لها وقت')}</span></span>
                 {!pick && <button type="button" onClick={() => setPick(true)} className="shrink-0 min-h-[44px] px-2 font-black text-sm text-violet-700">غيّر</button>}
             </div>
             {pick && (
@@ -382,7 +392,7 @@ const RemindPrompt = ({ habit, onClose, onSaveTime }) => {
                     <input id="rp-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} className="w-full min-h-[48px] px-3 rounded-xl border-2 border-slate-200 focus:border-violet-500 outline-none font-black text-lg bg-white" />
                 </div>
             )}
-            <p className="text-slate-600 font-bold text-sm leading-relaxed mb-4">أكثر سبب يخلي الناس يوقفون إنهم ينسون. ضيفها لتقويم جوالك، ويوصلك تنبيه قبلها بـ 5 دقايق.</p>
+            <p className="text-slate-600 font-bold text-sm leading-relaxed mb-4">أكثر سبب يخلي الناس يوقفون إنهم ينسون. ضيفها لتقويم تلفونك، ويوصلك تنبيه قبلها بـ 5 دقايق.</p>
             <div className="grid gap-2">
                 <button type="button" disabled={!time} onClick={() => { save(); downloadIcs(habit, { time, days, lead: 5 }); setDone(isApple ? 'ios' : 'file'); }} className="w-full min-h-[54px] bg-violet-700 hover:bg-violet-800 disabled:opacity-40 text-white font-black rounded-2xl flex items-center justify-center gap-2 transition-colors">
                     <i className={`fa-${isApple ? 'brands fa-apple' : 'solid fa-calendar-plus'}`} aria-hidden="true"></i> {isApple ? 'ضيفها لتقويم الآيفون' : 'نزّل ملف الكالندر'}
@@ -418,7 +428,6 @@ const Ring = ({ value, total, size = 92 }) => {
 };
 
 const Gem = ({ on = true, s = 14, c = '#FCD34D', ring = '#fff' }) => <svg width={s} height={Math.round(s * 1.3)} viewBox="0 0 30 39" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-2px' }}><path d="M15 2 L28 19.5 L15 37 L2 19.5 Z" fill={on ? c : 'none'} stroke={on ? c : ring} strokeWidth="2.6" strokeLinejoin="round" opacity={on || ring !== '#fff' ? 1 : 0.35} /></svg>;
-const daysWord = (n) => (n === 1 ? 'يوم' : n === 2 ? 'يومين' : n <= 10 ? 'أيام' : 'يوم');
 
 const SetRow = ({ id, icon, title, sub, danger = false, open, onToggle, children }) => (
     <div className="border-b border-slate-100 last:border-0">
@@ -710,6 +719,11 @@ const SlipSheet = ({ bad, onSave, onClose }) => {
 const BadList = ({ bads, setBads, onFlash }) => {
     const [edit, setEdit] = useState(null);
     const [slip, setSlip] = useState(null);
+    const O = (k) => store.get(k, {}) || {};
+    const i1 = O('first-law:invert'), i2 = O('second-law:invert'), i4 = O('fourth-law:invert'), fr = O('third-law:friction'), yr = (n) => (Number(n) || 0) * (Number(i4.times) || 0) * 52;
+    const mine = S(i1.habit) || S(i2.habit), kd = Math.round(yr(i4.kd)), hrs = Math.round(yr(i4.mins) / 60);
+    const cost = [kd > 0 && `${kd.toLocaleString('en-US')} دينار`, hrs > 0 && `${hrs.toLocaleString('en-US')} ساعة`].filter(Boolean).join(' و');
+    const ready = mine && !bads.some((b) => S(b.name) === mine) ? { name: mine, emoji: (BAD_EMOJI.find(([, re]) => re.test(mine)) || ['🚫'])[0], invisible: S(i1.hide), unattractive: [i2.c1, i2.c2, i2.c3].map(S).filter(Boolean).join('، '), difficult: S(fr.bad), cost: cost && `${cost} بالسنة` } : null;
     const save = (f) => {
         if (f.id) setBads(bads.map((b) => (b.id === f.id ? { ...b, ...f } : b)));
         else setBads([...bads, { ...f, id: Date.now().toString(36), started: dayStr(), slips: [] }]);
@@ -728,7 +742,15 @@ const BadList = ({ bads, setBads, onFlash }) => {
                 <div className="text-center bg-white border-2 border-dashed border-slate-300 rounded-3xl p-8">
                     <div className="w-16 h-16 mx-auto mb-3 rounded-2xl bg-violet-50 text-violet-700 flex items-center justify-center text-2xl" aria-hidden="true"><i className="fa-solid fa-ban"></i></div>
                     <p className="font-black text-slate-700 text-lg mb-4">فيه عادة تبي تتخلص منها؟</p>
-                    <button type="button" onClick={() => setEdit({})} className="bg-violet-700 hover:bg-violet-800 text-white font-black px-6 py-3 rounded-2xl">+ ضيفها وابدأ العداد</button>
+                    {ready && (
+                        <div className="bg-violet-50 border border-violet-200 rounded-2xl p-4 text-right mb-4">
+                            <p className="text-xs font-black text-violet-700 mb-1">كتبتها بالدروس</p>
+                            <p className="font-black text-slate-900 text-lg">{ready.name}</p>
+                            {ready.invisible && <p className="text-sm font-bold text-slate-600">{ready.invisible}</p>}
+                            <button type="button" onClick={() => setEdit(ready)} className="mt-3 w-full min-h-[48px] bg-violet-700 hover:bg-violet-800 text-white font-black rounded-xl">ضيفها وابدأ العداد</button>
+                        </div>
+                    )}
+                    <button type="button" onClick={() => setEdit({})} className={ready ? 'min-h-[44px] text-violet-700 font-black px-4' : 'bg-violet-700 hover:bg-violet-800 text-white font-black px-6 py-3 rounded-2xl'}>{ready ? '+ أو ضيف عادة ثانية' : '+ ضيفها وابدأ العداد'}</button>
                 </div>
             )}
             {bads.map((b, bi) => {
@@ -827,10 +849,10 @@ const WeeklyReview = ({ habits, checks, bads, muh, reviews, setReviews, onFlash 
     const [f, setF] = useState(() => ({ well: '', notWell: '', change: '', ...(reviews[ws] || {}) }));
     useEffect(() => { setF({ well: '', notWell: '', change: '', ...(reviews[ws] || {}) }); }, [ws]);
     const stats = habits.map((h) => {
-        const due = days.filter((d) => isDue(h, d)); const done = due.filter((d) => (checks[h.id] || {})[d]).length;
+        const from = startOf(h, checks[h.id]) || ws, due = days.filter((d) => d >= from && isDue(h, d)); const done = due.filter((d) => (checks[h.id] || {})[d]).length;
         return { h, due: due.length, done, pct: due.length ? Math.round((done / due.length) * 100) : null };
     });
-    const nights = days.filter((d) => muh[d]).length;
+    const nights = days.filter((d) => muh[d]).length, began = [...habits.map((h) => startOf(h, checks[h.id]) || ws), ...bads.map((b) => b.started || ws), ...Object.keys(muh)].sort()[0] || dayStr(), live = days.filter((d) => d >= began).length;
     const slips = bads.reduce((n, b) => n + (b.slips || []).filter((x) => x.d >= ws).length, 0);
     const past = Object.keys(reviews).filter((k) => k !== ws).sort().reverse().slice(0, 6);
     const prevChange = past[0] && S(reviews[past[0]].change);
@@ -841,7 +863,7 @@ const WeeklyReview = ({ habits, checks, bads, muh, reviews, setReviews, onFlash 
             {prevChange && <p className="mb-4 bg-violet-50 text-violet-800 font-bold rounded-xl p-3 text-sm">📌 الأسبوع اللي طاف قلت بتغير: «{prevChange}». سويتها؟</p>}
             <div className="grid grid-cols-3 gap-2 md:gap-3 mb-5">
                 <div className="bg-violet-50 rounded-2xl px-1.5 py-3 md:p-4 text-center"><p className="text-2xl md:text-3xl font-black text-violet-700">{stats.filter((x) => x.pct !== null).length ? Math.round(stats.filter((x) => x.pct !== null).reduce((a, x) => a + x.pct, 0) / stats.filter((x) => x.pct !== null).length) : 0}%</p><p className="text-xs font-black text-slate-600">التزامك</p></div>
-                <div className="bg-violet-50 rounded-2xl px-1.5 py-3 md:p-4 text-center"><p className="text-2xl md:text-3xl font-black text-slate-800">{nights}/{days.length}</p><p className="text-xs font-black text-slate-600">ليالي المحاسبة</p></div>
+                <div className="bg-violet-50 rounded-2xl px-1.5 py-3 md:p-4 text-center"><p className="text-2xl md:text-3xl font-black text-slate-800">{nights}/{live}</p><p className="text-xs font-black text-slate-600">ليالي المحاسبة</p></div>
                 <div className="bg-violet-50 rounded-2xl px-1.5 py-3 md:p-4 text-center"><p className="text-2xl md:text-3xl font-black text-slate-800">{slips}</p><p className="text-xs font-black text-slate-600">طيحات بالشينة</p></div>
             </div>
             {stats.length > 0 && (
@@ -1250,7 +1272,7 @@ const App = () => {
         else if (t === 'bad') setTab('bad');
         else if (t === 'weekly') setTab('review');
     };
-    const weekReviewDue = !reviews[weekStart(today)] && [4, 5, 6].includes(wd(today));
+    const weekReviewDue = !reviews[weekStart(today)] && [4, 5, 6].includes(wd(today)) && [...habits.map((h) => startOf(h, checks[h.id]) || '2000'), ...bads.map((b) => b.started || '2000')].some((d) => d <= addDays(today, -3)); // اليديد ما عنده شي يراجعه
     const bestCur = habits.reduce((m, h) => Math.max(m, streakInfo(checks[h.id] || {}, h).cur), 0);
     const detailHabit = habits.find((h) => h.id === detailId);
     const sorted = [...habits].sort((x, y) => (isDue(y, today) - isDue(x, today)) || ((x.time || '99') < (y.time || '99') ? -1 : 1));
@@ -1337,7 +1359,7 @@ const App = () => {
     if (!done[1] && !started) {
         return (
             <div className="max-w-2xl mx-auto p-4 md:p-8 pb-20">
-                <div className="bg-gradient-to-br from-violet-700 via-violet-600 to-fuchsia-600 text-white rounded-[2rem] p-6 md:p-10 text-center shadow-[0_30px_60px_-30px_rgba(109,40,217,.9)]">
+                <div className="bg-gradient-to-br from-violet-950 to-violet-700 text-white rounded-[2rem] p-6 md:p-10 text-center shadow-[0_30px_60px_-30px_rgba(109,40,217,.9)]">
                     <div className="w-20 h-20 mx-auto rounded-3xl bg-white/15 border border-white/25 flex items-center justify-center text-4xl mb-5" aria-hidden="true">🔒</div>
                     <h1 className="text-3xl md:text-4xl font-black mb-3">عاداتي تنفتح بعد القانون الأول</h1>
                     <p className="text-violet-100 font-bold text-base md:text-lg leading-relaxed mb-6">بالقانون الأول بتحدد عادتك ووقتها ومكانها. أول ما تخلصه تحطها هني وتبدأ تسجل من نفس اليوم.</p>
@@ -1381,12 +1403,12 @@ const App = () => {
                     <div className="flex-1 min-w-0">
                         <p className="text-violet-300 font-bold text-sm flex items-center gap-2"><img src="icon-192.png" alt="" width="24" height="24" className="w-6 h-6 rounded-full ring-1 ring-violet-300/30" />{dateLabel}</p>
                         <h1 className="text-3xl md:text-4xl font-black mt-0.5">عاداتي</h1>
-                        {bestCur > 0 ? <p className="text-violet-100 font-bold text-sm mt-1"><Gem /> أطول سلسلة عندك الحين: <span className="tabular-nums">{bestCur}</span> {daysWord(bestCur)}</p>
+                        {bestCur > 0 ? <p className="text-violet-100 font-bold text-sm mt-1"><Gem /> أطول سلسلة: {countDays(bestCur)}</p>
                             : <p className="text-violet-100 font-bold text-sm mt-1">كل يوم تسجل فيه = صوت للشخص اللي تبي تصيره.</p>}
                     </div>
                     {habits.length > 0 && <Ring value={doneTodayN} total={dueToday.length} size={tab === 'today' ? 76 : 56} />}
                 </div>
-                {tab === 'today' && identityVotes.length > 0 && <p className="relative mt-3 inline-flex bg-white/15 border border-white/20 font-black text-xs px-3 py-1.5 rounded-full">🗳️ {identityVotes[0][1]} صوت لإنك {identityVotes[0][0]}</p>}
+                {tab === 'today' && identityVotes.length > 0 && <p className="relative mt-3 inline-flex bg-white/15 border border-white/20 font-black text-xs px-3 py-1.5 rounded-full">🗳️ {votesWord(identityVotes[0][1])} لإنك {identityVotes[0][0]}</p>}
                 {tab !== 'today' ? null : nextLesson ? (
                     <a href={pageHref(nextLesson.page)} className="relative mt-4 pt-3.5 border-t border-violet-300/20 flex items-center justify-between gap-3 min-h-[44px] text-violet-300 hover:text-white font-bold text-sm transition-colors">
                         <span>خلصت {doneCount} من {LESSONS.length} دروس · <span className="font-black">كمّل <i className="fa-solid fa-chevron-left text-[10px]" aria-hidden="true"></i></span></span>
@@ -1411,7 +1433,7 @@ const App = () => {
             <section id="today" aria-labelledby="today-t">
                 <div className="flex items-center justify-between gap-3 mb-4">
                     <div className="min-w-0">
-                        <h2 id="today-t" className="text-xl md:text-2xl font-black text-slate-800">{habits.length === 0 ? 'عادات اليوم' : dueToday.length === 0 ? 'يوم راحة 😌' : doneTodayN === dueToday.length ? 'يومك كامل! 🎉' : `باقيلك ${dueToday.length - doneTodayN} اليوم`}</h2>
+                        <h2 id="today-t" className="text-xl md:text-2xl font-black text-slate-800">{habits.length === 0 ? 'عادات اليوم' : dueToday.length === 0 ? 'يوم راحة 😌' : doneTodayN === dueToday.length ? 'يومك كامل! 🎉' : dueToday.length - doneTodayN === 1 ? 'باقي لك عادة وحدة' : dueToday.length - doneTodayN === 2 ? 'باقي لك عادتين' : `باقي لك ${dueToday.length - doneTodayN} عادات`}</h2>
                         <p className="text-slate-500 font-bold text-sm mt-0.5">{habits.length === 0 ? 'ابدأ بعادة وحدة أو ثنتين بس، وزيد بعدين.' : dueToday.length === 0 ? 'ما عليك عادات مجدولة اليوم.' : `خلصت ${doneTodayN} من ${dueToday.length}`}</p>
                     </div>
                     {habits.length < 5 && habits.length > 0 && (
@@ -1428,8 +1450,8 @@ const App = () => {
                             <div className="bg-violet-50 border border-violet-200 rounded-2xl p-4 text-right mb-4">
                                 <p className="text-xs font-black text-violet-700 mb-1">من خطتك بالقانون الأول</p>
                                 <p className="font-black text-slate-900 text-lg">{draft.name}</p>
-                                {(draft.stack || draft.place) && <p className="text-sm font-bold text-slate-600">{[draft.stack, draft.place].filter(Boolean).join(' · ')}</p>}
-                                <button type="button" onClick={() => setEditing(fill({ name: draft.name, place: draft.place, stack: draft.stack }))} className="mt-3 w-full min-h-[48px] bg-violet-700 hover:bg-violet-800 text-white font-black rounded-xl">ضيفها</button>
+                                {(draft.when || draft.stack || draft.place) && <p className="text-sm font-bold text-slate-600">{[draft.when, draft.stack, draft.place].filter(Boolean).join(' · ')}</p>}
+                                <button type="button" onClick={() => setEditing(fill({ name: draft.name, place: draft.place, stack: draft.stack, time: draft.time, said: draft.when }))} className="mt-3 w-full min-h-[48px] bg-violet-700 hover:bg-violet-800 text-white font-black rounded-xl">ضيفها</button>
                             </div>
                         ) : null}
                         <button type="button" onClick={() => setEditing({})} className={draft ? 'min-h-[44px] text-violet-700 font-black px-4' : 'bg-violet-700 hover:bg-violet-800 text-white font-black px-6 py-3 rounded-2xl'}>{draft ? '+ أو ضيف عادة ثانية' : '+ ضيف أول عادة'}</button>
@@ -1452,9 +1474,9 @@ const App = () => {
                                         <span className="flex-1 min-w-0">
                                             <span className="block font-black text-slate-900 text-base md:text-lg leading-snug truncate">{h.name}</span>
                                             <span className="block text-slate-500 text-xs md:text-sm font-bold mt-0.5 truncate">
-                                                {PRAYERS[h.prayer] && <span className="inline-block ml-1.5 text-[11.5px] font-black text-violet-700 bg-violet-50 rounded-full px-2 py-0.5">بعد {PRAYERS[h.prayer]}</span>}{[h.time ? fmtTime(h.time) : '', daysOf(h).length < 7 ? daysLabel(daysOf(h)) : '', off ? 'مو اليوم' : ''].filter(Boolean).join(' · ') || (PRAYERS[h.prayer] ? '' : 'كل يوم')}
+                                                {PRAYERS[h.prayer] && <span className="inline-block ml-1.5 text-[11.5px] font-black text-violet-700 bg-violet-50 rounded-full px-2 py-0.5">بعد {PRAYERS[h.prayer]}</span>}{[h.time ? fmtTime(h.time) : !PRAYERS[h.prayer] ? S(h.stack) : '', daysOf(h).length < 7 ? daysLabel(daysOf(h)) : '', off ? 'مو اليوم' : ''].filter(Boolean).join(' · ') || (PRAYERS[h.prayer] ? '' : 'كل يوم')}
                                             </span>
-                                            {(info.cur > 0 || why) && <span className="block text-xs font-black mt-0.5">{info.cur > 0 && <span key={info.cur} className="hc-pop inline-block text-violet-700 tabular-nums"><Gem s={11} c="#6D28D9" /> {info.cur === 2 ? 'يومين' : `${info.cur} ${daysWord(info.cur)}`}</span>}{why && <span className="text-amber-700">{info.cur > 0 ? ' · ' : ''}طافتك؟ اضغط وشوف ليش</span>}</span>}
+                                            {(info.cur > 0 || why) && <span className="block text-xs font-black mt-0.5">{info.cur > 0 && <span key={info.cur} className="hc-pop inline-block text-violet-700 tabular-nums"><Gem s={11} c="#6D28D9" /> {countDays(info.cur)}</span>}{why && <span className="text-amber-700">{info.cur > 0 ? ' · ' : ''}طافتك؟ اضغط وشوف ليش</span>}</span>}
                                         </span>
                                     </button>
                                     <button type="button" onClick={() => toggleDay(h.id, today)} aria-pressed={info.doneToday} disabled={off && !info.doneToday} aria-label={`${info.doneToday ? 'شيل تسجيل' : 'سجّل'} ${h.name} لليوم`}

@@ -148,16 +148,19 @@ const App = () => {
         ['العادة', a.bad, 'first-law.html#step-5'], ['شلون أخفيها', a.hide, 'first-law.html#step-5'], ['شنو أخسر بسببها', a.lose.join('، '), 'second-law.html#step-5'], a.gain && ['شنو بكسب لو تركتها', a.gain, 'second-law.html#step-5'],
         ['شنو أسوي بدالها', a.alt, 'second-law.html#step-5'], ['شلون أصعّبها', a.hard, 'third-law.html#step-5'], ['خسارتها بالسنة', a.loss, 'fourth-law.html#step-4'],
     ].filter(Boolean);
-    const has = (r) => r.filter((x) => x[1]), gN = has(GOOD).length, bN = has(BAD).length, all = gN + bN, left = GOOD.length + BAD.length - all;
+    const has = (r) => r.filter((x) => x[1]), gN = has(GOOD).length, bN = has(BAD).length, all = gN + bN;
+    // اللي للحين ما وصل لدرسه ما نطلبه منه الحين
+    const later = ([, v, href]) => !v && !store.get(`done:${href.split('.')[0].replace('intro', 'index')}`, false), soon = [...GOOD, ...BAD].filter(later).length, left = GOOD.length + BAD.length - all - soon;
     const lines = (r) => has(r).map(([l, v]) => `${l}: ${v}`).join('\n');
     const text = [gN && `العادة اللي ببنيها\n${lines(GOOD)}`, bN && `العادة اللي بتركها\n${lines(BAD)}`].filter(Boolean).join('\n\n');
     const Rows = ({ title, rows }) => (
         <section className="lx-try su-sh"><h3>{title}</h3>
-            <ul>{rows.map(([l, v, href]) => <li key={l} data-off={v ? undefined : ''}><a href={href} aria-label={`${l}: ${v || 'كمّلها'}`}><small>{l}</small><b>{v || 'كمّلها'}</b><i className={`fa-solid ${v ? 'fa-pen' : 'fa-plus'}`} aria-hidden="true"></i></a></li>)}</ul>
+            {rows.some((r) => !later(r)) && <ul>{rows.filter((r) => !later(r)).map(([l, v, href]) => <li key={l} data-off={v ? undefined : ''}><a href={href} aria-label={`${l}: ${v || 'كمّلها'}`}><small>{l}</small><b>{v || 'كمّلها'}</b><i className={`fa-solid ${v ? 'fa-pen' : 'fa-plus'}`} aria-hidden="true"></i></a></li>)}</ul>}
+            {rows.some(later) && <p className="lx-hint">تنكتب لما توصل لدروسها: {rows.filter(later).map((r) => r[0]).join('، ')}.</p>}
         </section>
     );
     const Sheet = () => (
-        <Step key="sheet" law={5} title="ورقتك" idea={!all ? 'هالورقة تنكتب بروحها من أجوبتك بالدروس. ابدأ الدورة وارجع لها.' : left ? `انكتبت بروحها من أجوبتك بالدروس. باقي ${left === 1 ? 'شي واحد' : left === 2 ? 'شيئين' : left <= 10 ? `${left} أشياء` : `${left} شي`}، اضغط عليها وكمّلها.` : 'انكتبت بروحها من أجوبتك بالدروس. اطبعها وعلقها قدامك.'}>
+        <Step key="sheet" law={5} title="ورقتك" idea={!all ? 'هالورقة تنكتب بروحها من أجوبتك بالدروس. ابدأ الدورة وارجع لها.' : left ? `تنكتب بروحها من أجوبتك بالدروس. باقي ${left === 1 ? 'شي واحد' : left === 2 ? 'شيئين' : left <= 10 ? `${left} أشياء` : `${left} شي`}، اضغط عليها وكمّلها.` : soon ? 'تنكتب بروحها من أجوبتك وإنت تمشي بالدورة.' : 'انكتبت بروحها من أجوبتك بالدروس. اطبعها وعلقها قدامك.'}>
             {!all && <a className="lx-btn lx-go" href="intro.html">ابدأ الدورة</a>}
             {all > 0 && <>
                 <Rows title="العادة اللي ببنيها" rows={GOOD} />
