@@ -109,7 +109,7 @@ const App = () => {
                 {who && who === T(store.get('second-law:buddy', '')) && <p className="lx-hint">هذا اللي كتبته بالقانون الثاني، وتقدر تغيره.</p>}
                 {who && <><div className="lx-gap"></div><p><b>متى يسألك؟</b></p><Chips items={WHEN} value={when} onPick={(x) => saveWho({ when: when === x ? '' : x })} /></>}
                 <div role="status">{whoTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{whoTxt}</p>}</div>
-                {whoTxt && <><div className="lx-gap"></div><p><b>رسالة جاهزة، انسخها ودزها:</b></p><p className="fo-msg">{msg}</p><button type="button" className="lx-btn" onClick={copy}>{copied ? 'انتسخت' : 'انسخ الرسالة'}</button></>}
+                {whoTxt && <><div className="lx-gap"></div><p><b>رسالة جاهزة، بس دزها:</b></p><p className="fo-msg">{msg}</p><a className="lx-btn lx-go" href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer"><i className="fa-brands fa-whatsapp fo-wa" aria-hidden="true"></i>دزها بالواتساب</a><button type="button" className="lx-btn lx-alt" onClick={copy}>{copied ? 'انتسخت' : 'انسخ الرسالة'}</button></>}
             </Try>
             <Coming>هذا كله للعادة الزينة. والعادة الشينة نبين لك شكثر تخسر منها.</Coming>
         </Step>
