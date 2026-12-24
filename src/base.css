@@ -540,3 +540,4 @@ body:has(.lx-0) [role=progressbar] > div { background: #4338CA; }
 @media (prefers-reduced-motion: no-preference) { .ms-ok { animation: msOk .35s ease-out both; } .ms-hops { animation: msHops .375s ease-in-out 4; } .fo-say, .fo-ok { animation: msOk .4s ease-out .7s both; } .fo-ok { animation-delay: 1.3s; } .bi-t { animation: msOk .5s ease-out .45s both; } }
 @keyframes msOk { from { opacity: 0; } } @keyframes msHops { 50% { transform: translateY(-26px); } }
 body:has(.lx.lx-4) [role=progressbar] > div { background: #B45309; }
+.hc-gold { background: #FCD34D; color: #2E1065; }

@@ -120,7 +120,10 @@ const streakInfo = (checks, h) => {
     let prev = addDays(today, -1), g2 = 0;
     while (!due(prev) && g2 < 7) { prev = addDays(prev, -1); g2++; }
     const warn = due(today) && !checks[today] && prev >= created && prev < today && !checks[prev];
-    return { cur, best, total, doneToday: !!checks[today], dueToday: due(today), warn };
+    // كم مرة طافته ورا بعض لين اليوم
+    let miss = 0;
+    for (let x = prev, g3 = 0; warn && x >= created && g3 < 60; x = addDays(x, -1), g3++) { if (!due(x)) continue; if (checks[x]) break; miss += 1; }
+    return { cur, best, total, doneToday: !!checks[today], dueToday: due(today), warn, prev, miss };
 };
 
 // ---------- نافذة منبثقة ----------
@@ -451,6 +454,34 @@ const Field = ({ id, label, hint, value, onChange, ph, autoFocus }) => (
         <input id={id} autoFocus={autoFocus && !TOUCH} type="text" maxLength={90} value={value || ''} onChange={(e) => onChange(e.target.value)} placeholder={ph} className="w-full p-3 rounded-xl border-2 border-slate-200 bg-white focus:border-violet-500 outline-none font-bold" />
     </div>
 );
+// طافه يوم؟ نذكره بأصغر نسخة كتبها، ويقدر يغيرها أو يسكر التذكير أو يصلح التسجيل
+const MissCard = ({ h, small, prev, miss, today, onSmall, onForgot, onHide }) => {
+    const [edit, setEdit] = useState(false), [v, setV] = useState('');
+    const day = prev === addDays(today, -1) ? 'أمس' : `يوم ${DAYS[wd(prev)].long}`;
+    return (
+        <div className="mt-3 bg-violet-50 border border-violet-200 rounded-2xl px-4 py-3" role="group" aria-label={`رجعة ${h.name}`}>
+            <div className="flex items-start gap-2">
+                <p className="flex-1 font-bold text-slate-800 text-[15px] leading-relaxed" role="status">{miss > 1 ? 'طافتك كم مرة، عادي. المهم ترجع اليوم.' : `${day} طافتك، عادي. المهم ترجع اليوم.`}{!edit && small && <span className="block font-black text-violet-800 mt-1">ارجع بـ: {small}</span>}</p>
+                <button type="button" onClick={onHide} aria-label="سكّر التذكير لليوم" className="shrink-0 w-11 h-11 -mt-1 -ml-2 rounded-full text-slate-500 hover:bg-violet-100"><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </div>
+            {edit ? (
+                <form className="mt-2" onSubmit={(e) => { e.preventDefault(); onSmall(S(v)); setEdit(false); }}>
+                    <label htmlFor={`miss-${h.id}`} className="block text-sm font-black text-slate-700 mb-1">شنو أصغر نسخة تقدر تسويها اليوم؟</label>
+                    <input id={`miss-${h.id}`} type="text" maxLength={60} value={v} onChange={(e) => setV(e.target.value)} placeholder="مثال: أقرا صفحة وحدة" className="w-full p-3 rounded-xl border-2 border-slate-200 bg-white focus:border-violet-500 outline-none font-bold" />
+                    <div className="flex gap-2 mt-2">
+                        <button type="submit" className="flex-1 min-h-[46px] bg-violet-700 hover:bg-violet-800 text-white font-black rounded-xl">احفظ</button>
+                        <button type="button" onClick={() => setEdit(false)} className="px-5 min-h-[46px] bg-white border border-violet-200 text-violet-700 font-black rounded-xl">إلغاء</button>
+                    </div>
+                </form>
+            ) : (
+                <div className="flex flex-wrap gap-2 mt-2">
+                    <button type="button" onClick={() => { setV(small); setEdit(true); }} className="min-h-[44px] px-4 bg-white border border-violet-200 hover:border-violet-400 text-violet-700 font-black rounded-xl text-sm">{small ? 'غيّرها' : 'اختار أصغر نسخة'}</button>
+                    <button type="button" onClick={onForgot} className="min-h-[44px] px-4 bg-white border border-violet-200 hover:border-violet-400 text-violet-700 font-black rounded-xl text-sm">سويتها {day} ونسيت أسجلها</button>
+                </div>
+            )}
+        </div>
+    );
+};
 // تعديل صف من "خطتي" بمكانه، ويتغير بالدرس بعد
 const PlanSheet = ({ row, onClose, onSave }) => {
     const [vals, setVals] = useState(() => row.f.map(([, k, field]) => { const v = store.get(k, field ? {} : ''); return String((field ? (v || {})[field] : v) ?? ''); }));
@@ -1163,6 +1194,16 @@ const App = () => {
         setChecks(nc);
         if (d === today && hc[d] && habits.filter((h) => isDue(h, today)).every((h) => (nc[h.id] || {})[today])) sparkle();
     };
+    // تذكير الرجعة: نسخة العادة نفسها أول، وإذا ما كتبها ناخذ اللي كتبه بالدروس لنفس العادة
+    const [missHide, setMissHide] = useP('missHide', {});
+    const lessonHabits = [S((get('fourth-law', 'reward', {}) || {}).habit), S((get('third-law', 'easy', {}) || {}).habit), S(intention.action), S(store.get('index:firstHabit', ''))].filter(Boolean);
+    const smallOf = (h) => S(h.twoMin) || (lessonHabits.includes(S(h.name)) ? S(store.get('fourth-law:comeback', null) ?? smallGoal).replace(/^راح\s+/, '').replace(/\.$/, '') : '');
+    const saveSmall = (h, v) => {
+        setHabits((hs) => hs.map((x) => (x.id === h.id ? { ...x, twoMin: v } : x)));
+        if (lessonHabits.includes(S(h.name))) store.set('fourth-law:comeback', v); // عشان يبقى نفس الكلام بخطتي وبالدرس
+        flash('انحفظ التعديل');
+    };
+    useEffect(() => { const f = () => { if (!document.hidden) redraw((n) => n + 1); }; document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f); }, []); // إذا فتحها ثاني يوم والصفحة مفتوحة من أمس
     const dueToday = habits.filter((h) => isDue(h, today));
     const doneTodayN = dueToday.filter((h) => (checks[h.id] || {})[today]).length;
     const defIdentity = S((get('index', 'identityData', {}) || {}).identity);
@@ -1242,6 +1283,7 @@ const App = () => {
     const savePlan = (row, vals) => {
         row.f.forEach(([, k, field], n) => {
             const v = S(vals[n]);
+            if (k === 'fourth-law:comeback') { const old = S(store.get(k, '')); if (old) setHabits((hs) => hs.map((x) => (S(x.twoMin) === old ? { ...x, twoMin: v } : x))); }
             store.set(k, field ? { ...(store.get(k, {}) || {}), [field]: v } : v);
             // جملة القانون الثالث تطلع من اختياراته، فنخلي النص اليديد اهو الأساس
             if (k === 'third-law:friction' && field === 'good') store.set('third-law:easy', { ...(store.get('third-law:easy', {}) || {}), picks: [], own: v });
@@ -1363,7 +1405,7 @@ const App = () => {
                         const c = checks[h.id] || {};
                         const info = streakInfo(c, h);
                         const off = !info.dueToday;
-                        const why = needsWhy(h, info);
+                        const showMiss = info.warn && missHide[h.id] !== today, why = needsWhy(h, info) && !showMiss;
                         return (
                             <article key={h.id} style={{ '--i': idx }} className={`hc-card relative py-3 ${off ? 'opacity-75' : ''}`}>
                                 <div className="flex items-center gap-3">
@@ -1385,7 +1427,7 @@ const App = () => {
                                         {info.doneToday && <span className="hc-ring rounded-full" aria-hidden="true"></span>}
                                     </button>
                                 </div>
-                                {info.warn && <p role="status" className="mt-3 bg-amber-50 border border-amber-300 text-amber-800 font-bold text-sm rounded-2xl px-3 py-2.5">⚠️ آخر مرة طافتك. لا تخليها تطوف مرتين ورا بعض!{h.twoMin ? ` سوّ «${h.twoMin}» بس.` : ' سوّ نسخة صغيرة اليوم بس.'}</p>}
+                                {showMiss && <MissCard h={h} small={smallOf(h)} prev={info.prev} miss={info.miss} today={today} onSmall={(v) => saveSmall(h, v)} onHide={() => setMissHide({ ...missHide, [h.id]: today })} onForgot={() => { toggleDay(h.id, info.prev); flash('انحسبت لك'); }} />}
                             </article>
                         );
                     })}
@@ -1402,7 +1444,7 @@ const App = () => {
                         <div className="text-center shrink-0 px-1"><p className={`text-xl md:text-2xl font-black leading-none tabular-nums ${muhStreak ? 'text-amber-300' : muhDone ? 'text-violet-400' : 'text-white/70'}`}>{muhStreak}</p><p className={`text-[11px] font-bold mt-1 ${muhDone ? 'text-violet-600' : 'text-violet-300'}`}>ليلة</p></div>
                     </div>
                     <div className="flex gap-2 mt-3">
-                        <button type="button" onClick={() => setMuhOpen(true)} className={`flex-1 font-black py-2.5 rounded-xl text-sm ${muhDone ? 'bg-white border border-violet-200 text-violet-700' : 'bg-amber-300 text-violet-950 hover:bg-amber-200'}`}>{muhDone ? 'شوف / عدّل محاسبتي' : 'حاسب نفسك الحين'}</button>
+                        <button type="button" onClick={() => setMuhOpen(true)} className={`flex-1 font-black py-2.5 rounded-xl text-sm ${muhDone ? 'bg-white border border-violet-200 text-violet-700' : 'hc-gold hover:brightness-105'}`}>{muhDone ? 'شوف / عدّل محاسبتي' : 'حاسب نفسك الحين'}</button>
                         <button type="button" onClick={() => setReminding({ id: 'muhasaba', name: 'محاسبة النفس قبل النوم', emoji: '🌙', time: muhTime, days: ALL_DAYS, lead: 0, isMuh: true })} className={`px-4 rounded-xl text-sm font-bold ${muhDone ? 'bg-white border border-violet-200 text-violet-700' : 'bg-transparent border border-violet-300/40 text-violet-100'}`}><i className="fa-solid fa-bell ml-1" aria-hidden="true"></i> تذكير</button>
                     </div>
                 </article>
