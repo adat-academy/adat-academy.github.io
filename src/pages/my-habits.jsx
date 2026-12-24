@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { makePersist, store, ShareCard, dayStr, addDays, REVIEW_GAPS, shuffleOrder, burst, sparkle, firstHabitDraft, HabitChange } from '../shared.jsx';
+import { makePersist, store, ShareCard, drawCert, dayStr, addDays, REVIEW_GAPS, shuffleOrder, burst, sparkle, firstHabitDraft, HabitChange } from '../shared.jsx';
 import { QUIZ as Q0 } from './quiz-index.js';
 import { QUIZ as Q1 } from './quiz-first-law.js';
 import { QUIZ as Q2 } from './quiz-second-law.js';
@@ -1190,8 +1190,6 @@ const App = () => {
     const done = LESSONS.map((l) => store.get(`done:${l.page}`, false) === true);
     const doneCount = done.filter(Boolean).length;
     const nextLesson = LESSONS.find((l, i) => !done[i]);
-    const score = LESSONS.reduce((acc, l) => { const a = get(l.page, 'quiz', {}) || {}; l.quiz.forEach((q, i) => { if (a[i] === q.answer) acc += 1; }); return acc; }, 0);
-    const totalQ = LESSONS.reduce((n, l) => n + l.quiz.length, 0);
 
     const suggestions = [...new Set([S(good.target), S(intention.action), S(trackerName), S(contract.habit), S(bundle.need), S(idx.process)].filter(Boolean))]
         .filter((s) => !habits.some((h) => h.name === s)).slice(0, 4);
@@ -1314,8 +1312,8 @@ const App = () => {
         { bad: 1, t: 'شنو أسوي بدالها', v: S(swap2.alt), href: 'second-law.html#step-5', f: [['شنو البديل؟', 'second-law:swap', 'alt', 'أتمشى شوي']] },
         { bad: 1, t: 'شلون أصعّبها', v: S(friction.bad), href: 'third-law.html#step-5', f: [['شنو قررت؟', 'third-law:friction', 'bad', 'أقفل التطبيق بوقت محدد']] },
         { bad: 1, t: 'خسارتها بالسنة', v: [K4 > 0 && `${K4.toLocaleString('en-US')} دينار`, H4 > 0 && `${H4.toLocaleString('en-US')} ساعة`].filter(Boolean).join(' و'), href: 'fourth-law.html#step-4', f: [['كم مرة بالأسبوع؟', 'fourth-law:invert', 'times', '5', 1], ['كم دقيقة كل مرة؟', 'fourth-law:invert', 'mins', '30', 1], ['كم دينار كل مرة؟', 'fourth-law:invert', 'kd', '0', 1]] },
-        { t: 'خطة البناء (من الملخص)', v: S(good.target) && `${S(good.target)} الساعة ${S(good.time)} في ${S(good.location)}`, href: 'summary.html' },
-        { bad: 1, t: 'خطة الترك (من الملخص)', v: S(bad.target), href: 'summary.html' },
+        { t: 'خطة البناء (من الملخص)', v: S(good.target) && [S(good.target), S(good.time) && `الساعة ${S(good.time)}`, S(good.location)].filter(Boolean).join('، '), href: 'summary.html', f: [['شنو العادة؟', 'summary:good', 'target', 'أقرا كل يوم'], ['متى؟', 'summary:good', 'time', '5 العصر'], ['وين؟', 'summary:good', 'location', 'الصالة']] },
+        { bad: 1, t: 'خطة الترك (من الملخص)', v: S(bad.target), href: 'summary.html', f: [['شنو العادة اللي بتتركها؟', 'summary:bad', 'target', 'السهر على التلفون']] },
     ].filter((x) => x.v);
     const savePlan = (row, vals) => {
         row.f.forEach(([, k, field], n) => {
@@ -1583,18 +1581,13 @@ const App = () => {
                 {doneCount === LESSONS.length ? (
                     <div className="space-y-5 text-center">
                         <div className="bg-gradient-to-br from-violet-950 to-violet-800 text-white rounded-3xl p-6 md:p-10 border-2 border-amber-300/60 shadow-xl">
-                            <div className="text-6xl mb-3">🎓</div>
+                            <img src="icon-512.png" alt="شعار أكاديمية العادات" width="96" height="96" className="w-24 h-24 mx-auto mb-4 rounded-full border-2 border-amber-300" />
                             <p className="text-amber-200 font-bold mb-2">أكاديمية العادات تعطي هالشهادة حق</p>
                             <input type="text" maxLength={40} value={certName} onChange={(e) => setCertName(e.target.value)} placeholder="اكتب اسمك هني" aria-label="اسمك" className="w-full max-w-md mx-auto block p-3 rounded-xl bg-black/30 border-2 border-amber-400/50 text-center text-2xl font-black text-white outline-none focus:border-amber-300 mb-3" />
-                            <p className="text-amber-100 font-bold">على إتمام دورة "العادات الذرية" كاملة، بنتيجة <span className="text-amber-300 font-black">{score} من {totalQ}</span> بالاختبارات</p>
+                            <p className="text-amber-100 font-bold">على إتمام دورة "العادات الذرية" كاملة</p>
                         </div>
-                        <ShareCard theme="royal" className="!bg-violet-700 !text-white !border-violet-200 !shadow-none" fileName="shahadat-itmam" title={certName ? `شهادة إتمام 🎓 — ${certName}` : 'شهادة إتمام الدورة 🎓'} subtitle={`أكاديمية العادات • ${new Date().toLocaleDateString('ar-KW-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' })}`}
-                            label="صوّر شهادتك وشاركها"
-                            lines={[
-                                { label: 'الدورة', value: 'العادات الذرية: المقدمة، القوانين الأربعة، وشلون تستمر' },
-                                { label: 'نتيجة الاختبارات', value: `${score} من ${totalQ}` },
-                                { label: 'هويتي', value: S(idx.identity) && `أنا ${S(idx.identity)}` },
-                            ]} />
+                        <ShareCard className="!bg-violet-700 !text-white !border-violet-200 !shadow-none" fileName="shahadat-itmam" label="صوّر شهادتك وشاركها" shareText="خلصت دورة العادات الذرية من أكاديمية العادات adat-academy.github.io" note="مبروك! نزلها ستوري أو دزها لأهلك وربعك."
+                            draw={() => drawCert({ name: S(certName), line: S(idx.identity) && `أنا ${S(idx.identity)}`, date: new Date().toLocaleDateString('ar-KW-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' }) })} />
                     </div>
                 ) : (
                     <ul className="grid grid-cols-2 gap-2">

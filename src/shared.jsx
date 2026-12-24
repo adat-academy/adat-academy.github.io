@@ -105,7 +105,7 @@ const THEMES = {
     pink: ['#500724', '#9d174d', '#f9a8d4'],
 };
 
-export async function drawCard({ title, subtitle, lines, theme = 'indigo', badge = '⚛️' }) {
+export async function drawCard({ title, subtitle, lines, theme = 'indigo', badge = '' }) {
     const W = 1080, H = 1350, P = 80;
     const canvas = document.createElement('canvas');
     canvas.width = W; canvas.height = H;
@@ -135,7 +135,7 @@ export async function drawCard({ title, subtitle, lines, theme = 'indigo', badge
 
     // الرأس
     ctx.fillStyle = accent; ctx.font = font(700, 30);
-    ctx.fillText(`${badge}  أكاديمية العادات`, X, 84);
+    ctx.fillText(`${badge} أكاديمية العادات`.trim(), X, 84);
     ctx.fillStyle = '#ffffff'; ctx.font = font(900, 64);
     let y = 140;
     wrapLines(ctx, title, maxW).forEach((l) => { ctx.fillText(l, X, y); y += 80; });
@@ -181,7 +181,33 @@ export async function drawCard({ title, subtitle, lines, theme = 'indigo', badge
     return canvas;
 }
 
-export const ShareCard = ({ title, subtitle, lines, theme = 'indigo', fileName = 'habits-card', label = 'صوّر بطاقتي وشاركها 📸', className = '', disabled = false, disabledHint = '' }) => {
+// صورة الشهادة: كل شي بالنص، وشعار الموقع فوق
+export async function drawCert({ name, line, date }) {
+    const W = 1080, H = 1350, canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+    canvas.width = W; canvas.height = H;
+    try { await Promise.all(['900 60px Tajawal', '700 40px Tajawal'].map((f) => document.fonts.load(f))); } catch (e) { /* نكمل بالخط الافتراضي */ }
+    const logo = await new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'icon-512.png'; });
+    const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#2E1065'); g.addColorStop(1, '#5B21B6');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const box = (m, w, col) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(m, m, W - m * 2, H - m * 2, 44) : ctx.rect(m, m, W - m * 2, H - m * 2); ctx.stroke(); };
+    box(40, 5, '#FCD34D'); box(60, 2, 'rgba(252,211,77,.45)');
+    const C = W / 2, R = 125, cy = 245;
+    if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(C, cy, R, 0, 7); ctx.clip(); ctx.drawImage(logo, C - R, cy - R, R * 2, R * 2); ctx.restore(); }
+    ctx.strokeStyle = '#FCD34D'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(C, cy, R + 3, 0, 7); ctx.stroke();
+    ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const put = (t, y, w, s, col, max = 860) => { let z = s; ctx.font = `${w} ${z}px Tajawal, Tahoma, sans-serif`; while (z > 30 && ctx.measureText(t).width > max) { z -= 2; ctx.font = `${w} ${z}px Tajawal, Tahoma, sans-serif`; } ctx.fillStyle = col; ctx.fillText(t, C, y); };
+    put('شهادة إتمام', 480, 900, 96, '#fff');
+    put('أكاديمية العادات تعطي هالشهادة حق', 600, 700, 40, '#FDE68A');
+    if (name) put(name, 720, 900, 88, '#fff');
+    ctx.fillStyle = '#FCD34D'; ctx.fillRect(C - 260, 795, 520, 4);
+    put('على إتمام دورة "العادات الذرية" كاملة', 875, 700, 44, '#FDE68A');
+    if (line) put(`«${line}»`, 1000, 900, 52, '#fff');
+    put(date, 1140, 700, 36, 'rgba(255,255,255,.85)');
+    put('adat-academy.github.io', 1215, 700, 32, '#FCD34D');
+    return canvas;
+}
+
+export const ShareCard = ({ draw, shareText = 'هذي خطتي من أكاديمية العادات 💪 adat-academy.github.io', note = 'نزلها ستوري أو دزها بالواتساب عشان تلزم نفسك قدام ربعك 😉', title, subtitle, lines, theme = 'indigo', fileName = 'habits-card', label = 'صوّر بطاقتي وشاركها 📸', className = '', disabled = false, disabledHint = '' }) => {
     const [open, setOpen] = useState(false);
     const [url, setUrl] = useState('');
     const [busy, setBusy] = useState(false);
@@ -191,7 +217,7 @@ export const ShareCard = ({ title, subtitle, lines, theme = 'indigo', fileName =
     const make = async () => {
         setBusy(true); setMsg('');
         try {
-            const canvas = await drawCard({ title, subtitle, lines, theme });
+            const canvas = draw ? await draw() : await drawCard({ title, subtitle, lines, theme });
             const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
             blobRef.current = blob;
             if (url) URL.revokeObjectURL(url);
@@ -212,7 +238,7 @@ export const ShareCard = ({ title, subtitle, lines, theme = 'indigo', fileName =
         try {
             const file = new File([blobRef.current], `${fileName}.png`, { type: 'image/png' });
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                await navigator.share({ files: [file], title: 'أكاديمية العادات', text: 'هذي خطتي من أكاديمية العادات 💪 adat-academy.github.io' });
+                await navigator.share({ files: [file], title: 'أكاديمية العادات', text: shareText });
             } else { download(); }
         } catch (e) { if (e && e.name !== 'AbortError') download(); }
     };
@@ -250,7 +276,7 @@ export const ShareCard = ({ title, subtitle, lines, theme = 'indigo', fileName =
                             <button type="button" onClick={() => setOpen(false)} className="sm:w-auto px-5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-3 rounded-xl">سكّر</button>
                         </div>
                         {msg && <p className="mt-3 text-emerald-300 text-sm font-bold">{msg}</p>}
-                        <p className="mt-3 text-slate-400 text-xs font-medium">نزلها ستوري أو دزها بالواتساب عشان تلزم نفسك قدام ربعك 😉</p>
+                        <p className="mt-3 text-slate-400 text-xs font-medium">{note}</p>
                     </div>
                 </div>
             )}
