@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { makePersist, store, ShareCard, dayStr, addDays, REVIEW_GAPS, shuffleOrder, burst, sparkle, firstHabitDraft } from '../shared.jsx';
+import { makePersist, store, ShareCard, dayStr, addDays, REVIEW_GAPS, shuffleOrder, burst, sparkle, firstHabitDraft, HabitChange } from '../shared.jsx';
 import { QUIZ as Q0 } from './quiz-index.js';
 import { QUIZ as Q1 } from './quiz-first-law.js';
 import { QUIZ as Q2 } from './quiz-second-law.js';
@@ -451,6 +451,25 @@ const Field = ({ id, label, hint, value, onChange, ph, autoFocus }) => (
         <input id={id} autoFocus={autoFocus && !TOUCH} type="text" maxLength={90} value={value || ''} onChange={(e) => onChange(e.target.value)} placeholder={ph} className="w-full p-3 rounded-xl border-2 border-slate-200 bg-white focus:border-violet-500 outline-none font-bold" />
     </div>
 );
+// تعديل صف من "خطتي" بمكانه، ويتغير بالدرس بعد
+const PlanSheet = ({ row, onClose, onSave }) => {
+    const [vals, setVals] = useState(() => row.f.map(([, k, field]) => { const v = store.get(k, field ? {} : ''); return String((field ? (v || {})[field] : v) ?? ''); }));
+    const set = (n, v) => setVals(vals.map((x, i) => (i === n ? v : x)));
+    return (
+        <Sheet title={row.t} onClose={onClose} labelId="plan-sheet">
+            <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); onSave(vals); }}>
+                {row.f.map(([label, , , ph, isNum], n) => (
+                    <div key={label}>
+                        <label htmlFor={`pl-${n}`} className="block font-black text-slate-700 text-sm mb-1">{label}</label>
+                        <input id={`pl-${n}`} type={isNum ? 'number' : 'text'} inputMode={isNum ? 'decimal' : undefined} min={isNum ? 0 : undefined} step={isNum ? 'any' : undefined} maxLength={160} value={vals[n]} onChange={(e) => set(n, e.target.value)} placeholder={`مثال: ${ph}`} className="w-full p-3 rounded-xl border-2 border-slate-200 bg-white focus:border-violet-500 outline-none font-bold" />
+                    </div>
+                ))}
+                <button type="submit" className="w-full min-h-[52px] bg-violet-700 hover:bg-violet-800 text-white font-black rounded-2xl">احفظ</button>
+                <p className="text-sm font-bold text-slate-500 text-center">يتغير بالدرس بعد. <a href={row.href} className="text-violet-700 underline underline-offset-4">افتح خطوته بالدرس</a></p>
+            </form>
+        </Sheet>
+    );
+};
 export const designSentence = (h) => {
     const parts = [];
     if (S(h.stack)) parts.push(`بعد ما ${S(h.stack)}`);
@@ -1050,6 +1069,8 @@ const HabitDetail = ({ h, checks, today, onToggle, onRemind, onDesign, onWhy, on
 const App = () => {
     const [habits, setHabits] = useP('habits', []);
     const [checks, setChecks] = useP('checks', {});
+    const [planEdit, setPlanEdit] = useState(null), [, redraw] = useState(0);
+    useEffect(() => { const f = () => redraw((n) => n + 1); window.addEventListener('habit-sync', f); return () => window.removeEventListener('habit-sync', f); }, []);
     const [editing, setEditing] = useState(null);
     // جاي من درس بعد ما غيّر عادته: نفتح له الإضافة واسمها جاهز
     useEffect(() => {
@@ -1194,20 +1215,40 @@ const App = () => {
     };
 
     // ---------- خطتي ----------
+    // كل صف: الجملة، والخانات اللي تتعدل هني، ورابط الخطوة. الخانة: [الاسم، مفتاح التخزين، الحقل، مثال، رقم؟]
+    const swap2 = get('second-law', 'swap', {}) || {}, reward4 = get('fourth-law', 'reward', {}) || {}, H4 = Math.round(((Number(inv4.mins) || 0) * (Number(inv4.times) || 0) * 52) / 60), K4 = Math.round((Number(inv4.kd) || 0) * (Number(inv4.times) || 0) * 52);
+    const L = (k) => S(store.get(k, ''));
     const plan = [
-        { t: 'هويتي', v: S(idx.identity) && `أنا ${S(idx.identity)}`, href: 'intro.html' },
-        { t: 'نيتي (الوقت والمكان)', v: S(intention.action) && `راح ${S(intention.action)}${S(intention.time) ? ` الساعة ${S(intention.time)}` : ''}${S(intention.location) ? ` في ${S(intention.location)}` : ''}`, href: 'first-law.html' },
-        { t: 'نظام اللصقة', v: S(stacking.current) && S(stacking.newAction) && `بعد ما ${S(stacking.current)}، راح ${S(stacking.newAction)}`, href: 'first-law.html' },
-        { t: 'بيئتي', v: [S(env.goodCue) && `بارز: ${S(env.goodCue)}`, S(env.badCue) && `مخفي: ${S(env.badCue)}`].filter(Boolean).join(' • '), href: 'first-law.html' },
-        { t: 'خلطة الإغراءات', v: S(bundle.need) && `${S(bundle.need)}${S(bundle.want) ? ` ← وبعدها ${S(bundle.want)}` : ''}`, href: 'second-law.html' },
-        { t: 'نظرتي اليديدة', v: S(mindset.benefit) && `عندي فرصة ${S(mindset.benefit)}`, href: 'second-law.html' },
-        { t: 'قاعدة الدقيقتين', v: S(smallGoal), href: 'third-law.html' },
-        { t: 'سهّلت الزين / صعّبت الشين', v: [S(friction.good), S(friction.bad)].filter(Boolean).join(' • '), href: 'third-law.html' },
-        { t: 'عقد التوريط', v: S(contract.habit) && S(contract.partner) && `${S(contract.habit)} — وإلا أدفع ${contract.amount} د.ك حق ${S(contract.partner)}`, href: 'fourth-law.html' },
-        { t: 'كسر العادات الشينة', v: [S(inv1.habit) && S(inv1.hide) && `${S(inv1.habit)}: ${S(inv1.hide)}`, (inv3.devices || []).length ? `قرارات تصعّبها: ${(inv3.devices || []).length}` : '', S(inv4.habit) && `${S(inv4.habit)} تكلفني ${Math.round((Number(inv4.kd) || 0) * (Number(inv4.times) || 0) * 52)} د.ك بالسنة`, S(inv2.habit) && `${S(inv2.habit)} صارت منفّرة`].filter(Boolean).join(' • '), href: 'fourth-law.html' },
-        { t: 'عهد البناء (الملخص)', v: S(good.target) && `${S(good.target)} الساعة ${S(good.time)} في ${S(good.location)}`, href: 'summary.html' },
-        { t: 'بروتوكول التدمير (الملخص)', v: S(bad.target) && `بنسف: ${S(bad.target)}`, href: 'summary.html' },
+        { t: 'هويتي', v: S(idx.identity) && `أنا ${S(idx.identity)}`, href: 'intro.html#step-5', f: [['أنا...', 'index:identityData', 'identity', 'قارئ']] },
+        { t: 'متى ووين', v: S(intention.action) && `راح ${S(intention.action)}${S(intention.time) ? ` الساعة ${S(intention.time)}` : ''}${S(intention.location) ? ` في ${S(intention.location)}` : ''}`, href: 'first-law.html#step-2', f: [['شنو عادتك؟', 'first-law:intention', 'action', 'أقرا كل يوم'], ['الساعة كم؟', 'first-law:intention', 'time', '9'], ['وين؟', 'first-law:intention', 'location', 'الصالة']] },
+        { t: 'اللصقة', v: S(stacking.current) && S(stacking.newAction) && `بعد ما ${S(stacking.current)}، راح ${S(stacking.newAction)}`, href: 'first-law.html#step-3', f: [['بعد ما...', 'first-law:stacking', 'current', 'أشرب قهوتي'], ['راح...', 'first-law:stacking', 'newAction', 'أقرا صفحتين']] },
+        { t: 'اللي يذكرني فيها', v: S(env.goodCue), href: 'first-law.html#step-4', f: [['شنو تحط جدامك؟', 'first-law:env', 'goodCue', 'كتاب على المخدة']] },
+        { t: 'خلطتي', v: S(bundle.need) && S(bundle.want) && `${S(bundle.current) ? `بعد ما ${S(bundle.current)}، ` : ''}راح ${S(bundle.need)}، وبعدها ${S(bundle.want)}`, href: 'second-law.html#step-2', f: [['بعد ما...', 'second-law:bundle', 'current', 'أرد البيت'], ['راح...', 'second-law:bundle', 'need', 'أرتب البيت'], ['وبعدها...', 'second-law:bundle', 'want', 'أشوف حلقة']] },
+        { t: 'اللي أجهزه لها', v: L('second-law:nice'), href: 'second-law.html#step-2', f: [['شنو تجهز قبلها؟', 'second-law:nice', null, 'كوب شاي أو قهوة']] },
+        { t: 'نظرتي اليديدة', v: S(mindset.benefit) && `عندي فرصة ${S(mindset.benefit)}`, href: 'second-law.html#step-4', f: [['شنو الشي الثقيل عليك؟', 'second-law:mindset', 'chore', 'أدرس'], ['عندي فرصة...', 'second-law:mindset', 'benefit', 'أتعلم شي ينفعني']] },
+        { t: 'شلون أسهّلها', v: S(friction.good), href: 'third-law.html#step-2', f: [['شنو تجهز من قبل؟', 'third-law:friction', 'good', 'أحط الكتاب على المخدة']] },
+        { t: 'نسخة الدقيقتين', v: S(smallGoal), href: 'third-law.html#step-3', f: [['شنو أصغر نسخة من عادتك؟', 'third-law:smallGoal', null, 'أقرا صفحة وحدة']] },
+        { t: 'مكافأتي', v: S(reward4.gift) && `${S(reward4.habit) ? `بعد ما ${S(reward4.habit)}، ` : ''}على طول ${S(reward4.gift)}`, href: 'fourth-law.html#step-1', f: [['بعد ما...', 'fourth-law:reward', 'habit', 'أقرا كل يوم'], ['على طول...', 'fourth-law:reward', 'gift', 'أشرب شي أحبه']] },
+        { t: 'إذا طافني يوم', v: L('fourth-law:comeback') && `أرجع بـ"${L('fourth-law:comeback')}"`, href: 'fourth-law.html#step-2', f: [['بشنو ترجع؟', 'fourth-law:comeback', null, 'أقرا صفحة وحدة']] },
+        { t: 'عقد التوريط', v: S(contract.habit) && S(contract.partner) && `${S(contract.habit)}، وإلا أدفع ${contract.amount} د.ك حق ${S(contract.partner)}`, href: 'fourth-law.html#step-4', f: [['شنو العادة؟', 'fourth-law:contract', 'habit', 'أروح النادي'], ['منو بيحاسبك؟', 'fourth-law:contract', 'partner', 'أخوي']] },
+        { bad: 1, t: 'اللي بتركه', v: S(inv1.habit) && `${S(inv1.habit)}${S(inv1.hide) ? `: ${S(inv1.hide)}` : ''}`, href: 'first-law.html#step-5', f: [['شنو العادة اللي بتتركها؟', 'first-law:invert', 'habit', 'أسهر على التلفون'], ['شلون تبعدها عن عينك؟', 'first-law:invert', 'hide', 'أشحن التلفون برا الغرفة']] },
+        { bad: 1, t: 'شنو أخسر بسببها', v: [inv2.c1, inv2.c2, inv2.c3].map(S).filter(Boolean).join('، '), href: 'second-law.html#step-5', f: [['أول شي', 'second-law:invert', 'c1', 'نومي'], ['ثاني شي', 'second-law:invert', 'c2', 'وقتي'], ['ثالث شي', 'second-law:invert', 'c3', 'تركيزي']] },
+        { bad: 1, t: 'شنو أسوي بدالها', v: S(swap2.alt), href: 'second-law.html#step-5', f: [['شنو البديل؟', 'second-law:swap', 'alt', 'أتمشى شوي']] },
+        { bad: 1, t: 'شلون أصعّبها', v: S(friction.bad), href: 'third-law.html#step-5', f: [['شنو قررت؟', 'third-law:friction', 'bad', 'أقفل التطبيق بوقت محدد']] },
+        { bad: 1, t: 'خسارتها بالسنة', v: [K4 > 0 && `${K4.toLocaleString('en-US')} دينار`, H4 > 0 && `${H4.toLocaleString('en-US')} ساعة`].filter(Boolean).join(' و'), href: 'fourth-law.html#step-5', f: [['كم مرة بالأسبوع؟', 'fourth-law:invert', 'times', '5', 1], ['كم دقيقة كل مرة؟', 'fourth-law:invert', 'mins', '30', 1], ['كم دينار كل مرة؟', 'fourth-law:invert', 'kd', '0', 1]] },
+        { t: 'خطة البناء (من الملخص)', v: S(good.target) && `${S(good.target)} الساعة ${S(good.time)} في ${S(good.location)}`, href: 'summary.html' },
+        { bad: 1, t: 'خطة الترك (من الملخص)', v: S(bad.target), href: 'summary.html' },
     ].filter((x) => x.v);
+    const savePlan = (row, vals) => {
+        row.f.forEach(([, k, field], n) => {
+            const v = S(vals[n]);
+            store.set(k, field ? { ...(store.get(k, {}) || {}), [field]: v } : v);
+            // جملة القانون الثالث تطلع من اختياراته، فنخلي النص اليديد اهو الأساس
+            if (k === 'third-law:friction' && field === 'good') store.set('third-law:easy', { ...(store.get('third-law:easy', {}) || {}), picks: [], own: v });
+            if (k === 'third-law:friction' && field === 'bad') store.set('third-law:invert', { ...(store.get('third-law:invert', {}) || {}), devices: [], own: v });
+        });
+        setPlanEdit(null); flash('انحفظ التعديل');
+    };
 
     const isIos = typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent);
     const dateLabel = new Date().toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -1433,17 +1474,24 @@ const App = () => {
             </>)}
 
             {tab === 'plan' && (<>
+            {planEdit && <PlanSheet row={planEdit} onClose={() => setPlanEdit(null)} onSave={(vals) => savePlan(planEdit, vals)} />}
+            <HabitChange page="my-habits" goTo={() => {}} />
             {/* خطتي */}
-            <Section id="plan" icon="fa-map" title="خطتي كاملة" sub="كل اللي كتبته بالدروس بمكان واحد.">
+            <Section id="plan" icon="fa-map" title="خطتي كاملة" sub="كل اللي كتبته بالدروس بمكان واحد. اضغط على أي شي وعدّله هني.">
                 {plan.length === 0 ? (
                     <p className="text-slate-500 font-bold">للحين ما عبّيت شي بالدروس. ابدأ من <a href="intro.html" className="text-violet-600 underline whitespace-nowrap">المقدمة <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a> وكل اللي تكتبه بيطلع هني.</p>
                 ) : (
-                    <div className="grid md:grid-cols-2 gap-3">
-                        {plan.map((x) => (
-                            <a key={x.t} href={x.href} className="block bg-slate-50 hover:bg-violet-50 border border-slate-200 hover:border-violet-300 rounded-2xl p-4 transition-colors">
-                                <span className="flex items-center gap-1.5 text-xs font-black text-violet-600 mb-1">{x.t} <i className="fa-solid fa-pen text-[10px] opacity-60" aria-hidden="true"></i><i className="fa-solid fa-chevron-left text-[10px] mr-auto" aria-hidden="true"></i></span>
-                                <span className="block font-bold text-slate-800 leading-relaxed">{x.v}</span>
-                            </a>
+                    <div className="space-y-6">
+                        {[['عادتي الزينة', plan.filter((x) => !x.bad)], ['العادة اللي بتركها', plan.filter((x) => x.bad)]].map(([name, rows]) => rows.length > 0 && (
+                            <div key={name}>
+                                <h3 className="font-black text-slate-800 text-lg mb-2">{name}</h3>
+                                <div className="grid md:grid-cols-2 gap-3">
+                                    {rows.map((x) => { const inner = (<>
+                                        <span className="flex items-center justify-between gap-2 text-sm font-black text-violet-700 mb-1">{x.t}<span className="shrink-0 flex items-center gap-1.5 text-xs bg-white border border-violet-200 rounded-full px-3 py-1"><i className={`fa-solid ${x.f ? 'fa-pen' : 'fa-arrow-up-right-from-square'} text-[10px]`} aria-hidden="true"></i>{x.f ? 'عدّل' : 'افتح'}</span></span>
+                                        <span className="block font-bold text-slate-800 leading-relaxed">{x.v}</span></>), cls = 'block w-full text-right bg-slate-50 hover:bg-violet-50 border border-slate-200 hover:border-violet-300 rounded-2xl p-4 transition-colors';
+                                        return x.f ? <button key={x.t} type="button" onClick={() => setPlanEdit(x)} className={cls}>{inner}</button> : <a key={x.t} href={x.href} className={cls}>{inner}</a>; })}
+                                </div>
+                            </div>
                         ))}
                     </div>
                 )}
