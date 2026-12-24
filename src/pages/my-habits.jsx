@@ -1204,7 +1204,7 @@ const App = () => {
         { t: 'قاعدة الدقيقتين', v: S(smallGoal), href: 'third-law.html' },
         { t: 'سهّلت الزين / صعّبت الشين', v: [S(friction.good), S(friction.bad)].filter(Boolean).join(' • '), href: 'third-law.html' },
         { t: 'عقد التوريط', v: S(contract.habit) && S(contract.partner) && `${S(contract.habit)} — وإلا أدفع ${contract.amount} د.ك حق ${S(contract.partner)}`, href: 'fourth-law.html' },
-        { t: 'كسر العادات الشينة', v: [S(inv1.habit) && S(inv1.hide) && `${S(inv1.habit)}: ${S(inv1.hide)}`, (inv3.devices || []).length ? `أجهزة التزام: ${(inv3.devices || []).length}` : '', S(inv4.habit) && `${S(inv4.habit)} تكلفني ${Math.round((Number(inv4.kd) || 0) * (Number(inv4.times) || 0) * 52)} د.ك بالسنة`, S(inv2.habit) && `${S(inv2.habit)} صارت منفّرة`].filter(Boolean).join(' • '), href: 'fourth-law.html' },
+        { t: 'كسر العادات الشينة', v: [S(inv1.habit) && S(inv1.hide) && `${S(inv1.habit)}: ${S(inv1.hide)}`, (inv3.devices || []).length ? `قرارات تصعّبها: ${(inv3.devices || []).length}` : '', S(inv4.habit) && `${S(inv4.habit)} تكلفني ${Math.round((Number(inv4.kd) || 0) * (Number(inv4.times) || 0) * 52)} د.ك بالسنة`, S(inv2.habit) && `${S(inv2.habit)} صارت منفّرة`].filter(Boolean).join(' • '), href: 'fourth-law.html' },
         { t: 'عهد البناء (الملخص)', v: S(good.target) && `${S(good.target)} الساعة ${S(good.time)} في ${S(good.location)}`, href: 'summary.html' },
         { t: 'بروتوكول التدمير (الملخص)', v: S(bad.target) && `بنسف: ${S(bad.target)}`, href: 'summary.html' },
     ].filter((x) => x.v);

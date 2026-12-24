@@ -5,15 +5,18 @@ import { Room, Shade } from './law2.jsx';
 // رسمات القانون الثالث: خلها سهلة. نفس الشخصية، وكل حركة هي الفكرة نفسها
 const at = (x, y = 0) => ({ transform: `translate(${x}px, ${y}px)` });
 
-// ---- 1: التخطيط يركض بمكانه على السير، والفعل يقربه من العلم
-export const Road = ({ pos = 0, mode, say }) => (
-    <Room label={say || 'العلم بآخر الطريق، والشخصية تنطر أول خطوة'}>
-        <path d="M0 200 H340" stroke="#6B4DB3" strokeWidth="4" strokeDasharray="14 12" opacity=".5" />
-        <path d="M34 196 V92" stroke="#6B4DB3" strokeWidth="6" strokeLinecap="round" /><path className={pos > 2 ? 'rd-wave' : ''} d="M37 94 H84 L72 110 L84 126 H37Z" fill="#10B981" />
+// ---- 1: أول خطة تبين الطريق والعلم. التخطيط الزايد يركّضه بمكانه، والفعل يقربه
+export const Road = ({ pos = 0, mode, map, say }) => (
+    <Room label={say || (map ? 'الطريق واضح والعلم بآخره' : 'ما يدري وين يروح، الطريق مو باين')}>
+        <g className="rd-map" style={{ opacity: map ? 1 : 0 }}>
+            {[0, 1, 2, 3, 4, 5, 6].map((i) => <rect key={i} className={mode === 'map' ? 'rd-tile' : ''} style={{ animationDelay: `${i * 0.12}s` }} x={272 - i * 34} y="198" width="20" height="6" rx="3" fill="#FFE9A8" />)}
+            <path d="M34 196 V92" stroke="#6B4DB3" strokeWidth="6" strokeLinecap="round" /><path className={pos > 2 ? 'rd-wave' : ''} d="M37 94 H84 L72 110 L84 126 H37Z" fill="#10B981" />
+        </g>
+        <g className="rd-map" style={{ opacity: map ? 0 : 1 }} fill="#8E6FD0"><text x="64" y="150" textAnchor="middle" style={{ fontSize: 54, fontWeight: 900 }}>؟</text><text x="128" y="112" textAnchor="middle" opacity=".6" style={{ fontSize: 32, fontWeight: 900 }}>؟</text><text x="170" y="154" textAnchor="middle" opacity=".45" style={{ fontSize: 24, fontWeight: 900 }}>؟</text></g>
         <g className="rd-go" style={at(290 - 58 * Math.min(pos, 3))}>
             <g className="rd-mill" style={{ opacity: mode === 'plan' ? 1 : 0 }}><rect x="-44" y="184" width="88" height="16" rx="8" fill="#1E1B3A" /><path className="rd-belt" d="M-38 192 H38" stroke="#A78BFA" strokeWidth="4" strokeDasharray="8 8" /><path d="M-40 188 V140 H-28" fill="none" stroke="#1E1B3A" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /></g>
             {mode !== 'plan' && <Shade x={0} />}
-            <g key={`${mode}${pos}`} className={mode === 'plan' ? 'rd-run' : mode === 'act' ? 'rd-hop' : ''}><Guy x={0} y={mode === 'plan' ? 186 : 198} s={0.92} mood={mode === 'plan' ? 'tired' : mode === 'act' ? 'happy' : 'look'} to={[-4, -1]} /></g>
+            <g key={`${mode}${pos}`} className={mode === 'plan' ? 'rd-run' : mode === 'act' ? 'rd-hop' : ''}><Guy x={0} y={mode === 'plan' ? 186 : 198} s={0.92} mood={mode === 'plan' ? 'tired' : mode ? 'happy' : 'look'} to={[-4, -1]} /></g>
             {mode === 'plan' && <g className="rd-sweat" fill="#38BDF8"><circle cx="30" cy="112" r="4" /><circle cx="38" cy="126" r="3" /></g>}
         </g>
     </Room>
@@ -42,15 +45,13 @@ export const Tiny = ({ on }) => (
     </Room>
 );
 
-// ---- 4: يشغّل المفتاح مرة، والأسبوع كله يكمل بروحه
+// ---- 4: الدومنة. يدفع أول قطعة، والباقي يطيح بروحه لين النهاية
 export const Auto = ({ on }) => (
-    <Room label={on ? 'ضغط المفتاح مرة وحدة، وأيام الأسبوع تكمل بروحها' : 'المفتاح طافي، وكل يوم يبيله قرار يديد'}>
-        <path d="M32 56 H308" stroke="#B79AE8" strokeWidth="5" strokeLinecap="round" />
-        {[0, 1, 2, 3, 4, 5, 6].map((i) => { const x = 308 - 46 * i; return <g key={i}><circle cx={x} cy="56" r="16" fill="#fff" stroke="#B79AE8" strokeWidth="4" />{on && <g className="au-day" style={{ animationDelay: `${0.35 + i * 0.28}s` }}><circle cx={x} cy="56" r="16" fill="#10B981" /><path d={`M${x - 7} 56 l5 5 l9 -10`} fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></g>}</g>; })}
-        <path d="M78 72 V112" stroke="#B79AE8" strokeWidth="5" /><rect x="34" y="110" width="88" height="88" rx="14" fill="url(#gWood)" />
-        <rect x="52" y="128" width="52" height="28" rx="14" fill={on ? '#10B981' : '#3B2A78'} style={{ transition: 'fill .4s ease' }} /><circle className="rd-go" cx="66" cy="142" r="10" fill="#fff" style={at(on ? 24 : 0)} />
-        <g className={on ? 'au-gear' : ''} style={{ transformOrigin: '78px 178px' }}><circle cx="78" cy="178" r="9" fill="none" stroke="#FFE9A8" strokeWidth="5" /><path d="M78 164 v4 M78 188 v4 M64 178 h4 M88 178 h4" stroke="#FFE9A8" strokeWidth="5" /></g>
-        <Shade x={214} /><Guy x={214} y={198} mood={on ? 'happy' : 'tired'} />
+    <Room label={on ? 'دفع أول قطعة، والباقي طاح بروحه لين وصل للنهاية' : 'قطع دومنة واقفة، تنطر أحد يدفع أول وحدة'}>
+        <circle className="cz-halo" cx="42" cy="146" r="60" fill="url(#gHalo)" style={{ opacity: on ? 1 : 0, transitionDelay: on ? '1.5s' : '0s' }} />
+        <path className="dm-star" d="M42 118 l8.5 18.5 l20 2.5 l-15 13.5 l4 20 l-17.5 -10 l-17.5 10 l4 -20 l-15 -13.5 l20 -2.5Z" style={{ fill: on ? '#F59E0B' : '#CDBBEF', transitionDelay: on ? '1.5s' : '0s' }} />
+        {[5, 4, 3, 2, 1, 0].map((i) => <g key={i} className="dm" style={{ transformOrigin: `${222 - i * 27}px 198px`, transform: on ? `rotate(${i === 5 ? -78 : -58}deg)` : 'none', transitionDelay: on ? `${0.25 + i * 0.2}s` : `${(5 - i) * 0.05}s` }}><rect x={222 - i * 27} y="138" width="13" height="60" rx="4" fill="#4330B8" /><circle cx={228.5 - i * 27} cy="152" r="2.6" fill="#fff" /><path d={`M${224.5 - i * 27} 168 h8`} stroke="#A78BFA" strokeWidth="2" /><circle cx={228.5 - i * 27} cy="183" r="2.6" fill="#fff" /></g>)}
+        <g key={on ? 'on' : 'off'} className={on ? 'dm-push' : ''}><Shade x={274} /><Guy x={274} y={198} mood={on ? 'happy' : 'look'} to={[-4, 1]} /></g>
     </Room>
 );
 
