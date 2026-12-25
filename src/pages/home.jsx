@@ -270,7 +270,7 @@ const Facts = ({ i = 1, wide = false }) => (
         </ul>
         <div className="mt-3 flex items-start gap-4 bg-white border border-slate-200 rounded-2xl p-4">
             <svg viewBox="0 0 64 80" width="52" height="65" className="shrink-0 mt-1" aria-hidden="true"><rect x="6" y="2" width="54" height="74" rx="6" fill="#4C1D95" /><path d="M6 66 a6 6 0 0 1 6-6 h48 v16 H12 a6 6 0 0 1-6-6Z" fill="#EDE9FE" /><rect x="6" y="2" width="8" height="62" rx="4" fill="#3B1479" /><path d="M37 14 L50 31 L37 48 L24 31Z" fill="#FCD34D" /></svg>
-            <div><h2 className="font-black text-slate-900">شنو كتاب العادات الذرية؟</h2><p className="text-slate-600 font-bold text-sm leading-relaxed mt-1">كتاب للكاتب جيمس كلير، انباع منه أكثر من 25 مليون نسخة. «ذرية» يعني صغيرة مثل الذرة، وفكرته إن الشي الصغير اللي تسويه كل يوم، يفرق وايد مع الوقت. وهني تتعلمه بلهجتنا، ومعاه أقوال أهل البيت (عليهم السلام).</p></div>
+            <div><h2 className="font-black text-slate-900">شنو كتاب العادات الذرية؟</h2><p className="text-slate-600 font-bold text-sm leading-relaxed mt-1">كتاب للكاتب جيمس كلير، انباع منه أكثر من 25 مليون نسخة. «ذرية» يعني صغيرة مثل الذرة، وفكرته إن الشي الصغير اللي تسويه كل يوم، يفرق وايد مع الوقت. وهني تلقى أهم أفكاره بلهجتنا، ومعاها أقوال أهل البيت (عليهم السلام).</p></div>
         </div>
     </section>
 );
