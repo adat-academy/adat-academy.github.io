@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 're
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
 import { atTime, makePersist, store, ShareCard, drawCert, dayStr, addDays, REVIEW_GAPS, shuffleOrder, burst, sparkle, firstHabitDraft, HabitChange } from '../shared.jsx';
-import { countDays } from '../curve.jsx';
+import { countDays, countCards, countNights } from '../curve.jsx';
 import { QUIZ as Q0 } from './quiz-index.js';
 import { emojiOf, isPrayer } from '../ideas.js';
 import { QUIZ as Q1 } from './quiz-first-law.js';
@@ -52,6 +52,10 @@ const EMOJIS = ['⭐', '📖', '🏃', '💧', '🤲', '🧘', '🥗', '💪', '
 const BAD_EMOJI = [['📱', /سهر|تلفون|تيك|انستا|سناب|تطبيق|سوشال/], ['🚬', /دخ|زقار|سجاير|فيب/], ['🍩', /حلا|سكر|أكل|آكل|مطعم|شيبس|بيبسي/], ['🎮', /سوني|لعب|قيم/], ['💸', /فلوس|أصرف|شراء|أشتري/]];
 // متى بدت العادة عنده: يوم ما ضافها أو أول علامة صح
 const startOf = (h, checks) => [h.created, Object.keys(checks || {}).filter((k) => checks[k]).sort()[0]].filter(Boolean).sort()[0];
+// يحجز مكان أطول جملة ممكنة، عشان علامة الصح ما تتحرك وقت الضغط لما يتبدل الكلام اللي فوقها
+const Hold = ({ all, mid, children }) => <span className={`grid ${mid ? 'justify-items-center' : 'justify-items-start'}`}>{all.map((x) => <span key={x} aria-hidden="true" className="invisible" style={{ gridArea: '1/1' }}>{x}</span>)}<span className="min-w-0" style={{ gridArea: '1/1' }}>{children}</span></span>;
+const idLine = (id, n) => (n > 0 ? `أثبتّ لنفسك ${timesWord(n)} إنك ${id}` : `سجّلها وأثبت لنفسك إنك ${id}`);
+const leftTitle = (n) => (n === 0 ? 'خلصت عاداتك!\u00a0🎉' : n === 1 ? 'باقي لك عادة وحدة' : n === 2 ? 'باقي لك عادتين' : `باقي لك ${n} عادات`);
 const timesWord = (n) => (n === 1 ? 'مرة' : n === 2 ? 'مرتين' : `${n} ${n <= 10 ? 'مرات' : 'مرة'}`);
 
 // ---------- تذكير بالكالندر ----------
@@ -934,7 +938,7 @@ const Program = ({ prog, setProg, onTool }) => {
                             className={`aspect-square rounded-lg text-xs font-black flex items-center justify-center border-2 ${ok ? 'bg-emerald-500 border-emerald-500 text-white' : locked ? 'bg-slate-50 border-transparent text-slate-300' : 'bg-white border-violet-300 text-violet-700'} ${i === show ? 'ring-4 ring-amber-300' : ''}`}>{ok ? '✓' : i + 1}</button>;
                     })}
                 </div>
-                {late > 1 && <p className="mt-3 text-sm font-bold text-amber-700 bg-amber-50 rounded-xl p-2.5">عندك {late} أيام ما خلصتها. عادي، كمّل منها بالترتيب.</p>}
+                {late > 1 && <p className="mt-3 text-sm font-bold text-amber-700 bg-amber-50 rounded-xl p-2.5">عندك {countDays(late)} ما خلصتها. عادي، كمّل منها بالترتيب.</p>}
             </div>
             {item && (
                 <article className="text-white p-6 md:p-8 rounded-3xl shadow-xl" style={{ background: 'radial-gradient(110% 95% at 70% 20%, #6D28D9 0%, #4C1D95 50%, #1E0B45 100%)' }}>
@@ -1034,6 +1038,7 @@ const Review = () => {
         return list;
     }, [rev]);
     const due = all.filter((c) => c.due <= today).sort((a, b) => (a.due < b.due ? -1 : 1));
+    const others = current ? due.filter((c) => c.key !== current.key).length : 0; // غير اللي قدامه الحين
     const nextDue = all.filter((c) => c.due > today).map((c) => c.due).sort()[0];
 
     const start = () => { setCurrent(due[0] || null); setChosen(null); };
@@ -1057,7 +1062,7 @@ const Review = () => {
         const order = shuffleOrder(current.q.options.length, current.q.seed || current.q.q);
         return (
             <div className="space-y-4">
-                <div className="flex justify-between items-center text-sm font-bold text-slate-500"><span>من: {current.title}</span><span>باقي {Math.max(due.length - (chosen !== null ? 1 : 0), 0)} بطاقة</span></div>
+                <div className="flex justify-between items-center text-sm font-bold text-slate-500"><span>من: {current.title}</span><span>{others ? `باقي ${countCards(others)}` : 'هذي آخر بطاقة'}</span></div>
                 <div className="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5">
                     <p className="font-black text-slate-800 text-lg mb-4 leading-relaxed">{current.q.q}</p>
                     <div className="grid gap-2">
@@ -1095,13 +1100,13 @@ const Review = () => {
             ) : due.length > 0 ? (
                 <>
                     <div className="text-5xl">🧠</div>
-                    <p className="text-slate-700 font-black text-lg">عندك {due.length} بطاقة للمراجعة اليوم</p>
+                    <p className="text-slate-700 font-black text-lg">عندك {countCards(due.length)} للمراجعة اليوم</p>
                     <button type="button" onClick={start} className="bg-violet-700 hover:bg-violet-800 text-white font-black px-8 py-4 rounded-2xl shadow-lg">يلا نراجع</button>
                 </>
             ) : (
                 <>
                     <div className="text-5xl">✅</div>
-                    <p className="text-slate-700 font-black text-lg">{doneCount > 0 ? `خلصت مراجعة اليوم (${doneCount} بطاقة)! كفو.` : 'ما عليك مراجعة اليوم.'}</p>
+                    <p className="text-slate-700 font-black text-lg">{doneCount > 0 ? `خلصت مراجعة اليوم (${countCards(doneCount)})! كفو.` : 'ما عليك مراجعة اليوم.'}</p>
                     {nextDue && <p className="text-slate-500 font-bold text-sm">المراجعة الياية: {new Date(nextDue + 'T12:00:00').toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' })}</p>}
                 </>
             )}
@@ -1275,7 +1280,7 @@ const App = () => {
     const doneTodayN = dueToday.filter((h) => (checks[h.id] || {})[today]).length;
     const defIdentity = S((get('index', 'identityData', {}) || {}).identity);
     const votesOf = (h) => Object.keys(checks[h.id] || {}).filter((k) => (checks[h.id] || {})[k]).length;
-    const identityVotes = (() => { const m = {}; habits.forEach((h) => { const id = S(h.identity) || defIdentity; if (id) m[id] = (m[id] || 0) + votesOf(h); }); return Object.entries(m).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]); })();
+    const identityVotes = (() => { const m = {}; habits.forEach((h) => { const id = S(h.identity) || defIdentity; if (id) m[id] = (m[id] || 0) + votesOf(h); }); return Object.entries(m).sort((a, b) => b[1] - a[1]); })();
     const nd = nightDay();
     const muhDone = !!muh[nd];
     const muhStreak = muhasabaStreak(muh);
@@ -1419,12 +1424,12 @@ const App = () => {
                     <div className="flex-1 min-w-0">
                         <p className="text-violet-300 font-bold text-sm flex items-center gap-2"><img src="icon-192.png" alt="" width="24" height="24" className="w-6 h-6 rounded-full ring-1 ring-violet-300/30" />{dateLabel}</p>
                         <h1 className="text-3xl md:text-4xl font-black mt-0.5">عاداتي</h1>
-                        {bestCur > 0 ? <p className="text-violet-100 font-bold text-sm mt-1"><Gem /> أطول سلسلة: {countDays(bestCur)}</p>
-                            : <p className="text-violet-100 font-bold text-sm mt-1">كل يوم تسجل فيه يقرّبك من الشخص اللي تبي تصيره.</p>}
+                        {bestCur > 0 ? <p className="text-violet-100 font-bold text-sm max-[359px]:text-xs leading-6 h-6 whitespace-nowrap mt-1"><Gem /> أطول سلسلة: {countDays(bestCur)}</p>
+                            : <p className="text-violet-100 font-bold text-sm leading-6 h-6 mt-1">سجّل عادتك اليوم.</p>}
                     </div>
                     {habits.length > 0 && <Ring value={doneTodayN} total={dueToday.length} size={tab === 'today' ? 76 : 56} />}
                 </div>
-                {tab === 'today' && identityVotes.length > 0 && <p className="relative mt-3 inline-flex bg-white/15 border border-white/20 font-black text-xs px-3 py-1.5 rounded-full">أثبتّ لنفسك {timesWord(identityVotes[0][1])} إنك {identityVotes[0][0]}</p>}
+                {tab === 'today' && identityVotes.length > 0 && <p className="relative mt-3 w-fit max-w-full bg-white/15 border border-white/20 font-black text-xs px-3 py-1.5 rounded-full"><Hold mid all={identityVotes.flatMap(([id]) => [idLine(id, 0), idLine(id, 10)])}>{idLine(...identityVotes[0])}</Hold></p>}
                 {tab !== 'today' ? null : nextLesson ? (
                     <a href={pageHref(nextLesson.page)} className="relative mt-4 pt-3.5 border-t border-violet-300/20 flex items-center justify-between gap-3 min-h-[44px] text-violet-300 hover:text-white font-bold text-sm transition-colors">
                         <span>خلصت {doneCount} من {LESSONS.length} دروس · <span className="font-black">كمّل <i className="fa-solid fa-chevron-left text-[10px]" aria-hidden="true"></i></span></span>
@@ -1449,7 +1454,7 @@ const App = () => {
             <section id="today" aria-labelledby="today-t">
                 <div className="flex items-center justify-between gap-3 mb-4">
                     <div className="min-w-0">
-                        <h2 id="today-t" className="text-xl md:text-2xl font-black text-slate-800">{habits.length === 0 ? 'عادات اليوم' : dueToday.length === 0 ? 'اليوم راحة 😌' : doneTodayN === dueToday.length ? 'خلصت كل عادات اليوم! 🎉' : dueToday.length - doneTodayN === 1 ? 'باقي لك عادة وحدة' : dueToday.length - doneTodayN === 2 ? 'باقي لك عادتين' : `باقي لك ${dueToday.length - doneTodayN} عادات`}</h2>
+                        <h2 id="today-t" className="text-xl max-[359px]:text-lg md:text-2xl font-black text-slate-800">{habits.length === 0 ? 'عادات اليوم' : dueToday.length === 0 ? 'اليوم راحة 😌' : <Hold all={dueToday.map((_, i) => leftTitle(i)).concat(leftTitle(dueToday.length))}>{leftTitle(dueToday.length - doneTodayN)}</Hold>}</h2>
                         <p className="text-slate-500 font-bold text-sm mt-0.5">{habits.length === 0 ? 'ابدأ بعادة وحدة أو ثنتين بس، وزيد بعدين.' : dueToday.length === 0 ? 'ما عندك عادات اليوم.' : `خلصت ${doneTodayN} من ${dueToday.length}`}</p>
                     </div>
                     {habits.length < 5 && habits.length > 0 && (
@@ -1496,7 +1501,7 @@ const App = () => {
                                         </span>
                                     </button>
                                     <button type="button" onClick={() => toggleDay(h.id, today)} aria-pressed={info.doneToday} disabled={off && !info.doneToday} aria-label={`${info.doneToday ? 'شيل تسجيل' : 'سجّل'} ${h.name} لليوم`}
-                                        className={`hc-check relative shrink-0 w-14 h-14 rounded-full flex items-center justify-center text-xl transition-all duration-300 ${info.doneToday ? 'is-done bg-violet-700 text-white shadow-[0_10px_20px_-8px_rgba(109,40,217,.8)]' : off ? 'border-2 border-dashed border-slate-200 text-slate-300 cursor-default' : 'border-[3px] border-violet-300 text-violet-300 hover:border-violet-500 hover:text-violet-500 active:scale-95 bg-white'}`}>
+                                        className={`hc-check relative shrink-0 self-start w-14 h-14 rounded-full flex items-center justify-center text-xl transition-all duration-300 ${info.doneToday ? 'is-done bg-violet-700 text-white shadow-[0_10px_20px_-8px_rgba(109,40,217,.8)]' : off ? 'border-2 border-dashed border-slate-200 text-slate-300 cursor-default' : 'border-[3px] border-violet-300 text-violet-300 hover:border-violet-500 hover:text-violet-500 active:scale-95 bg-white'}`}>
                                         <i className="hc-tick fa-solid fa-check" aria-hidden="true"></i>
                                         {info.doneToday && <span className="hc-ring rounded-full" aria-hidden="true"></span>}
                                     </button>
@@ -1516,7 +1521,7 @@ const App = () => {
                             <p className={`font-black text-base md:text-lg ${muhDone ? 'text-violet-900' : ''}`}>محاسبة النفس قبل النوم</p>
                             <p className={`text-xs md:text-sm font-bold mt-1 ${muhDone ? 'text-violet-700' : 'text-violet-200'}`}>{muhDone ? 'حاسبت نفسك الليلة ✓ تصبح على خير' : 'دقيقة وحدة: شنو سويت زين؟ بشنو قصّرت؟ وشنو أغيّر باجر؟'}{muhTime ? ` · ⏰ ${fmtTime(muhTime)}` : ''}</p>
                         </div>
-                        <div className="text-center shrink-0 px-1"><p className={`text-xl md:text-2xl font-black leading-none tabular-nums ${muhStreak ? 'text-amber-300' : muhDone ? 'text-violet-400' : 'text-white/70'}`}>{muhStreak}</p><p className={`text-[11px] font-bold mt-1 ${muhDone ? 'text-violet-600' : 'text-violet-300'}`}>ليلة</p></div>
+                        <div className="text-center shrink-0 px-1"><p className={`text-xl md:text-2xl font-black leading-none tabular-nums ${muhStreak ? 'text-amber-300' : muhDone ? 'text-violet-400' : 'text-white/70'}`}>{muhStreak}</p><p className={`text-[11px] font-bold mt-1 ${muhDone ? 'text-violet-600' : 'text-violet-300'}`}>{muhStreak >= 3 && muhStreak <= 10 ? 'ليالي' : 'ليلة'}</p></div>
                     </div>
                     <div className="flex gap-2 mt-3">
                         <button type="button" onClick={() => setMuhOpen(true)} className={`flex-1 font-black py-2.5 rounded-xl text-sm ${muhDone ? 'bg-white border border-violet-200 text-violet-700' : 'hc-gold hover:brightness-105'}`}>{muhDone ? 'شوف / عدّل محاسبتي' : 'حاسب نفسك الحين'}</button>
@@ -1574,7 +1579,7 @@ const App = () => {
             <WeeklyReview habits={habits} checks={checks} bads={bads} muh={muh} reviews={reviews} setReviews={setReviews} onFlash={flash} />
             {Object.keys(muh).length > 0 && (
                 <details className="bg-white p-5 md:p-6 rounded-3xl border border-slate-200 shadow-sm">
-                    <summary className="cursor-pointer font-black text-slate-800 text-lg">🌙 دفتر المحاسبة ({Object.keys(muh).length} ليلة)</summary>
+                    <summary className="cursor-pointer font-black text-slate-800 text-lg">🌙 دفتر المحاسبة ({countNights(Object.keys(muh).length)})</summary>
                     <div className="space-y-2 mt-4">{Object.keys(muh).sort().reverse().slice(0, 14).map((d) => (
                         <div key={d} className="bg-slate-50 rounded-xl p-3 text-sm font-medium text-slate-700 leading-relaxed">
                             <p className="font-black text-slate-500 text-xs mb-1">{new Date(`${d}T12:00:00`).toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' })}</p>

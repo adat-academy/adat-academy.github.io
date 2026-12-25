@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { store, dayStr, addDays, burst, sparkle, CelLogo } from '../shared.jsx';
-import { CurveCard, countDays } from '../curve.jsx';
+import { CurveCard, countDays, countCards } from '../curve.jsx';
 
 // ===== بيانات المستخدم (كلها من جهازه) =====
 const LESSONS = [
@@ -449,7 +449,7 @@ const Dashboard = ({ d0 }) => {
     const doneN = d.lessons.filter((l) => l.done).length;
     const nudges = [];
     if (d.habits.length && !d.muhDone && (hour >= 20 || hour < 4)) nudges.push({ href: 'my-habits.html#tab=today', icon: 'fa-moon', t: 'حاسب نفسك الليلة', s: 'دقيقة وحدة قبل النوم' });
-    if (d.dueCards) nudges.push({ href: 'my-habits.html#tab=review', icon: 'fa-brain', t: `${d.dueCards} بطاقة مراجعة تنطرك`, s: 'دقيقتين وتثبت اللي تعلمته' });
+    if (d.dueCards) nudges.push({ href: 'my-habits.html#tab=review', icon: 'fa-brain', t: d.dueCards === 1 ? 'بطاقة مراجعة وحدة تنطرك' : `${countCards(d.dueCards)} مراجعة تنطرك`, s: 'دقيقتين وتثبت اللي تعلمته' });
     const tone = TONE.violet;
 
     return (

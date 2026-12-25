@@ -5,6 +5,11 @@ import { Guy } from './law1.jsx';
 export const countDays = (n) => (n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : `${n} ${daysWord(n)}`);
 export const daysWord = (n) => (n === 1 ? 'يوم' : n === 2 ? 'يومين' : n <= 10 ? 'أيام' : 'يوم');
 
+// نفس القاعدة لأي كلمة: 1 "بطاقة وحدة"، 2 "بطاقتين"، 3 لين 10 "3 بطاقات"، 11 وفوق "28 بطاقة"
+const count = (one, two, few, many) => (n) => (n === 1 ? one : n === 2 ? two : `${n} ${n >= 3 && n <= 10 ? few : many}`);
+export const countCards = count('بطاقة وحدة', 'بطاقتين', 'بطاقات', 'بطاقة');
+export const countNights = count('ليلة وحدة', 'ليلتين', 'ليالي', 'ليلة');
+
 // الشخصية تمشي سنة كاملة: بطاقة تصعد (تتقدم) وبطاقة تنزل (تتراجع)
 export const CurveCard = ({ up, id }) => {
     const [days, setDays] = useState(1), [run, setRun] = useState(false);
