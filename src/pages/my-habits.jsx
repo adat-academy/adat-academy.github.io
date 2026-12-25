@@ -570,7 +570,7 @@ const DesignSheet = ({ habit, focus, defIdentity, onSave, onClose }) => {
             <p className="text-sm text-slate-500 font-medium mb-4">طبّق القوانين الأربعة على عادتك. عبّ اللي تقدر عليه، مو لازم الكل.</p>
             <form onSubmit={(e) => { e.preventDefault(); onSave(f); }} className="space-y-4">
                 <div className="rounded-2xl border-2 bg-violet-50 border-violet-200 p-4 space-y-3">
-                    <p className="font-black text-violet-800">🪪 منو أبي أصير</p>
+                    <p className="font-black text-violet-800">منو أبي أصير</p>
                     <Field id="d-id" label="منو بتصير إذا ثبتت؟ «أنا شخص ...»" value={f.identity} onChange={up('identity')} ph="مثال: يقرا / رياضي / يحافظ على صلاته" autoFocus={focus === 'identity'} />
                 </div>
                 <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[0]}`}>
@@ -608,9 +608,9 @@ const DesignSheet = ({ habit, focus, defIdentity, onSave, onClose }) => {
 // ================= ليش وقفت؟ =================
 const REASONS = [
     { k: 'forgot', icon: '🤔', t: 'نسيتها', law: 0, title: 'القانون الأول: خلها واضحة', why: 'إذا نسيتها، معناه ما في شي واضح يذكرك فيها. المشكلة مو فيك.', fixes: [['design', 'stack', '🔗 اربطها بعادة ثابتة (نظام اللصقة)'], ['design', 'env', '👀 حط شي يذكرك قدام عينك'], ['remind', null, '🔔 حط لها تذكير بالتقويم']] },
-    { k: 'nomood', icon: '😒', t: 'ما كان لي خاطر', law: 1, title: 'القانون الثاني: خلها جذابة', why: 'إذا ما تشتهيها، اربطها بشي تحبه، وغير نظرتك لها.', fixes: [['design', 'bundle', '✨ سوّ لها خلطة إغراءات'], ['design', 'identity', '🪪 ذكّر نفسك منو تبي تصير'], ['tip', 'قول لنفسك «عندي فرصة أسويها» بدال «لازم أسويها».', '💬 غيّر الكلام اللي تقوله لنفسك']] },
+    { k: 'nomood', icon: '😒', t: 'ما كان لي خاطر', law: 1, title: 'القانون الثاني: خلها جذابة', why: 'إذا ما تشتهيها، اربطها بشي تحبه، وغير نظرتك لها.', fixes: [['design', 'bundle', '✨ سوّ لها خلطة إغراءات'], ['design', 'identity', 'ذكّر نفسك منو تبي تصير'], ['tip', 'قول لنفسك «عندي فرصة أسويها» بدال «لازم أسويها».', '💬 غيّر الكلام اللي تقوله لنفسك']] },
     { k: 'hard', icon: '😩', t: 'صعبة / ما عندي وقت', law: 2, title: 'القانون الثالث: خلها سهلة', why: 'العادة الكبيرة تثقل عليك. صغّرها لين تصير سهلة وما لك عذر.', fixes: [['two', null, '⚡ صغّرها لنسخة الدقيقتين'], ['tip', 'جهّز اللي تحتاجه من الليلة اللي قبل، عشان أول خطوة تكون جاهزة.', '🧰 قلل الخطوات قبلها']] },
-    { k: 'boring', icon: '🥱', t: 'مملة / ما شفت فايدة', law: 3, title: 'القانون الرابع: خلها ممتعة', why: 'نتيجة العادة الزينة تتأخر، وإنت تبي شي الحين. فخذ بعدها مكافأة صغيرة على طول.', fixes: [['design', 'reward', '🎁 حط مكافأة صغيرة بعدها'], ['tip', 'سجّلها هني كل مرة، وشوف سلسلتك تكبر. لما تشوف تقدمك بعينك، هذي بروحها مكافأة.', '🔥 تابع سلسلتك']] },
+    { k: 'boring', icon: '🥱', t: 'مملة / ما شفت فايدة', law: 3, title: 'القانون الرابع: خلها ممتعة', why: 'نتيجة العادة الزينة تتأخر، وإنت تبي شي الحين. فخذ بعدها مكافأة صغيرة على طول.', fixes: [['design', 'reward', '🎁 حط مكافأة صغيرة بعدها'], ['tip', 'سجّلها هني كل مرة، وشوف كم يوم ورا بعض سويتها. لما تشوف تقدمك بعينك، هذي بروحها مكافأة.', '🔥 تابع سلسلتك']] },
     { k: 'tired', icon: '😴', t: 'تعبان / يومي خربان', law: 2, title: 'لا تخليها تطوف مرتين', why: 'كلنا تمر علينا أيام تعب. بهالأيام سوّ أصغر نسخة، المهم ما تطوفك يومين ورا بعض.', fixes: [['two', null, '⚡ حدد نسخة الدقيقتين للأيام الشينة']] },
     { k: 'schedule', icon: '🔄', t: 'وقتها ما يناسبني', law: 0, title: 'غيّر الوقت أو الأيام', why: 'يمكن الوقت أو الأيام اللي اخترتها ما تناسبك. عدّلها وكمّل.', fixes: [['edit', null, '⏰ عدّل الوقت والأيام']] },
 ];
@@ -772,7 +772,7 @@ const BadList = ({ bads, setBads, onFlash }) => {
                 const slips = b.slips || [];
                 const tf = topOf(slips.map((x) => x.feel)), tw = topOf(slips.map((x) => x.where)), th = topOf(slips.filter((x) => x.h !== null && x.h !== undefined).map((x) => hourBand(x.h)));
                 const week = slips.filter((x) => x.d > addDays(dayStr(), -7)).length;
-                const plan = [['مخفية', b.invisible], ['منفّرة', b.unattractive], ['صعبة', b.difficult], ['مو ممتعة', b.unsatisfying]].filter((x) => S(x[1]));
+                const plan = [['مخفية', b.invisible], ['منفّرة', b.unattractive], ['صعبة', b.difficult], ['خسارتها', b.unsatisfying]].filter((x) => S(x[1]));
                 return (
                     <article key={b.id} style={{ '--i': bi }} className="bd-card rounded-3xl overflow-hidden bg-white border border-slate-200 shadow-[0_12px_30px_-24px_rgba(76,29,149,.45)]">
                         <div className="text-white p-4 md:p-5 flex items-center gap-3" style={{ background: 'linear-gradient(160deg, #2E1065 0%, #1E0B45 100%)' }}>
@@ -1449,7 +1449,7 @@ const App = () => {
             <section id="today" aria-labelledby="today-t">
                 <div className="flex items-center justify-between gap-3 mb-4">
                     <div className="min-w-0">
-                        <h2 id="today-t" className="text-xl md:text-2xl font-black text-slate-800">{habits.length === 0 ? 'عادات اليوم' : dueToday.length === 0 ? 'يوم راحة 😌' : doneTodayN === dueToday.length ? 'خلصت كل عادات اليوم! 🎉' : dueToday.length - doneTodayN === 1 ? 'باقي لك عادة وحدة' : dueToday.length - doneTodayN === 2 ? 'باقي لك عادتين' : `باقي لك ${dueToday.length - doneTodayN} عادات`}</h2>
+                        <h2 id="today-t" className="text-xl md:text-2xl font-black text-slate-800">{habits.length === 0 ? 'عادات اليوم' : dueToday.length === 0 ? 'اليوم راحة 😌' : doneTodayN === dueToday.length ? 'خلصت كل عادات اليوم! 🎉' : dueToday.length - doneTodayN === 1 ? 'باقي لك عادة وحدة' : dueToday.length - doneTodayN === 2 ? 'باقي لك عادتين' : `باقي لك ${dueToday.length - doneTodayN} عادات`}</h2>
                         <p className="text-slate-500 font-bold text-sm mt-0.5">{habits.length === 0 ? 'ابدأ بعادة وحدة أو ثنتين بس، وزيد بعدين.' : dueToday.length === 0 ? 'ما عندك عادات اليوم.' : `خلصت ${doneTodayN} من ${dueToday.length}`}</p>
                     </div>
                     {habits.length < 5 && habits.length > 0 && (

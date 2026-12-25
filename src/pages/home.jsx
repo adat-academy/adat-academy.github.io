@@ -294,7 +294,7 @@ const Landing = () => (
             <Facts i={1} />
             <section className="hm-rise" style={{ '--i': 2 }} aria-labelledby="learn-t">
                 <h2 id="learn-t" className="hm-kufi text-violet-950 text-2xl">شنو بتتعلم؟</h2>
-                <p className="text-slate-500 font-bold text-sm mb-3">أربع قوانين تبني فيهم العادة الزينة، ونقلبهم عشان تترك الشينة.</p>
+                <p className="text-slate-500 font-bold text-sm mb-3">أربع قوانين تبني فيهم العادة الزينة، ونعكسهم عشان تترك الشينة.</p>
                 <ol className="space-y-2.5">
                     {LAWS.map((l) => (
                         <li key={l.n} className="flex items-start gap-3 bg-white rounded-2xl border border-slate-200 p-4">
@@ -335,7 +335,7 @@ const Landing = () => (
 
             <section className="max-w-4xl mx-auto" aria-labelledby="learn-t2">
                 <h2 id="learn-t2" className="hm-kufi text-violet-950 text-4xl">شنو بتتعلم؟</h2>
-                <p className="text-slate-500 font-bold mt-1 mb-6">أربع قوانين تبني فيهم العادة الزينة، ونقلبهم عشان تترك الشينة.</p>
+                <p className="text-slate-500 font-bold mt-1 mb-6">أربع قوانين تبني فيهم العادة الزينة، ونعكسهم عشان تترك الشينة.</p>
                 <ol className="grid grid-cols-2 gap-4">
                     {LAWS.map((l, i) => (
                         <li key={l.n} className={`hm-rise group rounded-3xl border p-6 transition-transform hover:-translate-y-1 ${LAW_BOX[l.c]}`} style={{ '--i': 5 + i }}>
