@@ -54,6 +54,8 @@ const BAD_EMOJI = [['📱', /سهر|تلفون|تيك|انستا|سناب|تطب
 const startOf = (h, checks) => [h.created, Object.keys(checks || {}).filter((k) => checks[k]).sort()[0]].filter(Boolean).sort()[0];
 // يحجز مكان أطول جملة ممكنة، عشان علامة الصح ما تتحرك وقت الضغط لما يتبدل الكلام اللي فوقها
 const Hold = ({ all, mid, children }) => <span className={`grid ${mid ? 'justify-items-center' : 'justify-items-start'}`}>{all.map((x) => <span key={x} aria-hidden="true" className="invisible" style={{ gridArea: '1/1' }}>{x}</span>)}<span className="min-w-0" style={{ gridArea: '1/1' }}>{children}</span></span>;
+// إذا اختفى كرت من آخر الصفحة تقصر وتنزل القائمة، فنخلي القسم بطوله بس لين آخر اللي قدامه
+const holdPage = (el) => { const s = el.closest('section'); if (s) s.style.minHeight = `${s.offsetHeight - Math.max(0, document.documentElement.scrollHeight - window.innerHeight - window.scrollY)}px`; };
 const idLine = (id, n) => (n > 0 ? `أثبتّ لنفسك ${timesWord(n)} إنك ${id}` : `سجّلها وأثبت لنفسك إنك ${id}`);
 const leftTitle = (n) => (n === 0 ? 'خلصت عاداتك!\u00a0🎉' : n === 1 ? 'باقي لك عادة وحدة' : n === 2 ? 'باقي لك عادتين' : `باقي لك ${n} عادات`);
 const timesWord = (n) => (n === 1 ? 'مرة' : n === 2 ? 'مرتين' : `${n} ${n <= 10 ? 'مرات' : 'مرة'}`);
@@ -1500,7 +1502,7 @@ const App = () => {
                                             {(info.cur > 0 || why) && <span className="block text-xs font-black mt-0.5">{info.cur > 0 && <span key={info.cur} className="hc-pop inline-block text-violet-700 tabular-nums"><Gem s={11} c="#6D28D9" /> {countDays(info.cur)}</span>}{why && <span className="text-amber-700">{info.cur > 0 ? ' · ' : ''}طافتك؟ اضغط وشوف ليش</span>}</span>}
                                         </span>
                                     </button>
-                                    <button type="button" onClick={() => toggleDay(h.id, today)} aria-pressed={info.doneToday} disabled={off && !info.doneToday} aria-label={`${info.doneToday ? 'شيل تسجيل' : 'سجّل'} ${h.name} لليوم`}
+                                    <button type="button" onClick={(e) => { holdPage(e.currentTarget); toggleDay(h.id, today); }} aria-pressed={info.doneToday} disabled={off && !info.doneToday} aria-label={`${info.doneToday ? 'شيل تسجيل' : 'سجّل'} ${h.name} لليوم`}
                                         className={`hc-check relative shrink-0 self-start w-14 h-14 rounded-full flex items-center justify-center text-xl transition-all duration-300 ${info.doneToday ? 'is-done bg-violet-700 text-white shadow-[0_10px_20px_-8px_rgba(109,40,217,.8)]' : off ? 'border-2 border-dashed border-slate-200 text-slate-300 cursor-default' : 'border-[3px] border-violet-300 text-violet-300 hover:border-violet-500 hover:text-violet-500 active:scale-95 bg-white'}`}>
                                         <i className="hc-tick fa-solid fa-check" aria-hidden="true"></i>
                                         {info.doneToday && <span className="hc-ring rounded-full" aria-hidden="true"></span>}
