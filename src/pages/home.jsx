@@ -143,7 +143,7 @@ const LAWS = [
     { n: '1', eb: 'القانون الأول', t: 'خلها واضحة', s: 'تحط لعادتك وقت ومكان، وشي قدام عينك يذكرك فيها.', e: '👀', c: 'sky' },
     { n: '2', eb: 'القانون الثاني', t: 'خلها جذابة', s: 'تربط العادة بشي تحبه، وتختار ناس يشجعونك.', e: '✨', c: 'rose' },
     { n: '3', eb: 'القانون الثالث', t: 'خلها سهلة', s: 'تبدأ عادتك بنسخة تاخذ دقيقتين بس.', e: '⚡', c: 'emerald' },
-    { n: '4', eb: 'القانون الرابع', t: 'خلها ممتعة', s: 'تكافئ نفسك على طول، وتشوف سلسلتك تكبر.', e: '🎁', c: 'amber' },
+    { n: '4', eb: 'القانون الرابع', t: 'خلها ممتعة', s: 'تكافئ نفسك على طول، وتشوف كم يوم ورا بعض سويتها.', e: '🎁', c: 'amber' },
 ];
 const LAW_BOX = {
     sky: 'bg-sky-50 border-sky-200', rose: 'bg-rose-50 border-rose-200', emerald: 'bg-emerald-50 border-emerald-200', amber: 'bg-amber-50 border-amber-200',
@@ -151,7 +151,7 @@ const LAW_BOX = {
 const HOW = [
     ['📖', 'اقرا الدرس', 'كل درس مقسّم على خطوات. كل خطوة تاخذ دقايق، وفيها تمرين.'],
     ['✍️', 'طبّقها على نفسك', 'تصمم عادتك وتحدد وقتها ومكانها.'],
-    ['🔥', 'تابع يومك', 'تسجل عاداتك وتشوف سلسلتك تكبر.'],
+    ['🔥', 'تابع يومك', 'تسجل عاداتك وتشوف كم يوم ورا بعض سويتها.'],
 ];
 const START = 'intro.html';
 
@@ -284,7 +284,7 @@ const Landing = () => (
                     <p className="inline-flex text-xs font-black bg-white/15 border border-white/20 rounded-full px-3 py-1">دورة تفاعلية باللهجة الكويتية</p>
                     <span className="cel-solo shrink-0" style={{ width: 56 }} aria-hidden="true"><CelLogo size={56} /></span>
                 </div>
-                <h1 className="hm-kufi text-[2rem] sm:text-5xl leading-[1.3] mt-3">شلون نبني عادات تغيّر حياتنا بحيث نتحسن <span className="text-amber-300 whitespace-nowrap"><bdi dir="ltr">1%</bdi> كل يوم</span></h1>
+                <h1 className="hm-kufi text-[2rem] sm:text-5xl leading-[1.3] mt-3">شلون نبني عادات تغيّر حياتنا ونتحسن <span className="text-amber-300 whitespace-nowrap"><bdi dir="ltr">1%</bdi> كل يوم</span></h1>
                 <p className="text-violet-100 font-bold text-base leading-relaxed mt-3">دروس قصيرة تعلّمك شلون تبني عادة وتثبت عليها، وكل درس تطبقه على عادتك إنت. وتخلص الدورة وعندك خطة مكتوبة من كلامك.</p>
                 <a href={START} className="mt-6 flex items-center justify-center gap-2 min-h-[56px] hm-go font-black text-lg rounded-2xl">ابدأ الدورة <i className="fa-solid fa-chevron-left text-sm" aria-hidden="true"></i></a>
                 <a href="khitta.html" className="mt-3 flex items-center justify-center gap-2 min-h-[52px] border-2 border-white/35 text-white font-black text-base rounded-2xl hover:bg-white/10">مستعجل؟ سو خطتك بدقيقة <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
@@ -325,7 +325,7 @@ const Landing = () => (
             <header className="hm-rise relative overflow-hidden rounded-[2.5rem] px-16 pt-16 pb-14 text-center text-white shadow-[0_40px_80px_-40px_rgba(46,16,101,.9)]" style={{ '--i': 0, background: HERO_BG }}>
                 <span className="cel-solo relative mx-auto mb-5" style={{ width: 96 }} aria-hidden="true"><CelLogo size={96} /></span>
                 <p className="relative inline-flex text-sm font-black bg-white/15 border border-white/20 rounded-full px-4 py-1.5">دورة تفاعلية باللهجة الكويتية</p>
-                <h1 className="relative hm-kufi text-5xl xl:text-6xl leading-[1.3] mt-6">شلون نبني عادات تغيّر حياتنا<br />بحيث نتحسن <span className="text-amber-300 whitespace-nowrap"><bdi dir="ltr">1%</bdi> كل يوم</span></h1>
+                <h1 className="relative hm-kufi text-5xl xl:text-6xl leading-[1.3] mt-6">شلون نبني عادات تغيّر حياتنا<br />ونتحسن <span className="text-amber-300 whitespace-nowrap"><bdi dir="ltr">1%</bdi> كل يوم</span></h1>
                 <p className="relative text-violet-100 font-bold text-xl leading-relaxed mt-5 max-w-2xl mx-auto">دروس قصيرة تعلّمك شلون تبني عادة وتثبت عليها، وكل درس تطبقه على عادتك إنت. وتخلص الدورة وعندك خطة مكتوبة من كلامك.</p>
                 <a href={START} className="relative mt-8 inline-flex items-center gap-3 min-h-[60px] px-10 hm-go font-black text-xl rounded-2xl hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,.5)] transition-all">ابدأ الدورة <i className="fa-solid fa-chevron-left text-base" aria-hidden="true"></i></a>
                 <p className="relative mt-4"><a href="khitta.html" className="inline-flex items-center gap-2 min-h-[48px] px-6 border-2 border-white/35 text-white font-black rounded-2xl hover:bg-white/10">مستعجل؟ سو خطتك بدقيقة <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a></p>
@@ -445,7 +445,7 @@ const Dashboard = ({ d0 }) => {
     };
     const sortedDue = [...due].sort((x, y) => ((x.time || '99') < (y.time || '99') ? -1 : 1));
     const left = due.length - doneToday;
-    const title = !d.habits.length ? (next ? 'كمّل رحلتك' : 'خلصت الدورة') : !due.length ? 'يوم راحة اليوم' : !left ? 'يومك كامل' : left === 1 ? 'باقي لك عادة وحدة اليوم' : left === 2 ? 'باقي لك عادتين اليوم' : `باقي لك ${left} ${left <= 10 ? 'عادات' : 'عادة'} اليوم`;
+    const title = !d.habits.length ? (next ? 'كمّل رحلتك' : 'خلصت الدورة') : !due.length ? 'اليوم راحة' : !left ? 'خلصت كل عادات اليوم' : left === 1 ? 'باقي لك عادة وحدة اليوم' : left === 2 ? 'باقي لك عادتين اليوم' : `باقي لك ${left} ${left <= 10 ? 'عادات' : 'عادة'} اليوم`;
     const doneN = d.lessons.filter((l) => l.done).length;
     const nudges = [];
     if (d.habits.length && !d.muhDone && (hour >= 20 || hour < 4)) nudges.push({ href: 'my-habits.html#tab=today', icon: 'fa-moon', t: 'حاسب نفسك الليلة', s: 'دقيقة وحدة قبل النوم' });
@@ -503,7 +503,7 @@ const Dashboard = ({ d0 }) => {
                             {!d.habits.length ? (
                                 <a href="my-habits.html#tab=today" className="flex items-center gap-3 bg-violet-50 rounded-2xl p-4 font-black text-violet-800"><i className="fa-solid fa-plus" aria-hidden="true"></i><span className="flex-1">ضيف أول عادة لك</span><i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
                             ) : !due.length ? (
-                                <p className="text-slate-500 font-bold text-sm py-3">ما عليك عادات مجدولة اليوم. استانس.</p>
+                                <p className="text-slate-500 font-bold text-sm py-3">ما عندك عادات اليوم. استانس.</p>
                             ) : (
                                 <ul className="divide-y divide-slate-100">
                                     {sortedDue.map((h) => {

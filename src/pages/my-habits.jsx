@@ -340,7 +340,7 @@ const ReminderSheet = ({ habit, onClose, onSaveTime }) => {
     const isApple = /iphone|ipad|ipod|macintosh/i.test(navigator.userAgent);
     const save = () => onSaveTime({ time, days, lead });
     return (
-        <Sheet title="🔔 تذكير بالكالندر" onClose={onClose} labelId="rem-sheet-t">
+        <Sheet title="🔔 تذكير بالتقويم" onClose={onClose} labelId="rem-sheet-t">
             <p className="font-black text-violet-700 bg-violet-50 rounded-xl px-4 py-3 mb-5">{habit.emoji || '⭐'} {habit.name}</p>
             <div className="space-y-5">
                 <div>
@@ -361,7 +361,7 @@ const ReminderSheet = ({ habit, onClose, onSaveTime }) => {
                 <p className="text-sm font-bold text-slate-600 bg-slate-50 rounded-xl p-3">📅 {daysLabel(days)}، الساعة {fmtTime(time)}{lead ? `، والتنبيه ${LEADS.find((x) => x[0] === lead)[1]}` : ''}.</p>
                 <div className="grid gap-2">
                     <button type="button" onClick={() => { save(); downloadIcs(habit, { time, days, lead }); setDone(isApple ? 'ios' : 'file'); }} className="w-full bg-slate-900 hover:bg-violet-600 text-white font-black py-4 rounded-2xl flex items-center justify-center gap-2">
-                        <i className={`fa-brands ${isApple ? 'fa-apple' : 'fa-windows'}`} aria-hidden="true"></i> {isApple ? 'ضيفها لكالندر الآيفون / الماك' : 'نزّل ملف الكالندر (Outlook / Apple)'}
+                        <i className={`fa-brands ${isApple ? 'fa-apple' : 'fa-windows'}`} aria-hidden="true"></i> {isApple ? 'ضيفها لتقويم الآيفون / الماك' : 'نزّل ملف التقويم (Outlook / Apple)'}
                     </button>
                     <a href={googleUrl(habit, { time, days })} target="_blank" rel="noopener" onClick={() => { save(); setDone('google'); }} className="w-full bg-white border-2 border-slate-200 hover:border-violet-400 text-slate-700 font-black py-4 rounded-2xl flex items-center justify-center gap-2">
                         <i className="fa-brands fa-google text-violet-500" aria-hidden="true"></i> ضيفها لـ Google Calendar
@@ -370,9 +370,9 @@ const ReminderSheet = ({ habit, onClose, onSaveTime }) => {
                 {done && (
                     <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-4 text-sm font-bold leading-relaxed animate-in" role="status">
                         {done === 'ios' && <p>✅ إذا طلع لك «إضافة كل الأحداث» أو «Add All» اضغطه، وبعدين اختار التقويم.</p>}
-                        {done === 'file' && <p>✅ افتح الملف اللي نزل، وبيضيف الموعد للكالندر.</p>}
+                        {done === 'file' && <p>✅ افتح الملف اللي نزل، وبيضيف الموعد للتقويم.</p>}
                         {done === 'google' && <p>✅ بتنفتح صفحة Google Calendar والموعد جاهز، اضغط «Save / حفظ».</p>}
-                        <p className="mt-1 text-emerald-700/80 font-medium">💡 إذا ضفتها قبل بوقت ثاني، امسح الموعد القديم من الكالندر عشان ما يتكرر.</p>
+                        <p className="mt-1 text-emerald-700/80 font-medium">💡 إذا ضفتها قبل بوقت ثاني، امسح الموعد القديم من التقويم عشان ما يتكرر.</p>
                     </div>
                 )}
             </div>
@@ -409,7 +409,7 @@ const RemindPrompt = ({ habit, onClose, onSaveTime }) => {
             <p className="text-slate-600 font-bold text-sm leading-relaxed mb-4">وايد ناس يوقفون لأنهم ينسون. ضيفها لتقويم تلفونك، ويوصلك تنبيه قبلها بـ 5 دقايق.</p>
             <div className="grid gap-2">
                 <button type="button" disabled={!time} onClick={() => { save(); downloadIcs(habit, { time, days, lead: 5 }); setDone(isApple ? 'ios' : 'file'); }} className="w-full min-h-[54px] bg-violet-700 hover:bg-violet-800 disabled:opacity-40 text-white font-black rounded-2xl flex items-center justify-center gap-2 transition-colors">
-                    <i className={`fa-${isApple ? 'brands fa-apple' : 'solid fa-calendar-plus'}`} aria-hidden="true"></i> {isApple ? 'ضيفها لتقويم الآيفون' : 'نزّل ملف الكالندر'}
+                    <i className={`fa-${isApple ? 'brands fa-apple' : 'solid fa-calendar-plus'}`} aria-hidden="true"></i> {isApple ? 'ضيفها لتقويم الآيفون' : 'نزّل ملف التقويم'}
                 </button>
                 <a href={time ? googleUrl(habit, { time, days }) : undefined} aria-disabled={!time} target="_blank" rel="noopener" onClick={(e) => { if (!time) { e.preventDefault(); return; } save(); setDone('google'); }} className={`w-full min-h-[54px] bg-white border-2 border-slate-200 hover:border-violet-400 text-slate-800 font-black rounded-2xl flex items-center justify-center gap-2 transition-colors ${time ? '' : 'opacity-40 pointer-events-none'}`}>
                     <i className="fa-brands fa-google text-violet-600" aria-hidden="true"></i> ضيفها لـ Google Calendar
@@ -418,7 +418,7 @@ const RemindPrompt = ({ habit, onClose, onSaveTime }) => {
                     <div className="mt-1 bg-violet-50 border border-violet-200 text-violet-900 rounded-xl p-3.5 text-sm font-bold leading-relaxed animate-in" role="status">
                         <p className="font-black text-emerald-700 mb-1 flex items-center gap-1.5"><i className="fa-solid fa-circle-check" aria-hidden="true"></i> تمام</p>
                         {done === 'ios' && <p>إذا طلع لك «إضافة كل الأحداث» أو «Add All» اضغطه، وبعدين اختار التقويم.</p>}
-                        {done === 'file' && <p>افتح الملف اللي نزل، وبيضيف الموعد للكالندر.</p>}
+                        {done === 'file' && <p>افتح الملف اللي نزل، وبيضيف الموعد للتقويم.</p>}
                         {done === 'google' && <p>بتنفتح صفحة Google Calendar والموعد جاهز، اضغط «Save / حفظ».</p>}
                         <button type="button" onClick={onClose} className="mt-3 w-full min-h-[44px] rounded-xl bg-violet-700 hover:bg-violet-800 text-white font-black">تم</button>
                     </div>
@@ -570,7 +570,7 @@ const DesignSheet = ({ habit, focus, defIdentity, onSave, onClose }) => {
             <p className="text-sm text-slate-500 font-medium mb-4">طبّق القوانين الأربعة على عادتك. عبّ اللي تقدر عليه، مو لازم الكل.</p>
             <form onSubmit={(e) => { e.preventDefault(); onSave(f); }} className="space-y-4">
                 <div className="rounded-2xl border-2 bg-violet-50 border-violet-200 p-4 space-y-3">
-                    <p className="font-black text-violet-800">🪪 الهوية</p>
+                    <p className="font-black text-violet-800">🪪 منو أبي أصير</p>
                     <Field id="d-id" label="منو بتصير إذا ثبتت؟ «أنا شخص ...»" value={f.identity} onChange={up('identity')} ph="مثال: يقرا / رياضي / يحافظ على صلاته" autoFocus={focus === 'identity'} />
                 </div>
                 <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[0]}`}>
@@ -607,10 +607,10 @@ const DesignSheet = ({ habit, focus, defIdentity, onSave, onClose }) => {
 
 // ================= ليش وقفت؟ =================
 const REASONS = [
-    { k: 'forgot', icon: '🤔', t: 'نسيتها', law: 0, title: 'القانون الأول: خلها واضحة', why: 'إذا نسيتها، معناه ما في شي واضح يذكرك فيها. المشكلة مو فيك.', fixes: [['design', 'stack', '🔗 اربطها بعادة ثابتة (نظام اللصقة)'], ['design', 'env', '👀 حط شي يذكرك قدام عينك'], ['remind', null, '🔔 حط لها تذكير بالكالندر']] },
+    { k: 'forgot', icon: '🤔', t: 'نسيتها', law: 0, title: 'القانون الأول: خلها واضحة', why: 'إذا نسيتها، معناه ما في شي واضح يذكرك فيها. المشكلة مو فيك.', fixes: [['design', 'stack', '🔗 اربطها بعادة ثابتة (نظام اللصقة)'], ['design', 'env', '👀 حط شي يذكرك قدام عينك'], ['remind', null, '🔔 حط لها تذكير بالتقويم']] },
     { k: 'nomood', icon: '😒', t: 'ما كان لي خاطر', law: 1, title: 'القانون الثاني: خلها جذابة', why: 'إذا ما تشتهيها، اربطها بشي تحبه، وغير نظرتك لها.', fixes: [['design', 'bundle', '✨ سوّ لها خلطة إغراءات'], ['design', 'identity', '🪪 ذكّر نفسك منو تبي تصير'], ['tip', 'قول لنفسك «عندي فرصة أسويها» بدال «لازم أسويها».', '💬 غيّر الكلام اللي تقوله لنفسك']] },
     { k: 'hard', icon: '😩', t: 'صعبة / ما عندي وقت', law: 2, title: 'القانون الثالث: خلها سهلة', why: 'العادة الكبيرة تثقل عليك. صغّرها لين تصير سهلة وما لك عذر.', fixes: [['two', null, '⚡ صغّرها لنسخة الدقيقتين'], ['tip', 'جهّز اللي تحتاجه من الليلة اللي قبل، عشان أول خطوة تكون جاهزة.', '🧰 قلل الخطوات قبلها']] },
-    { k: 'boring', icon: '🥱', t: 'مملة / ما شفت فايدة', law: 3, title: 'القانون الرابع: خلها ممتعة', why: 'نتيجة العادة الزينة تتأخر، وإنت تبي شي الحين. فخذ بعدها مكافأة صغيرة على طول.', fixes: [['design', 'reward', '🎁 حط مكافأة صغيرة بعدها'], ['tip', 'سجّلها هني كل مرة، وشوف سلسلتك تكبر. شوفة تقدمك بعينك مكافأة بروحها.', '🔥 تابع سلسلتك']] },
+    { k: 'boring', icon: '🥱', t: 'مملة / ما شفت فايدة', law: 3, title: 'القانون الرابع: خلها ممتعة', why: 'نتيجة العادة الزينة تتأخر، وإنت تبي شي الحين. فخذ بعدها مكافأة صغيرة على طول.', fixes: [['design', 'reward', '🎁 حط مكافأة صغيرة بعدها'], ['tip', 'سجّلها هني كل مرة، وشوف سلسلتك تكبر. لما تشوف تقدمك بعينك، هذي بروحها مكافأة.', '🔥 تابع سلسلتك']] },
     { k: 'tired', icon: '😴', t: 'تعبان / يومي خربان', law: 2, title: 'لا تخليها تطوف مرتين', why: 'كلنا تمر علينا أيام تعب. بهالأيام سوّ أصغر نسخة، المهم ما تطوفك يومين ورا بعض.', fixes: [['two', null, '⚡ حدد نسخة الدقيقتين للأيام الشينة']] },
     { k: 'schedule', icon: '🔄', t: 'وقتها ما يناسبني', law: 0, title: 'غيّر الوقت أو الأيام', why: 'يمكن الوقت أو الأيام اللي اخترتها ما تناسبك. عدّلها وكمّل.', fixes: [['edit', null, '⏰ عدّل الوقت والأيام']] },
 ];
@@ -690,9 +690,9 @@ const BadSheet = ({ initial, onSave, onClose, onDelete }) => {
                 <Field id="b-cost" label="ليش تبي تتركها؟ شنو تكلفك؟" value={f.cost} onChange={up('cost')} ph="ساعتين نوم كل ليلة / 5 د.ك بالأسبوع" />
                 <p className="font-black text-slate-700 pt-2">اقلب القوانين الأربعة عليها:</p>
                 <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[0]}`}><Field id="b-inv" label="1. خلها مخفية: شلون تبعد إشارتها؟" value={f.invisible} onChange={up('invisible')} ph="أشحن التلفون برا الغرفة" /></div>
-                <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[1]}`}><Field id="b-una" label="2. خلها منفّرة: شنو بتخسر منها؟" value={f.unattractive} onChange={up('unattractive')} ph="أصحى تعبان وأخرب يومي" /></div>
+                <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[1]}`}><Field id="b-una" label="2. خلها منفّرة: شنو بتخسر منها؟" value={f.unattractive} onChange={up('unattractive')} ph="أقوم تعبان ويخترب يومي" /></div>
                 <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[2]}`}><Field id="b-dif" label="3. خلها صعبة: شنو بيصعّبها؟" value={f.difficult} onChange={up('difficult')} ph="أطلع التطبيق من الشاشة الرئيسية" /></div>
-                <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[3]}`}><Field id="b-uns" label="4. خلها مو ممتعة: منو يتابع معاك أو شكثر تخسر منها؟" value={f.unsatisfying} onChange={up('unsatisfying')} ph="أخوي يسألني عنها كل أسبوع" /></div>
+                <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[3]}`}><Field id="b-uns" label="4. احسب خسارتها: منو يتابع معاك أو شكثر تخسر منها؟" value={f.unsatisfying} onChange={up('unsatisfying')} ph="أخوي يسألني عنها كل أسبوع" /></div>
                 <div className="flex gap-2">
                     <button type="submit" disabled={!S(f.name)} className="flex-1 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white font-black py-4 rounded-2xl">{editing ? 'احفظ' : 'ابدأ العداد'}</button>
                     <button type="button" onClick={onClose} className="px-5 bg-slate-100 text-slate-600 font-bold rounded-2xl">إلغاء</button>
@@ -711,7 +711,7 @@ const SlipSheet = ({ bad, onSave, onClose }) => {
     const [note, setNote] = useState('');
     const [when, setWhen] = useState('now');
     return (
-        <Sheet title="طحت؟ عادي 🤍" onClose={onClose} labelId="slip-t">
+        <Sheet title="رجعت لها؟ نبدأ من يديد 🤍" onClose={onClose} labelId="slip-t">
             <div className="mb-3"><PrivacyNote>محد بيشوف اللي تكتبه هني غيرك، حتى إحنا. خلك صريح ويا نفسك، هذا اللي يفيدك.</PrivacyNote></div>
             <p className="font-medium text-slate-600 mb-4 leading-relaxed">المهم نفهم <strong>شنو خلاك ترجع لها</strong>، عشان المرة الياية تكون جاهز. سجّل بسرعة:</p>
             <form onSubmit={(e) => { e.preventDefault(); const d = when === 'now' ? dayStr() : addDays(dayStr(), -1); onSave({ d, h: when === 'now' ? new Date().getHours() : null, feel, where: S(where), note: S(note) }); }} className="space-y-4">
@@ -782,7 +782,7 @@ const BadList = ({ bads, setBads, onFlash }) => {
                         </div>
                         <div className="p-4 space-y-3">
                             <div className="grid grid-cols-3 gap-1.5">
-                                {[[best, 'أطول فترة'], [week, 'طيحات الأسبوع'], [slips.length, 'كل الطيحات']].map(([v, l]) => <div key={l} className="bg-violet-50 rounded-xl py-2 px-1 text-center"><p className="font-black text-lg text-slate-800 tabular-nums leading-tight">{v}</p><p className="text-[11px] font-black text-slate-600">{l}</p></div>)}
+                                {[[best, 'أطول فترة'], [week, 'رجعت لها هالأسبوع'], [slips.length, 'كل المرات']].map(([v, l]) => <div key={l} className="bg-violet-50 rounded-xl py-2 px-1 text-center"><p className="font-black text-lg text-slate-800 tabular-nums leading-tight">{v}</p><p className="text-[11px] font-black text-slate-600">{l}</p></div>)}
                             </div>
                             {(tf || tw || th) && slips.length >= 2 && (
                                 <div className="bg-amber-50 rounded-xl px-3 py-2.5">
@@ -794,7 +794,7 @@ const BadList = ({ bads, setBads, onFlash }) => {
                                 <ul className="text-sm font-bold text-slate-800 space-y-1.5">{plan.map(([l, x]) => <li key={l} className="flex gap-2 items-baseline"><span className="shrink-0 w-16 text-[11px] font-black text-violet-700">{l}</span><span className="min-w-0">{x}</span></li>)}</ul>
                             ) : <p className="bg-slate-50 border border-dashed border-violet-200 rounded-xl p-3 text-center text-sm font-bold text-slate-600">ما كتبت خطة الترك للحين</p>}
                             <div className="flex gap-2 pt-1">
-                                <button type="button" onClick={() => setSlip(b)} className="flex-1 min-h-[46px] bg-slate-100 hover:bg-slate-200 text-slate-800 font-black rounded-xl text-sm">طحت</button>
+                                <button type="button" onClick={() => setSlip(b)} className="flex-1 min-h-[46px] bg-slate-100 hover:bg-slate-200 text-slate-800 font-black rounded-xl text-sm">رجعت لها</button>
                                 <button type="button" onClick={() => setEdit(b)} className={`flex-1 min-h-[46px] font-black rounded-xl text-sm ${plan.length ? 'bg-white border-2 border-violet-200 hover:border-violet-400 text-violet-700' : 'bg-violet-700 hover:bg-violet-800 text-white'}`}>{plan.length ? 'خطة الترك' : 'اكتب خطة الترك'}</button>
                             </div>
                         </div>
@@ -848,7 +848,7 @@ const MuhasabaSheet = ({ day, entry, summary, onSave, onClose }) => {
                 </div>
                 <div className="rounded-2xl border-2 border-violet-200 bg-violet-50 p-4 space-y-2">
                     <label htmlFor="m-tom" className="font-black text-violet-800 block">🌅 شنو أغيّر باجر عشان أتحسن؟</label>
-                    <input id="m-tom" type="text" maxLength={120} value={f.tomorrow} onChange={(e) => up('tomorrow')(e.target.value)} placeholder="أنام قبل 12 / أبدأ بالمذاكرة أول شي" className="w-full p-3 rounded-xl border-2 border-violet-200 bg-white font-bold outline-none focus:border-violet-500" />
+                    <input id="m-tom" type="text" maxLength={120} value={f.tomorrow} onChange={(e) => up('tomorrow')(e.target.value)} placeholder="أنام قبل 12 / أبدأ بالدراسة أول شي" className="w-full p-3 rounded-xl border-2 border-violet-200 bg-white font-bold outline-none focus:border-violet-500" />
                 </div>
                 <button type="submit" className="w-full bg-violet-700 hover:bg-violet-800 text-white font-black py-4 rounded-2xl text-lg">احفظ المحاسبة وتصبح على خير 🌙</button>
             </form>
@@ -879,7 +879,7 @@ const WeeklyReview = ({ habits, checks, bads, muh, reviews, setReviews, onFlash 
             <div className="grid grid-cols-3 gap-2 md:gap-3 mb-5">
                 <div className="bg-violet-50 rounded-2xl px-1.5 py-3 md:p-4 text-center"><p className="text-2xl md:text-3xl font-black text-violet-700">{stats.filter((x) => x.pct !== null).length ? Math.round(stats.filter((x) => x.pct !== null).reduce((a, x) => a + x.pct, 0) / stats.filter((x) => x.pct !== null).length) : 0}%</p><p className="text-xs font-black text-slate-600">التزامك</p></div>
                 <div className="bg-violet-50 rounded-2xl px-1.5 py-3 md:p-4 text-center"><p className="text-2xl md:text-3xl font-black text-slate-800">{nights}/{live}</p><p className="text-xs font-black text-slate-600">ليالي المحاسبة</p></div>
-                <div className="bg-violet-50 rounded-2xl px-1.5 py-3 md:p-4 text-center"><p className="text-2xl md:text-3xl font-black text-slate-800">{slips}</p><p className="text-xs font-black text-slate-600">طيحات بالشينة</p></div>
+                <div className="bg-violet-50 rounded-2xl px-1.5 py-3 md:p-4 text-center"><p className="text-2xl md:text-3xl font-black text-slate-800">{slips}</p><p className="text-xs font-black text-slate-600">مرات رجعت للشينة</p></div>
             </div>
             {stats.length > 0 && (
                 <ul className="space-y-2 mb-5">{stats.map(({ h, due, done, pct }) => (
@@ -887,7 +887,7 @@ const WeeklyReview = ({ habits, checks, bads, muh, reviews, setReviews, onFlash 
                 ))}</ul>
             )}
             <form onSubmit={(e) => { e.preventDefault(); setReviews({ ...reviews, [ws]: { well: S(f.well), notWell: S(f.notWell), change: S(f.change), at: Date.now() } }); onFlash('انحفظت مراجعة الأسبوع ✅'); }} className="space-y-3">
-                {[['well', '✅ شنو مشى زين؟', 'التزمت بالقراءة لأني ربطتها بالقهوة'], ['notWell', '⚠️ شنو ما مشى؟ وليش؟', 'الرياضة طافتني لأن الوقت ما يناسب'], ['change', '🔧 شنو بغير الأسبوع الياي؟', 'بنقل الرياضة للعصر']].map(([k, l, ph]) => (
+                {[['well', '✅ شنو مشى زين؟', 'التزمت بالقراية لأني ربطتها بالقهوة'], ['notWell', '⚠️ شنو ما مشى؟ وليش؟', 'الرياضة طافتني لأن الوقت ما يناسب'], ['change', '🔧 شنو بغير الأسبوع الياي؟', 'بنقل الرياضة للعصر']].map(([k, l, ph]) => (
                     <div key={k}><label htmlFor={`w-${k}`} className="block font-black text-slate-700 text-sm mb-1">{l}</label><textarea id={`w-${k}`} rows={2} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} placeholder={ph} className="w-full p-3 rounded-xl border-2 border-slate-200 focus:border-violet-500 outline-none font-bold" /></div>
                 ))}
                 <button type="submit" className="w-full bg-violet-700 hover:bg-violet-800 text-white font-black py-3.5 rounded-2xl">{reviews[ws] ? 'حدّث مراجعة الأسبوع' : 'احفظ مراجعة الأسبوع'}</button>
@@ -980,7 +980,7 @@ const SyncCard = ({ onFlash, bare = false }) => {
             {!bare && <h2 className="text-xl md:text-2xl font-black text-slate-800 mb-1 flex items-center gap-2"><i className="fa-solid fa-cloud text-violet-600" aria-hidden="true"></i> لا تضيّع عاداتك</h2>}
             {!isWeb ? <p className="text-slate-500 font-bold">هالخاصية تشتغل بس من الموقع (adat-academy.github.io).</p> : !meta || !meta.key ? (
                 <>
-                    <p className="text-slate-600 font-medium text-sm md:text-base mb-5 leading-relaxed">اضغط الزر ويعطيك الموقع كود خاص فيك، وتنحفظ عاداتك تلقائي. لو ضاع تلفونك أو بدلته، تكتب الكود بالجهاز اليديد وترجع كل عاداتك. <strong>بدون إيميل ولا كلمة سر:</strong> الكود هو مفتاحك، فصوّره أو احفظه، ولا تعطيه لأحد.</p>
+                    <p className="text-slate-600 font-medium text-sm md:text-base mb-5 leading-relaxed">اضغط الزر ويعطيك الموقع كود خاص فيك، وتنحفظ عاداتك تلقائي. لو ضاع تلفونك أو بدلته، تكتب الكود بالجهاز اليديد وترجع كل عاداتك. <strong>بدون إيميل ولا كلمة سر:</strong> الكود اهو مفتاحك، فصوّره أو احفظه، ولا تعطيه لأحد.</p>
                     <button type="button" onClick={enable} disabled={busy} className="w-full sm:w-auto bg-violet-700 hover:bg-violet-800 disabled:opacity-50 text-white font-black px-6 py-4 rounded-2xl"><i className="fa-solid fa-cloud-arrow-up ml-2" aria-hidden="true"></i> {busy ? 'لحظة…' : 'احفظ عاداتي'}</button>
                     <div className="mt-6 pt-5 border-t border-slate-200">
                         <label htmlFor="sync-code" className="block font-black text-slate-700 mb-2">عندك كود من جهاز ثاني؟</label>
@@ -1054,7 +1054,7 @@ const Review = () => {
     };
 
     if (current) {
-        const order = shuffleOrder(current.q.options.length, current.q.q);
+        const order = shuffleOrder(current.q.options.length, current.q.seed || current.q.q);
         return (
             <div className="space-y-4">
                 <div className="flex justify-between items-center text-sm font-bold text-slate-500"><span>من: {current.title}</span><span>باقي {Math.max(due.length - (chosen !== null ? 1 : 0), 0)} بطاقة</span></div>
@@ -1125,7 +1125,7 @@ const HabitDetail = ({ h, checks, today, onToggle, onRemind, onDesign, onWhy, on
             <div className="grid grid-cols-3 gap-2 mb-4 text-center">
                 <div className="bg-orange-50 rounded-2xl py-3"><p key={info.cur} className="hc-pop text-2xl font-black text-orange-600 tabular-nums">{info.cur}</p><p className="text-[11px] font-bold text-orange-700">🔥 السلسلة</p></div>
                 <div className="bg-violet-50 rounded-2xl py-3"><p className="text-2xl font-black text-violet-700 tabular-nums">{info.best}</p><p className="text-[11px] font-bold text-violet-700">🏆 أطول سلسلة</p></div>
-                <div className="bg-amber-50 rounded-2xl py-3"><p className="text-2xl font-black text-amber-700 tabular-nums">{info.total}</p><p className="text-[11px] font-bold text-amber-800 truncate px-1">{idn ? `🗳️ صوت لإنك ${idn}` : '✅ المجموع'}</p></div>
+                <div className="bg-amber-50 rounded-2xl py-3"><p className="text-2xl font-black text-amber-700 tabular-nums">{info.total}</p><p className="text-[11px] font-bold text-amber-800 leading-snug break-words px-1">{idn ? `مرة أثبتّ إنك ${idn}` : '✅ المجموع'}</p></div>
             </div>
             <button type="button" onClick={() => onToggle(today)} aria-pressed={info.doneToday} disabled={off && !info.doneToday}
                 className={`hc-check relative w-full min-h-[52px] flex items-center justify-center gap-3 rounded-2xl font-black text-base transition-all duration-300 ${info.doneToday ? 'is-done bg-emerald-50 text-emerald-700 border-2 border-emerald-300' : off ? 'bg-slate-50 text-slate-400 border-2 border-dashed border-slate-200 cursor-default' : 'bg-violet-600 text-white hover:bg-violet-700 active:scale-[.98]'}`}>
@@ -1328,7 +1328,7 @@ const App = () => {
     const fit5 = get('advanced-tactics', 'fit', {}) || {}, level5 = get('advanced-tactics', 'level', {}) || {}, rev5 = get('advanced-tactics', 'review', {}) || {};
     const L = (k) => S(store.get(k, ''));
     const plan = [
-        { t: 'هويتي', v: S(idx.identity) && `أنا ${S(idx.identity)}`, href: 'intro.html#step-5', f: [['أنا...', 'index:identityData', 'identity', 'قارئ']] },
+        { t: 'منو أبي أصير', v: S(idx.identity) && `أنا ${S(idx.identity)}`, href: 'intro.html#step-5', f: [['أنا...', 'index:identityData', 'identity', 'قارئ']] },
         { t: 'متى ووين', v: S(intention.action) && `راح ${S(intention.action)}${S(intention.time) ? ` ${atTime(intention.time)}` : ''}${S(intention.location) ? ` في ${S(intention.location)}` : ''}`, href: 'first-law.html#step-2', f: [['شنو عادتك؟', 'first-law:intention', 'action', 'أقرا كل يوم'], ['الساعة كم؟', 'first-law:intention', 'time', '9'], ['وين؟', 'first-law:intention', 'location', 'الصالة']] },
         { t: 'اللصقة', v: S(stacking.current) && S(stacking.newAction) && `بعد ما ${S(stacking.current)}، راح ${S(stacking.newAction)}`, href: 'first-law.html#step-3', f: [['بعد ما...', 'first-law:stacking', 'current', 'أشرب قهوتي'], ['راح...', 'first-law:stacking', 'newAction', 'أقرا صفحتين']] },
         { t: 'اللي يذكرني فيها', v: S(env.goodCue), href: 'first-law.html#step-4', f: [['شنو تحط قدامك؟', 'first-law:env', 'goodCue', 'كتاب على المخدة']] },
@@ -1449,8 +1449,8 @@ const App = () => {
             <section id="today" aria-labelledby="today-t">
                 <div className="flex items-center justify-between gap-3 mb-4">
                     <div className="min-w-0">
-                        <h2 id="today-t" className="text-xl md:text-2xl font-black text-slate-800">{habits.length === 0 ? 'عادات اليوم' : dueToday.length === 0 ? 'يوم راحة 😌' : doneTodayN === dueToday.length ? 'يومك كامل! 🎉' : dueToday.length - doneTodayN === 1 ? 'باقي لك عادة وحدة' : dueToday.length - doneTodayN === 2 ? 'باقي لك عادتين' : `باقي لك ${dueToday.length - doneTodayN} عادات`}</h2>
-                        <p className="text-slate-500 font-bold text-sm mt-0.5">{habits.length === 0 ? 'ابدأ بعادة وحدة أو ثنتين بس، وزيد بعدين.' : dueToday.length === 0 ? 'ما عليك عادات مجدولة اليوم.' : `خلصت ${doneTodayN} من ${dueToday.length}`}</p>
+                        <h2 id="today-t" className="text-xl md:text-2xl font-black text-slate-800">{habits.length === 0 ? 'عادات اليوم' : dueToday.length === 0 ? 'يوم راحة 😌' : doneTodayN === dueToday.length ? 'خلصت كل عادات اليوم! 🎉' : dueToday.length - doneTodayN === 1 ? 'باقي لك عادة وحدة' : dueToday.length - doneTodayN === 2 ? 'باقي لك عادتين' : `باقي لك ${dueToday.length - doneTodayN} عادات`}</h2>
+                        <p className="text-slate-500 font-bold text-sm mt-0.5">{habits.length === 0 ? 'ابدأ بعادة وحدة أو ثنتين بس، وزيد بعدين.' : dueToday.length === 0 ? 'ما عندك عادات اليوم.' : `خلصت ${doneTodayN} من ${dueToday.length}`}</p>
                     </div>
                     {habits.length < 5 && habits.length > 0 && (
                         <button type="button" onClick={() => setEditing({})} className="shrink-0 min-h-[44px] bg-violet-700 hover:bg-violet-800 text-white font-black px-4 rounded-2xl shadow-md flex items-center gap-2 text-sm"><i className="fa-solid fa-plus" aria-hidden="true"></i> عادة يديدة</button>

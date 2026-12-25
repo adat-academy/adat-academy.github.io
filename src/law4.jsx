@@ -37,7 +37,7 @@ export const Miss = ({ s }) => {
 
 // ---- 3: واحد يعرف عادته ويسأله عنها
 export const Follow = ({ on }) => (
-    <Room label={on ? 'واحد يثق فيه يسأله عن عادته، وهو مستانس' : 'بروحه، وما أحد يدري بعادته'}>
+    <Room label={on ? 'واحد يثق فيه يسأله عن عادته، واهو مستانس' : 'بروحه، وما أحد يدري بعادته'}>
         <path className="cz-halo" d="M124 188 H214" stroke="#FFE9A8" strokeWidth="5" strokeLinecap="round" strokeDasharray="2 12" style={{ opacity: on ? 1 : 0 }} />
         <g className="rd-go" style={at(on ? 88 : -60)}><Shade x={0} /><Guy x={0} y={198} mood="happy" fill="#0F9D76" /></g>
         {on && <g className="fo-say"><path d="M44 28 H172 a14 14 0 0 1 14 14 V66 a14 14 0 0 1 -14 14 H112 L96 98 L94 80 H44 a14 14 0 0 1 -14 -14 V42 a14 14 0 0 1 14 -14Z" fill="#fff" /><text x="108" y="61" textAnchor="middle" fill="#1E1B3A" style={{ ...TX, fontSize: 18 }}>شلون عادتك؟</text></g>}

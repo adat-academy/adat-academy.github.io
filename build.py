@@ -13,10 +13,10 @@ PAGES = [
     ('index', 'المقدمة', 'المقدمة | أكاديمية العادات', 'قصة الكتاب، ووين توصل لو تحسّنت 1% كل يوم، وليش النظام أهم من الهدف، ومنو تبي تصير. وكل خطوة فيها تمرين على عادتك إنت.', 'light'),
     ('first-law', 'القانون الأول', 'القانون الأول: خلها واضحة | أكاديمية العادات', 'لاحظ عاداتك، حدد لعادتك وقت ومكان، ألصقها بشي تسويه كل يوم، ورتّب دارك عشان تذكرك فيها.', 'light'),
     ('second-law', 'القانون الثاني', 'القانون الثاني: خلها جذابة | أكاديمية العادات', 'ليش نتحمس حق شي وما نتحمس حق غيره، وشلون تخلط عادتك بشي تحبه، ومنو من ربعك يساعدك عليها.', 'light'),
-    ('third-law', 'القانون الثالث', 'القانون الثالث: خلها سهلة | أكاديمية العادات', 'سهّل الطريق لعادتك، صغّرها لدقيقتين، واتخذ قرار واحد اليوم يخليها تمشي بروحها.', 'light'),
+    ('third-law', 'القانون الثالث', 'القانون الثالث: خلها سهلة | أكاديمية العادات', 'سهّل الطريق لعادتك، صغّرها لدقيقتين، وخذ قرار واحد اليوم يخليها تمشي بروحها.', 'light'),
     ('fourth-law', 'القانون الرابع', 'القانون الرابع: خلها ممتعة | أكاديمية العادات', 'كافئ نفسك على طول، وارجع إذا طافك يوم، واختار واحد يتابع معاك، واحسب شنو تخسر من العادة الشينة.', 'light'),
     ('advanced-tactics', 'شلون تستمر', 'شلون تستمر | أكاديمية العادات', 'شلون تختار اللي يناسبك، وتخلي عادتك لا سهلة وايد ولا صعبة وايد، وتراجعها كل فترة عشان تكمل.', 'light'),
-    ('khitta', '⚡ خطتك بدقيقة', 'خطة عادتك بدقيقة | أكاديمية العادات', 'جاوب خمس أسئلة، وتطلع لك خطة عادتك مكتوبة: منو بتصير، متى ووين، بشنو تلصقها، نسختها اللي تاخذ دقيقتين، ومكافأتها. مجاني وبدون تسجيل.', 'light'),
+    ('khitta', '⚡ خطتك بدقيقة', 'خطة عادتك بدقيقة | أكاديمية العادات', 'جاوب خمس أسئلة، وتطلع لك خطة عادتك مكتوبة: منو بتصير، متى ووين، بعد شنو بتسويها، نسختها اللي تاخذ دقيقتين، ومكافأتها. مجاني وبدون تسجيل.', 'light'),
     ('summary', '📖 الملخص', 'الملخص | أكاديمية العادات', 'الدورة بصفحة وحدة: القوانين الأربعة وعكسها، ورقتك اللي تنكتب من أجوبتك، جمل من الكتاب، وأقوال أهل البيت (عليهم السلام).', 'light'),
     ('my-habits', '⭐ عاداتي', 'عاداتي | أكاديمية العادات', 'لوحتك اليومية: سجّل عاداتك وسلسلتك، راجع اللي تعلمته، شوف خطتك كاملة، وطلّع شهادة إتمام الدورة.', 'light'),
     ('about', 'ℹ️ المراجع', 'عن الموقع والمراجع | أكاديمية العادات', 'عن أكاديمية العادات، منهجنا بالأحاديث ومصادرها، والكتاب، وخصوصية بياناتك.', 'light'),
@@ -135,7 +135,7 @@ def nav(slug, theme):
             f'<span class="ls-txt"><span class="ls-eb">{eyebrow}</span><span class="ls-t">{title}</span><span class="ls-sub">{sub}</span></span>'
             f'<span class="ls-st"></span></a></li>')
     items.append(f'<li><a class="ls-item ls-extra" href="summary.html"{here if slug == "summary" else ""}><span class="ls-num" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>'
-                 '<span class="ls-txt"><span class="ls-eb">بعد ما تخلص</span><span class="ls-t">الملخص</span><span class="ls-sub">الكتاب كله بصفحة وحدة</span></span><span class="ls-st"></span></a></li>')
+                 '<span class="ls-txt"><span class="ls-eb">بعد ما تخلص</span><span class="ls-t">الملخص</span><span class="ls-sub">الدورة كلها بصفحة وحدة</span></span><span class="ls-st"></span></a></li>')
     more_theme = ('<li><button type="button" class="mr-item" data-act="theme"><i class="fa-solid fa-moon" aria-hidden="true"></i><span>الوضع الليلي</span></button></li>' if theme == 'light' else '')
     lessons_cur = here if sec == 'lessons' else ''
     return f'''<header class="site-top no-print">
@@ -234,7 +234,7 @@ FEEDBACK = """<dialog id="fb" class="fb-dlg" dir="rtl" aria-labelledby="fb-t">
 document.getElementById('fb-open').onclick=function(){s.textContent='';d.showModal();setTimeout(function(){document.getElementById('fb-msg').focus()},50)};
 document.getElementById('fb-close').onclick=function(){d.close()};
 d.addEventListener('click',function(e){if(e.target===d)d.close()});
-f.addEventListener('submit',function(e){e.preventDefault();var fd=new FormData(f);fd.append('page',document.title);b.disabled=true;s.className='fb-status';s.textContent='جاري الإرسال…';
+f.addEventListener('submit',function(e){e.preventDefault();var fd=new FormData(f);fd.append('page',document.title);b.disabled=true;s.className='fb-status';s.textContent='قاعدين نرسلها…';
 fetch('https://formspree.io/f/mjyroreo',{method:'POST',body:fd,headers:{Accept:'application/json'}}).then(function(r){if(!r.ok)throw 0;f.reset();s.className='fb-status ok';s.textContent='وصلت! مشكور 🌟';setTimeout(function(){d.close()},1800)}).catch(function(){s.className='fb-status err';s.textContent=navigator.onLine?'ما وصلت، جرّب مرة ثانية.':'ما فيه إنترنت، جرّب لما ترجع الشبكة.'}).finally(function(){b.disabled=false})});})();
 </script>"""
 

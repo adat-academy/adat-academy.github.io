@@ -146,10 +146,10 @@ const App = () => {
     ].filter(Boolean);
     const mine = store.get('my-habits:habits', []) || [], has = mine.some((x) => x && T(x.name) === h), canAdd = h && !has && mine.length < 5;
     const renderModule5 = (goTo) => (
-        <Step key="s5" law={4} title={got === 4 ? 'خطتك جاهزة' : got ? 'خطتك شبه جاهزة' : 'خطتك تنطرك'} idea={got === 4 ? 'كل القانون الرابع هني، وكله من كلامك.' : got ? `كتبت ${got} من 4. اضغط على الناقص وكمّله.` : 'اضغط على أي وحدة وكمّلها، وكلها ما تاخذ دقايق.'} art={<Plan rows={PLAN} goTo={goTo} />}>
+        <Step key="s5" law={4} title={got === 4 ? 'خطتك جاهزة' : got ? 'خطتك شبه جاهزة' : 'خطتك تنطرك'} idea={got === 4 ? 'كل القانون الرابع هني، وكله من كلامك.' : got ? `كتبت ${got} من 4. اضغط على الناقص وكمّله.` : 'اضغط على أي وحدة وكمّلها، وما تاخذ منك إلا دقايق.'} art={<Plan rows={PLAN} goTo={goTo} />}>
             {SHOTS.length > 1 && <Try title="قصتك: قبل والحين"><DayFilm label="شغّل القصة" shots={[...SHOTS, { k: 'end', t: 'العادة اللي تستانس منها ترجع لها بروحك.', art: <DayScene habits={[1, 2, 3, 4, 5].map((id) => ({ id, type: '+' }))} now={null} /> }]} /></Try>}
             <Try title="كمّل بصفحة عاداتي">
-                <p>كل يوم تسوي عادتك، حط عليها علامة صح هناك. شوفة تقدمك بعينك مكافأة بروحها.</p>
+                <p>كل يوم تسوي عادتك، حط عليها علامة صح هناك. لما تشوف تقدمك بعينك، هذي بروحها مكافأة.</p>
                 <a className="lx-btn lx-go" href={`my-habits.html#tab=today${canAdd ? '&add' : ''}`} onClick={() => canAdd && store.set('my-habits:add', h, true)}>{canAdd ? `ضيف "${h}" بعاداتي` : 'روح لعاداتي'}</a>
             </Try>
             <MoreSayings label="قصة مشابك الورق"><p className="lx-tale">يذكر الكاتب موظف مبيعات اسمه ترنت ديرسميد، حط قدامه علبتين، وحدة فيها 120 مشبك ورق والثانية فاضية. كل ما يسوي اتصال ينقل مشبك، لين يخلصون. شوفة المشابك وهي تنتقل خلته يكمل كل يوم. وعلامة الصح بعاداتي نفس الفكرة.</p></MoreSayings>

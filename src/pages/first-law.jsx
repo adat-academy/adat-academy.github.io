@@ -53,7 +53,7 @@ const App = () => {
     const good = count('+'), bad = count('-');
     const verdict = !bad ? 'يومك زين. الحين نضيف عليه عادة يديدة.' : bad > good ? 'اللي يضرك أكثر. عادي، أول خطوة إنك عرفته.' : bad === good ? 'اللي ينفعك قد اللي يضرك. وبالدرس نقلل اللي يضرك.' : 'اللي ينفعك أكثر. كمّل عليه، وبالدرس نقلل اللي يضرك.';
     const renderModule1 = () => (
-        <Step key="l1" law={1} title="لاحظ عاداتك" idea="قريب نص اللي تسويه كل يوم، تسويه وبالك بشي ثاني. فأول شي لاحظ عاداتك، وشوف شنو ينفعك وشنو يضرك."
+        <Step key="l1" law={1} title="لاحظ عاداتك" idea="تقريباً نص اللي تسويه كل يوم، تسويه وإنت تفكر بشي ثاني. فأول شي لاحظ عاداتك، وشوف شنو ينفعك وشنو يضرك."
             art={<DayScene habits={habits} now={now ? now.id : null} />}>
             <Try title={now ? 'هالعادة تنفعك ولا تضرك؟' : habits.length ? 'هذا يومك' : 'شنو تسوي كل يوم؟'}>
                 {now ? (
@@ -77,12 +77,12 @@ const App = () => {
         </Step>
     );
 
-    // ---- 2: نية التنفيذ
+    // ---- 2: متى ووين
     const setInt = (k) => (e) => setIntention({ ...intention, [k]: e.target.value });
     const planOk = T(intention.action) && T(intention.time) && T(intention.location);
     const planTxt = `راح ${T(intention.action)} ${atTime(intention.time)} في ${T(intention.location)}.`;
     const renderModule2 = () => (
-        <Step key="l2" law={1} title="متى؟ ووين؟" idea={<>"باجر ببلش" ما تكفي. حدد الساعة والمكان، ولما يجي وقتها ما تحتاج تفكر. وهذي اسمها "نية التنفيذ".</>}
+        <Step key="l2" law={1} title="متى؟ ووين؟" idea={<>"باجر ببلش" ما تكفي. حدد الساعة والمكان، ولما يصير وقتها ما تحتاج تفكر.</>}
             art={<WhenScene time={T(intention.time)} place={T(intention.location)} />}>
             <Try title="كمّل الجملة">
                 <label className="lx-line">أنا راح<input type="text" placeholder="أقرا صفحتين" value={intention.action} onChange={setInt('action')} /></label>
@@ -109,8 +109,8 @@ const App = () => {
                 <Mine v={nw} />
                 <div role="status">{cur && nw && <p className="lx-out"><b>لصقتهم ببعض</b>بعد ما {cur}، راح {nw}.</p>}</div>
             </Try>
-            <MoreSayings label="قصة: شلون عادة تجر عادة؟"><p className="lx-tale">الفيلسوف دينيس ديدرو انهدى روب فخم، فحس إن أغراضه القديمة ما تناسبه. وصار يشتري وحدة ورا الثانية لين غيّر كل شي. واللصقة نفس الفكرة بس للزين: عادة تجر عادة.</p></MoreSayings>
-            <Coming>وفيه شي أقوى من إرادتك، وهو المكان اللي إنت قاعد فيه.</Coming>
+            <MoreSayings label="قصة: شلون عادة تجر عادة؟"><p className="lx-tale">الفيلسوف دينيس ديدرو يابوا له روب فخم هدية، فحس إن أغراضه القديمة ما تناسبه. وصار يشتري وحدة ورا الثانية لين غيّر كل شي. واللصقة نفس الفكرة بس للزين: عادة تجر عادة.</p></MoreSayings>
+            <Coming>وفيه شي أقوى من إرادتك، واهو المكان اللي إنت قاعد فيه.</Coming>
         </Step>
     );
 
@@ -151,7 +151,7 @@ const App = () => {
                 <Chips items={trap.ideas.map((x) => [x, x])} value={T(inv.hide)} onPick={(x) => setInv({ ...inv, hide: T(inv.hide) === x ? '' : x })} />
                 <div role="status">{T(inv.habit) && T(inv.hide) && <p className="lx-out"><b>انحفظت بخطتك</b>{hideTxt}</p>}</div>
             </Try>
-            <MoreSayings label={'حيلة من اليابان: "أشّر وقول"'}><p className="lx-tale">سواقين القطارات باليابان يأشرون على كل إشارة ويقولونها بصوت عالي: "الإشارة خضرا!". يذكر الكاتب إن هالحركة تقلل أخطاءهم لين 85%، لأنها تخليهم ينتبهون للي يسوونه.</p><p className="lx-tale"><b>جربها إنت: </b>قبل العادة الشينة قول بصوت عالي "أنا الحين {T(inv.habit) || 'بآكل حلاو'}، وأدري شنو بخسر".</p></MoreSayings>
+            <MoreSayings label={'حيلة من اليابان: "أشّر وقول"'}><p className="lx-tale">سواقين القطارات باليابان يأشرون على كل إشارة ويقولونها بصوت عالي: "الإشارة خضرا!". يذكر الكاتب إن هالحركة تقلل أخطاءهم بنسبة توصل 85%، لأنها تخليهم ينتبهون للي يسوونه.</p><p className="lx-tale"><b>جربها إنت: </b>قبل العادة الشينة قول بصوت عالي "أنا الحين {T(inv.habit) || 'بآكل حلاو'}، وأدري شنو بخسر".</p></MoreSayings>
             <Coming>الحين نجمع كل اللي كتبته بمكان واحد.</Coming>
         </Step>
     );
@@ -171,7 +171,7 @@ const App = () => {
         T(inv.habit) && T(inv.hide) && { k: 'hide', t: hideTxt, art: <HideScene shut kind={trap.kind} /> },
     ].filter(Boolean);
     const renderModule6 = (goTo) => (
-        <Step key="l6" law={1} title={got === 4 ? 'خطتك جاهزة' : got ? 'خطتك شبه جاهزة' : 'خطتك تنطرك'} idea={got === 4 ? 'كل القانون الأول بأربع جمل، وكلها من كلامك.' : got ? `كتبت ${got} من 4. اضغط على الناقص وكمّله.` : 'اضغط على أي وحدة وكمّلها، وكلها ما تاخذ دقايق.'}
+        <Step key="l6" law={1} title={got === 4 ? 'خطتك جاهزة' : got ? 'خطتك شبه جاهزة' : 'خطتك تنطرك'} idea={got === 4 ? 'كل القانون الأول بأربع جمل، وكلها من كلامك.' : got ? `كتبت ${got} من 4. اضغط على الناقص وكمّله.` : 'اضغط على أي وحدة وكمّلها، وما تاخذ منك إلا دقايق.'}
             art={<Plan rows={PLAN} goTo={goTo} />}>
             {SHOTS.length > 1 && <Try title="شوف يومك باجر"><DayFilm shots={[...SHOTS, { k: 'end', t: 'هذا يوم واحد. كرره، وتصير عادة.', art: <DayScene habits={[1, 2, 3, 4, 5].map((id) => ({ id, type: '+' }))} now={null} /> }]} /></Try>}
             <Coming>جاوب الاختبار القصير، وبعدها تنفتح لك صفحة عاداتي وتبدأ تسجل.</Coming>

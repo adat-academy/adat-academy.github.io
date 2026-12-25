@@ -29,7 +29,7 @@ export const Gift = () => {
     const shake = open || idle ? 0 : Math.sin(t * (9 + 13 * k)) * (1 + 6 * k * k), pop = open ? Math.min(1, (t - WAIT) / 0.5) : 0, e = 1 - Math.pow(1 - pop, 3);
     return (
         <div>
-            <svg viewBox="0 0 340 334" role="img" aria-label={done ? 'خط الحماس ارتفع وهو ناطر من قبل ما تنفتح الهدية، وظل عالي لما انفتحت، وبعدها هدى' : 'هدية مسكرة، وتحتها خط الحماس'}>
+            <svg viewBox="0 0 340 334" role="img" aria-label={done ? 'خط الحماس ارتفع واهو ناطر من قبل ما تنفتح الهدية، وظل عالي لما انفتحت، وبعدها هدى' : 'هدية مسكرة، وتحتها خط الحماس'}>
                 <Defs />
                 <g clipPath="url(#gClip)">
                     <rect width="340" height="216" fill="url(#gWall)" /><rect y="172" width="340" height="44" fill="url(#gFloor)" />

@@ -13,7 +13,7 @@ const useP = makePersist('khitta');
 const T = (v) => String(v || '').trim();
 const HABITS = ['أقرا كل يوم', 'أمشي كل يوم', 'أصلي أول الوقت', 'أقرا صفحة قرآن', 'أنام أبكر', 'أدرس كل يوم'];
 const EMPTY = { habit: '', me: '', time: '', place: '', stack: '', tiny: '', gift: '' };
-const MINE = (pray) => ['منو بصير', 'متى ووين', 'بشنو ألصقها', pray ? 'أتجهّز لها' : 'إذا كنت تعبان', 'مكافأتي بعدها']; // بالصورة اهو اللي يتكلم
+const MINE = (pray) => ['منو بصير', 'متى ووين', 'بعد شنو بسويها', pray ? 'أتجهّز لها' : 'إذا كنت تعبان', 'مكافأتي بعدها']; // بالصورة اهو اللي يتكلم
 const O = (k) => store.get(k, {}) || {};
 const V = (k) => T(store.get(k, ''));
 const nb = (t) => T(t).replace(/ /g, '\u00A0'); // «9 بالليل» ما تنقسم على سطرين
@@ -77,7 +77,7 @@ const App = () => {
     const rows = [
         ['منو بتصير', T(d.me) && `أنا ${T(d.me)}`],
         ['متى ووين', when && `راح ${name} ${when}`],
-        ['بشنو تلصقها', T(d.stack) && `بعد ما ${T(d.stack)}، راح ${base}`],
+        ['بعد شنو بتسويها', T(d.stack) && `بعد ما ${T(d.stack)}، راح ${base}`],
         [pray ? 'تتجهّز لها' : 'إذا كنت تعبان', T(d.tiny)],
         ['مكافأتك بعدها', T(d.gift)],
     ];
@@ -87,13 +87,13 @@ const App = () => {
             {pick('habit', HABITS, 'أو اكتب عادتك', 'مثال: أستغفر بعد الصلاة', choose)}
             {name && <div className="kh-me" ref={who}><p><b>وإذا ثبتت معاك، منو بتصير؟</b></p><label className="lx-line">أنا<input type="text" maxLength={30} placeholder={P.me[0]} value={d.me} onChange={type('me')} /></label><Chips items={P.me.map((x) => [x, x])} value={T(d.me)} onPick={up('me')} /></div>}
         </> },
-        { law: 1, t: 'متى ووين بتسويها؟', i: 'حدد الساعة والمكان، ولما يجي وقتها ما تحتاج تفكر.', art: <WhenScene time={T(d.time)} place={T(d.place)} />, ok: T(d.time) || T(d.place), body: <>
+        { law: 1, t: 'متى ووين بتسويها؟', i: 'حدد الساعة والمكان، ولما يصير وقتها ما تحتاج تفكر.', art: <WhenScene time={T(d.time)} place={T(d.place)} />, ok: T(d.time) || T(d.place), body: <>
             <p><b>متى؟</b></p><Chips items={P.time.map((x) => [x, x])} value={T(d.time)} onPick={up('time')} />
             <label className="lx-line kh-own">أو<input type="text" maxLength={30} aria-label="اكتب الوقت" placeholder="مثال: 8 بالليل" value={P.time.includes(T(d.time)) ? '' : d.time} onChange={type('time')} /></label>
             <p className="kh-gap"><b>ووين؟</b></p><Chips items={P.place.map((x) => [x, x])} value={T(d.place)} onPick={up('place')} />
             <label className="lx-line kh-own">أو<input type="text" maxLength={30} aria-label="اكتب المكان" placeholder="مثال: الحوش" value={P.place.includes(T(d.place)) ? '' : d.place} onChange={type('place')} /></label>
         </> },
-        { law: 1, t: 'بشنو تلصقها؟', i: 'اختار شي تسويه كل يوم أصلاً. تخلصه، فتتذكر عادتك.', art: <StackScene a={T(d.stack)} b={name} />, ok: T(d.stack), body: <><p><b>بعد ما...</b></p>{pick('stack', P.stack, 'أو اكتب شي تسويه كل يوم', 'مثال: أركب السيارة')}</> },
+        { law: 1, t: 'بعد شنو بتسويها؟', i: 'اختار شي تسويه كل يوم أصلاً. تخلصه، فتتذكر عادتك.', art: <StackScene a={T(d.stack)} b={name} />, ok: T(d.stack), body: <><p><b>بعد ما...</b></p>{pick('stack', P.stack, 'أو اكتب شي تسويه كل يوم', 'مثال: أركب السيارة')}</> },
         pray ? { law: 3, t: 'شنو يجهّزك لها؟', i: 'خطوة صغيرة تسويها قبل الأذان، وتخليك جاهز أول ما يأذن.', art: <Tiny on={!!T(d.tiny)} />, ok: T(d.tiny), body: pick('tiny', tiny, 'أو اكتب شي يجهّزك', 'مثال: أرجع البيت قبل الأذان') }
             : { law: 3, t: 'وإذا كنت تعبان؟', i: 'خل لها نسخة صغيرة تاخذ دقيقتين. تسويها باليوم الصعب، وعادتك تتم ماشية.', art: <Tiny on={!!T(d.tiny)} />, ok: T(d.tiny), body: pick('tiny', tiny, 'أو اكتب نسختك', 'مثال: أسوي أول خطوة منها') },
         { law: 4, t: 'شنو مكافأتك بعدها؟', i: 'شي بسيط تحبه، تاخذه على طول. وباجر تحب ترجع لها.', art: <Reward on={!!T(d.gift)} />, ok: T(d.gift), body: pick('gift', gifts, 'أو اكتب مكافأتك', 'مثال: أشرب شاي وأرتاح') },
@@ -129,7 +129,7 @@ const App = () => {
                     <div className="lx-art">{s.art}</div>
                     <div className="lx-try">{s.body}</div>
                     <div className="kh-nav">
-                        <button type="button" className="lx-btn" disabled={n === 0 && !s.ok} onClick={() => (back ? setQ(5) : go(n + 1))}>{back ? 'احفظ وارجع لخطتك' : n === 4 ? 'طلّع خطتي' : s.ok ? 'الياي' : n === 0 ? 'اختار عادتك أول' : 'بعدين، كمّل'}</button>
+                        <button type="button" className="lx-btn" disabled={n === 0 && !s.ok} onClick={() => (back ? setQ(5) : go(n + 1))}>{back ? 'احفظ وارجع لخطتك' : n === 4 ? 'طلّع خطتي' : s.ok ? 'الياي' : n === 0 ? 'اختار عادتك أول' : 'خلها بعدين'}</button>
                         {n > 0 && !back && <button type="button" className="kh-back" onClick={() => go(n - 1)}>ارجع</button>}
                     </div>
                 </article>

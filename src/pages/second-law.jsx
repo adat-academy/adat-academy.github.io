@@ -65,7 +65,7 @@ const App = () => {
 
     // ---- 1: الترقب
     const renderModule1 = () => (
-        <Step key="s1" law={2} title="ليش نتحمس؟" idea="بمخك مادة اسمها الدوبامين، واهيه اللي تعطيك الحماس. وهالحماس ما ينطر لين تاخذ الشي الحلو. يبدي من قبل، وإنت ناطره. شوفها بهالهدية:" art={<Gift />}>
+        <Step key="s1" law={2} title="ليش نتحمس؟" idea="بمخك مادة اسمها الدوبامين، واهي اللي تعطيك الحماس. وهالحماس ما ينطر لين تاخذ الشي الحلو. يبدي من قبل، وإنت ناطره. شوفها بهالهدية:" art={<Gift />}>
             <Try title="شنو أكثر شي تتحمس له كل يوم؟">
                 <Chips items={WANTS} value={want} onPick={pickWant} />
                 <div className="lx-gap"></div>
@@ -100,7 +100,7 @@ const App = () => {
                 <label>أو اكتب شي ثاني<input type="text" maxLength={40} placeholder="مثال: دفتر أحبه" value={NS.includes(T(nice)) ? '' : nice} onChange={(e) => setNice(e.target.value)} /></label>
                 <div role="status">{niceTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{niceTxt}</p>}</div>
             </Extra>}
-            <Coming>وفيه شي ثاني يحمسك للعادة، وهو الناس اللي تقعد معاهم.</Coming>
+            <Coming>وفيه شي ثاني يحمسك للعادة، واهو الناس اللي تقعد معاهم.</Coming>
         </Step>
     );
 
@@ -211,7 +211,7 @@ const App = () => {
         altTxt && { k: 'swap', t: altTxt, art: <Swap kind={badKind(bh).kind} on /> },
     ].filter(Boolean);
     const renderModule6 = (goTo) => (
-        <Step key="s6" law={2} title={got === 4 ? 'خطتك جاهزة' : got ? 'خطتك شبه جاهزة' : 'خطتك تنطرك'} idea={got === 4 ? 'كل القانون الثاني هني، وكله من كلامك.' : got ? `كتبت ${got} من 4. اضغط على الناقص وكمّله.` : 'اضغط على أي وحدة وكمّلها، وكلها ما تاخذ دقايق.'} art={<Plan rows={PLAN} goTo={goTo} />}>
+        <Step key="s6" law={2} title={got === 4 ? 'خطتك جاهزة' : got ? 'خطتك شبه جاهزة' : 'خطتك تنطرك'} idea={got === 4 ? 'كل القانون الثاني هني، وكله من كلامك.' : got ? `كتبت ${got} من 4. اضغط على الناقص وكمّله.` : 'اضغط على أي وحدة وكمّلها، وما تاخذ منك إلا دقايق.'} art={<Plan rows={PLAN} goTo={goTo} />}>
             {SHOTS.length > 1 && <Try title="قصتك: قبل والحين"><DayFilm label="شغّل القصة" shots={[...SHOTS, { k: 'end', t: 'العادة اللي تتحمس لها أسهل من اللي تغصب نفسك عليها.', art: <DayScene habits={[1, 2, 3, 4, 5].map((id) => ({ id, type: '+' }))} now={null} /> }]} /></Try>}
             <Coming>جاوب الاختبار القصير، وبعدها القانون الثالث: شلون تخلي العادة سهلة.</Coming>
         </Step>

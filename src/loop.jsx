@@ -57,7 +57,7 @@ const LAWS = [
     ['الإشارة', ['خلها واضحة', 'fa-eye'], ['خلها مخفية', 'fa-eye-slash']],
     ['الرغبة', ['خلها جذابة', 'fa-heart'], ['خلها منفّرة', 'fa-heart-crack']],
     ['الفعل', ['خلها سهلة', 'fa-feather'], ['خلها صعبة', 'fa-lock']],
-    ['المكافأة', ['خلها ممتعة', 'fa-star'], ['خلها مو ممتعة', 'fa-user-check']],
+    ['المكافأة', ['خلها ممتعة', 'fa-star'], ['احسب خسارتها', 'fa-user-check']],
 ];
 export const FourLaws = React.forwardRef((_, ref) => {
     const [side, setSide] = useState(1);

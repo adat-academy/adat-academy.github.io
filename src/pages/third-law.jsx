@@ -79,7 +79,7 @@ const App = () => {
     const renderModule1 = () => (
         <Step key="s1" law={3} title="خطط، وبعدها ابدأ" idea="التخطيط يبين لك الطريق، والفعل اهو اللي يوصلك. فإذا خلصت خطتك، لا تقعد تعدل فيها. ابدأ اليوم." art={<Road pos={game.pos} mode={mode} map={game.i > 0 || did} say={did ? q[2] : ''} />}>
             <Try title={over ? 'وصلت للعلم' : 'تخطيط ولا فعل؟'}>
-                {over ? <><p className="lx-out"><b>جاوبت {game.right} من {GAME.length} صح</b>خطة وحدة كفت تبين لك الطريق، واللي وصلك للعلم اهو الفعل. الباقي كان تخطيط زايد.</p><button type="button" className="lx-btn lx-alt" onClick={() => setGame({ i: 0, pos: 0, ans: null, right: 0 })}>العبها مرة ثانية</button></> : <>
+                {over ? <><p className="lx-out"><b>جاوبت {game.right} من {GAME.length} صح</b>خطة وحدة تكفي عشان تعرف الطريق، واللي وصلك للعلم اهو الفعل. الباقي كان تخطيط زايد.</p><button type="button" className="lx-btn lx-alt" onClick={() => setGame({ i: 0, pos: 0, ans: null, right: 0 })}>العبها مرة ثانية</button></> : <>
                     <p>جملة {game.i + 1} من {GAME.length}. واحد يبي يمشي كل يوم. جاوب وشوف شنو يصير له.</p>
                     <p className="gm-q">{q[0]}</p>
                     {!did ? <div className="gm-b"><button type="button" className="lx-btn lx-alt" onClick={() => answer(0)}>تخطيط</button><button type="button" className="lx-btn lx-alt" onClick={() => answer(1)}>فعل</button></div>
@@ -96,7 +96,7 @@ const App = () => {
     const easyTxt = eh && ready.length ? `عشان ${eh} بسهولة، راح ${and(ready)}.` : '';
     const saveEasy = (v) => { setEasy(v); setFriction({ ...friction, good: and([...v.picks, T(v.own)].filter(Boolean)) }); };
     const renderModule2 = () => (
-        <Step key="s2" law={3} title="سهّل الطريق" idea="مخك يختار الأسهل دايماً. كل شي تجهزه من قبل يشيل عقبة من طريقك، لين يصير الباقي إنك تبدأ بس." art={<Clear n={ready.length} />}>
+        <Step key="s2" law={3} title="سهّل الطريق" idea="مخك يختار الأسهل دايماً. كل شي تجهزه من قبل يشيل عقبة من طريقك، لين ما يبقى عليك إلا إنك تبدأ." art={<Clear n={ready.length} />}>
             <Try title="شيل الصناديق">
                 <label>شنو عادتك؟<input type="text" maxLength={60} placeholder="مثال: أقرا كل يوم" value={easy.habit} onChange={(e) => saveEasy({ ...easy, habit: e.target.value, picks: [] })} /></label>
                 {myHabit && eh === myHabit && <p className="lx-hint">هذي عادتك من الدروس اللي قبل، وتقدر تغيرها.</p>}
@@ -150,7 +150,7 @@ const App = () => {
     const hardTxt = bh && walls.length ? `عشان ما ${bh}، قررت ${and(walls)}.` : '';
     const saveInv = (v) => { setInv(v); setFriction({ ...friction, bad: and([...v.devices, T(v.own)].filter(Boolean)) }); };
     const renderModule5 = () => (
-        <Step key="s5" law={3} title="خلها صعبة" idea="زيد خطوة بينك وبين العادة الشينة، وبتسويها أقل. وأقوى شي تاخذ اليوم قرار يقفلها عليك باجر، مثل إنك تمسح التطبيق قبل ما يجي وقت الدراسة.">
+        <Step key="s5" law={3} title="خلها صعبة" idea="زيد خطوة بينك وبين العادة الشينة، وبتسويها أقل. وأقوى شي إنك تاخذ اليوم قرار يمنعك عنها باجر، مثل إنك تمسح التطبيق قبل وقت الدراسة.">
             <Try title="ابنِ الجدار">
                 <label>شنو العادة اللي تبي تتركها؟<input type="text" maxLength={60} placeholder="مثال: أسهر على التلفون" value={inv.habit} onChange={(e) => saveInv({ ...inv, habit: e.target.value, devices: [] })} /></label>
                 {bh && bh === myBad && <p className="lx-hint">هذي اللي كتبتها قبل، وتقدر تغيرها.</p>}
@@ -181,7 +181,7 @@ const App = () => {
         hardTxt && { k: 'hard', t: hardTxt, art: <Wall n={3} kind={kind} /> },
     ].filter(Boolean);
     const renderModule6 = (goTo) => (
-        <Step key="s6" law={3} title={got === 4 ? 'خطتك جاهزة' : got ? 'خطتك شبه جاهزة' : 'خطتك تنطرك'} idea={got === 4 ? 'كل القانون الثالث هني، وكله من كلامك.' : got ? `كتبت ${got} من 4. اضغط على الناقص وكمّله.` : 'اضغط على أي وحدة وكمّلها، وكلها ما تاخذ دقايق.'} art={<Plan rows={PLAN} goTo={goTo} />}>
+        <Step key="s6" law={3} title={got === 4 ? 'خطتك جاهزة' : got ? 'خطتك شبه جاهزة' : 'خطتك تنطرك'} idea={got === 4 ? 'كل القانون الثالث هني، وكله من كلامك.' : got ? `كتبت ${got} من 4. اضغط على الناقص وكمّله.` : 'اضغط على أي وحدة وكمّلها، وما تاخذ منك إلا دقايق.'} art={<Plan rows={PLAN} goTo={goTo} />}>
             {SHOTS.length > 1 && <Try title="قصتك: قبل والحين"><DayFilm label="شغّل القصة" shots={[...SHOTS, { k: 'end', t: 'السهل يتكرر، واللي يتكرر يصير عادة.', art: <DayScene habits={[1, 2, 3, 4, 5].map((id) => ({ id, type: '+' }))} now={null} /> }]} /></Try>}
             <Coming>جاوب الاختبار القصير، وبعدها القانون الرابع: شلون تستانس من عادتك فتكررها.</Coming>
         </Step>

@@ -287,6 +287,7 @@ export const ShareCard = ({ draw, shareText = 'هذي خطتي من أكاديم
 
 // ================= الاختبار القصير =================
 // ترتيب ثابت للخيارات لكل سؤال (عشان الجواب الصح ما يكون دايماً بنفس المكان)
+// seed بالسؤال: إذا تغير نصه، يثبت ترتيب الأجوبة القديم
 export const shuffleOrder = (n, seedText) => {
     let h = 2166136261;
     for (let k = 0; k < seedText.length; k++) { h ^= seedText.charCodeAt(k); h = Math.imul(h, 16777619) >>> 0; }
@@ -326,7 +327,7 @@ export const Quiz = ({ questions, answers, setAnswers, extra = {}, setExtra = ()
                 const showCorrect = answered && (firstRight || x.reveal || secondDone);
                 const wrongPicks = [first, x.second].filter((v) => v !== undefined && v !== q.answer);
                 const last = secondDone ? x.second : first;
-                const order = shuffleOrder(q.options.length, q.q);
+                const order = shuffleOrder(q.options.length, q.seed || q.q);
                 const locked = answered && !retrying;
                 return (
                     <div key={i} id={`q-${i}`} className={`p-5 md:p-6 rounded-2xl border-2 scroll-mt-24 ${card}`}>
@@ -476,7 +477,7 @@ const UnlockHabits = ({ next, onClose }) => {
 const LOGO_SVG = `<svg class="mk" viewBox="205 230 1520 1520" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="celbg" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#5B2AA8"/><stop offset=".6" stop-color="#3B1479"/><stop offset="1" stop-color="#22094F"/></radialGradient><clipPath id="celcc"><circle cx="965" cy="990" r="760"/></clipPath></defs><g clip-path="url(#celcc)"><circle cx="965" cy="990" r="760" fill="url(#celbg)"/><circle class="dot" style="--k:0;--o:0.55" cx="833.5" cy="1455.7" r="4.5" fill="#FFFFFF" /><circle class="dot" style="--k:1;--o:0.57" cx="789.8" cy="1441.8" r="5.0" fill="#FFFFFF" /><circle class="dot" style="--k:2;--o:0.58" cx="747.5" cy="1424.1" r="5.4" fill="#FFFFFF" /><circle class="dot" style="--k:3;--o:0.60" cx="707.0" cy="1402.6" r="5.9" fill="#FFFFFF" /><circle class="dot" style="--k:4;--o:0.61" cx="668.6" cy="1377.6" r="6.4" fill="#FFFFFF" /><circle class="dot" style="--k:5;--o:0.63" cx="632.6" cy="1349.2" r="6.8" fill="#FFFFFF" /><circle class="dot" style="--k:6;--o:0.64" cx="599.4" cy="1317.7" r="7.3" fill="#FFFFFF" /><circle class="dot" style="--k:7;--o:0.66" cx="569.1" cy="1283.3" r="7.8" fill="#FFFFFF" /><circle class="dot" style="--k:8;--o:0.67" cx="542.0" cy="1246.3" r="8.2" fill="#FFFFFF" /><circle class="dot" style="--k:9;--o:0.69" cx="518.3" cy="1207.0" r="8.7" fill="#FFFFFF" /><circle class="dot" style="--k:10;--o:0.71" cx="498.3" cy="1165.7" r="9.2" fill="#FFFFFF" /><circle class="dot" style="--k:11;--o:0.72" cx="482.1" cy="1122.9" r="9.6" fill="#FFFFFF" /><circle class="dot" style="--k:12;--o:0.74" cx="469.9" cy="1078.7" r="10.1" fill="#FFFFFF" /><circle class="dot" style="--k:13;--o:0.75" cx="461.7" cy="1033.6" r="10.6" fill="#FFFFFF" /><circle class="dot" style="--k:14;--o:0.77" cx="457.5" cy="987.9" r="11.0" fill="#FFFFFF" /><circle class="dot" style="--k:15;--o:0.78" cx="457.5" cy="942.1" r="11.5" fill="#FFFFFF" /><circle class="dot" style="--k:16;--o:0.80" cx="461.7" cy="896.4" r="11.9" fill="#FFFFFF" /><circle class="dot" style="--k:17;--o:0.81" cx="469.9" cy="851.3" r="12.4" fill="#FFFFFF" /><circle class="dot" style="--k:18;--o:0.83" cx="482.1" cy="807.1" r="12.9" fill="#FFFFFF" /><circle class="dot" style="--k:19;--o:0.84" cx="498.3" cy="764.3" r="13.3" fill="#FFFFFF" /><circle class="dot" style="--k:20;--o:0.86" cx="518.3" cy="723.0" r="13.8" fill="#FFFFFF" /><circle class="dot" style="--k:21;--o:0.88" cx="542.0" cy="683.7" r="14.3" fill="#FFFFFF" /><circle class="dot" style="--k:22;--o:0.89" cx="569.1" cy="646.7" r="14.7" fill="#FFFFFF" /><circle class="dot" style="--k:23;--o:0.91" cx="599.4" cy="612.3" r="15.2" fill="#FFFFFF" /><circle class="dot" style="--k:24;--o:0.92" cx="632.6" cy="580.8" r="15.7" fill="#FFFFFF" /><circle class="dot" style="--k:25;--o:0.94" cx="668.6" cy="552.4" r="16.1" fill="#FFFFFF" /><circle class="dot" style="--k:26;--o:0.95" cx="707.0" cy="527.4" r="16.6" fill="#FFFFFF" /><circle class="dot" style="--k:27;--o:0.97" cx="747.5" cy="505.9" r="17.1" fill="#FFFFFF" /><circle class="dot" style="--k:28;--o:0.98" cx="789.8" cy="488.2" r="17.5" fill="#FFFFFF" /><circle class="dot" style="--k:29;--o:1.00" cx="833.5" cy="474.3" r="18.0" fill="#FFFFFF" /><circle class="dot" style="--k:0;--o:0.55" cx="1096.5" cy="474.3" r="4.5" fill="#FFFFFF" /><circle class="dot" style="--k:1;--o:0.57" cx="1140.2" cy="488.2" r="5.0" fill="#FFFFFF" /><circle class="dot" style="--k:2;--o:0.58" cx="1182.5" cy="505.9" r="5.4" fill="#FFFFFF" /><circle class="dot" style="--k:3;--o:0.60" cx="1223.0" cy="527.4" r="5.9" fill="#FFFFFF" /><circle class="dot" style="--k:4;--o:0.61" cx="1261.4" cy="552.4" r="6.4" fill="#FFFFFF" /><circle class="dot" style="--k:5;--o:0.63" cx="1297.4" cy="580.8" r="6.8" fill="#FFFFFF" /><circle class="dot" style="--k:6;--o:0.64" cx="1330.6" cy="612.3" r="7.3" fill="#FFFFFF" /><circle class="dot" style="--k:7;--o:0.66" cx="1360.9" cy="646.7" r="7.8" fill="#FFFFFF" /><circle class="dot" style="--k:8;--o:0.67" cx="1388.0" cy="683.7" r="8.2" fill="#FFFFFF" /><circle class="dot" style="--k:9;--o:0.69" cx="1411.7" cy="723.0" r="8.7" fill="#FFFFFF" /><circle class="dot" style="--k:10;--o:0.71" cx="1431.7" cy="764.3" r="9.2" fill="#FFFFFF" /><circle class="dot" style="--k:11;--o:0.72" cx="1447.9" cy="807.1" r="9.6" fill="#FFFFFF" /><circle class="dot" style="--k:12;--o:0.74" cx="1460.1" cy="851.3" r="10.1" fill="#FFFFFF" /><circle class="dot" style="--k:13;--o:0.75" cx="1468.3" cy="896.4" r="10.6" fill="#FFFFFF" /><circle class="dot" style="--k:14;--o:0.77" cx="1472.5" cy="942.1" r="11.0" fill="#FFFFFF" /><circle class="dot" style="--k:15;--o:0.78" cx="1472.5" cy="987.9" r="11.5" fill="#FFFFFF" /><circle class="dot" style="--k:16;--o:0.80" cx="1468.3" cy="1033.6" r="11.9" fill="#FFFFFF" /><circle class="dot" style="--k:17;--o:0.81" cx="1460.1" cy="1078.7" r="12.4" fill="#FFFFFF" /><circle class="dot" style="--k:18;--o:0.83" cx="1447.9" cy="1122.9" r="12.9" fill="#FFFFFF" /><circle class="dot" style="--k:19;--o:0.84" cx="1431.7" cy="1165.7" r="13.3" fill="#FFFFFF" /><circle class="dot" style="--k:20;--o:0.86" cx="1411.7" cy="1207.0" r="13.8" fill="#FFFFFF" /><circle class="dot" style="--k:21;--o:0.88" cx="1388.0" cy="1246.3" r="14.3" fill="#FFFFFF" /><circle class="dot" style="--k:22;--o:0.89" cx="1360.9" cy="1283.3" r="14.7" fill="#FFFFFF" /><circle class="dot" style="--k:23;--o:0.91" cx="1330.6" cy="1317.7" r="15.2" fill="#FFFFFF" /><circle class="dot" style="--k:24;--o:0.92" cx="1297.4" cy="1349.2" r="15.7" fill="#FFFFFF" /><circle class="dot" style="--k:25;--o:0.94" cx="1261.4" cy="1377.6" r="16.1" fill="#FFFFFF" /><circle class="dot" style="--k:26;--o:0.95" cx="1223.0" cy="1402.6" r="16.6" fill="#FFFFFF" /><circle class="dot" style="--k:27;--o:0.97" cx="1182.5" cy="1424.1" r="17.1" fill="#FFFFFF" /><circle class="dot" style="--k:28;--o:0.98" cx="1140.2" cy="1441.8" r="17.5" fill="#FFFFFF" /><circle class="dot" style="--k:29;--o:1.00" cx="1096.5" cy="1455.7" r="18.0" fill="#FFFFFF" /><path class="fl" style="--fo:.10" d="M965 605 L1312 1075 L965 1550 L620 1075 Z" fill="#FFFFFF" /><path class="ol" pathLength="1" style="--k:0" d="M965 605 L1312 1075 L965 1550 L620 1075 Z" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round" opacity=".55"/><path class="ol" pathLength="1" style="--k:1" d="M965 640 L1282 1075 L965 1510 L650 1075 Z" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" opacity=".35"/><path class="ol" pathLength="1" style="--k:2" d="M965 530 L1295 980 L965 1430 L635 980 Z" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round" opacity=".85"/><path class="fl" style="--fo:.35" d="M965 1150 L1145 970 L1145 1000 L965 1245 L785 1000 L785 970 Z" fill="#FFFFFF" /><path class="ol" pathLength="1" style="--k:3" d="M965 690 L1195 1000 L965 1315 L735 1000 Z" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linejoin="round"/><path class="core" d="M965 755 L1068 893 L965 1030 L862 893 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="14" stroke-linejoin="round"/></g></svg>`;
 const COURSE = ['index', 'first-law', 'second-law', 'third-law', 'fourth-law', 'advanced-tactics'];
 const CEL_LINE = {
-    'index': 'فهمت ليش العادات الصغيرة تفرق. الحين نبدأ نبني.',
+    'index': 'فهمت ليش العادات الصغيرة تفرق. الحين نبدأ نبني عادتك.',
     'first-law': 'صرت تشوف عاداتك بوضوح، وهذي أول خطوة للتغيير.',
     'second-law': 'عرفت شلون تخلي العادة شي تشتاق له.',
     'third-law': 'تعلمت شلون تصغّر الخطوة لين تصير سهلة.',
@@ -518,7 +519,7 @@ const Celebration = ({ page, title, next, score, total, onClose, onReview }) => 
             <CelLogo size="min(220px, 52vw)" />
             <p className="cel-ey cel-ln" style={{ '--d': 0 }}>مبارك عليك</p>
             <h2 id="celebration-title" className="cel-tt cel-ln" style={{ '--d': 1, fontSize: 36 }}>خلصت الدورة<br />كاملة</h2>
-            <p className="cel-sb cel-ln" style={{ '--d': 2 }}>ماستك اكتملت. اللي باقي إنك تحافظ على لمعتها كل يوم.</p>
+            <p className="cel-sb cel-ln" style={{ '--d': 2 }}>اكتملت الماسة. والحين كمّل على عاداتك كل يوم.</p>
             <div className="cel-ln" style={{ '--d': 3, marginTop: 18 }}><Gems n={fill ? 6 : 5} size={22} /></div>
             <p className="cel-mt cel-ln" style={{ '--d': 3 }}>خلصت 6 من 6 دروس</p>
             <div className="cel-ln cel-acts" style={{ '--d': 5 }}>
@@ -535,7 +536,7 @@ const Celebration = ({ page, title, next, score, total, onClose, onReview }) => 
                 <CelLogo size={110} />
                 <p className="cel-ey cel-ln" style={{ '--d': 0 }}>{low ? 'خطوة لقدّام' : 'مبارك عليك'}</p>
                 <h2 id="celebration-title" className="cel-tt cel-ln" style={{ '--d': 1 }}>خلصت {title}</h2>
-                <p className="cel-sb cel-ln" style={{ '--d': 2 }}>{low ? 'فيه كم سؤال فاتك. راجعهم دقيقة عشان تثبت المعلومة، وبعدها كمّل.' : (CEL_LINE[page] || 'طبقة يديدة انضافت لماستك.')}</p>
+                <p className="cel-sb cel-ln" style={{ '--d': 2 }}>{low ? 'فيه كم سؤال فاتك. راجعهم دقيقة عشان تثبت المعلومة، وبعدها كمّل.' : (CEL_LINE[page] || 'انضافت طبقة يديدة للماسة.')}</p>
                 <div className="cel-row cel-ln" style={{ '--d': 3 }}>
                     {total > 0 && (
                         <div className="cel-ring" aria-label={`نتيجتك ${score} من ${total}`}>
@@ -601,7 +602,7 @@ const StepsSheet = ({ name, open, onClose, all, current, visited, stepWord, badg
                                         <span className="ls-t">{mod.title}</span>
                                         {!mod.isQuiz && tldr[mod.id - 1] ? <span className="ls-tl">{tldr[mod.id - 1]}</span> : mod.subtitle && <span className="ls-sub">{mod.subtitle}</span>}
                                     </span>
-                                    <span className="ls-st">{isCur ? 'أنت هني' : can ? '' : <i className="fa-solid fa-lock" aria-label="تنفتح لما توصلها"></i>}</span>
+                                    <span className="ls-st">{isCur ? 'إنت هني' : can ? '' : <i className="fa-solid fa-lock" aria-label="تنفتح لما توصلها"></i>}</span>
                                 </button>
                             </li>
                         );
@@ -621,12 +622,12 @@ export const TLDR = {
         'جيمس كلير رجع من إصابة خطيرة بعادات صغيرة، مو بقفزة وحدة.',
         'تحسّن 1% كل يوم، وبعد سنة تصير أحسن بـ 37 مرة.',
         'تعبك ما راح، قاعد يتخزن. النتيجة تبين مرة وحدة.',
-        'الهدف يحدد وين رايح، والنظام اليومي هو اللي يوصلك.',
-        'لا تبدأ بشنو تبي توصل له، ابدأ بمنو تبي تصير.',
+        'الهدف يحدد وين رايح، والنظام اليومي اهو اللي يوصلك.',
+        'قبل لا تفكر شنو تبي توصل له، فكر منو تبي تصير.',
         'كل عادة تمشي بأربع خطوات: إشارة، رغبة، فعل، مكافأة.',
     ],
     'first-law': [
-        'أول خطوة إنك تلاحظ، لأن قريب نص يومك يمشي بروحه.',
+        'أول خطوة إنك تلاحظ، لأن تقريباً نص اللي تسويه كل يوم تسويه بدون ما تنتبه.',
         'لا تقول "بسوي". قول بسوي كذا، الساعة كذا، بالمكان كذا.',
         'لا تدور وقت يديد، ألصق العادة اليديدة بشي أصلاً تسويه كل يوم.',
         'المكان أقوى من إرادتك، فحط اللي يذكرك قدام عينك.',
@@ -654,7 +655,7 @@ export const TLDR = {
     ],
     'advanced-tactics': [
         'سوّ عادتك بالطريقة اللي ترتاح لها، لا تقلد غيرك.',
-        'خلها أصعب شوي من اللي تقدر عليه الحين.',
+        'خلها أصعب شوي من اللي متعود عليه الحين.',
         'انتبه لشي واحد كل مرة، وبتتحسن.',
         'راجع عاداتك كل فترة: أكمل، أغير، أترك.',
     ],
@@ -738,7 +739,7 @@ export const HabitChange = ({ page, goTo }) => {
                 {done && done.review.length > 0 && <><p>راجع هالأشياء، يمكن ما تناسب "{to}":</p><ul>{done.review.map(([label, pg, st]) => <li key={label}><a href={`${PAGE_FILE[pg] || pg}.html#step-${st}`} onClick={(e) => { if (pg === page) { e.preventDefault(); goTo(st); close(); } }}>{label}<i className="fa-solid fa-chevron-left" aria-hidden="true"></i></a></li>)}</ul></>}
                 {done && done.kept && <p>"{from}" باقية بعاداتي مع أيامها.</p>}
             </div>
-            {!done ? <div className="hc-b"><button type="button" onClick={apply}>أي، بكل الدروس</button><button type="button" className="hc-no" onClick={close}>لا، بس هني</button></div>
+            {!done ? <div className="hc-b"><button type="button" onClick={apply}>إي، بكل الدروس</button><button type="button" className="hc-no" onClick={close}>لا، بس هني</button></div>
                 : <div className="hc-b">{done.add && <a href="my-habits.html#tab=today&add" onClick={() => { store.set('my-habits:add', to, true); if (page === 'my-habits') setTimeout(() => window.location.reload(), 40); }}>ضيف "{to}" بعاداتي</a>}<button type="button" className={done.add ? 'hc-no' : ''} onClick={close}>تمام</button></div>}
         </section>
     );
@@ -823,7 +824,7 @@ export const LessonShell = ({ page, badge, modules, render, quiz, next, finishTi
                     <>
                         {returnQ !== null && (
                             <div className={`sticky top-[84px] lg:top-[150px] z-20 mb-5 flex items-center justify-between gap-3 p-3 md:p-4 rounded-2xl border-2 shadow-lg ${dark ? 'bg-slate-900 border-amber-500/60 text-slate-100' : 'bg-amber-50 border-amber-300 text-amber-900'}`} role="status">
-                                <span className="font-bold text-sm md:text-base"><i className="fa-solid fa-lightbulb ml-1" aria-hidden="true"></i> جيت من سؤال {returnQ + 1} بالاختبار. الجواب بهالخطوة 👇</span>
+                                <span className="font-bold text-sm md:text-base"><i className="fa-solid fa-lightbulb ml-1" aria-hidden="true"></i> جواب سؤال {returnQ + 1} بهالخطوة 👇</span>
                                 <button type="button" onClick={() => { const qi = returnQ; goTo(N); setTimeout(() => { const el = document.getElementById(`q-${qi}`); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 350); }} className={`shrink-0 px-4 py-2 rounded-xl font-black text-sm ${dark ? 'bg-amber-500 text-slate-900' : 'bg-amber-500 text-white hover:bg-amber-600'}`}>
                                     ارجع للسؤال <i className="fa-solid fa-arrow-left mr-1" aria-hidden="true"></i>
                                 </button>
@@ -877,7 +878,7 @@ export const Hadith = ({ text, speaker, source, noteLabel = 'المعنى الظ
         <p className={`text-xs md:text-sm mt-1 ${dark ? 'text-slate-400' : 'text-slate-500'}`}>{source}</p>
         {children && (
             <details className={`hadith-more mt-4 text-right border-t pt-1 ${dark ? 'border-amber-500/20' : 'border-slate-200'}`}>
-                <summary className={`list-none cursor-pointer text-center font-black text-sm py-3 select-none ${dark ? 'text-amber-300' : 'text-indigo-700'}`}>اقرأ الشرح <i className="fa-solid fa-chevron-down text-xs mr-1" aria-hidden="true"></i></summary>
+                <summary className={`list-none cursor-pointer text-center font-black text-sm py-3 select-none ${dark ? 'text-amber-300' : 'text-indigo-700'}`}>اقرا الشرح <i className="fa-solid fa-chevron-down text-xs mr-1" aria-hidden="true"></i></summary>
                 <p className={`text-xs font-bold text-center mb-2 ${dark ? 'text-amber-500' : 'text-amber-800'}`}>{noteLabel}</p>
                 <p className={`text-sm md:text-base leading-loose text-center ${dark ? 'text-slate-300' : 'text-slate-700'}`}>{children}</p>
             </details>

@@ -44,7 +44,7 @@ export const Level = ({ k }) => {
 
 // ---- 3: السرحان يدور بمكانه، والمنتبه يصعد
 export const Climb = ({ on }) => (
-    <Room label={on ? 'انتبه لشي واحد، وصار يصعد درجة درجة' : 'يسويها وهو سرحان، ويدور بنفس المكان'}>
+    <Room label={on ? 'انتبه لشي واحد، وصار يصعد درجة درجة' : 'يسويها واهو سرحان، ويدور بنفس المكان'}>
         <g className="cz-halo" style={{ opacity: on ? 0 : 1 }}><ellipse cx="170" cy="186" rx="104" ry="17" fill="none" stroke="#FFE9A8" strokeWidth="5" strokeDasharray="3 13" strokeLinecap="round" /></g>
         {[0, 1, 2, 3].map((i) => <rect key={i} className="cl-st" x={206 - 58 * i} y={174 - 30 * i} width="60" height={42 + 30 * i} rx="6" fill="url(#gWood)" style={{ transform: on ? 'none' : 'translateY(150px)', transitionDelay: on ? `${i * 0.1}s` : '0s' }} />)}
         <g className="cz-halo" style={{ opacity: on ? 1 : 0, transitionDelay: on ? '1.4s' : '0s' }}><circle cx="62" cy="34" r="40" fill="url(#gHalo)" /></g>

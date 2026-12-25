@@ -67,7 +67,7 @@ const App = () => {
     const lv = LEVEL[level.now], nx = T(level.next), needNext = lv && lv[3];
     const levelTxt = lv && (needNext ? nx && `عادتي ${lv[1]}، فراح ${nx}.` : `عادتي ${lv[1]}، فبكمل عليها مثل ما هي.`);
     const renderModule2 = () => (
-        <Step key="s2" law={5} title="لا سهلة وايد ولا صعبة وايد" idea="إذا عادتك سهلة وايد تمل منها، وإذا صعبة وايد تتركها. أحسن شي تكون أصعب شوي من اللي تقدر عليه الحين." art={<Level k={level.now} />}>
+        <Step key="s2" law={5} title="لا سهلة وايد ولا صعبة وايد" idea="إذا عادتك سهلة وايد تمل منها، وإذا صعبة وايد تتركها. أحسن شي تكون أصعب شوي من اللي متعود عليه الحين." art={<Level k={level.now} />}>
             <Try title={h ? `شلون عليك "${h}" الحين؟` : 'شلون عليك عادتك الحين؟'}>
                 <Chips items={Object.keys(LEVEL).map((k) => [LEVEL[k][0], k])} value={level.now} onPick={(k) => setLevel({ now: level.now === k ? '' : k, next: '' })} />
                 <div role="status">{lv && <p className="lx-out">{lv[2]}</p>}</div>
@@ -134,7 +134,7 @@ const App = () => {
         revTxt && { k: 'sort', t: revTxt, art: <Sort on={[kp, cg, dr]} /> },
     ].filter(Boolean);
     const renderModule5 = (goTo) => (
-        <Step key="s5" law={5} title={got === 4 ? 'خطتك جاهزة' : got ? 'خطتك شبه جاهزة' : 'خطتك تنطرك'} idea={got === 4 ? 'هذا آخر جزء من خطتك، وكله من كلامك.' : got ? `كتبت ${got} من 4. اضغط على الناقص وكمّله.` : 'اضغط على أي وحدة وكمّلها، وكلها ما تاخذ دقايق.'} art={<Plan rows={PLAN} goTo={goTo} />}>
+        <Step key="s5" law={5} title={got === 4 ? 'خطتك جاهزة' : got ? 'خطتك شبه جاهزة' : 'خطتك تنطرك'} idea={got === 4 ? 'هذا آخر جزء من خطتك، وكله من كلامك.' : got ? `كتبت ${got} من 4. اضغط على الناقص وكمّله.` : 'اضغط على أي وحدة وكمّلها، وما تاخذ منك إلا دقايق.'} art={<Plan rows={PLAN} goTo={goTo} />}>
             {SHOTS.length > 1 && <Try title="قصتك: قبل والحين"><DayFilm label="شغّل القصة" shots={[...SHOTS, { k: 'end', t: 'شوي كل يوم، وتستمر.', art: <DayScene habits={[1, 2, 3, 4, 5].map((id) => ({ id, type: '+' }))} now={null} /> }]} /></Try>}
             <Try title="وصلت آخر الدورة">
                 <p>عرفت شلون تبني عادتك، وشلون تترك اللي يضرك، وشلون تستمر. كل خطتك بمكان واحد بصفحة عاداتي، وشهادتك تنفتح هناك لما تخلص كل الدروس.</p>

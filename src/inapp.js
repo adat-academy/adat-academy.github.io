@@ -32,7 +32,7 @@
     function start() {
         var host = document.getElementById('inapp'); if (!host) return;
         if (window.adatMove) {
-            var row = el('div', 'ia-row'), yes = el('button', 'ia-go', 'اي، انقله'), no = el('button', 'ia-no', 'لا');
+            var row = el('div', 'ia-row'), yes = el('button', 'ia-go', 'إي، انقله'), no = el('button', 'ia-no', 'لا');
             yes.type = no.type = 'button';
             yes.onclick = function () { var d = window.adatMove; for (var k in d) if (/^[\w:.-]{1,80}$/.test(k) && !SKIP.test(k) && typeof d[k] === 'string') { try { JSON.parse(d[k]); localStorage.setItem(P + k, d[k]); } catch (e) { /* */ } } location.reload(); };
             no.onclick = function () { host.hidden = true; };
@@ -52,7 +52,7 @@
         a.href = url();
         a.addEventListener('click', function () { a.href = url(); setTimeout(function () { if (!document.hidden) help.hidden = false; }, 1200); });
         x.onclick = function () { host.hidden = true; try { sessionStorage.setItem(P + 'inapp', '1'); } catch (e) { /* */ } };
-        r.appendChild(el('p', 'ia-t', 'إنت داخل ' + app + '، واللي تكتبه هني ممكن يضيع')); r.appendChild(a); r.appendChild(x); host.appendChild(r);
+        r.appendChild(el('p', 'ia-t', 'إنت فاتح الموقع من داخل ' + app + '، واللي تكتبه هني ممكن يضيع')); r.appendChild(a); r.appendChild(x); host.appendChild(r);
         var help = el('p', 'ia-h', 'ما انفتح؟ اضغط النقاط <b dir="ltr">•••</b> فوق، واختار فتحه بالمتصفح.'); help.hidden = true;
         host.appendChild(help); host.hidden = false;
     }
