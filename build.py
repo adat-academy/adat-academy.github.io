@@ -10,7 +10,7 @@ SITE = 'https://adat-academy.github.io'
 PAGES = [
     # slug, nav label, title, description, theme
     ('home', '🏠 الرئيسية', 'أكاديمية العادات | تحسّن 1% كل يوم', 'شلون تبني عادة وتثبت عليها؟ دورة تفاعلية بالكويتي ومجانية، من كتاب «العادات الذرية» وأقوال أهل البيت (عليهم السلام). وتطلع منها بخطة مكتوبة، وصفحة تتابع فيها عاداتك كل يوم.', 'light'),
-    ('index', 'المقدمة', 'المقدمة | أكاديمية العادات', 'قصة الكتاب، وشلون توصل إذا تحسّنت 1% كل يوم، وليش النظام أهم من الهدف، ومنو تبي تصير. وكل خطوة فيها تمرين على عادتك إنت.', 'light'),
+    ('index', 'المقدمة', 'المقدمة | أكاديمية العادات', 'قصة الكتاب، ووين توصل لو تحسّنت 1% كل يوم، وليش النظام أهم من الهدف، ومنو تبي تصير. وكل خطوة فيها تمرين على عادتك إنت.', 'light'),
     ('first-law', 'القانون الأول', 'القانون الأول: خلها واضحة | أكاديمية العادات', 'لاحظ عاداتك، حدد لعادتك وقت ومكان، ألصقها بشي تسويه كل يوم، ورتّب دارك عشان تذكرك فيها.', 'light'),
     ('second-law', 'القانون الثاني', 'القانون الثاني: خلها جذابة | أكاديمية العادات', 'ليش نتحمس حق شي وما نتحمس حق غيره، وشلون تخلط عادتك بشي تحبه، ومنو من ربعك يساعدك عليها.', 'light'),
     ('third-law', 'القانون الثالث', 'القانون الثالث: خلها سهلة | أكاديمية العادات', 'سهّل الطريق لعادتك، صغّرها لدقيقتين، واتخذ قرار واحد اليوم يخليها تمشي بروحها.', 'light'),
@@ -343,11 +343,11 @@ for slug, label, title, desc, theme in PAGES + HIDDEN:
     open(inp, 'w', encoding='utf-8').write(BASE_CSS + '\n' + page_css)
     cfg = f'{ROOT}/build/{slug}.tw.cjs'
     open(cfg, 'w').write("module.exports = { content: [%s], safelist: [{ pattern: /^(hover:)?shadow-(amber|indigo|emerald|rose|cyan|violet|sky|fuchsia|orange|teal)-500\\/20$/ }], theme: { extend: {} }, plugins: [] };"
-                         % ', '.join(json.dumps(x) for x in [jsx, f'{ROOT}/src/shared.jsx', f'{ROOT}/src/invert.jsx', f'{ROOT}/build.py'] + [f'{ROOT}/src/{m}.jsx' for m in ('curve', 'step', 'ice', 'loop', 'law1', 'law2', 'law3', 'law4', 'law5') if slug in ('home', 'index', 'khitta', 'first-law', 'second-law', 'third-law', 'fourth-law', 'advanced-tactics')]))
+                         % ', '.join(json.dumps(x) for x in [jsx, f'{ROOT}/src/shared.jsx', f'{ROOT}/build.py'] + [f'{ROOT}/src/{m}.jsx' for m in ('curve', 'step', 'ice', 'loop', 'law1', 'law2', 'law3', 'law4', 'law5') if slug in ('home', 'index', 'khitta', 'first-law', 'second-law', 'third-law', 'fourth-law', 'advanced-tactics')]))
     subprocess.run(['npx', 'tailwindcss', '-c', cfg, '-i', inp, '-o', f'{ROOT}/build/{slug}.css', '--minify'], cwd=ROOT, check=True, capture_output=True)
     css = open(f'{ROOT}/build/{slug}.css', encoding='utf-8').read()
     if theme == 'light':
-        used = set(re.findall(r'[\w:/\-\[\]#.]+', open(jsx, encoding='utf-8').read() + open(f'{ROOT}/src/shared.jsx', encoding='utf-8').read() + open(f'{ROOT}/src/invert.jsx', encoding='utf-8').read() + (open(f'{ROOT}/src/curve.jsx', encoding='utf-8').read() if slug in ('home', 'index') else '')))
+        used = set(re.findall(r'[\w:/\-\[\]#.]+', open(jsx, encoding='utf-8').read() + open(f'{ROOT}/src/shared.jsx', encoding='utf-8').read() + (open(f'{ROOT}/src/curve.jsx', encoding='utf-8').read() if slug in ('home', 'index') else '')))
         css += '\n' + dark_css(used)
     js = open(f'{ROOT}/build/{slug}.js', encoding='utf-8').read().replace('</script', '<\\/script')
     open(f'{OUT}/{fname(slug)}', 'w', encoding='utf-8').write(with_csp(page_html(slug, title, desc, theme, css, js)))

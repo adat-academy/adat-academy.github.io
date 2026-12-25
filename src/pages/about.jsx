@@ -61,7 +61,7 @@ const App = () => (
 
         <section className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm border-r-4" style={{ borderRightColor: '#8B5CF6' }}>
             <h2 className="text-xl md:text-2xl font-black text-slate-800 mb-4">ليش سويت الموقع؟</h2>
-            <p className="text-slate-700 font-bold leading-loose text-lg md:text-xl">هالموقع صار لأني جربت أبني عادات أكثر من مرة وفشلت، لين قريت العادات الذرية وفهمت إن المشكلة بالطريقة. حبيت أسوي شي بلهجتنا ويربط الفكرة بكلام أهل البيت عليهم السلام، يكون سهل ومجاني لأي أحد.</p>
+            <p className="text-slate-700 font-bold leading-loose text-lg md:text-xl">جربت أبني عادات أكثر من مرة وما كملت، لين قريت كتاب «العادات الذرية» وفهمت إن الطريقة هي اللي كانت غلط. فحبيت أسوي شي بلهجتنا، يربط الفكرة بكلام أهل البيت (عليهم السلام)، ويكون سهل ومجاني للكل.</p>
         </section>
 
         <Block icon="fa-circle-info" title="عن أكاديمية العادات">
@@ -89,7 +89,7 @@ const App = () => (
                             {g.items.map(([t, who, src]) => (
                                 <li key={t} className="bg-slate-50 border border-slate-200 rounded-2xl p-4">
                                     <p style={{ fontFamily: "'Amiri', serif" }} className="text-lg text-slate-800 mb-1">«{t}»</p>
-                                    <p className="text-sm font-bold text-slate-500">{who} — {src}</p>
+                                    <p className="text-sm font-bold text-slate-500">{who}، {src}</p>
                                 </li>
                             ))}
                         </ul>

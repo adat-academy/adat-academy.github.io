@@ -69,7 +69,7 @@ const App = () => {
     const pick = CHOICES.find((c) => c[0] === (recovery === 'good' ? 'back' : recovery === 'bad' ? 'wait' : recovery)), sm = T(small);
     const backTxt = sm ? `إذا طافني يوم، اليوم اللي بعده أرجع بـ"${sm}".` : '';
     const renderModule2 = () => (
-        <Step key="s2" law={4} title="لا تفوتها مرتين" idea="عادي يطوفك يوم، كلنا يصير لنا جذي. المهم ترجع اليوم اللي بعده، لأن مرتين ورا بعض تبدي معاهم عادة شينة." art={<Miss s={pick && pick[0]} />}>
+        <Step key="s2" law={4} title="لا تفوتها مرتين" idea="عادي يطوفك يوم، كلنا يصير لنا جذي. المهم ترجع اليوم اللي بعده، لأن مرتين ورا بعض تبدي معاهم عادة شينة. وهذا للعادات والمستحبات، مو للواجب مثل الصلاة." art={<Miss s={pick && pick[0]} />}>
             <Try title="أمس ما سويت عادتك">
                 <p>شنو تسوي اليوم؟ اختار وشوف شنو يصير.</p>
                 <Chips items={CHOICES.map((c) => [c[1], c[0]])} value={pick && pick[0]} onPick={(v) => setRecovery(v)} />

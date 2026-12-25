@@ -3,8 +3,8 @@ import React, { useState } from 'react';
 // دورة العادة بمثال الدار الظلمة: الزائر يشغل الليت بإيده. كل خطوة بلون قانونها
 const STEPS = [
     ['الإشارة', 'دشيت الدار، وهي ظلمة.', 'شي تشوفه أو تسمعه ينبه مخك.', 'وبعدها؟'],
-    ['التوق', 'ما تشوف شي، وودك تشوف.', 'إنت ما تبي المفتاح، تبي الراحة اللي وراه.', 'وبعدها؟'],
-    ['الاستجابة', 'إيدك راحت للمفتاح.', 'كل ما الفعل أسهل، كل ما سويته أسرع.', 'شغّل الليت'],
+    ['الرغبة', 'ما تشوف شي، وودك تشوف.', 'إنت ما تبي المفتاح، تبي الراحة اللي وراه.', 'وبعدها؟'],
+    ['الفعل', 'إيدك راحت للمفتاح.', 'كل ما كان الفعل أسهل، سويته أسرع.', 'شغّل الليت'],
     ['المكافأة', 'نورت الدار، وارتحت.', 'كم مرة فكرت قبل لا تضغطه؟ ولا مرة. هذي هي العادة.', 'وشلون أتحكم فيها؟'],
 ];
 const POS = [[170, 34], [44, 165], [170, 296], [291, 165]];
@@ -55,8 +55,8 @@ export const LoopScene = ({ step, max, onStep, onLaws }) => {
 
 const LAWS = [
     ['الإشارة', ['خلها واضحة', 'fa-eye'], ['خلها مخفية', 'fa-eye-slash']],
-    ['التوق', ['خلها جذابة', 'fa-heart'], ['خلها منفّرة', 'fa-heart-crack']],
-    ['الاستجابة', ['خلها سهلة', 'fa-feather'], ['خلها صعبة', 'fa-lock']],
+    ['الرغبة', ['خلها جذابة', 'fa-heart'], ['خلها منفّرة', 'fa-heart-crack']],
+    ['الفعل', ['خلها سهلة', 'fa-feather'], ['خلها صعبة', 'fa-lock']],
     ['المكافأة', ['خلها ممتعة', 'fa-star'], ['خلها مو ممتعة', 'fa-user-check']],
 ];
 export const FourLaws = React.forwardRef((_, ref) => {
@@ -65,7 +65,7 @@ export const FourLaws = React.forwardRef((_, ref) => {
         <section className="lw" ref={ref} tabIndex={-1}>
             <h3>أربع خطوات، أربع قوانين</h3>
             <div className="lw-tabs" data-side={side} role="group" aria-label="شنو تبي تسوي">
-                <button type="button" aria-pressed={side === 1} onClick={() => setSide(1)}>أبني عادة زينة</button><button type="button" aria-pressed={side === 2} onClick={() => setSide(2)}>أكسر عادة شينة</button>
+                <button type="button" aria-pressed={side === 1} onClick={() => setSide(1)}>أبني عادة زينة</button><button type="button" aria-pressed={side === 2} onClick={() => setSide(2)}>أترك عادة شينة</button>
             </div>
             <ol>{LAWS.map((l, i) => { const [name, ic] = l[side]; return (
                 <li key={l[0]} className={`lx-${i + 1}`} style={{ '--d': `${i * 90}ms` }}>

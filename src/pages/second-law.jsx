@@ -65,7 +65,7 @@ const App = () => {
 
     // ---- 1: الترقب
     const renderModule1 = () => (
-        <Step key="s1" law={2} title="ليش نتحمس؟" idea="بمخك مادة اسمها الدوبامين، واهيه اللي تعطيك الحماس. وهالحماس ما ينطر لين تاخذ الشي الحلو، يبدي يرتفع من قبل، وإنت ناطره. شوفها بهالهدية:" art={<Gift />}>
+        <Step key="s1" law={2} title="ليش نتحمس؟" idea="بمخك مادة اسمها الدوبامين، واهيه اللي تعطيك الحماس. وهالحماس ما ينطر لين تاخذ الشي الحلو. يبدي من قبل، وإنت ناطره. شوفها بهالهدية:" art={<Gift />}>
             <Try title="شنو أكثر شي تتحمس له كل يوم؟">
                 <Chips items={WANTS} value={want} onPick={pickWant} />
                 <div className="lx-gap"></div>
@@ -189,7 +189,7 @@ const App = () => {
                     <label>أو اكتب شي ثاني<input type="text" maxLength={50} placeholder="مثال: أزرع بالحوش" value={way[1].includes(alt) ? '' : swap.alt} onChange={(e) => setSwap({ ...swap, alt: e.target.value })} /></label></>}
                 <div role="status">{altTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{altTxt}</p>}</div>
             </Extra>}
-            <MoreSayings label="وإذا اللي حولك يسوونها؟"><p className="lx-tale">نفس ما الناس اللي حولك يخلون العادة الزينة عادية، يقدرون يخلون الشينة عادية بعد. إذا كلكم تسوونها سوا، غيّر الشي اللي تسوونه أو المكان. مثلاً بدال كل يوم مطعم، مرة تمشون ومرة تطبخون.</p></MoreSayings>
+            <MoreSayings label="وإذا اللي حولك يسوونها؟"><p className="lx-tale">مثل ما اللي حولك يشجعونك على العادة الزينة، يقدرون يجرونك للشينة. إذا كلكم تسوونها سوا، غيّر الشي اللي تسوونه أو المكان. مثلاً بدال المطعم كل يوم، مرة تمشون ومرة تطبخون.</p></MoreSayings>
             <Coming>الحين نجمع كل اللي كتبته بمكان واحد.</Coming>
         </Step>
     );

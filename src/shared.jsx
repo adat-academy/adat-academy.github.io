@@ -277,7 +277,7 @@ export const ShareCard = ({ draw, shareText = 'هذي خطتي من أكاديم
                             <button type="button" onClick={() => setOpen(false)} className="sm:w-auto px-5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-3 rounded-xl">سكّر</button>
                         </div>
                         {msg && <p className="mt-3 text-emerald-300 text-sm font-bold">{msg}</p>}
-                        <p className="mt-3 text-slate-400 text-xs font-medium">{note}</p>
+                        <p className="mt-3 text-slate-500 text-xs font-medium">{note}</p>
                     </div>
                 </div>
             )}
@@ -629,8 +629,8 @@ export const TLDR = {
         'أول خطوة إنك تلاحظ، لأن قريب نص يومك يمشي بروحه.',
         'لا تقول "بسوي". قول بسوي كذا، الساعة كذا، بالمكان كذا.',
         'لا تدور وقت يديد، ألصق العادة اليديدة بشي أصلاً تسويه كل يوم.',
-        'البيئة أقوى من الإرادة، خل إشارة الزين قدام عينك.',
-        'شيل إشارة العادة الشينة من قدامك، اللي ما تشوفه ما تشتهيه.',
+        'المكان أقوى من إرادتك، فحط اللي يذكرك قدام عينك.',
+        'شيل اللي يذكرك بالعادة الشينة من قدامك، اللي ما تشوفه ما تشتهيه.',
     ],
     'second-law': [
         'الحماس يبدي يرتفع من قبل ما تاخذ الشي الحلو، وإنت ناطره.',

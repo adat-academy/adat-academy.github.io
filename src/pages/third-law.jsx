@@ -115,7 +115,7 @@ const App = () => {
     const tinyList = [...new Set([first, ...find(TINY, bg, ANY_TINY)].filter(Boolean))];
     const pray = isPrayer(bg), tinyTxt = !bg || !sm ? '' : pray ? `عشان أكون جاهز أول ما يأذن: ${sm}.` : `بدال ما أفكر بالعادة كاملة، أبدأ بـ"${sm}".`;
     const renderModule3 = () => (
-        <Step key="s3" law={3} title="قاعدة الدقيقتين" idea="ابدأ عادتك بنسخة صغيرة تاخذ دقيقتين بس. أول شي تتعود إنك تبدأ كل يوم، وبعدها تكبّرها شوي شوي." art={<Tiny on={!!(bg && sm)} />}>
+        <Step key="s3" law={3} title="قاعدة الدقيقتين" idea="ابدأ عادتك بنسخة صغيرة تاخذ دقيقتين بس. أول شي تتعود إنك تبدأ كل يوم، وبعدها تكبّرها شوي شوي. وهذا للعادات والمستحبات، أما الواجب مثل الصلاة فما يتصغر." art={<Tiny on={!!(bg && sm)} />}>
             <Try title="صغّر عادتك">
                 <label>شنو العادة اللي تحسها كبيرة؟<input type="text" maxLength={60} placeholder="مثال: أقرا كتاب كامل" value={big} onChange={(e) => { setBig(e.target.value); setSmall(''); }} /></label>
                 {bg && <><div className="lx-gap"></div><p><b>{pray ? 'الصلاة ما نصغّرها. شنو الشي الصغير اللي يجهّزك لها؟' : 'شنو نسختها اللي تاخذ دقيقتين؟'}</b></p>

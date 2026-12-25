@@ -52,7 +52,7 @@ const App = () => {
     const h = T(fit.habit), chosen = [fit.who, fit.place, fit.time].map(T).filter(Boolean);
     const fitTxt = h && chosen.length === 3 ? `${h}، ${chosen.join('، ')}.` : '';
     const renderModule1 = () => (
-        <Step key="s1" law={5} title="اختار اللي يناسبك" idea="العادة اللي تنفع غيرك يمكن ما تنفع لك. فإذا ما ارتحت لعادتك لا تتركها، غيّر وقتها أو مكانها أو منو وياك فيها." art={<Fit who={fit.who} place={fit.place} time={fit.time} />}>
+        <Step key="s1" law={5} title="اختار اللي يناسبك" idea="العادة اللي تنفع غيرك يمكن ما تنفعك. فإذا ما ارتحت لعادتك لا تتركها، غيّر وقتها أو مكانها أو منو وياك فيها." art={<Fit who={fit.who} place={fit.place} time={fit.time} />}>
             <Try title="شلون ترتاح تسويها؟">
                 <label>شنو عادتك؟<input type="text" maxLength={60} placeholder="مثال: أقرا كل يوم" value={fit.habit} onChange={(e) => setFit({ ...fit, habit: e.target.value })} /></label>
                 {myHabit && h === myHabit && <p className="lx-hint">هذي عادتك من الدروس اللي قبل، وتقدر تغيرها.</p>}
