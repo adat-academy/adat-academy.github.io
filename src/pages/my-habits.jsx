@@ -711,7 +711,7 @@ const SlipSheet = ({ bad, onSave, onClose }) => {
     const [note, setNote] = useState('');
     const [when, setWhen] = useState('now');
     return (
-        <Sheet title="رجعت لها؟ نبدأ من يديد 🤍" onClose={onClose} labelId="slip-t">
+        <Sheet title="رجعت لها؟ نبدأ من يديد 🤍" onClose={onClose} labelId="slip-t">
             <div className="mb-3"><PrivacyNote>محد بيشوف اللي تكتبه هني غيرك، حتى إحنا. خلك صريح ويا نفسك، هذا اللي يفيدك.</PrivacyNote></div>
             <p className="font-medium text-slate-600 mb-4 leading-relaxed">المهم نفهم <strong>شنو خلاك ترجع لها</strong>، عشان المرة الياية تكون جاهز. سجّل بسرعة:</p>
             <form onSubmit={(e) => { e.preventDefault(); const d = when === 'now' ? dayStr() : addDays(dayStr(), -1); onSave({ d, h: when === 'now' ? new Date().getHours() : null, feel, where: S(where), note: S(note) }); }} className="space-y-4">
@@ -1449,7 +1449,7 @@ const App = () => {
             <section id="today" aria-labelledby="today-t">
                 <div className="flex items-center justify-between gap-3 mb-4">
                     <div className="min-w-0">
-                        <h2 id="today-t" className="text-xl md:text-2xl font-black text-slate-800">{habits.length === 0 ? 'عادات اليوم' : dueToday.length === 0 ? 'يوم راحة 😌' : doneTodayN === dueToday.length ? 'خلصت كل عادات اليوم! 🎉' : dueToday.length - doneTodayN === 1 ? 'باقي لك عادة وحدة' : dueToday.length - doneTodayN === 2 ? 'باقي لك عادتين' : `باقي لك ${dueToday.length - doneTodayN} عادات`}</h2>
+                        <h2 id="today-t" className="text-xl md:text-2xl font-black text-slate-800">{habits.length === 0 ? 'عادات اليوم' : dueToday.length === 0 ? 'يوم راحة 😌' : doneTodayN === dueToday.length ? 'خلصت كل عادات اليوم! 🎉' : dueToday.length - doneTodayN === 1 ? 'باقي لك عادة وحدة' : dueToday.length - doneTodayN === 2 ? 'باقي لك عادتين' : `باقي لك ${dueToday.length - doneTodayN} عادات`}</h2>
                         <p className="text-slate-500 font-bold text-sm mt-0.5">{habits.length === 0 ? 'ابدأ بعادة وحدة أو ثنتين بس، وزيد بعدين.' : dueToday.length === 0 ? 'ما عندك عادات اليوم.' : `خلصت ${doneTodayN} من ${dueToday.length}`}</p>
                     </div>
                     {habits.length < 5 && habits.length > 0 && (
