@@ -1622,9 +1622,9 @@ const App = () => {
                             <img src="logo.webp" alt="شعار أكاديمية العادات" width="96" height="96" className="w-24 h-24 mx-auto mb-4 rounded-full border-2 border-amber-300" />
                             <p className="text-amber-200 font-bold mb-2">أكاديمية العادات تعطي هالشهادة حق</p>
                             <input type="text" maxLength={40} value={certName} onChange={(e) => setCertName(e.target.value)} placeholder="اكتب اسمك هني" aria-label="اسمك" className="w-full max-w-md mx-auto block p-3 rounded-xl bg-black/30 border-2 border-amber-400/50 text-center text-2xl font-black text-white outline-none focus:border-amber-300 mb-3" />
-                            <p className="text-amber-100 font-bold">على إتمام دورة "العادات الذرية" كاملة</p>
+                            <p className="text-amber-100 font-bold">على إتمام دورة أكاديمية العادات كاملة</p>
                         </div>
-                        <ShareCard className="!bg-violet-700 !text-white !border-violet-200 !shadow-none" fileName="shahadat-itmam" label="صوّر شهادتك وشاركها" shareText="خلصت دورة العادات الذرية من أكاديمية العادات adat-academy.github.io" note="مبروك! نزلها ستوري أو دزها لأهلك وربعك."
+                        <ShareCard className="!bg-violet-700 !text-white !border-violet-200 !shadow-none" fileName="shahadat-itmam" label="صوّر شهادتك وشاركها" shareText="خلصت دورة أكاديمية العادات adat-academy.github.io" note="مبروك! نزلها ستوري أو دزها لأهلك وربعك."
                             draw={() => drawCert({ name: S(certName), line: S(idx.identity) && `أنا ${S(idx.identity)}`, date: new Date().toLocaleDateString('ar-KW-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' }) })} />
                     </div>
                 ) : (

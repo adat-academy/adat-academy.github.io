@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { clockOf } from './shared.jsx';
 
 // رسمات القانون الأول، بنفس شخصية المقدمة
 // sleep: عيونه مسكرة، look: يطالع ناحية معينة، happy: يبتسم
@@ -52,17 +53,25 @@ export const DayScene = ({ habits, now }) => {
 
 // ---- 2: "باجر ببلش" يضيع، والوقت والمكان يوصلونك
 export const cut = (t, n) => (t.length > n ? `${t.slice(0, n)}…` : t);
-export const WhenScene = ({ time, place }) => (
+// عقارب الساعة على وقت الزائر. فاضي = 9 مثل المثال، و«8» بروحها تكفي، واللي ما ينقرا (بعد المغرب) بدون عقارب
+const BARE = /^(الساعة\s*)?[\d٠-٩]{1,2}([:.٫][\d٠-٩]{2})?(\s*(ونص|وربع|وثلث|إلا ربع|الا ربع))?$/;
+const handsOf = (time) => {
+    const t = (time || '9 بالليل').trim(), c = clockOf(t) || (BARE.test(t) ? clockOf(`${t} ص`) : '');
+    if (!c) return null;
+    const [h, m] = c.split(':').map(Number);
+    return [(h % 12) * 30 + m / 2, m * 6];
+};
+export const WhenScene = ({ time, place }) => { const hd = handsOf(time); return (
     <svg viewBox="0 0 340 186" role="img" aria-label={'"باجر ببلش" طريق يضيع، وتحديد الوقت والمكان طريق يوصل'}>
         <text x="332" y="20" fill="var(--txt)">"باجر ببلش"</text>
         <path className="a-lost" d="M328 46 C292 22 284 80 250 54 S214 30 202 60 S168 78 160 50 S132 34 124 58" fill="none" stroke="#8A94A8" strokeWidth="4" strokeLinecap="round" strokeDasharray="2 11" />
         <text className="a-in" style={{ animationDelay: '1.8s', fontSize: 24 }} x="100" y="62" textAnchor="middle" fill="#8A94A8">؟</text>
         <path d="M322 152 H64" stroke="var(--ln)" strokeWidth="5" strokeLinecap="round" /><path className="a-run" d="M322 152 H64" pathLength="1" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-        <g className="a-pop" style={{ animationDelay: '1.1s' }}><circle cx="232" cy="152" r="19" fill="var(--card)" stroke="currentColor" strokeWidth="4" /><path d="M232 141 V152 L240 157" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" /></g>
+        <g className="a-pop" style={{ animationDelay: '1.1s' }}><circle cx="232" cy="152" r="22" fill="var(--card)" stroke="currentColor" strokeWidth="4" />{[0, 90, 180, 270].map((a) => <path key={a} d="M232 135.5 V137" transform={`rotate(${a} 232 152)`} stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity=".5" />)}{hd && <g className="wh-hd" data-h={hd[0]} data-m={hd[1]} fill="none" stroke="currentColor" strokeLinecap="round"><path d="M232 152 V139" strokeWidth="2.6" transform={`rotate(${hd[1]} 232 152)`} /><path d="M232 152 V144.5" strokeWidth="4.2" transform={`rotate(${hd[0]} 232 152)`} /></g>}</g>
         <g className="a-pop" style={{ animationDelay: '2.5s' }}><path d="M46 172 C30 152 24 142 24 130 A22 22 0 0 1 68 130 C68 142 62 152 46 172Z" fill="currentColor" /><circle cx="46" cy="130" r="8" fill="var(--card)" /></g>
         <text x="232" y="120" textAnchor="middle" fill="var(--ink)">{cut(time || '9 بالليل', 16)}</text><text x="84" y="128" fill="var(--ink)" textAnchor="end">{cut(place || 'غرفتي', 14)}</text>
     </svg>
-);
+); };
 
 // ---- 3: قطعتين يلصقون ببعض
 export const StackScene = ({ a, b }) => {

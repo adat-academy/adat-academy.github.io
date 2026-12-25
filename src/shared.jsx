@@ -201,7 +201,7 @@ export async function drawCert({ name, line, date }) {
     put('أكاديمية العادات تعطي هالشهادة حق', 600, 700, 40, '#FDE68A');
     if (name) put(name, 720, 900, 88, '#fff');
     ctx.fillStyle = '#FCD34D'; ctx.fillRect(C - 260, 795, 520, 4);
-    put('على إتمام دورة "العادات الذرية" كاملة', 875, 700, 44, '#FDE68A');
+    put('على إتمام دورة أكاديمية العادات كاملة', 875, 700, 44, '#FDE68A');
     if (line) put(`«${line}»`, 1000, 900, 52, '#fff');
     put(date, 1140, 700, 36, 'rgba(255,255,255,.85)');
     put('adat-academy.github.io', 1215, 700, 32, '#FCD34D');
