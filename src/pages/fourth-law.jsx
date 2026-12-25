@@ -4,22 +4,13 @@ import { makePersist, store, LessonShell } from '../shared.jsx';
 import { Step, Try, Saying, MoreSayings, Coming, Chips, Plan } from '../step.jsx';
 import { DayScene, DayFilm, badKind } from '../law1.jsx';
 import { Reward, Miss, Follow, Bill } from '../law4.jsx';
+import { find, GIFTS, ANY_GIFT } from '../ideas.js';
 import { QUIZ } from './quiz-fourth-law.js';
 
 const useP = makePersist('fourth-law');
 const T = (v) => String(v || '').trim();
 const unit = (n, w) => (n === 1 ? `${w[0]} وحدة` : n === 2 ? w[1] : `${n.toLocaleString('en-US')} ${n % 100 >= 3 && n % 100 <= 10 ? w[2] : w[0]}`);
 const num = (v, max) => Math.max(0, Math.min(max, Number(v) || 0));
-// مكافآت صغيرة حسب العادة، وما تخربها عليه
-const GIFTS = [
-    [/صل|قرآن|قران|دعاء|زيارة|ستغفر|سبح|سبّح|أذكار/, ['أقعد دقيقة بهدوء', 'أشرب شاي وأرتاح', 'أقعد ويا أهلي']],
-    [/تمر|نادي|رياض|مشي|أركض|حديد/, ['آخذ شاور وأرتاح', 'أشوف حلقة', 'أكلم أحد أحبه']],
-    [/تلفون|سوشال|نام|نوم/, ['أشرب شي دافي', 'أقرا صفحتين', 'أقعد ويا أهلي']],
-    [/درس|ذاكر|واجب|قرا|قرأ|كتاب|شغل/, ['أشوف حلقة', 'أتمشى شوي', 'أشرب شي أحبه']],
-    [/طبخ|أكل صحي|دايت/, ['آكل ويا أهلي', 'أشوف حلقة', 'أقعد بمكان أحبه']],
-    [/رتب|نظف|أغسل/, ['أشرب قهوة بالمكان المرتب', 'أولّع بخور', 'أشوف حلقة']],
-    [/وفر|أصرف|فلوس/, ['أشوف المبلغ شلون يكبر', 'أشرب قهوتي بالبيت', 'أطلع أتمشى']],
-];
 const CHOICES = [
     ['back', 'أسويها اليوم، لو دقيقتين', 'هذا الصح', 'رجعت على طول، ويوم واحد ما خرب عليك شي.'],
     ['wait', 'أنطر أول الأسبوع وأبدأ من يديد', 'مو أحسن شي', 'اليوم صار أسبوع، والرجعة صارت أصعب.'],
@@ -56,7 +47,7 @@ const App = () => {
 
     // ---- 1: المكافأة
     const h = T(reward.habit), gift = T(reward.gift);
-    const gifts = [...new Set([want, ...(GIFTS.find(([re]) => re.test(h)) || [0, ['أشرب شي أحبه', 'أتمشى شوي', 'أقعد ويا أهلي']])[1]].filter(Boolean))].slice(0, 4);
+    const gifts = [...new Set([want, ...find(GIFTS, h, ANY_GIFT)].filter(Boolean))].slice(0, 4);
     const giftTxt = h && gift ? `بعد ما ${h.replace(/\s*(كل يوم|يومياً)$/, '')}، على طول ${gift}.` : '';
     const renderModule1 = () => (
         <Step key="s1" law={4} title="كافئ نفسك على طول" idea="مخك يكرر الشي اللي يستانس منه الحين. والعادة الزينة تعبها الحين وفايدتها بعدين. فخذ بعدها مكافأة صغيرة على طول، عشان تحب ترجع لها." art={<Reward on={!!giftTxt} />}>

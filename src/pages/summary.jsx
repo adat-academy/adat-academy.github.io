@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { makePersist, store, ShareCard } from '../shared.jsx';
+import { atTime, makePersist, store, ShareCard } from '../shared.jsx';
 import { Step, Try, Saying } from '../step.jsx';
 import { CUES, RoomScene, HideScene, DayScene, DayFilm, badKind } from '../law1.jsx';
 import { Blend, Cost } from '../law2.jsx';
@@ -18,7 +18,7 @@ const quotes = [
                 { text: "النجاح نتاج عادات يومية، لا تحوّلات تحدث مرة واحدة في العمر.", desc: "لا تنطر اللحظة المثالية. النجاح الحقيقي عبارة عن أفعال مكررة ومملة تسويها كل يوم بتركيز." },
                 { text: "كل فعل تقوم به هو تصويت للشخص الذي ترغب في أن تصبحه.", desc: "تغيير الهوية هو السر. لا تقول \"بحاول أقرا\"، قول \"أنا قارئ\". كل مرة تفتح كتاب، تثبت لنفسك هالشي." },
                 { text: "البيئة هي اليد الخفية التي تشكل السلوك البشري.", desc: "الإرادة تخلص وتتعب. رتّب دارك: خل الزين قدام عينك، وخش الشين أو امسحه من تلفونك." },
-                { text: "العادات هي الفائدة المركبة لتطوير الذات.", desc: "تطور 1% كل يوم يخليك أحسن بـ 37 مرة بعد سنة! التغيير الصغير يتجمع ويبين مرة وحدة." },
+                { text: "العادات هي الفائدة المركبة لتطوير الذات.", desc: "إذا تحسّنت 1% كل يوم، تصير أحسن بـ 37 مرة بعد سنة! التغيير الصغير يتجمع ويبين مرة وحدة." },
                 { text: "المحترفون يلتزمون بالجدول، والهواة يسمحون للحياة باعتراض طريقهم.", desc: "المزاج يوم فوق ويوم تحت. المحترف يسوي اللي عليه حتى لو ماله خلق، ولو ينجز دقيقتين بس!" },
                 { text: "يجب أن تهتم بمسارك الحالي أكثر من اهتمامك بنتيجتك الحالية.", desc: "مو مهم وين إنت الحين، المهم اتجاه حياتك لوين رايح. عادة صغيرة زينة اليوم، بعد سنين تصير نتيجة ضخمة، حتى لو الحين ما تحس بفرق." },
                 { text: "أنجح طريقة لتغيير عاداتك هي أن تركّز على من تريد أن تصبح، لا على ما تريد أن تحققه.", desc: "بدل تركز على الهدف بروحه، اسأل نفسك: أي شخص يسوي هالعادة؟ وحاول تصير هالشخص. هذا أقوى من أي هدف." },
@@ -48,7 +48,7 @@ const readAll = () => {
     return {
         who: who && `أنا ${who}`,
         habit: T(it.action) || V('index:firstHabit') || T(good.target),
-        when: [time && (/^الساعة/.test(time) ? time : `الساعة ${time}`), place].filter(Boolean).join('، '),
+        when: [atTime(time), place].filter(Boolean).join('، '),
         after: (T(st.current) || T(good.anchor)) && `بعد ما ${T(st.current) || T(good.anchor)}`,
         cue: T(O('first-law:env').goodCue), prep: T(fr.good) || T(good.env),
         need: T(bu.need), want: T(bu.want), pal: T(O('fourth-law:contract').partner),

@@ -30,7 +30,7 @@ const App = () => {
 
     const modules = [
         { id: 1, title: 'شنو قصة الكتاب؟', icon: 'fa-book-open-reader' },
-        { id: 2, title: '1% كل يوم تفرق', icon: 'fa-arrow-trend-up' },
+        { id: 2, title: 'تحسّن 1% كل يوم', icon: 'fa-arrow-trend-up' },
         { id: 3, title: 'تعبك ما ضاع', icon: 'fa-snowflake' },
         { id: 4, title: 'انسى الهدف، امسك النظام', icon: 'fa-bullseye' },
         { id: 5, title: 'منو تبي تصير؟', icon: 'fa-fingerprint' },
@@ -107,7 +107,7 @@ const App = () => {
     // العادة اللي يختارها تطلع جاهزة بخطوة النظام
     const pickHabit = (v) => { if (!system || system === mine) setSystem(v); setMine(v); };
     const renderModule1 = () => (
-        <Step key="s1" law={0} title="شنو قصة الكتاب؟" art={storyPath} more={<>{storyText}{atomBox}</>}>
+        <Step key="s1" law={0} title="شنو قصة الكتاب؟" idea="«العادات الذرية» كتاب للكاتب جيمس كلير، انباع منه أكثر من 25 مليون نسخة. وفكرته إن الشي الصغير اللي تسويه كل يوم، يفرق وايد مع الوقت. وهذي قصته:" art={storyPath} more={<>{storyText}{atomBox}</>}>
             <Try title="وإنت؟ شنو أول عادة بتبنيها؟">
                 <p>اختار وحدة، وبتمشي معاك بالدروس.</p>
                 <Chips items={Object.keys(PICKS).map((x) => [x, x])} value={picked} onPick={(x) => pickHabit(picked === x ? '' : x)} />
@@ -122,7 +122,7 @@ const App = () => {
 
     // ---- 2: 1% (التحسن والتراجع كل واحد لحاله)
     const renderModule2 = () => (
-        <Step key="s2" law={0} title="1% كل يوم تفرق" idea="1% يعني شي صغير وايد، مثل صفحة تقراها أو دقيقتين مشي. إذا سويته كل يوم تتقدم، وإذا كل يوم أهملت شوي تتراجع. باليوم الواحد ما تحس بفرق، بس شوف بعد سنة:">
+        <Step key="s2" law={0} title="تحسّن 1% كل يوم" idea="تتحسن 1% يعني تسوي شي صغير وايد، مثل صفحة تقراها أو دقيقتين مشي. إذا سويته كل يوم تتقدم، وإذا كل يوم أهملت شوي تتراجع. باليوم الواحد ما تحس بفرق، بس شوف بعد سنة:">
             <div className="grid gap-4 md:grid-cols-2">
                 <CurveCard up id="up" small />
                 <CurveCard id="down" small />

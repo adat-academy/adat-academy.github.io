@@ -4,12 +4,12 @@ import { makePersist, store, LessonShell } from '../shared.jsx';
 import { Step, Try, Saying, MoreSayings, Coming, Chips, Plan } from '../step.jsx';
 import { DayScene, DayFilm, badKind } from '../law1.jsx';
 import { Road, Clear, Tiny, Auto, Wall } from '../law3.jsx';
+import { find, TINY, ANY_TINY, isPrayer } from '../ideas.js';
 import { QUIZ } from './quiz-third-law.js';
 
 const useP = makePersist('third-law');
 const T = (v) => String(v || '').trim();
 const and = (l) => l.join(' و');
-const find = (list, t, any) => (list.find(([re]) => re.test(t)) || [0, any])[1];
 
 // اللعبة: قصة وحدة. map = خطة تبين الطريق، act = فعل يقرب، plan = تخطيط زايد
 const GAME = [
@@ -33,22 +33,6 @@ const PREP = [
     [/ماي/, ['أعبي الغرشة أول ما أقوم', 'أحطها على الطاولة', 'أخلي وحدة بالسيارة']],
     [/وفر|أصرف|فلوس/, ['أكتب لستة قبل السوق', 'أحدد مبلغ الأسبوع', 'أمسح تطبيقات الشراء']],
     [/تلفون|سوشال/, ['أحط التلفون بغرفة ثانية', 'أطفي الإشعارات', 'أحط كتاب مكانه']],
-];
-const TINY = [
-    [/صلاة الليل|صلاه الليل|قيام الليل/, ['أتوضا وأفرش السجادة', 'أصلي ركعتين']],
-    [/قرآن|قران/, ['أقرا آية وحدة', 'أفتح المصحف']],
-    [/دعاء|زيارة/, ['أقرا أول سطرين']],
-    [/ستغفر|سبح|سبّح|أذكار/, ['أستغفر الله ١٠ مرات']],
-    [/درس|ذاكر|واجب/, ['أحل سؤال واحد', 'أفتح الكتاب وأقرا سطر']],
-    [/قرا|قرأ|كتاب/, ['أقرا صفحة وحدة', 'أقرا سطرين']],
-    [/مشي/, ['ألبس جوتي وأطلع من الباب', 'أمشي دقيقتين']],
-    [/تمر|نادي|رياض|أركض|حديد/, ['ألبس ملابس التمرين', 'أتمرن دقيقتين بالبيت']],
-    [/طبخ|أكل صحي|دايت/, ['أقطع خضرة وحدة', 'آكل تفاحة']],
-    [/رتب|نظف|أغسل/, ['أرتب السرير', 'أرتب طاولة وحدة']],
-    [/ماي/, ['أشرب نص قلاص']],
-    [/وفر|فلوس/, ['أحط ربع دينار على صوب']],
-    [/نام|نوم/, ['أطفي الليت وأتمدد']],
-    [/تلفون|سوشال/, ['أحط التلفون بعيد دقيقتين']],
 ];
 const AUTO = [[1, 'تطبيق يقفل السوشال بوقت محدد'], [2, 'تحويل تلقائي للتوفير أول الشهر'], [4, 'عدم الإزعاج يشتغل كل ليلة الساعة 10'], [3, 'أكل صحي يوصلني كل أسبوع'], [7, 'فواتيري تندفع بروحها'], [5, 'ألغي اشتراك يضيع وقتي']];
 const HARD = {
@@ -128,13 +112,13 @@ const App = () => {
 
     // ---- 3: الدقيقتين
     const bg = T(big), sm = T(small).replace(/^راح\s+/, '').replace(/\.$/, ''), first = bg && bg === T(store.get('index:firstHabit', '')) ? T(store.get('index:firstStep', '')) : '';
-    const tinyList = [...new Set([first, ...find(TINY, bg, ['أسويها دقيقتين وأوقف', 'أسوي أول خطوة منها بس'])].filter(Boolean))];
-    const tinyTxt = bg && sm ? `بدال ما أفكر بالعادة كاملة، أبدأ بـ"${sm}".` : '';
+    const tinyList = [...new Set([first, ...find(TINY, bg, ANY_TINY)].filter(Boolean))];
+    const pray = isPrayer(bg), tinyTxt = !bg || !sm ? '' : pray ? `عشان أكون جاهز أول ما يأذن: ${sm}.` : `بدال ما أفكر بالعادة كاملة، أبدأ بـ"${sm}".`;
     const renderModule3 = () => (
         <Step key="s3" law={3} title="قاعدة الدقيقتين" idea="ابدأ عادتك بنسخة صغيرة تاخذ دقيقتين بس. أول شي تتعود إنك تبدأ كل يوم، وبعدها تكبّرها شوي شوي." art={<Tiny on={!!(bg && sm)} />}>
             <Try title="صغّر عادتك">
                 <label>شنو العادة اللي تحسها كبيرة؟<input type="text" maxLength={60} placeholder="مثال: أقرا كتاب كامل" value={big} onChange={(e) => { setBig(e.target.value); setSmall(''); }} /></label>
-                {bg && <><div className="lx-gap"></div><p><b>شنو نسختها اللي تاخذ دقيقتين؟</b></p>
+                {bg && <><div className="lx-gap"></div><p><b>{pray ? 'الصلاة ما نصغّرها. شنو الشي الصغير اللي يجهّزك لها؟' : 'شنو نسختها اللي تاخذ دقيقتين؟'}</b></p>
                     <Chips items={tinyList.map((x) => [x, x])} value={sm} onPick={(x) => setSmall(sm === x ? '' : x)} />
                     <div className="lx-gap"></div>
                     <label>أو اكتب نسختك<input type="text" maxLength={80} placeholder="مثال: أقرا سطر واحد" value={tinyList.includes(sm) ? '' : small} onChange={(e) => setSmall(e.target.value)} /></label></>}

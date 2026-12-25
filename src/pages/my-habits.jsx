@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
-import { makePersist, store, ShareCard, drawCert, dayStr, addDays, REVIEW_GAPS, shuffleOrder, burst, sparkle, firstHabitDraft, HabitChange } from '../shared.jsx';
+import { atTime, makePersist, store, ShareCard, drawCert, dayStr, addDays, REVIEW_GAPS, shuffleOrder, burst, sparkle, firstHabitDraft, HabitChange } from '../shared.jsx';
 import { countDays } from '../curve.jsx';
 import { QUIZ as Q0 } from './quiz-index.js';
+import { emojiOf, isPrayer } from '../ideas.js';
 import { QUIZ as Q1 } from './quiz-first-law.js';
 import { QUIZ as Q2 } from './quiz-second-law.js';
 import { QUIZ as Q3 } from './quiz-third-law.js';
@@ -48,9 +49,6 @@ const fmtTime = (t) => {
     return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${ap}`;
 };
 const EMOJIS = ['⭐', '📖', '🏃', '💧', '🤲', '🧘', '🥗', '💪', '😴', '📵', '✍️', '🧠'];
-// شكل العادة يطلع بروحه من اسمها، ويقدر يغيره
-const EMOJI_OF = [['🤲', /صل[يا]|صلاة|صلاه|دعاء|ستغفر|سبح|سبّح|أذكار|قرآن|قران|زيارة/], ['📵', /تلفون|تيك|انستا|سناب|سوشال/], ['💪', /حديد|أوزان|ضغط/], ['🏃', /تمر|مشي|أركض|رياض|نادي|سباح/], ['📖', /قرا|قرأ|كتاب|درس|ذاكر|واجب/], ['✍️', /أكتب|كتابة|دفتر/], ['💧', /ماي|ماء/], ['🥗', /أكل|آكل|دايت|طبخ|خضار|فواكه/], ['😴', /أنام|نوم|أقوم مبجر/], ['🧠', /أتعلم|لغة|إنجليزي|انجليزي|أحفظ/], ['🧘', /تنفس|أهدى/]];
-const emojiOf = (name) => (EMOJI_OF.find(([, re]) => re.test(S(name))) || ['⭐'])[0];
 const BAD_EMOJI = [['📱', /سهر|تلفون|تيك|انستا|سناب|تطبيق|سوشال/], ['🚬', /دخ|زقار|سجاير|فيب/], ['🍩', /حلا|سكر|أكل|آكل|مطعم|شيبس|بيبسي/], ['🎮', /سوني|لعب|قيم/], ['💸', /فلوس|أصرف|شراء|أشتري/]];
 // متى بدت العادة عنده: يوم ما ضافها أو أول علامة صح
 const startOf = (h, checks) => [h.created, Object.keys(checks || {}).filter((k) => checks[k]).sort()[0]].filter(Boolean).sort()[0];
@@ -520,14 +518,14 @@ const MissCard = ({ h, small, prev, miss, cur, today, onSmall, onForgot, onHide 
     return (
         <div className="mt-3 bg-violet-50 border border-violet-200 rounded-2xl px-4 py-3" role="group" aria-label={`رجعة ${h.name}`}>
             <div className="flex items-start gap-2">
-                <p className="flex-1 font-bold text-slate-800 text-[15px] leading-relaxed" role="status">{miss > 1 ? 'طافتك كم مرة، عادي. المهم ترجع اليوم.' : cur > 1 ? `${day} طافتك، عادي. سلسلتك ${countDays(cur)} ما انكسرت، سوّها اليوم.` : `${day} طافتك، عادي. المهم ترجع اليوم.`}{!edit && small && <span className="block font-black text-violet-800 mt-1">ارجع بـ: {small}</span>}</p>
+                <p className="flex-1 font-bold text-slate-800 text-[15px] leading-relaxed" role="status">{isPrayer(h.name) ? (miss > 1 ? 'ما سجلتها كم يوم. ارجع لها من صلاتك الياية.' : `${day} ما سجلتها. ارجع لها من صلاتك الياية.`) : miss > 1 ? 'طافتك كم مرة، عادي. المهم ترجع اليوم.' : cur > 1 ? `${day} طافتك، عادي. سلسلتك ${countDays(cur)} ما انكسرت، سوّها اليوم.` : `${day} طافتك، عادي. المهم ترجع اليوم.`}{!edit && small && <span className="block font-black text-violet-800 mt-1">{isPrayer(h.name) ? 'تجهّز لها' : 'ارجع بـ'}: {small}</span>}</p>
                 <button type="button" onClick={onHide} aria-label="سكّر التذكير لليوم" className="shrink-0 w-11 h-11 -mt-1 -ml-2 rounded-full text-slate-500 hover:bg-violet-100"><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
             {edit ? (
-                <LineEdit id={`miss-${h.id}`} label="شنو أصغر نسخة تقدر تسويها اليوم؟" ph="أقرا صفحة وحدة" value={small} onSave={(v) => { onSmall(v); setEdit(false); }} onCancel={() => setEdit(false)} />
+                <LineEdit id={`miss-${h.id}`} label={isPrayer(h.name) ? 'شنو يجهّزك لها قبل الأذان؟' : 'شنو أصغر نسخة تقدر تسويها اليوم؟'} ph={isPrayer(h.name) ? 'أتوضا قبل الأذان' : 'أقرا صفحة وحدة'} value={small} onSave={(v) => { onSmall(v); setEdit(false); }} onCancel={() => setEdit(false)} />
             ) : (
                 <div className="flex flex-wrap gap-2 mt-2">
-                    <button type="button" onClick={() => setEdit(true)} className="min-h-[44px] px-4 bg-white border border-violet-200 hover:border-violet-400 text-violet-700 font-black rounded-xl text-sm">{small ? 'غيّرها' : 'اختار أصغر نسخة'}</button>
+                    <button type="button" onClick={() => setEdit(true)} className="min-h-[44px] px-4 bg-white border border-violet-200 hover:border-violet-400 text-violet-700 font-black rounded-xl text-sm">{small ? 'غيّرها' : isPrayer(h.name) ? 'اختار شي يجهّزك لها' : 'اختار أصغر نسخة'}</button>
                     <button type="button" onClick={onForgot} className="min-h-[44px] px-4 bg-white border border-violet-200 hover:border-violet-400 text-violet-700 font-black rounded-xl text-sm">سويتها {day} ونسيت أسجلها</button>
                 </div>
             )}
@@ -843,13 +841,13 @@ const MuhasabaSheet = ({ day, entry, summary, onSave, onClose }) => {
                     <label className="flex items-center gap-2 font-bold text-emerald-800 text-sm"><input type="checkbox" checked={!!f.thanks} onChange={(e) => up('thanks')(e.target.checked)} className="w-5 h-5 accent-emerald-600" /> حمدت الله وطلبت الزيادة</label>
                 </div>
                 <div className="rounded-2xl border-2 border-rose-200 bg-rose-50 p-4 space-y-2">
-                    <label htmlFor="m-short" className="font-black text-rose-800 block">🌧️ شنو قصّرت فيه؟</label>
+                    <label htmlFor="m-short" className="font-black text-rose-800 block">🌧️ بشنو قصّرت؟</label>
                     <p className="text-xs font-bold text-rose-700/80">بدون جلد ذات: استغفر، وتعلّم منه.</p>
                     <textarea id="m-short" rows={2} value={f.short} onChange={(e) => up('short')(e.target.value)} placeholder="أجلت شغلي / عصبت على أخوي" className="w-full p-3 rounded-xl border-2 border-rose-200 bg-white font-bold outline-none focus:border-rose-500" />
                     <label className="flex items-center gap-2 font-bold text-rose-800 text-sm"><input type="checkbox" checked={!!f.istighfar} onChange={(e) => up('istighfar')(e.target.checked)} className="w-5 h-5 accent-rose-600" /> استغفرت وتبت</label>
                 </div>
                 <div className="rounded-2xl border-2 border-violet-200 bg-violet-50 p-4 space-y-2">
-                    <label htmlFor="m-tom" className="font-black text-violet-800 block">🌅 شنو بسوي باجر أحسن؟</label>
+                    <label htmlFor="m-tom" className="font-black text-violet-800 block">🌅 شنو أغيّر باجر عشان أتحسن؟</label>
                     <input id="m-tom" type="text" maxLength={120} value={f.tomorrow} onChange={(e) => up('tomorrow')(e.target.value)} placeholder="أنام قبل 12 / أبدأ بالمذاكرة أول شي" className="w-full p-3 rounded-xl border-2 border-violet-200 bg-white font-bold outline-none focus:border-violet-500" />
                 </div>
                 <button type="submit" className="w-full bg-violet-700 hover:bg-violet-800 text-white font-black py-4 rounded-2xl text-lg">احفظ المحاسبة وتصبح على خير 🌙</button>
@@ -1331,7 +1329,7 @@ const App = () => {
     const L = (k) => S(store.get(k, ''));
     const plan = [
         { t: 'هويتي', v: S(idx.identity) && `أنا ${S(idx.identity)}`, href: 'intro.html#step-5', f: [['أنا...', 'index:identityData', 'identity', 'قارئ']] },
-        { t: 'متى ووين', v: S(intention.action) && `راح ${S(intention.action)}${S(intention.time) ? ` الساعة ${S(intention.time)}` : ''}${S(intention.location) ? ` في ${S(intention.location)}` : ''}`, href: 'first-law.html#step-2', f: [['شنو عادتك؟', 'first-law:intention', 'action', 'أقرا كل يوم'], ['الساعة كم؟', 'first-law:intention', 'time', '9'], ['وين؟', 'first-law:intention', 'location', 'الصالة']] },
+        { t: 'متى ووين', v: S(intention.action) && `راح ${S(intention.action)}${S(intention.time) ? ` ${atTime(intention.time)}` : ''}${S(intention.location) ? ` في ${S(intention.location)}` : ''}`, href: 'first-law.html#step-2', f: [['شنو عادتك؟', 'first-law:intention', 'action', 'أقرا كل يوم'], ['الساعة كم؟', 'first-law:intention', 'time', '9'], ['وين؟', 'first-law:intention', 'location', 'الصالة']] },
         { t: 'اللصقة', v: S(stacking.current) && S(stacking.newAction) && `بعد ما ${S(stacking.current)}، راح ${S(stacking.newAction)}`, href: 'first-law.html#step-3', f: [['بعد ما...', 'first-law:stacking', 'current', 'أشرب قهوتي'], ['راح...', 'first-law:stacking', 'newAction', 'أقرا صفحتين']] },
         { t: 'اللي يذكرني فيها', v: S(env.goodCue), href: 'first-law.html#step-4', f: [['شنو تحط قدامك؟', 'first-law:env', 'goodCue', 'كتاب على المخدة']] },
         { t: 'خلطتي', v: S(bundle.need) && S(bundle.want) && `${S(bundle.current) ? `بعد ما ${S(bundle.current)}، ` : ''}راح ${S(bundle.need)}، وبعدها ${S(bundle.want)}`, href: 'second-law.html#step-2', f: [['بعد ما...', 'second-law:bundle', 'current', 'أرد البيت'], ['راح...', 'second-law:bundle', 'need', 'أرتب البيت'], ['وبعدها...', 'second-law:bundle', 'want', 'أشوف حلقة']] },
@@ -1351,7 +1349,7 @@ const App = () => {
         { bad: 1, t: 'شنو أسوي بدالها', v: S(swap2.alt), href: 'second-law.html#step-5', f: [['شنو البديل؟', 'second-law:swap', 'alt', 'أتمشى شوي']] },
         { bad: 1, t: 'شلون أصعّبها', v: S(friction.bad), href: 'third-law.html#step-5', f: [['شنو قررت؟', 'third-law:friction', 'bad', 'أقفل التطبيق بوقت محدد']] },
         { bad: 1, t: 'خسارتها بالسنة', v: [K4 > 0 && `${K4.toLocaleString('en-US')} دينار`, H4 > 0 && `${H4.toLocaleString('en-US')} ساعة`].filter(Boolean).join(' و'), href: 'fourth-law.html#step-4', f: [['كم مرة بالأسبوع؟', 'fourth-law:invert', 'times', '5', 1], ['كم دقيقة كل مرة؟', 'fourth-law:invert', 'mins', '30', 1], ['كم دينار كل مرة؟', 'fourth-law:invert', 'kd', '0', 1]] },
-        { t: 'خطة البناء (من الملخص)', v: S(good.target) && [S(good.target), S(good.time) && `الساعة ${S(good.time)}`, S(good.location)].filter(Boolean).join('، '), href: 'summary.html', f: [['شنو العادة؟', 'summary:good', 'target', 'أقرا كل يوم'], ['متى؟', 'summary:good', 'time', '5 العصر'], ['وين؟', 'summary:good', 'location', 'الصالة']] },
+        { t: 'خطة البناء (من الملخص)', v: S(good.target) && [S(good.target), atTime(good.time), S(good.location)].filter(Boolean).join('، '), href: 'summary.html', f: [['شنو العادة؟', 'summary:good', 'target', 'أقرا كل يوم'], ['متى؟', 'summary:good', 'time', '5 العصر'], ['وين؟', 'summary:good', 'location', 'الصالة']] },
         { bad: 1, t: 'خطة الترك (من الملخص)', v: S(bad.target), href: 'summary.html', f: [['شنو العادة اللي بتتركها؟', 'summary:bad', 'target', 'السهر على التلفون']] },
     ].filter((x) => x.v);
     const savePlan = (row, vals) => {
@@ -1379,7 +1377,7 @@ const App = () => {
                 <div className="bg-gradient-to-br from-violet-950 to-violet-700 text-white rounded-[2rem] p-6 md:p-10 text-center shadow-[0_30px_60px_-30px_rgba(109,40,217,.9)]">
                     <div className="w-20 h-20 mx-auto rounded-3xl bg-white/15 border border-white/25 flex items-center justify-center text-4xl mb-5" aria-hidden="true">🔒</div>
                     <h1 className="text-3xl md:text-4xl font-black mb-3">عاداتي تنفتح بعد القانون الأول</h1>
-                    <p className="text-violet-100 font-bold text-base md:text-lg leading-relaxed mb-6">بالقانون الأول بتحدد عادتك ووقتها ومكانها. أول ما تخلصه تحطها هني وتبدأ تسجل من نفس اليوم.</p>
+                    <p className="text-violet-100 font-bold text-base md:text-lg leading-relaxed mb-6">بالقانون الأول بتحدد عادتك ووقتها ومكانها، وتبدأ تسجل من نفس اليوم. وإذا مستعجل، سو خطة عادتك بخمس أسئلة وابدأ الحين.</p>
                     <div className="bg-white/10 border border-white/20 rounded-2xl p-4 mb-6 text-right">
                         <div className="flex justify-between font-black mb-2"><span>الطريق لين تنفتح</span><span>{gateDone} من {gate.length}</span></div>
                         <div className="h-3 bg-white/20 rounded-full overflow-hidden"><div className="h-full bg-amber-300 transition-all duration-700" style={{ width: `${(gateDone / gate.length) * 100}%` }}></div></div>
@@ -1388,6 +1386,7 @@ const App = () => {
                         </ul>
                     </div>
                     {nextLesson && <a href={pageHref(nextLesson.page)} className="inline-flex items-center gap-2 bg-white text-violet-800 font-black px-6 py-4 rounded-2xl text-lg hover:bg-violet-50">كمّل: {nextLesson.title} <i className="fa-solid fa-arrow-left" aria-hidden="true"></i></a>}
+                    <p className="mt-3"><a href="khitta.html" className="inline-flex items-center gap-2 border-2 border-white/35 text-white font-black px-6 py-3.5 rounded-2xl hover:bg-white/10">مستعجل؟ سو خطتك بدقيقة <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a></p>
                     <p className="mt-5"><a href="index.html" className="text-violet-100 font-bold text-sm underline">ارجع للرئيسية <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a></p>
                 </div>
             </div>
@@ -1515,7 +1514,7 @@ const App = () => {
                         <button type="button" onClick={() => setMuhOpen(true)} aria-label="افتح محاسبة النفس" className={`w-14 h-14 md:w-16 md:h-16 rounded-2xl shrink-0 flex items-center justify-center text-2xl md:text-3xl border-2 ${muhDone ? 'bg-violet-700 border-violet-700 text-white' : 'bg-white/10 border-white/20'}`}>{muhDone ? <i className="fa-solid fa-check" aria-hidden="true"></i> : '🌙'}</button>
                         <div className="flex-1 min-w-0">
                             <p className={`font-black text-base md:text-lg ${muhDone ? 'text-violet-900' : ''}`}>محاسبة النفس قبل النوم</p>
-                            <p className={`text-xs md:text-sm font-bold mt-1 ${muhDone ? 'text-violet-700' : 'text-violet-200'}`}>{muhDone ? 'حاسبت نفسك الليلة ✓ تصبح على خير' : 'دقيقة وحدة: شنو سويت زين، شنو قصّرت، وشنو أحسن باجر'}{muhTime ? ` · ⏰ ${fmtTime(muhTime)}` : ''}</p>
+                            <p className={`text-xs md:text-sm font-bold mt-1 ${muhDone ? 'text-violet-700' : 'text-violet-200'}`}>{muhDone ? 'حاسبت نفسك الليلة ✓ تصبح على خير' : 'دقيقة وحدة: شنو سويت زين؟ بشنو قصّرت؟ وشنو أغيّر باجر؟'}{muhTime ? ` · ⏰ ${fmtTime(muhTime)}` : ''}</p>
                         </div>
                         <div className="text-center shrink-0 px-1"><p className={`text-xl md:text-2xl font-black leading-none tabular-nums ${muhStreak ? 'text-amber-300' : muhDone ? 'text-violet-400' : 'text-white/70'}`}>{muhStreak}</p><p className={`text-[11px] font-bold mt-1 ${muhDone ? 'text-violet-600' : 'text-violet-300'}`}>ليلة</p></div>
                     </div>

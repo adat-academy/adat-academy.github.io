@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { makePersist, store, LessonShell } from '../shared.jsx';
+import { makePersist, store, atTime, LessonShell } from '../shared.jsx';
 import { Step, Try, Saying, MoreSayings, Coming, Chips, Plan } from '../step.jsx';
 import { DayScene, TYPES, WhenScene, StackScene, RoomScene, CUES, HideScene, badKind, DayFilm } from '../law1.jsx';
 import { QUIZ } from './quiz-first-law.js';
@@ -80,7 +80,7 @@ const App = () => {
     // ---- 2: نية التنفيذ
     const setInt = (k) => (e) => setIntention({ ...intention, [k]: e.target.value });
     const planOk = T(intention.action) && T(intention.time) && T(intention.location);
-    const planTxt = `راح ${T(intention.action)} الساعة ${T(intention.time)} في ${T(intention.location)}.`;
+    const planTxt = `راح ${T(intention.action)} ${atTime(intention.time)} في ${T(intention.location)}.`;
     const renderModule2 = () => (
         <Step key="l2" law={1} title="متى؟ ووين؟" idea={<>"باجر ببلش" ما تكفي. حدد الساعة والمكان، ولما يجي وقتها ما تحتاج تفكر. وهذي اسمها "نية التنفيذ".</>}
             art={<WhenScene time={T(intention.time)} place={T(intention.location)} />}>

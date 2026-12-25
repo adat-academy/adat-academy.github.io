@@ -5,7 +5,7 @@ import { CurveCard, countDays } from '../curve.jsx';
 
 // ===== بيانات المستخدم (كلها من جهازه) =====
 const LESSONS = [
-    { page: 'index', href: 'intro.html', eyebrow: 'البداية', title: 'المقدمة', sub: 'سحر الـ ⁦1%⁩ والهوية', icon: 'fa-seedling', steps: 7, tone: 'violet' },
+    { page: 'index', href: 'intro.html', eyebrow: 'البداية', title: 'المقدمة', sub: 'تحسّن ⁦1%⁩ كل يوم، ومنو تبي تصير', icon: 'fa-seedling', steps: 7, tone: 'violet' },
     { page: 'first-law', href: 'first-law.html', eyebrow: 'القانون الأول', title: 'خلها واضحة', sub: 'لاحظ عاداتك، متى ووين، اللصقة', icon: 'fa-eye', steps: 7, tone: 'sky' },
     { page: 'second-law', href: 'second-law.html', eyebrow: 'القانون الثاني', title: 'خلها جذابة', sub: 'الدوبامين، الإغراءات، الشلة', icon: 'fa-wand-magic-sparkles', steps: 7, tone: 'rose' },
     { page: 'third-law', href: 'third-law.html', eyebrow: 'القانون الثالث', title: 'خلها سهلة', sub: 'الفعل، تسهيل الطريق، الدقيقتين', icon: 'fa-bolt', steps: 7, tone: 'emerald' },
@@ -264,7 +264,10 @@ const Facts = ({ i = 1, wide = false }) => (
                 </li>
             ))}
         </ul>
-        <p className={`text-slate-600 font-bold text-sm leading-relaxed mt-3 ${wide ? 'text-center' : ''}`}>مبني على كتاب «العادات الذرية»، من أكثر كتب العادات مبيعاً بالعالم، مع أقوال أهل البيت (عليهم السلام).</p>
+        <div className="mt-3 flex items-start gap-4 bg-white border border-slate-200 rounded-2xl p-4">
+            <svg viewBox="0 0 64 80" width="52" height="65" className="shrink-0 mt-1" aria-hidden="true"><rect x="6" y="2" width="54" height="74" rx="6" fill="#4C1D95" /><path d="M6 66 a6 6 0 0 1 6-6 h48 v16 H12 a6 6 0 0 1-6-6Z" fill="#EDE9FE" /><rect x="6" y="2" width="8" height="62" rx="4" fill="#3B1479" /><path d="M37 14 L50 31 L37 48 L24 31Z" fill="#FCD34D" /></svg>
+            <div><h2 className="font-black text-slate-900">شنو كتاب العادات الذرية؟</h2><p className="text-slate-600 font-bold text-sm leading-relaxed mt-1">كتاب للكاتب جيمس كلير، انباع منه أكثر من 25 مليون نسخة. «ذرية» يعني صغيرة مثل الذرة، وفكرته إن الشي الصغير اللي تسويه كل يوم، يفرق وايد مع الوقت. وهني تتعلمه بلهجتنا، ومعاه أقوال أهل البيت (عليهم السلام).</p></div>
+        </div>
     </section>
 );
 
@@ -278,8 +281,9 @@ const Landing = () => (
                     <span className="cel-solo shrink-0" style={{ width: 56 }} aria-hidden="true"><CelLogo size={56} /></span>
                 </div>
                 <h1 className="hm-kufi text-[2rem] sm:text-5xl leading-[1.3] mt-3">شلون نبني عادات تغيّر حياتنا بحيث نتحسن <span className="text-amber-300 whitespace-nowrap"><bdi dir="ltr">1%</bdi> كل يوم</span></h1>
-                <p className="text-violet-100 font-bold text-base leading-relaxed mt-3">دروس قصيرة من كتاب «العادات الذرية»، وكل درس تطبقه على عادتك إنت. وتخلص الدورة وعندك خطة مكتوبة من كلامك.</p>
+                <p className="text-violet-100 font-bold text-base leading-relaxed mt-3">دروس قصيرة تعلّمك شلون تبني عادة وتثبت عليها، وكل درس تطبقه على عادتك إنت. وتخلص الدورة وعندك خطة مكتوبة من كلامك.</p>
                 <a href={START} className="mt-6 flex items-center justify-center gap-2 min-h-[56px] bg-white text-violet-900 font-black text-lg rounded-2xl hover:bg-violet-50">ابدأ الدورة <i className="fa-solid fa-chevron-left text-sm" aria-hidden="true"></i></a>
+                <a href="khitta.html" className="mt-3 flex items-center justify-center gap-2 min-h-[52px] border-2 border-white/35 text-white font-black text-base rounded-2xl hover:bg-white/10">مستعجل؟ سو خطة عادتك بدقيقة <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
                 <p className="text-center text-violet-100 text-sm font-bold mt-3"><i className="fa-solid fa-lock text-xs ml-1" aria-hidden="true"></i> كل شي محفوظ بجهازك</p>
             </header>
 
@@ -318,8 +322,9 @@ const Landing = () => (
                 <span className="cel-solo relative mx-auto mb-5" style={{ width: 96 }} aria-hidden="true"><CelLogo size={96} /></span>
                 <p className="relative inline-flex text-sm font-black bg-white/15 border border-white/20 rounded-full px-4 py-1.5">دورة تفاعلية باللهجة الكويتية</p>
                 <h1 className="relative hm-kufi text-5xl xl:text-6xl leading-[1.3] mt-6">شلون نبني عادات تغيّر حياتنا<br />بحيث نتحسن <span className="text-amber-300 whitespace-nowrap"><bdi dir="ltr">1%</bdi> كل يوم</span></h1>
-                <p className="relative text-violet-100 font-bold text-xl leading-relaxed mt-5 max-w-2xl mx-auto">دروس قصيرة من كتاب «العادات الذرية»، وكل درس تطبقه على عادتك إنت. وتخلص الدورة وعندك خطة مكتوبة من كلامك.</p>
+                <p className="relative text-violet-100 font-bold text-xl leading-relaxed mt-5 max-w-2xl mx-auto">دروس قصيرة تعلّمك شلون تبني عادة وتثبت عليها، وكل درس تطبقه على عادتك إنت. وتخلص الدورة وعندك خطة مكتوبة من كلامك.</p>
                 <a href={START} className="relative mt-8 inline-flex items-center gap-3 min-h-[60px] px-10 bg-white text-violet-900 font-black text-xl rounded-2xl hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,.5)] transition-all">ابدأ الدورة <i className="fa-solid fa-chevron-left text-base" aria-hidden="true"></i></a>
+                <p className="relative mt-4"><a href="khitta.html" className="inline-flex items-center gap-2 min-h-[48px] px-6 border-2 border-white/35 text-white font-black rounded-2xl hover:bg-white/10">مستعجل؟ سو خطة عادتك بدقيقة <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a></p>
             </header>
 
             <div className="max-w-4xl mx-auto space-y-6 -mt-8"><Facts i={2} wide /></div>
@@ -455,7 +460,7 @@ const Dashboard = ({ d0 }) => {
                                 <p className="text-violet-300 font-bold text-sm flex items-center gap-2"><img src="icon-192.png" alt="" width="26" height="26" className="lg:hidden w-[26px] h-[26px] rounded-full ring-1 ring-violet-300/30" />{greet(d.identity)}</p>
                                 <h1 className="hm-kufi text-3xl md:text-4xl mt-0.5 leading-tight">{title}</h1>
                                 {best > 0 ? <p className="text-violet-100 font-bold text-sm mt-1.5"><Gem /> أطول سلسلة: {countDays(best)}</p>
-                                    : <p className="text-violet-100 font-bold text-sm mt-1.5">⁦1%⁩ كل يوم = أحسن بـ 37 مرة بعد سنة</p>}
+                                    : <p className="text-violet-100 font-bold text-sm mt-1.5">تحسّن ⁦1%⁩ كل يوم = أحسن بـ 37 مرة بعد سنة</p>}
                             </div>
                             {due.length > 0 && <Ring value={doneToday} total={due.length} />}
                         </div>
@@ -520,9 +525,9 @@ const Dashboard = ({ d0 }) => {
                             )}
                         </section>
                     ) : (
-                        <a href="my-habits.html" className="hm-rise flex items-center gap-3 bg-white rounded-3xl border border-dashed border-slate-300 p-4" style={{ '--i': 2 }}>
-                            <span className="w-11 h-11 shrink-0 rounded-2xl bg-slate-100 flex items-center justify-center" aria-hidden="true"><i className="fa-solid fa-lock text-slate-500"></i></span>
-                            <span className="flex-1"><span className="block font-black text-slate-800">عاداتي تنفتح بعد القانون الأول</span><span className="block text-slate-500 font-bold text-sm">خلصه وحط أول عادة وسجلها من نفس اليوم</span></span><i className="fa-solid fa-chevron-left text-slate-500 text-xs" aria-hidden="true"></i>
+                        <a href="khitta.html" className="hm-rise flex items-center gap-3 bg-white rounded-3xl border border-violet-200 p-4 hover:border-violet-400" style={{ '--i': 2 }}>
+                            <span className="w-11 h-11 shrink-0 rounded-2xl bg-violet-50 text-violet-700 flex items-center justify-center" aria-hidden="true"><i className="fa-solid fa-bolt"></i></span>
+                            <span className="flex-1"><span className="block font-black text-slate-800">سو خطة عادتك بدقيقة</span><span className="block text-slate-500 font-bold text-sm">خمس أسئلة، وتنفتح لك عاداتي وتسجل من اليوم</span></span><i className="fa-solid fa-chevron-left text-slate-500 text-xs" aria-hidden="true"></i>
                         </a>
                     )}
 

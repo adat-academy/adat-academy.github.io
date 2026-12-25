@@ -84,7 +84,7 @@ export const sparkle = () => {
 };
 
 // ================= بطاقة المشاركة (صورة) =================
-const wrapLines = (ctx, text, maxWidth) => {
+export const wrapLines = (ctx, text, maxWidth) => {
     const words = String(text).split(/\s+/).filter(Boolean);
     const lines = [];
     let line = '';
@@ -439,6 +439,8 @@ export const clockOf = (text) => {
     const x = (h * 60 + mm + 1440) % 1440;
     return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`;
 };
+// «9 بالليل» تصير «الساعة 9 بالليل»، و«بعد المغرب» تتم مثل ما هي
+export const atTime = (t) => { const x = S0(t); return /^[0-9٠-٩]/.test(x) ? `الساعة ${x}` : x; };
 export const firstHabitDraft = () => {
     const it = store.get('first-law:intention', {}) || {}, st = store.get('first-law:stacking', {}) || {};
     const name = S0(st.newAction) || S0(it.action);
@@ -617,7 +619,7 @@ const STEPS_OF = { index: 'خطوات المقدمة', 'first-law': 'خطوات 
 export const TLDR = {
     index: [
         'جيمس كلير رجع من إصابة خطيرة بعادات صغيرة، مو بقفزة وحدة.',
-        '1% أحسن كل يوم يصير 37 مرة أحسن بعد سنة.',
+        'تحسّن 1% كل يوم، وبعد سنة تصير أحسن بـ 37 مرة.',
         'تعبك ما راح، قاعد يتخزن. النتيجة تبين مرة وحدة.',
         'الهدف يحدد وين رايح، والنظام اليومي هو اللي يوصلك.',
         'لا تبدأ بشنو تبي توصل له، ابدأ بمنو تبي تصير.',

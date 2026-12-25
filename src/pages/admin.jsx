@@ -74,7 +74,7 @@ const Mfa = ({ sess, onDone, onCancel }) => {
 
 const FROM = { ig: 'بايو انستقرام', tt: 'بايو تيك توك', sc: 'سناب شات', x: 'إكس', wa: 'واتساب', yt: 'يوتيوب' };
 const fromName = (c) => FROM[c] || (/^s\d+$/.test(c) ? `ستوري يوم ${+c.slice(1)}` : c);
-const PAGE_NAMES = { home: 'الرئيسية', about: 'عن الموقع', index: 'المقدمة', 'first-law': 'القانون الأول', 'second-law': 'القانون الثاني', 'third-law': 'القانون الثالث', 'fourth-law': 'القانون الرابع', 'advanced-tactics': 'شلون تستمر', summary: 'الملخص', 'my-habits': 'عاداتي', about: 'المراجع' };
+const PAGE_NAMES = { home: 'الرئيسية', khitta: 'خطتك بدقيقة', index: 'المقدمة', 'first-law': 'القانون الأول', 'second-law': 'القانون الثاني', 'third-law': 'القانون الثالث', 'fourth-law': 'القانون الرابع', 'advanced-tactics': 'شلون تستمر', summary: 'الملخص', 'my-habits': 'عاداتي', about: 'المراجع' };
 const fmtD = (t) => new Date(t).toLocaleString('ar-KW-u-nu-latn', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const ago = (t) => { const m = Math.round((Date.now() - new Date(t)) / 60000); return m < 1 ? 'الحين' : m < 60 ? `قبل ${m} د` : m < 1440 ? `قبل ${Math.round(m / 60)} س` : `قبل ${Math.round(m / 1440)} يوم`; };
 
