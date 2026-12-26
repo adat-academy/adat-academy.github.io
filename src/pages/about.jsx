@@ -61,7 +61,7 @@ const App = () => (
 
         <section className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm border-r-4" style={{ borderRightColor: '#8B5CF6' }}>
             <h2 className="text-xl md:text-2xl font-black text-slate-800 mb-4">ليش هالموقع؟</h2>
-            <p className="text-slate-700 font-bold leading-loose text-lg md:text-xl">وايد منا يبدأ عادة ويوقف بعد أسبوع، ويحسب إن المشكلة فيه. وغالباً الطريقة هي اللي غلط. هالموقع ياخذ أهم أفكار كتاب «العادات الذرية» بلهجتنا، ويربطها بكلام أهل البيت (عليهم السلام)، ومع كل فكرة تمرين على عادتك إنت. سهل ومجاني للكل.</p>
+            <p className="text-slate-700 font-bold leading-loose text-lg md:text-xl">وايد منا يبدأ عادة ويوقف بعد أسبوع، وعباله إن المشكلة كلها فيه. مرات تكون منه، ومرات من الطريقة نفسها. هالموقع ياخذ أهم أفكار كتاب «العادات الذرية» بلهجتنا، ويربطها بكلام أهل البيت (عليهم السلام)، ومع كل فكرة تمرين على عادتك إنت. سهل ومجاني للكل.</p>
         </section>
 
         <Block icon="fa-circle-info" title="عن أكاديمية العادات">
