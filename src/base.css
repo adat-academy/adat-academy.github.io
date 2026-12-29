@@ -67,7 +67,7 @@ body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
 .ls-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .ls-eb { font-size: 12px; font-weight: 800; color: #6B6984; }
 .ls-t { font-size: 17px; font-weight: 900; line-height: 1.35; }
-.ls-sub { font-size: 13px; font-weight: 600; color: #6B6984; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ls-sub { font-size: 13px; font-weight: 600; color: #6B6984; line-height: 1.5; text-wrap: balance; }
 .ls-st { font-size: 12px; font-weight: 800; color: #6B6984; white-space: nowrap; }
 .ls-item.is-done .ls-num { background: #DCFCE7; color: #047857; }
 .ls-item.is-done .ls-st { color: #047857; }
