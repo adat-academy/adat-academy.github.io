@@ -7,7 +7,7 @@ import { CurveCard, countDays, countCards } from '../curve.jsx';
 const LESSONS = [
     { page: 'index', href: 'intro.html', eyebrow: 'البداية', title: 'المقدمة', sub: 'تحسّن ⁦1%⁩ كل يوم، ومنو تبي تصير', icon: 'fa-seedling', steps: 7, tone: 'violet' },
     { page: 'first-law', href: 'first-law.html', eyebrow: 'القانون الأول', title: 'خلها واضحة', sub: 'لاحظ عاداتك، متى ووين، اللصقة', icon: 'fa-eye', steps: 7, tone: 'sky' },
-    { page: 'second-law', href: 'second-law.html', eyebrow: 'القانون الثاني', title: 'خلها جذابة', sub: 'الدوبامين، الإغراءات، الشلة', icon: 'fa-wand-magic-sparkles', steps: 7, tone: 'rose' },
+    { page: 'second-law', href: 'second-law.html', eyebrow: 'القانون الثاني', title: 'خلها جذابة', sub: 'ليش تتحمس، خلطة الإغراءات، وربعك', icon: 'fa-wand-magic-sparkles', steps: 7, tone: 'rose' },
     { page: 'third-law', href: 'third-law.html', eyebrow: 'القانون الثالث', title: 'خلها سهلة', sub: 'الفعل، تسهيل الطريق، الدقيقتين', icon: 'fa-bolt', steps: 7, tone: 'emerald' },
     { page: 'fourth-law', href: 'fourth-law.html', eyebrow: 'القانون الرابع', title: 'خلها ممتعة', sub: 'المكافأة، الرجعة، المتابعة', icon: 'fa-gift', steps: 6, tone: 'amber' },
     { page: 'advanced-tactics', href: 'advanced-tactics.html', eyebrow: 'الختام', title: 'شلون تستمر', sub: 'تضبط عادتك وتكمل عليها', icon: 'fa-mountain-sun', steps: 6, tone: 'indigo' },

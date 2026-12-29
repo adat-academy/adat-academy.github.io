@@ -466,7 +466,7 @@ const UnlockHabits = ({ next, onClose }) => {
                     </div>
                 )}
                 <a href="my-habits.html#tab=today" className="w-full min-h-[56px] bg-violet-700 hover:bg-violet-800 text-white font-black rounded-2xl flex items-center justify-center gap-2 text-lg">روح لعاداتي <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
-                {next && <a href={next.href} className="mt-2 min-h-[48px] text-violet-700 font-black flex items-center justify-center gap-2">بعدين، ودني لـ {next.label} <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>}
+                {next && <a href={next.href} className="mt-2 min-h-[48px] text-violet-700 font-black flex items-center justify-center gap-2">بعدين، ودني {next.label.replace(/^ال/, 'لل')} <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>}
                 <button type="button" onClick={onClose} className="min-h-[44px] text-slate-500 font-bold text-sm">خلني أراجع الدرس</button>
             </div>
         </div>
