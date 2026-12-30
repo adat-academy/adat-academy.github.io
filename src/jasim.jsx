@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Guy, Defs } from './law1.jsx';
+import { Guy, Defs, Item } from './law1.jsx';
 
 // «شلون سواها جاسم؟»: مثال واحد يمشي بكل الدروس والملخص. الكلام كله من هني، وما ينقرا ولا ينكتب أي شي من أجوبة الزاير
 const Couch = ({ x, w }) => (
@@ -7,9 +7,13 @@ const Couch = ({ x, w }) => (
 );
 // كتاب مسكر على ظهره
 const Shut = ({ x, y, c, w = 58 }) => <g transform={`translate(${x} ${y})`}><rect width={w} height="13" rx="3" fill={c} /><rect x="5" y="3" width={w - 5} height="7" fill="#fff" /><path d={`M10 6.5 H${w - 4}`} stroke="#D8D2EA" strokeWidth="1.4" /></g>;
-// كتاب مفتوح من قدام، والشخصية ماسكته
+// كتاب مفتوح من جدام، والشخصية ماسكته
 const Held = ({ x, y, c }) => <g transform={`translate(${x} ${y})`}><path d="M0 5 C-9 -2 -21 -2 -28 1 V24 C-21 21 -9 21 0 27 C9 21 21 21 28 24 V1 C21 -2 9 -2 0 5Z" fill={c} /><path d="M0 5 V27" stroke="#fff" strokeOpacity=".55" strokeWidth="2.4" /><path d="M-24 2 C-17 0 -8 1 0 7 C8 1 17 0 24 2" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" /></g>;
 const Sh = ({ x, y = 112, r = 26 }) => <ellipse cx={x} cy={y} rx={r} ry="4" fill="#3B1E8F" opacity=".25" />;
+const Table = ({ x }) => <g><path d={`M${x + 8} 76 V110 M${x + 36} 76 V110`} stroke="#6B4DB3" strokeWidth="5" strokeLinecap="round" /><rect x={x} y="71" width="44" height="7" rx="3.5" fill="#6B4DB3" /></g>;
+const Window = ({ night }) => <g><rect x="140" y="12" width="56" height="44" rx="7" fill={night ? '#2B2467' : '#BFE3FF'} stroke="#fff" strokeWidth="5" />{night ? <path d="M160 22 a10 10 0 1 0 11 15 a9 9 0 0 1 -11 -15Z" fill="#FFE9A8" /> : <circle cx="156" cy="27" r="7" fill="#FFD84D" />}<path d="M168 12 V56" stroke="#fff" strokeWidth="3.5" /></g>;
+// الفراش وجاسم نايم: الغطا فوق الشخصية
+const Bed = () => <g><rect x="322" y="42" width="12" height="68" rx="4" fill="#6B4DB3" /><rect x="220" y="84" width="104" height="22" rx="6" fill="#fff" /><rect x="272" y="66" width="48" height="20" rx="9" fill="#fff" stroke="#DDD6FE" strokeWidth="2" /><g transform="rotate(90 300 74)"><Guy x={300} y={128} s={0.72} mood="sleep" /></g><path d="M214 104 V84 C214 70 226 66 238 66 H266 C274 66 276 74 276 84 V104Z" fill="#A78BFA" /><path d="M276 84 C276 74 274 66 266 66 H262 C269 68 270 76 270 84 V104 H276Z" fill="#EDE9FE" /><path d="M224 104 V111 M326 104 V111" stroke="#6B4DB3" strokeWidth="6" strokeLinecap="round" /></g>;
 const tick = (x, y, k = 1) => `M${x + 6 * k} ${y - 5 * k} L${x - 2 * k} ${y + 5 * k} L${x - 7 * k} ${y}`;
 
 const ART = {
@@ -48,16 +52,44 @@ const ART = {
         <g transform="translate(192 80)"><rect x="-20" y="0" width="40" height="28" rx="4" fill="#F59E0B" /><rect x="-20" y="0" width="7" height="28" rx="3" fill="#B45309" /><path d="M-6 9 H12 M-6 16 H6" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></g>
         <g className="js-m js-pop"><circle cx="104" cy="60" r="27" fill="#6D28D9" /><path d={tick(104, 60, 1.7)} fill="none" stroke="#FCD34D" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" /></g>
     </>],
+    // «أترك عادة»: التلفون دايماً داخل الدار وعلى الطاولة، مثل ما يقول الكلام
+    hide: ['التلفون يشحن على الطاولة البعيدة، وجاسم نايم بفراشه', <>
+        <Window night /><Bed /><Table x={36} />
+        <path d="M66 71 C84 71 82 88 94 88 H104" fill="none" stroke="#3B2A78" strokeWidth="2.5" strokeLinecap="round" /><rect x="102" y="80" width="13" height="15" rx="3" fill="#fff" stroke="#C9BDF2" strokeWidth="1.5" />
+        <g className="js-m js-drop"><Item k="phone" x={56} y={53} z={0.95} /></g>
+    </>],
+    lose: ['جاسم قاعد الصبح تعبان، والتلفون على الطاولة', <>
+        <Window /><Table x={62} /><Item k="phone" x={84} y={53} z={0.95} />
+        <Sh x={262} /><g className="js-m js-nod"><Guy x={262} y={112} s={0.98} mood="tired" /></g>
+    </>],
+    wall: ['جدار بين جاسم والتلفون', <>
+        <Table x={52} /><Item k="phone" x={74} y={53} z={0.95} />
+        {[0, 1, 2].map((i) => { const y = 88 - 25 * i, m = 13 * (i % 2); return <g key={i} className={i === 2 ? 'js-m js-drop' : undefined}><rect x="138" y={y} width="78" height="24" rx="4" fill="#C2693D" /><path d={`M138 ${y + 12} H216 M${164 - m} ${y} v12 M${190 - m} ${y} v12 M${151 + m / 2} ${y + 12} v12 M${177 + m / 2} ${y + 12} v12 M${203 + m / 2} ${y + 12} v12`} stroke="#F6D9B8" strokeWidth="2.4" /></g>; })}
+        <Sh x={272} /><Guy x={272} y={112} s={0.92} mood="happy" />
+    </>],
+    bill: ['فاتورة السنة: 182 ساعة', <>
+        <Table x={30} /><Item k="phone" x={52} y={53} z={0.95} />
+        <g className="js-m js-drop"><path d="M112 12 H232 V108 l-10 -7 l-10 7 l-10 -7 l-10 7 l-10 -7 l-10 7 l-10 -7 l-10 7 l-10 -7 l-10 7 l-10 -7 l-10 7Z" fill="#fff" stroke="#DDD3F7" strokeWidth="1.5" />
+            <g textAnchor="middle" style={{ fontFamily: 'inherit', fontWeight: 900 }}><text x="172" y="33" fill="#5B6478" style={{ fontSize: 13 }}>خسارة السنة</text><text x="172" y="67" fill="#BE123C" style={{ fontSize: 30 }}>182</text><text x="172" y="87" fill="#1E1B3A" style={{ fontSize: 15 }}>ساعة</text></g></g>
+        <Sh x={284} /><Guy x={284} y={112} s={0.92} mood="look" to={[-4, -2]} />
+    </>],
 };
 
 // [المفتاح، اسم الدرس بالملخص، قبل، بعد، ليش نفعت، سطر أخير]
 export const JASIM = [
     ['intro', 'المقدمة', 'شرى أربع كتب، وما خلص ولا واحد.', 'بدال "أبي أخلص أربع كتب"، قال: أبي أصير واحد يقرا كل يوم.', 'ما ركز على الكتاب، ركز على منو يبي يصير.'],
-    ['first', 'خلها واضحة', 'يقول بقرا بالليل، وينسى.', 'يقرا بعد ما يتعشى، على القنفة. والكتاب محطوط هناك من العصر.', 'صار لها وقت ومكان، وشي قدام عينه يذكره.'],
+    ['first', 'خلها واضحة', 'يقول بقرا بالليل، وينسى.', 'يقرا بعد ما يتعشى، على القنفة. والكتاب محطوط هناك من العصر.', 'صار لها وقت ومكان، وشي جدام عينه يذكره.'],
     ['second', 'خلها جذابة', 'يشوف المسلسل، والقراية تتأجل.', 'يقرا أول، وبعدها يشوف حلقته. وأخوه يقرا وياه.', 'ربط القراية بشي يحبه، ومعاه واحد يشجعه.'],
     ['third', 'خلها سهلة', 'إذا رجع تعبان، ما يقرا.', 'إذا كان تعبان يقرا صفحة وحدة بس. والريموت بالدرج.', 'العادة صارت صغيرة، يقدر عليها حتى لو تعبان. واللي يلهيه صار بعيد.'],
-    ['fourth', 'خلها ممتعة', 'إذا طافه يوم، يوقف.', 'يعلّم على كل يوم قرا فيه. وصل 12 يوم، ويوم 13 نسى. ثاني يوم رجع وقرا صفحة.', 'يشوف تقدمه قدامه. ويوم واحد ما خرب عادته، لأنه ما خلاهم يومين.'],
+    ['fourth', 'خلها ممتعة', 'إذا طافه يوم، يوقف.', 'يعلّم على كل يوم قرا فيه. وصل 12 يوم، ويوم 13 نسى. ثاني يوم رجع وقرا صفحة.', 'يشوف تقدمه جدامه. ويوم واحد ما خرب عادته، لأنه ما خلاهم يومين.'],
     ['last', 'شلون تستمر', 'القراية صارت سهلة عليه وايد، وبدا يمل.', 'زاد الصفحات شوي شوي، لين صار يقرا عشر باليوم.', 'لا سهلة وايد فيمل، ولا صعبة وايد فيوقف.', 'بعد شهرين خلص أول كتاب، وصار يقول: أنا أقرا كل يوم.'],
+];
+// بالملخص بس، لما الزاير يختار «أترك عادة». الأسماء والترتيب مثل القوانين المقلوبة
+export const JASIM_OFF = [
+    ['hide', 'خلها مخفية', 'التلفون يم المخدة، وكل شوي يفتحه.', 'يشحنه على الطاولة البعيدة عن الفراش، والمنبه يسمعه من هناك.', 'مو يم إيده، فما يفتحه واهو مو حاس.'],
+    ['lose', 'خلها منفّرة', 'يقول التلفون راحة بعد يوم طويل.', 'انتبه إنه كل ما سهر عليه، يقعد تعبان.', 'صار يربطه بتعب باجر، مو بالراحة.'],
+    ['wall', 'خلها صعبة', 'ضغطة وحدة، ويفتح التطبيق.', 'حط حق التطبيق وقت من إعدادات التلفون، ويسكر الساعة 11 بالليل.', 'إذا بغى يفتحه يبيله خطوة زيادة، فصار يهونها.'],
+    ['bill', 'احسب خسارتها', 'يقول كلها نص ساعة.', 'حسبها: نص ساعة كل ليلة، يعني حوالي 182 ساعة بالسنة.', 'لما شاف الرقم كامل، ما قدر يقول كلها نص ساعة.', 'بعد شهر صار ينام أبكر. ومرات يرجع له، بس مو كل ليلة.'],
 ];
 const TITLE = 'شلون سواها جاسم؟', SUB = 'مثال من عندنا: جاسم يبي يقرا كل يوم';
 
@@ -92,13 +124,13 @@ export const Jasim = ({ k }) => (
     </section>
 );
 
-// بالملخص: الست ورا بعض، وكل وحدة تنفتح بضغطة
-export const JasimAll = () => {
+// بالملخص: ست بطاقات «أبني»، أو أربع «أترك»، ورا بعض وكل وحدة تنفتح بضغطة
+export const JasimAll = ({ off }) => {
     const [open, setOpen] = useState('');
     return (
         <section className="js js-all" aria-labelledby="js-all">
-            <div className="js-in"><h3 id="js-all">{TITLE}</h3><p className="js-sub">{SUB}</p>
-                <ol className="su-laws">{JASIM.map((row, i) => { const [k, name] = row, on = open === k; return (
+            <div className="js-in"><h3 id="js-all">{off ? 'شلون تركها جاسم؟' : TITLE}</h3><p className="js-sub">{off ? 'مثال من عندنا: جاسم يبي يترك التلفون بالفراش' : SUB}</p>
+                <ol className="su-laws">{(off ? JASIM_OFF : JASIM).map((row, i) => { const [k, name] = row, on = open === k; return (
                     <li key={k} data-open={on || undefined}>
                         <button type="button" aria-expanded={on} onClick={() => setOpen(on ? '' : k)}><i aria-hidden="true">{i + 1}</i><b>{name}</b><span className="fa-solid fa-chevron-down" aria-hidden="true"></span></button>
                         {on && <div className="su-in js-one"><Art k={k} /><Lines row={row} /></div>}

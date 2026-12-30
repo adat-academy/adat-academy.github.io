@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
-import { atTime, makePersist, store, ShareCard, drawCert, dayStr, addDays, REVIEW_GAPS, shuffleOrder, burst, sparkle, firstHabitDraft, HabitChange } from '../shared.jsx';
+import { atTime, makePersist, store, seen, ShareCard, drawCert, dayStr, addDays, REVIEW_GAPS, shuffleOrder, burst, sparkle, firstHabitDraft, HabitChange } from '../shared.jsx';
 import { countDays, countCards, countNights } from '../curve.jsx';
 import { QUIZ as Q0 } from './quiz-index.js';
 import { emojiOf, isPrayer } from '../ideas.js';
@@ -54,7 +54,7 @@ const BAD_EMOJI = [['📱', /سهر|تلفون|تيك|انستا|سناب|تطب
 const startOf = (h, checks) => [h.created, Object.keys(checks || {}).filter((k) => checks[k]).sort()[0]].filter(Boolean).sort()[0];
 // يحجز مكان أطول جملة ممكنة، عشان علامة الصح ما تتحرك وقت الضغط لما يتبدل الكلام اللي فوقها
 const Hold = ({ all, mid, children }) => <span className={`grid ${mid ? 'justify-items-center' : 'justify-items-start'}`}>{all.map((x) => <span key={x} aria-hidden="true" className="invisible" style={{ gridArea: '1/1' }}>{x}</span>)}<span className="min-w-0" style={{ gridArea: '1/1' }}>{children}</span></span>;
-// إذا اختفى كرت من آخر الصفحة تقصر وتنزل القائمة، فنخلي القسم بطوله بس لين آخر اللي قدامه
+// إذا اختفى كرت من آخر الصفحة تقصر وتنزل القائمة، فنخلي القسم بطوله بس لين آخر اللي جدامه
 const holdPage = (el) => { const s = el.closest('section'); if (s) s.style.minHeight = `${s.offsetHeight - Math.max(0, document.documentElement.scrollHeight - window.innerHeight - window.scrollY)}px`; };
 const idLine = (id, n) => (n > 0 ? `أثبتّ لنفسك ${timesWord(n)} إنك ${id}` : `سجّلها وأثبت لنفسك إنك ${id}`);
 const leftTitle = (n) => (n === 0 ? 'خلصت عاداتك!\u00a0🎉' : n === 1 ? 'باقي لك عادة وحدة' : n === 2 ? 'باقي لك عادتين' : `باقي لك ${n} عادات`);
@@ -540,7 +540,7 @@ const MissCard = ({ h, small, prev, miss, cur, today, onSmall, onForgot, onHide 
 };
 // تعديل صف من "خطتي" بمكانه، ويتغير بالدرس بعد
 const PlanSheet = ({ row, onClose, onSave }) => {
-    const [vals, setVals] = useState(() => row.f.map(([, k, field]) => { const v = store.get(k, field ? {} : ''); return String((field ? (v || {})[field] : v) ?? ''); }));
+    const [vals, setVals] = useState(() => row.f.map(([, k, field]) => { const v = store.get(k, field ? {} : ''); return seen((field ? (v || {})[field] : v) ?? ''); }));
     const set = (n, v) => setVals(vals.map((x, i) => (i === n ? v : x)));
     return (
         <Sheet title={row.t} onClose={onClose} labelId="plan-sheet">
@@ -583,7 +583,7 @@ const DesignSheet = ({ habit, focus, defIdentity, onSave, onClose }) => {
                     <p className="font-black text-sky-800">1. خلها واضحة 👀</p>
                     <Field id="d-stack" label="نظام اللصقة: بعد ما ..." hint="شي تسويه كل يوم أصلاً، ويذكرك بعادتك." value={f.stack} onChange={up('stack')} ph="أصلي الفجر / أشرب قهوتي / أوصل البيت" autoFocus={focus === 'stack'} />
                     <Field id="d-place" label="وين بالضبط؟" value={f.place} onChange={up('place')} ph="على مكتبي / بالصالة" autoFocus={focus === 'place'} />
-                    <Field id="d-env" label="شنو بتحط قدام عينك عشان تتذكرها؟" value={f.env} onChange={up('env')} ph="الكتاب على المخدة" autoFocus={focus === 'env'} />
+                    <Field id="d-env" label="شنو بتحط جدام عينك عشان تتذكرها؟" value={f.env} onChange={up('env')} ph="الكتاب على المخدة" autoFocus={focus === 'env'} />
                 </div>
                 <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[1]}`}>
                     <p className="font-black text-rose-800">2. خلها جذابة ✨</p>
@@ -613,7 +613,7 @@ const DesignSheet = ({ habit, focus, defIdentity, onSave, onClose }) => {
 
 // ================= ليش وقفت؟ =================
 const REASONS = [
-    { k: 'forgot', icon: '🤔', t: 'نسيتها', law: 0, title: 'القانون الأول: خلها واضحة', why: 'إذا نسيتها، معناه ما في شي واضح يذكرك فيها.', fixes: [['design', 'stack', '🔗 اربطها بعادة ثابتة (نظام اللصقة)'], ['design', 'env', '👀 حط شي يذكرك قدام عينك'], ['remind', null, '🔔 حط لها تذكير بالتقويم']] },
+    { k: 'forgot', icon: '🤔', t: 'نسيتها', law: 0, title: 'القانون الأول: خلها واضحة', why: 'إذا نسيتها، معناه ما في شي واضح يذكرك فيها.', fixes: [['design', 'stack', '🔗 اربطها بعادة ثابتة (نظام اللصقة)'], ['design', 'env', '👀 حط شي يذكرك جدام عينك'], ['remind', null, '🔔 حط لها تذكير بالتقويم']] },
     { k: 'nomood', icon: '😒', t: 'ما كان لي خاطر', law: 1, title: 'القانون الثاني: خلها جذابة', why: 'إذا ما تشتهيها، اربطها بشي تحبه، وغير نظرتك لها.', fixes: [['design', 'bundle', '✨ سوّ لها خلطة إغراءات'], ['design', 'identity', 'ذكّر نفسك منو تبي تصير'], ['tip', 'قول لنفسك «عندي فرصة أسويها» بدال «لازم أسويها».', '💬 غيّر الكلام اللي تقوله لنفسك']] },
     { k: 'hard', icon: '😩', t: 'صعبة / ما عندي وقت', law: 2, title: 'القانون الثالث: خلها سهلة', why: 'العادة الكبيرة تثقل عليك. صغّرها لين تصير سهلة وما لك عذر.', fixes: [['two', null, '⚡ صغّرها لنسخة الدقيقتين'], ['tip', 'جهّز اللي تحتاجه من الليلة اللي قبل، عشان أول خطوة تكون جاهزة.', '🧰 قلل الخطوات قبلها']] },
     { k: 'boring', icon: '🥱', t: 'مملة / ما شفت فايدة', law: 3, title: 'القانون الرابع: خلها ممتعة', why: 'نتيجة العادة الزينة تتأخر، وإنت تبي شي الحين. فخذ بعدها مكافأة صغيرة على طول.', fixes: [['design', 'reward', '🎁 حط مكافأة صغيرة بعدها'], ['tip', 'سجّلها هني كل مرة، وشوف كم يوم ورا بعض سويتها. لما تشوف تقدمك بعينك، هذي بروحها مكافأة.', '🔥 تابع سلسلتك']] },
@@ -1040,7 +1040,7 @@ const Review = () => {
         return list;
     }, [rev]);
     const due = all.filter((c) => c.due <= today).sort((a, b) => (a.due < b.due ? -1 : 1));
-    const others = current ? due.filter((c) => c.key !== current.key).length : 0; // غير اللي قدامه الحين
+    const others = current ? due.filter((c) => c.key !== current.key).length : 0; // غير اللي جدامه الحين
     const nextDue = all.filter((c) => c.due > today).map((c) => c.due).sort()[0];
 
     const start = () => { setCurrent(due[0] || null); setChosen(null); };
@@ -1338,11 +1338,11 @@ const App = () => {
         { t: 'منو أبي أصير', v: S(idx.identity) && `أنا ${S(idx.identity)}`, href: 'intro.html#step-5', f: [['أنا...', 'index:identityData', 'identity', 'قارئ']] },
         { t: 'متى ووين', v: S(intention.action) && `راح ${S(intention.action)}${S(intention.time) ? ` ${atTime(intention.time)}` : ''}${S(intention.location) ? ` في ${S(intention.location)}` : ''}`, href: 'first-law.html#step-2', f: [['شنو عادتك؟', 'first-law:intention', 'action', 'أقرا كل يوم'], ['الساعة كم؟', 'first-law:intention', 'time', '9'], ['وين؟', 'first-law:intention', 'location', 'الصالة']] },
         { t: 'اللصقة', v: S(stacking.current) && S(stacking.newAction) && `بعد ما ${S(stacking.current)}، راح ${S(stacking.newAction)}`, href: 'first-law.html#step-3', f: [['بعد ما...', 'first-law:stacking', 'current', 'أشرب قهوتي'], ['راح...', 'first-law:stacking', 'newAction', 'أقرا صفحتين']] },
-        { t: 'اللي يذكرني فيها', v: S(env.goodCue), href: 'first-law.html#step-4', f: [['شنو تحط قدامك؟', 'first-law:env', 'goodCue', 'كتاب على المخدة']] },
+        { t: 'اللي يذكرني فيها', v: S(env.goodCue), href: 'first-law.html#step-4', f: [['شنو تحط جدامك؟', 'first-law:env', 'goodCue', 'كتاب على المخدة']] },
         { t: 'خلطتي', v: S(bundle.need) && S(bundle.want) && `${S(bundle.current) ? `بعد ما ${S(bundle.current)}، ` : ''}راح ${S(bundle.need)}، وبعدها ${S(bundle.want)}`, href: 'second-law.html#step-2', f: [['بعد ما...', 'second-law:bundle', 'current', 'أرد البيت'], ['راح...', 'second-law:bundle', 'need', 'أرتب البيت'], ['وبعدها...', 'second-law:bundle', 'want', 'أشوف حلقة']] },
         { t: 'اللي أجهزه لها', v: L('second-law:nice'), href: 'second-law.html#step-2', f: [['شنو تجهز قبلها؟', 'second-law:nice', null, 'كوب شاي أو قهوة']] },
         { t: 'نظرتي اليديدة', v: S(mindset.benefit) && `عندي فرصة ${S(mindset.benefit)}`, href: 'second-law.html#step-4', f: [['شنو الشي الثقيل عليك؟', 'second-law:mindset', 'chore', 'أدرس'], ['عندي فرصة...', 'second-law:mindset', 'benefit', 'أتعلم شي ينفعني']] },
-        { t: 'شلون أسهّلها', v: S(friction.good), href: 'third-law.html#step-2', f: [['شنو تجهز من قبل؟', 'third-law:friction', 'good', 'أحط الكتاب على المخدة']] },
+        { t: 'شلون أسهّلها', v: S(seen(friction.good)), href: 'third-law.html#step-2', f: [['شنو تجهز من قبل؟', 'third-law:friction', 'good', 'أحط الكتاب على المخدة']] },
         { t: 'نسخة الدقيقتين', v: S(smallGoal), href: 'third-law.html#step-3', f: [['شنو أصغر نسخة من عادتك؟', 'third-law:smallGoal', null, 'أقرا صفحة وحدة']] },
         { t: 'مكافأتي', v: S(reward4.gift) && `${S(reward4.habit) ? `بعد ما ${S(reward4.habit).replace(/\s*(كل يوم|يومياً)$/, '')}، ` : ''}على طول ${S(reward4.gift)}`, href: 'fourth-law.html#step-1', f: [['بعد ما...', 'fourth-law:reward', 'habit', 'أقرا كل يوم'], ['على طول...', 'fourth-law:reward', 'gift', 'أشرب شي أحبه']] },
         { t: 'إذا طافني يوم', v: L('fourth-law:comeback') && `أرجع بـ"${L('fourth-law:comeback')}"`, href: 'fourth-law.html#step-2', f: [['بشنو ترجع؟', 'fourth-law:comeback', null, 'أقرا صفحة وحدة']] },

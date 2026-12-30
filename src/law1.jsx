@@ -104,7 +104,7 @@ const Thing = ({ k }) => ({
 export const RoomScene = ({ cue }) => {
     const c = CUES.find((x) => x[0] === cue);
     return (
-        <svg viewBox="0 0 340 216" role="img" aria-label={c ? `الدار، و${c[1]} قدام العين` : 'دار مرتبة، وما فيها شي يذكرك بعادتك'}>
+        <svg viewBox="0 0 340 216" role="img" aria-label={c ? `الدار، و${c[1]} جدام العين` : 'دار مرتبة، وما فيها شي يذكرك بعادتك'}>
             <Defs />
             <g clipPath="url(#gClip)">
                 <rect width="340" height="216" fill="url(#gWall)" /><rect y="172" width="340" height="44" fill="url(#gFloor)" />
@@ -142,7 +142,7 @@ export const Item = ({ k, x, y, z = 1 }) => (
     }[k]}</g>
 );
 export const HideScene = ({ shut, kind = 'jar' }) => (
-    <svg viewBox="0 0 340 216" role="img" aria-label={shut ? 'الكبت مسكر، واللي يذكره مو قدام عينه، وارتاح' : 'اللي يذكره قدام عينه، وقاعد يفكر فيه'}>
+    <svg viewBox="0 0 340 216" role="img" aria-label={shut ? 'الكبت مسكر، واللي يذكره مو جدام عينه، وارتاح' : 'اللي يذكره جدام عينه، وقاعد يفكر فيه'}>
         <Defs />
         <g clipPath="url(#gClip)">
             <rect width="340" height="216" fill="url(#gWall)" /><rect y="172" width="340" height="44" fill="url(#gFloor)" />

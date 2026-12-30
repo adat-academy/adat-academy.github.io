@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { makePersist, store, LessonShell } from '../shared.jsx';
+import { makePersist, store, seen, LessonShell } from '../shared.jsx';
 import { Step, Try, Saying, MoreSayings, Coming, Chips, Plan } from '../step.jsx';
 import { Jasim } from '../jasim.jsx';
 import { DayScene, DayFilm, badKind } from '../law1.jsx';
@@ -26,7 +26,7 @@ const PREP = [
     [/صلاة الليل|صلاه الليل|قيام الليل/, ['أنام مبجر', 'أفرش السجادة', 'أضبط المنبه قبل الفجر']],
     [/قرآن|قران|دعاء|زيارة/, ['أحط المصحف بمكان أشوفه', 'أحدد الصفحة من قبل', 'أختار وقت هادي']],
     [/ستغفر|سبح|سبّح|أذكار/, ['أحط السبحة بمخباتي', 'أربطها بطريق الدوام', 'أحطها يم سريري']],
-    [/درس|ذاكر|واجب/, ['أفتح الكتاب على الصفحة', 'أرتب الطاولة', 'أحط الدفتر والقلم قدامي']],
+    [/درس|ذاكر|واجب/, ['أفتح الكتاب على الصفحة', 'أرتب الطاولة', 'أحط الدفتر والقلم جدامي']],
     [/قرا|قرأ|كتاب/, ['أحط الكتاب على المخدة', 'أحط مؤشر على الصفحة', 'أقرّب الليت من السرير']],
     [/تمر|نادي|رياض|مشي|أركض|حديد/, ['أجهز ملابسي من قبل', 'أحط جوتي عند الباب', 'أعبي غرشة الماي']],
     [/طبخ|أكل صحي|دايت/, ['أقطع الخضرة من قبل', 'أطلع المقادير', 'أقرر شنو بطبخ من قبل']],
@@ -93,7 +93,7 @@ const App = () => {
 
     // ---- 2: سهّل الطريق
     const eh = T(easy.habit), prepBase = find(PREP, eh, ['أجهز أغراضها قبل وقتها', 'أحط أغراضها بمكان أشوفه', 'أحدد متى بسويها']);
-    const prep = [...new Set([...prepBase, ...easy.picks])], ready = [...easy.picks, T(easy.own)].filter(Boolean);
+    const prep = [...new Set([...prepBase, ...easy.picks.map(seen)])], ready = [...easy.picks, T(easy.own)].map(seen).filter(Boolean);
     const easyTxt = eh && ready.length ? `عشان ${eh} بسهولة، راح ${and(ready)}.` : '';
     const saveEasy = (v) => { setEasy(v); setFriction({ ...friction, good: and([...v.picks, T(v.own)].filter(Boolean)) }); };
     const renderModule2 = () => (
@@ -102,9 +102,9 @@ const App = () => {
                 <label>شنو عادتك؟<input type="text" maxLength={60} placeholder="مثال: أقرا كل يوم" value={easy.habit} onChange={(e) => saveEasy({ ...easy, habit: e.target.value, picks: [] })} /></label>
                 {myHabit && eh === myHabit && <p className="lx-hint">هذي عادتك من الدروس اللي قبل، وتقدر تغيرها.</p>}
                 {eh && <><div className="lx-gap"></div><p><b>شنو تقدر تجهز لها من قبل؟</b> كل اختيار يشيل صندوق.</p>
-                    <div className="lx-chips">{prep.map((x) => <button key={x} type="button" aria-pressed={easy.picks.includes(x)} onClick={() => saveEasy({ ...easy, picks: easy.picks.includes(x) ? easy.picks.filter((y) => y !== x) : [...easy.picks, x] })}>{x}</button>)}</div>
+                    <div className="lx-chips">{prep.map((x) => <button key={x} type="button" aria-pressed={easy.picks.some((y) => seen(y) === x)} onClick={() => saveEasy({ ...easy, picks: easy.picks.some((y) => seen(y) === x) ? easy.picks.filter((y) => seen(y) !== x) : [...easy.picks, x] })}>{x}</button>)}</div>
                     <div className="lx-gap"></div>
-                    <label>أو اكتب شي ثاني<input type="text" maxLength={60} placeholder="مثال: أطلع كل شي أحتاجه قبلها بساعة" value={easy.own} onChange={(e) => saveEasy({ ...easy, own: e.target.value })} /></label></>}
+                    <label>أو اكتب شي ثاني<input type="text" maxLength={60} placeholder="مثال: أطلع كل شي أحتاجه قبلها بساعة" value={seen(easy.own)} onChange={(e) => saveEasy({ ...easy, own: e.target.value })} /></label></>}
                 <div role="status">{easyTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{easyTxt}</p>}</div>
             </Try>
             <Coming>وإذا العادة نفسها كبيرة عليك؟ نصغرها لين تاخذ دقيقتين.</Coming>

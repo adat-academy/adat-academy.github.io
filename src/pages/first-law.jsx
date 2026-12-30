@@ -122,14 +122,14 @@ const App = () => {
     const cues = best ? [...CUES].sort((a, b) => (b[0] === best) - (a[0] === best)) : CUES;
     const cue = (CUES.find((c) => c[1] === T(env.goodCue)) || [''])[0];
     const renderModule4 = () => (
-        <Step key="l4" law={1} title="رتّب دارك" idea="بيئتك، يعني المكان اللي حولك، أقوى من إرادتك. فحط شي قدام عينك يذكرك بعادتك."
+        <Step key="l4" law={1} title="رتّب دارك" idea="بيئتك، يعني المكان اللي حولك، أقوى من إرادتك. فحط شي جدام عينك يذكرك بعادتك."
             art={<RoomScene cue={cue} />}>
-            <Try title="شنو بتحط قدام عينك؟">
+            <Try title="شنو بتحط جدام عينك؟">
                 <p>{best ? <>عادتك «{habitName}»، فأول اختيار يناسبها.</> : 'اختار، وشوف وين بينحط بالدار.'}</p>
                 <Chips items={cues.map((c) => [c[1], c[1]])} value={T(env.goodCue)} onPick={(x) => setEnv({ ...env, goodCue: T(env.goodCue) === x ? '' : x })} />
                 <div className="lx-gap"></div>
                 <label>أو اكتب شي من عندك<input type="text" maxLength={60} placeholder="مثال: الدوا يم القهوة" value={cue ? '' : env.goodCue} onChange={(e) => setEnv({ ...env, goodCue: e.target.value })} /></label>
-                <div role="status">{T(env.goodCue) && <p className="lx-out"><b>جهّزها الليلة: {T(env.goodCue)}</b>وباجر تشوفها قدامك وتتذكر عادتك.</p>}</div>
+                <div role="status">{T(env.goodCue) && <p className="lx-out"><b>جهّزها الليلة: {T(env.goodCue)}</b>وباجر تشوفها جدامك وتتذكر عادتك.</p>}</div>
             </Try>
             <Saying text="«للعادة على كل إنسان سلطان.»" by="عن الإمام علي (عليه السلام)" src="تصنيف غرر الحكم ودرر الكلم، ح٧٤٨٤"><b>من الشروح، آية الله السيد هادي المدرسي: </b>في مقالته "تدرّب على التحكّم بعاداتك": "العادات لها سيطرة كبيرة علينا وان لم نشعر بها، يقول أمير المؤمنين، عليه السلام: 'للعادة على كل إنسان سلطان'."</Saying>
             <Coming>هذا للعادة الزينة. والعادة الشينة؟ نقلب عليها القانون.</Coming>
@@ -143,7 +143,7 @@ const App = () => {
     const trap = badKind(T(inv.habit));
     const hideTxt = `عشان ما ${T(inv.habit)}، ${/^ما /.test(T(inv.hide)) ? 'قررت' : 'راح'} ${T(inv.hide).replace(/^ب(شحن|مسح|طفي|حط)/, 'أ$1')}.`;
     const renderModule5 = () => (
-        <Step key="l5" law={1} title="خلها مخفية" idea={'العادة الزينة نخليها قدام العين، والعادة الشينة نخش اللي يذكرنا فيها. اللي ما تشوفه ما تشتهيه.'}>
+        <Step key="l5" law={1} title="خلها مخفية" idea={'العادة الزينة نخليها جدام العين، والعادة الشينة نخش اللي يذكرنا فيها. اللي ما تشوفه ما تشتهيه.'}>
             <Try title="خش اللي يذكرك فيها">
                 <label>شنو العادة اللي تبي تتركها؟<input type="text" maxLength={60} placeholder="مثال: آكل حلاو بالليل" value={inv.habit} onChange={(e) => setBad(e.target.value)} /></label>
                 {bads.length > 0 && <><p className="lx-hint">هذي اللي قلت إنها تضرك:</p><Chips items={bads.map((x) => [x, x])} value={T(inv.habit)} onPick={(x) => setBad(T(inv.habit) === x ? '' : x)} /></>}
@@ -161,12 +161,12 @@ const App = () => {
     const PLAN = [
         ['fa-clock', 'متى ووين', planOk && planTxt, 2],
         ['fa-magnet', 'اللصقة', cur && nw && `بعد ما ${cur}، راح ${nw}.`, 3],
-        ['fa-eye', 'قدام عيني', T(env.goodCue) && `${T(env.goodCue)}.`, 4],
-        ['fa-eye-slash', 'مو قدام عيني', T(inv.habit) && T(inv.hide) && hideTxt, 5],
+        ['fa-eye', 'جدام عيني', T(env.goodCue) && `${T(env.goodCue)}.`, 4],
+        ['fa-eye-slash', 'مو جدام عيني', T(inv.habit) && T(inv.hide) && hideTxt, 5],
     ];
     const got = PLAN.filter((p) => p[2]).length;
     const SHOTS = [
-        T(env.goodCue) && { k: 'cue', t: `قدام عيني: ${T(env.goodCue)}.`, art: <RoomScene cue={cue} /> },
+        T(env.goodCue) && { k: 'cue', t: `جدام عيني: ${T(env.goodCue)}.`, art: <RoomScene cue={cue} /> },
         cur && nw && { k: 'stack', t: `بعد ما ${cur}، راح ${nw}.`, art: <StackScene a={cur} b={nw} /> },
         planOk && { k: 'when', t: planTxt, art: <WhenScene time={T(intention.time)} place={T(intention.location)} /> },
         T(inv.habit) && T(inv.hide) && { k: 'hide', t: hideTxt, art: <HideScene shut kind={trap.kind} /> },

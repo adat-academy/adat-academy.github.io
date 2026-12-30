@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { atTime, makePersist, store, ShareCard } from '../shared.jsx';
+import { atTime, makePersist, store, seen, ShareCard } from '../shared.jsx';
 import { Step, Try, Saying } from '../step.jsx';
 import { CUES, RoomScene, HideScene, DayScene, DayFilm, badKind } from '../law1.jsx';
 import { Blend, Cost } from '../law2.jsx';
@@ -18,7 +18,7 @@ const quotes = [
                 { text: "لا ترتقي لمستوى أهدافك، بل تسقط لمستوى أنظمتك.", desc: "الهدف يعطيك اتجاه، بس النظام اهو اللي يمشيك. الفايز والخسران ثنينهم عندهم نفس الهدف، الفرق بالروتين اليومي!" },
                 { text: "النجاح نتاج عادات يومية، لا تحوّلات تحدث مرة واحدة في العمر.", desc: "لا تنطر اللحظة المثالية. النجاح الحقيقي عبارة عن أفعال مكررة ومملة تسويها كل يوم بتركيز." },
                 { text: "كل فعل تقوم به هو تصويت للشخص الذي ترغب في أن تصبحه.", desc: "السر إنك تغير نظرتك لنفسك. لا تقول \"بحاول أقرا\"، قول \"أنا قارئ\". كل مرة تفتح كتاب، تثبت لنفسك هالشي." },
-                { text: "البيئة هي اليد الخفية التي تشكل السلوك البشري.", desc: "الإرادة تخلص وتتعب. رتّب دارك: خل الزين قدام عينك، وخش الشين أو امسحه من تلفونك." },
+                { text: "البيئة هي اليد الخفية التي تشكل السلوك البشري.", desc: "الإرادة تخلص وتتعب. رتّب دارك: خل الزين جدام عينك، وخش الشين أو امسحه من تلفونك." },
                 { text: "العادات هي الفائدة المركبة لتطوير الذات.", desc: "إذا تحسّنت 1% كل يوم، تصير أحسن بـ 37 مرة بعد سنة! التغيير الصغير يتجمع ويبين مرة وحدة." },
                 { text: "المحترفون يلتزمون بالجدول، والهواة يسمحون للحياة باعتراض طريقهم.", desc: "المزاج يوم فوق ويوم تحت. المحترف يسوي اللي عليه حتى لو ماله خلق، ولو ينجز دقيقتين بس!" },
                 { text: "يجب أن تهتم بمسارك الحالي أكثر من اهتمامك بنتيجتك الحالية.", desc: "مو مهم وين إنت الحين، المهم وين رايح. عادة صغيرة زينة اليوم، تصير بعد سنين نتيجة كبيرة، حتى لو الحين ما تحس بفرق." },
@@ -51,7 +51,7 @@ const readAll = () => {
         habit: T(it.action) || V('index:firstHabit') || T(good.target),
         when: [atTime(time), place].filter(Boolean).join('، '),
         after: (T(st.current) || T(good.anchor)) && `بعد ما ${T(st.current) || T(good.anchor)}`,
-        cue: T(O('first-law:env').goodCue), prep: T(fr.good) || T(good.env),
+        cue: T(O('first-law:env').goodCue), prep: T(seen(fr.good)) || T(good.env),
         need: T(bu.need), want: T(bu.want), pal: T(O('fourth-law:contract').partner),
         two: V('third-law:smallGoal') || T(good.twoMin), gift: T(re.gift) || T(good.reward), back: V('fourth-law:comeback'), next: T(lv.next),
         bad: T(i1.habit) || T(i2.habit) || T(bad.target), hide: T(i1.hide) || T(bad.hide), lose: [i2.c1, i2.c2, i2.c3].map(T).filter(Boolean),
@@ -103,7 +103,7 @@ const App = () => {
     const kind = badKind(a.bad).kind, cue = (CUES.find((c) => c[1] === a.cue) || CUES[0])[0], bareHabit = a.habit.replace(/\s*(كل يوم|يومياً)$/, '');
     // ---- القوانين: [الاسم، الفكرة، الرسمة، اللي كتبه، رابط الخطوة]
     const LAWS = side === 1 ? [
-        ['خلها واضحة', 'حدد متى ووين تسويها، وحط اللي يذكرك فيها قدام عينك.', <RoomScene cue={cue} />, a.habit && a.when && `${a.habit}، ${a.when}`, 'first-law.html#step-2'],
+        ['خلها واضحة', 'حدد متى ووين تسويها، وحط اللي يذكرك فيها جدام عينك.', <RoomScene cue={cue} />, a.habit && a.when && `${a.habit}، ${a.when}`, 'first-law.html#step-2'],
         ['خلها جذابة', 'خل الشي اللي تحبه يصير بعدها، وخلك ويا ناس يسوونها.', <Blend need="عادتك" want="شي تحبه" />, a.need && a.want && `${a.need}، وبعدها ${a.want}`, 'second-law.html#step-2'],
         ['خلها سهلة', 'جهز لها من قبل، وابدأ بنسخة صغيرة تاخذ دقيقتين.', <Tiny on />, a.two, 'third-law.html#step-3'],
         ['خلها ممتعة', 'خذ مكافأة صغيرة بعدها على طول. وإذا طافك يوم، ارجع اليوم اللي بعده.', <Reward on />, a.gift, 'fourth-law.html#step-1'],
@@ -137,7 +137,7 @@ const App = () => {
                 </ol>
             </section>
             {SHOTS.length > 1 && <Try title="قصتك من أول الدورة"><DayFilm label="شغّل القصة" shots={[...SHOTS, { k: 'end', t: 'شوي كل يوم، وتستمر.', art: <DayScene habits={[1, 2, 3, 4, 5].map((id) => ({ id, type: '+' }))} now={null} /> }]} /></Try>}
-            <JasimAll />
+            <JasimAll key={side} off={side === 2} />
         </Step>
     );
 
@@ -162,12 +162,12 @@ const App = () => {
         </section>
     );
     const Sheet = () => (
-        <Step key="sheet" law={5} title="ورقتك" idea={!all ? 'هالورقة تنكتب بروحها من أجوبتك بالدروس. ابدأ الدورة وارجع لها.' : left ? `تنكتب بروحها من أجوبتك بالدروس. باقي ${left === 1 ? 'شي واحد' : left === 2 ? 'شيئين' : left <= 10 ? `${left} أشياء` : `${left} شي`}، اضغط عليها وكمّلها.` : soon ? 'تنكتب بروحها من أجوبتك وإنت تمشي بالدورة.' : 'انكتبت بروحها من أجوبتك بالدروس. اطبعها وعلقها قدامك.'}>
+        <Step key="sheet" law={5} title="ورقتك" idea={!all ? 'هالورقة تنكتب بروحها من أجوبتك بالدروس. ابدأ الدورة وارجع لها.' : left ? `تنكتب بروحها من أجوبتك بالدروس. باقي ${left === 1 ? 'شي واحد' : left === 2 ? 'شيئين' : left <= 10 ? `${left} أشياء` : `${left} شي`}، اضغط عليها وكمّلها.` : soon ? 'تنكتب بروحها من أجوبتك وإنت تمشي بالدورة.' : 'انكتبت بروحها من أجوبتك بالدروس. اطبعها وعلقها جدامك.'}>
             {!all && <a className="lx-btn lx-go" href="intro.html">ابدأ الدورة</a>}
             {all > 0 && <>
                 <Rows title="العادة اللي ببنيها" rows={GOOD} />
                 <Rows title="العادة اللي بتركها" rows={BAD} />
-                <section className="lx-try su-act"><h3>خلها قدامك</h3>
+                <section className="lx-try su-act"><h3>خلها جدامك</h3>
                     <button type="button" className="lx-btn" onClick={() => window.print()}><i className="fa-solid fa-print" aria-hidden="true"></i> اطبعها</button>
                     <button type="button" className="lx-btn lx-alt" onClick={() => copy(text)}><i className="fa-regular fa-copy" aria-hidden="true"></i> <span role="status">{msg || 'انسخها'}</span></button>
                     <ShareCard theme="royal" fileName="warqati" title="خطتي" subtitle="أكاديمية العادات" label="صوّرها وشاركها" className="su-cam" lines={[['العادة اللي ببنيها', a.habit], ['متى ووين', a.when], ['نسخة الدقيقتين', a.two], ['مكافأتي', a.gift], ['إذا طافني يوم', a.back && `أرجع بـ"${a.back}"`], ['العادة اللي بتركها', a.bad], ['شلون أصعّبها', a.hard || a.hide]].map(([label, value]) => ({ label, value }))} />
