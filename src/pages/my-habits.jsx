@@ -1384,7 +1384,7 @@ const App = () => {
                 <div className="bg-gradient-to-br from-violet-950 to-violet-700 text-white rounded-[2rem] p-6 md:p-10 text-center shadow-[0_30px_60px_-30px_rgba(109,40,217,.9)]">
                     <div className="w-20 h-20 mx-auto rounded-3xl bg-white/15 border border-white/25 flex items-center justify-center text-4xl mb-5" aria-hidden="true">🔒</div>
                     <h1 className="text-3xl md:text-4xl font-black mb-3">عاداتي تنفتح بعد القانون الأول</h1>
-                    <p className="text-violet-100 font-bold text-base md:text-lg leading-relaxed mb-6">بالقانون الأول بتحدد عادتك ووقتها ومكانها، وتبدأ تسجل من نفس اليوم. وإذا مستعجل، سو خطة عادتك بخمس أسئلة وابدأ الحين.</p>
+                    <p className="text-violet-100 font-bold text-base md:text-lg leading-relaxed mb-6">بالقانون الأول بتحدد عادتك ووقتها ومكانها، وتبدأ تسجل من نفس اليوم. وإذا مستعيل، سو خطة عادتك بخمس أسئلة وابدأ الحين.</p>
                     <div className="bg-white/10 border border-white/20 rounded-2xl p-4 mb-6 text-right">
                         <div className="flex justify-between font-black mb-2"><span>الطريق لين تنفتح</span><span>{gateDone} من {gate.length}</span></div>
                         <div className="h-3 bg-white/20 rounded-full overflow-hidden"><div className="h-full bg-amber-300 transition-all duration-700" style={{ width: `${(gateDone / gate.length) * 100}%` }}></div></div>
@@ -1393,7 +1393,7 @@ const App = () => {
                         </ul>
                     </div>
                     {nextLesson && <a href={pageHref(nextLesson.page)} className="inline-flex items-center gap-2 bg-white text-violet-800 font-black px-6 py-4 rounded-2xl text-lg hover:bg-violet-50">كمّل: {nextLesson.title} <i className="fa-solid fa-arrow-left" aria-hidden="true"></i></a>}
-                    <p className="mt-3"><a href="khitta.html" className="inline-flex items-center gap-2 border-2 border-white/35 text-white font-black px-6 py-3.5 rounded-2xl hover:bg-white/10">مستعجل؟ سو خطتك بدقيقة <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a></p>
+                    <p className="mt-3"><a href="khitta.html" className="inline-flex items-center gap-2 border-2 border-white/35 text-white font-black px-6 py-3.5 rounded-2xl hover:bg-white/10">مستعيل؟ سو خطتك بدقيقة <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a></p>
                     <p className="mt-5"><a href="index.html" className="text-violet-100 font-bold text-sm underline">ارجع للرئيسية <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a></p>
                 </div>
             </div>

@@ -287,7 +287,7 @@ const Landing = () => (
                 <h1 className="hm-kufi text-[2rem] sm:text-5xl leading-[1.3] mt-3">شلون نبني عادات تغيّر حياتنا ونتحسن <span className="text-amber-300 whitespace-nowrap"><bdi dir="ltr">1%</bdi> كل يوم</span></h1>
                 <p className="text-violet-100 font-bold text-base leading-relaxed mt-3">دروس قصيرة تعلّمك شلون تبني عادة وتثبت عليها، وكل درس تطبقه على عادتك إنت. وتخلص الدورة وعندك خطة مكتوبة من كلامك.</p>
                 <a href={START} className="mt-6 flex items-center justify-center gap-2 min-h-[56px] hm-go font-black text-lg rounded-2xl">ابدأ الدورة <i className="fa-solid fa-chevron-left text-sm" aria-hidden="true"></i></a>
-                <a href="khitta.html" className="mt-3 flex items-center justify-center gap-2 min-h-[52px] border-2 border-white/35 text-white font-black text-base rounded-2xl hover:bg-white/10">مستعجل؟ سو خطتك بدقيقة <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
+                <a href="khitta.html" className="mt-3 flex items-center justify-center gap-2 min-h-[52px] border-2 border-white/35 text-white font-black text-base rounded-2xl hover:bg-white/10">مستعيل؟ سو خطتك بدقيقة <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
                 <p className="text-center text-violet-100 text-sm font-bold mt-3"><i className="fa-solid fa-lock text-xs ml-1" aria-hidden="true"></i> كل شي محفوظ بجهازك</p>
             </header>
 
@@ -328,7 +328,7 @@ const Landing = () => (
                 <h1 className="relative hm-kufi text-5xl xl:text-6xl leading-[1.3] mt-6">شلون نبني عادات تغيّر حياتنا<br />ونتحسن <span className="text-amber-300 whitespace-nowrap"><bdi dir="ltr">1%</bdi> كل يوم</span></h1>
                 <p className="relative text-violet-100 font-bold text-xl leading-relaxed mt-5 max-w-2xl mx-auto">دروس قصيرة تعلّمك شلون تبني عادة وتثبت عليها، وكل درس تطبقه على عادتك إنت. وتخلص الدورة وعندك خطة مكتوبة من كلامك.</p>
                 <a href={START} className="relative mt-8 inline-flex items-center gap-3 min-h-[60px] px-10 hm-go font-black text-xl rounded-2xl hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,.5)] transition-all">ابدأ الدورة <i className="fa-solid fa-chevron-left text-base" aria-hidden="true"></i></a>
-                <p className="relative mt-4"><a href="khitta.html" className="inline-flex items-center gap-2 min-h-[48px] px-6 border-2 border-white/35 text-white font-black rounded-2xl hover:bg-white/10">مستعجل؟ سو خطتك بدقيقة <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a></p>
+                <p className="relative mt-4"><a href="khitta.html" className="inline-flex items-center gap-2 min-h-[48px] px-6 border-2 border-white/35 text-white font-black rounded-2xl hover:bg-white/10">مستعيل؟ سو خطتك بدقيقة <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a></p>
             </header>
 
             <div className="max-w-4xl mx-auto space-y-6 -mt-8"><Facts i={2} wide /></div>

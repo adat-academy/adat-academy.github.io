@@ -261,7 +261,7 @@ html.dark .mh-tabs { background: rgba(2,6,23,.88); }
 .cel-full>*{max-width:420px;width:100%}
 .cel-logo{position:relative;margin:0 auto;border-radius:50%}
 .cel-logo>*{position:absolute;inset:0}
-.cel-mk svg{width:100%;height:100%;border-radius:50%;display:block;filter:drop-shadow(0 0 10px rgba(196,181,253,.35))}
+.cel-mk svg{width:100%;height:100%;border-radius:50%;display:block}
 .cel-real{width:100%;height:100%;border-radius:50%;opacity:0;animation:celFade calc(var(--t)*.6s) ease calc(var(--t)*2.6s) both}
 .cel-logo::after{content:"";position:absolute;inset:-6px;border-radius:50%;box-shadow:0 0 50px rgba(167,139,250,.7);opacity:0;animation:celGlow 2.4s ease-in-out calc(var(--t)*2.6s) infinite}
 .cel-shine{border-radius:50%;overflow:hidden}
