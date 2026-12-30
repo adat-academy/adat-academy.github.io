@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { makePersist, store, LessonShell } from '../shared.jsx';
 import { Step, Try, Saying, MoreSayings, Extra, Coming, Chips, Plan } from '../step.jsx';
+import { Jasim } from '../jasim.jsx';
 import { DayScene, DayFilm, badKind } from '../law1.jsx';
 import { Gift, Blend, Circle, PALS, Lift, Night, Cost, Cozy, Swap } from '../law2.jsx';
 import { QUIZ } from './quiz-second-law.js';
@@ -213,6 +214,7 @@ const App = () => {
     const renderModule6 = (goTo) => (
         <Step key="s6" law={2} title={got === 4 ? 'خطتك جاهزة' : got ? 'خطتك شبه جاهزة' : 'خطتك تنطرك'} idea={got === 4 ? 'كل القانون الثاني هني، وكله من كلامك.' : got ? `كتبت ${got} من 4. اضغط على الناقص وكمّله.` : 'اضغط على أي وحدة وكمّلها، وما تاخذ منك إلا دقايق.'} art={<Plan rows={PLAN} goTo={goTo} />}>
             {SHOTS.length > 1 && <Try title="قصتك: قبل والحين"><DayFilm label="شغّل القصة" shots={[...SHOTS, { k: 'end', t: 'العادة اللي تتحمس لها أسهل من اللي تغصب نفسك عليها.', art: <DayScene habits={[1, 2, 3, 4, 5].map((id) => ({ id, type: '+' }))} now={null} /> }]} /></Try>}
+            <Jasim k="second" />
             <Coming>جاوب الاختبار القصير، وبعدها القانون الثالث: شلون تخلي العادة سهلة.</Coming>
         </Step>
     );

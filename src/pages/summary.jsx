@@ -7,6 +7,7 @@ import { Blend, Cost } from '../law2.jsx';
 import { Tiny, Wall } from '../law3.jsx';
 import { Reward, Miss, Bill } from '../law4.jsx';
 import { Level } from '../law5.jsx';
+import { JasimAll } from '../jasim.jsx';
 
 const useP = makePersist('summary');
 const T = (v) => String(v || '').trim();
@@ -136,6 +137,7 @@ const App = () => {
                 </ol>
             </section>
             {SHOTS.length > 1 && <Try title="قصتك من أول الدورة"><DayFilm label="شغّل القصة" shots={[...SHOTS, { k: 'end', t: 'شوي كل يوم، وتستمر.', art: <DayScene habits={[1, 2, 3, 4, 5].map((id) => ({ id, type: '+' }))} now={null} /> }]} /></Try>}
+            <JasimAll />
         </Step>
     );
 

@@ -574,3 +574,22 @@ body:has(.lx.lx-4) [role=progressbar] > div { background: #B45309; }
 @media (max-width: 359px) { .su-sh a { grid-template-columns: 1fr auto; } .su-sh small { grid-column: 1; } .su-sh b { grid-column: 1; } .su-sh i { grid-area: 1 / 2 / 3 / 3; align-self: center; } }
 .fo-wa { font-size: 1.35rem; margin-left: .55rem; }
 .sh-back[data-kb] { padding: 6px; align-items: flex-start; box-shadow: 0 0 0 100vmax rgba(46,16,101,.6); } .sh-back[data-kb] .sh-panel { max-height: 100%; }
+
+/* ===== مثال جاسم: بنفسجي بكل الدروس عشان ما يختلط ويا خطة الزاير (لون الدرس)، وبدون إطار التفاعل لأنه ينقرا بس ===== */
+.js { --jc: #6D28D9; --jb: #FBFAFF; --jl: #E2D9FA; --js: #F0EAFF; --jg: #8A5200; --jgs: #FFF3CC; --jm: #596277; --ji: #1E1B3A; background: var(--jb); border: 1px solid var(--jl); border-radius: 24px; overflow: hidden; color: var(--ji); }
+:is(html.dark, .theme-dark) .js { --jc: #C4B5FD; --jb: #131029; --jl: #34296A; --js: #271C57; --jg: #FCD34D; --jgs: #32270C; --jm: #A9B3C7; --ji: #F5F3FF; }
+.js-art { display: block; width: 100%; height: auto; } .js-in { padding: .85rem 1rem 1rem; }
+.js h3 { margin: 0; color: var(--ji); font-weight: 900; font-size: 1.3125rem; line-height: 1.4; } .js .js-sub { margin: 0 0 .65rem; color: var(--jm); font-size: .9375rem; font-weight: 700; line-height: 1.5; }
+.js-l { margin: 0; display: grid; gap: .5rem; } .js-l > div { display: grid; grid-template-columns: 3.1rem 1fr; gap: .5rem; align-items: center; border-radius: 14px; padding: .55rem .85rem; } .js-l dt { font-weight: 900; font-size: .9375rem; line-height: 1.35; } .js-l dd { margin: 0; font-weight: 700; line-height: 1.55; font-size: 1.0625rem; }
+.js-l [data-k=b] { background: color-mix(in srgb, var(--jm) 11%, transparent); } .js-l [data-k=b] :is(dt, dd) { color: var(--jm); } .js-l [data-k=a] { background: var(--js); } .js-l [data-k=a] dt { color: var(--jc); } .js-l [data-k=w] { background: var(--jgs); } .js-l [data-k=w] dt { color: var(--jg); }
+.js .js-end { margin: .7rem 0 0; font-weight: 900; line-height: 1.5; font-size: 1.0625rem; text-wrap: balance; }
+.js-one .js-art { border-radius: 14px; margin-bottom: .6rem; } .js-all .su-laws { margin-top: 0; }
+@media (min-width: 768px) { .js:not(.js-all) .js-in { padding: 1.5rem 2rem 1.75rem; } .js:not(.js-all) .js-l { grid-template-columns: repeat(3, 1fr); gap: .75rem; } .js:not(.js-all) .js-l > div { grid-template-columns: 1fr; align-content: start; gap: .15rem; padding: .8rem 1rem .9rem; } }
+@media (max-width: 340px) { .js .js-in { padding: .65rem .75rem .8rem; } .js-art { height: 92px; } .js-l { gap: .4rem; } .js-l > div { grid-template-columns: 2.9rem 1fr; padding: .45rem .7rem; } .js-l dd, .js .js-end { font-size: 1rem; line-height: 1.5; } .js .js-sub { margin-bottom: .45rem; } }
+/* حركة وحدة بس بكل بطاقة، فحركات الشخصية نفسها توقف هني */
+.js :is(.g-body, .g-face, .g-eyes) { animation: none; } .lx > .js { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .js-m { transform-box: fill-box; transform-origin: center; animation-play-state: paused !important; } [data-go] .js-m { animation-play-state: running !important; }
+  .js-drop { animation: jsDrop .7s .15s cubic-bezier(.3,1.2,.5,1) both; } .js-nod { animation: jsNod 1.1s .2s ease-in-out both; } .js-slip { animation: jsSlip .8s .2s cubic-bezier(.3,.9,.3,1) both; } .js-pop { animation: jsPop .55s .25s cubic-bezier(.3,1.4,.5,1) both; }
+}
+@keyframes jsDrop { from { opacity: 0; transform: translateY(-16px); } } @keyframes jsNod { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-4px); } } @keyframes jsSlip { from { transform: translateY(-13px); } } @keyframes jsPop { from { opacity: 0; transform: scale(.3); } }

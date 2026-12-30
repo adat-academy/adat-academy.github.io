@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { makePersist, store, atTime, LessonShell } from '../shared.jsx';
 import { Step, Try, Saying, MoreSayings, Coming, Chips, Plan } from '../step.jsx';
+import { Jasim } from '../jasim.jsx';
 import { DayScene, TYPES, WhenScene, StackScene, RoomScene, CUES, HideScene, badKind, DayFilm } from '../law1.jsx';
 import { QUIZ } from './quiz-first-law.js';
 
@@ -174,6 +175,7 @@ const App = () => {
         <Step key="l6" law={1} title={got === 4 ? 'خطتك جاهزة' : got ? 'خطتك شبه جاهزة' : 'خطتك تنطرك'} idea={got === 4 ? 'كل القانون الأول بأربع جمل، وكلها من كلامك.' : got ? `كتبت ${got} من 4. اضغط على الناقص وكمّله.` : 'اضغط على أي وحدة وكمّلها، وما تاخذ منك إلا دقايق.'}
             art={<Plan rows={PLAN} goTo={goTo} />}>
             {SHOTS.length > 1 && <Try title="شوف يومك باجر"><DayFilm shots={[...SHOTS, { k: 'end', t: 'هذا يوم واحد. كرره، وتصير عادة.', art: <DayScene habits={[1, 2, 3, 4, 5].map((id) => ({ id, type: '+' }))} now={null} /> }]} /></Try>}
+            <Jasim k="first" />
             <Coming>جاوب الاختبار القصير، وبعدها تنفتح لك صفحة عاداتي وتبدأ تسجل.</Coming>
         </Step>
     );

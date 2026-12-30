@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { makePersist, store, LessonShell } from '../shared.jsx';
 import { Step, Try, Saying, Coming, Chips, Plan } from '../step.jsx';
+import { Jasim } from '../jasim.jsx';
 import { DayScene, DayFilm } from '../law1.jsx';
 import { Fit, Level, Climb, Sort } from '../law5.jsx';
 import { QUIZ } from './quiz-advanced-tactics.js';
@@ -138,6 +139,7 @@ const App = () => {
     const renderModule5 = (goTo) => (
         <Step key="s5" law={5} title={got === 4 ? 'خطتك جاهزة' : got ? 'خطتك شبه جاهزة' : 'خطتك تنطرك'} idea={got === 4 ? 'هذا آخر جزء من خطتك، وكله من كلامك.' : got ? `كتبت ${got} من 4. اضغط على الناقص وكمّله.` : 'اضغط على أي وحدة وكمّلها، وما تاخذ منك إلا دقايق.'} art={<Plan rows={PLAN} goTo={goTo} />}>
             {SHOTS.length > 1 && <Try title="قصتك: قبل والحين"><DayFilm label="شغّل القصة" shots={[...SHOTS, { k: 'end', t: 'شوي كل يوم، وتستمر.', art: <DayScene habits={[1, 2, 3, 4, 5].map((id) => ({ id, type: '+' }))} now={null} /> }]} /></Try>}
+            <Jasim k="last" />
             <Try title="وصلت آخر الدورة">
                 <p>عرفت شلون تبني عادتك، وشلون تترك اللي يضرك، وشلون تستمر. كل خطتك بمكان واحد بصفحة عاداتي، وشهادتك تنفتح هناك لما تخلص كل الدروس.</p>
                 <a className="lx-btn lx-go" href="my-habits.html#tab=plan">شوف خطتي كاملة</a>

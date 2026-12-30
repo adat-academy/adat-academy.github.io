@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { makePersist, store, LessonShell } from '../shared.jsx';
 import { Step, Try, Saying, MoreSayings, Coming, Chips, Plan } from '../step.jsx';
+import { Jasim } from '../jasim.jsx';
 import { DayScene, DayFilm, badKind } from '../law1.jsx';
 import { Road, Clear, Tiny, Auto, Wall } from '../law3.jsx';
 import { find, TINY, ANY_TINY, isPrayer } from '../ideas.js';
@@ -183,6 +184,7 @@ const App = () => {
     const renderModule6 = (goTo) => (
         <Step key="s6" law={3} title={got === 4 ? 'خطتك جاهزة' : got ? 'خطتك شبه جاهزة' : 'خطتك تنطرك'} idea={got === 4 ? 'كل القانون الثالث هني، وكله من كلامك.' : got ? `كتبت ${got} من 4. اضغط على الناقص وكمّله.` : 'اضغط على أي وحدة وكمّلها، وما تاخذ منك إلا دقايق.'} art={<Plan rows={PLAN} goTo={goTo} />}>
             {SHOTS.length > 1 && <Try title="قصتك: قبل والحين"><DayFilm label="شغّل القصة" shots={[...SHOTS, { k: 'end', t: 'السهل يتكرر، واللي يتكرر يصير عادة.', art: <DayScene habits={[1, 2, 3, 4, 5].map((id) => ({ id, type: '+' }))} now={null} /> }]} /></Try>}
+            <Jasim k="third" />
             <Coming>جاوب الاختبار القصير، وبعدها القانون الرابع: شلون تستانس من عادتك فتكررها.</Coming>
         </Step>
     );

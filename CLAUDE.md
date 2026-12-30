@@ -89,6 +89,7 @@
 | رسمات الدروس | `src/law1.jsx` لين `src/law5.jsx`، و`src/loop.jsx`، و`src/curve.jsx` (بطاقات 1%) |
 | قطع الخطوة | `src/step.jsx`: `Step`, `Try`, `Chips`, `Extra`, `Saying`, `Coming`, `Plan` |
 | الهيكل، الاختبار، التخزين، الشهادة | `src/shared.jsx`: `LessonShell`, `store`, `makePersist`, `HABIT_SLOTS`, `HabitChange`, `firstHabitDraft`, `clockOf`, `drawCert`, `ShareCard` |
+| مثال «شلون سواها جاسم؟» | `src/jasim.jsx`: كلام البطاقات الست ورسماتها بمكان واحد (`JASIM`). `<Jasim k="…" />` بالدروس و`<JasimAll />` بالملخص. ما ينقرا ولا ينكتب فيها شي من أجوبة الزاير |
 | عاداتي | `src/pages/my-habits.jsx`: اليوم، مراجعتي، أتركها، 30 يوم، خطتي. النوافذ كلها من `Sheet` |
 | الملخص | `src/pages/summary.jsx`: القوانين، ورقتي، الكتاب، الأحاديث |
 | القوائم والعناوين والحماية | `build.py` |
