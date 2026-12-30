@@ -43,7 +43,7 @@ with sync_playwright() as p:
     for _ in range(5): nxt(pg)
     pg.wait_for_timeout(900); t=pg.locator('.kh-plan').inner_text().replace('\u00a0',' '); T('بعد المغرب بدون الساعة','راح أمشي بعد المغرب في الممشى' in t,t); T('بدون راح مكررة','ألبس جوتي وأطلع' in t and 'راح ألبس' not in t); c.close()
     # 3: خمس عادات
-    c,pg,er=ctx({'my-habits:habits':[{'id':str(i),'name':f'عادة {i}','days':[0,1,2,3,4,5,6],'created':'2026-12-01'} for i in range(5)]}); pg.goto(U+'khitta.html'); pg.wait_for_timeout(500); chip(pg,'أنام أبكر'); pg.wait_for_timeout(500)
+    c,pg,er=ctx({'my-habits:habits':[{'id':str(i),'name':f'عادة {i}','days':[0,1,2,3,4,5,6],'created':'2026-12-01'} for i in range(5)]}); pg.goto(U+'khitta.html'); pg.wait_for_timeout(500); chip(pg,'أنام مبجر'); pg.wait_for_timeout(500)
     for _ in range(5): nxt(pg)
     pg.wait_for_timeout(500); pg.get_by_role('button',name='سجّلها بعاداتي وابدأ اليوم').click(); pg.wait_for_timeout(400); T('حد 5 عادات','وهذا الحد' in pg.inner_text('body') and len(g(pg,'my-habits:habits'))==5); T('بدون أخطاء 3',not er,er); c.close()
     # 4: القفل يعرض الطريق السريع
@@ -52,6 +52,18 @@ with sync_playwright() as p:
         c,pg,er=ctx({'khitta:draft':{'habit':'أقرا صفحة قرآن كل يوم بعد صلاة المغرب مع أهلي','me':'محافظ على وردي اليومي','time':'7 بالليل','place':'المسجد القريب من البيت','stack':'أصلي المغرب والعشا جماعة بالمسجد','tiny':'أقرا آية وحدة وأقفل المصحف','gift':'أشرب شاي وأرتاح مع أهلي'},'khitta:q':5},w,h); pg.goto(U+'khitta.html'); pg.wait_for_timeout(1500); T(f'فيض {w}',pg.evaluate('document.documentElement.scrollWidth-innerWidth')<=0); pg.screenshot(path=f'/tmp/kq-w{w}.png',full_page=True)
         for i in range(5): pg.evaluate("i=>localStorage.setItem('habits-v2:khitta:q',i)",i); pg.reload(); pg.wait_for_timeout(350); T(f'فيض {w}-{i}',pg.evaluate('document.documentElement.scrollWidth-innerWidth')<=0)
         T('بدون أخطاء '+str(w),not er,er); c.close()
+    # 5: زاير مختار الكتابة القديمة من قبل النشرة 61. اختياره يتم مختار، والمحفوظ ما يتغير
+    WAS='أنام '+'أبكر'; NEW='أنام مبجر'
+    c,pg,er=ctx({'khitta:draft':{'habit':WAS,'me':'شخص ينام زين','time':'10 بالليل','place':'غرفتي','stack':'أفرّش أسناني','tiny':'أقفل الليت','gift':'أشرب شي أحبه'}}); pg.goto(U+'khitta.html'); pg.wait_for_timeout(500)
+    T('القديم مختار',pg.locator('.lx-chips button[aria-pressed=true]',has_text=NEW).count()==1); T('خانة الكتابة فاضية',pg.locator('.kh-own input').first.input_value()==''); T('ما تغير بالفتح',g(pg,'khitta:draft')['habit']==WAS)
+    for _ in range(5): nxt(pg)
+    pg.wait_for_timeout(900); t=pg.locator('.kh-plan').inner_text(); T('خطته باجية',all(x in t for x in ('شخص ينام زين','غرفتي','أفرّش أسناني','أقفل الليت')),t); pg.get_by_role('button',name='سجّلها بعاداتي وابدأ اليوم').click(); pg.wait_for_url('**/my-habits.html*'); T('انحفظت عادة وحدة',len(g(pg,'my-habits:habits'))==1); T('بدون أخطاء 5',not er,er); c.close()
+    # 6: عنده العادة بعاداتي بالاسم القديم وعليها أيام، واختار اليديدة: ما تتكرر، واسمها وأيامها مثل ما هي
+    c,pg,er=ctx({'my-habits:habits':[{'id':'a1','name':WAS,'emoji':'😴','days':[0,1,2,3,4,5,6],'created':'2026-12-01'}],'my-habits:checks':{'2026-12-20':['a1']},'index:firstHabit':WAS,'first-law:intention':{'action':WAS,'time':'11 بالليل','location':'غرفتي'}}); pg.goto(U+'khitta.html'); pg.wait_for_timeout(500)
+    d=g(pg,'khitta:draft') or {}; chip(pg,NEW) if pg.locator('.lx-chips button[aria-pressed=true]',has_text=NEW).count()==0 else None
+    for _ in range(5): nxt(pg)
+    pg.wait_for_timeout(900); pg.get_by_role('button',name='سجّلها بعاداتي وابدأ اليوم').click(); pg.wait_for_url('**/my-habits.html*'); pg.wait_for_timeout(500); hs=g(pg,'my-habits:habits')
+    T('ما تكررت',len(hs)==1 and hs[0]['id']=='a1' and hs[0]['name']==WAS and hs[0]['created']=='2026-12-01',hs); T('أيامه باجية',g(pg,'my-habits:checks')=={'2026-12-20':['a1']},g(pg,'my-habits:checks')); T('الدروس ما تغيرت',g(pg,'index:firstHabit')==WAS and g(pg,'first-law:intention')['action']==WAS); T('بدون أخطاء 6',not er,er); c.close()
     b.close()
 print('تمام',ok,'غلط',len(bad))
 sys.exit(1 if bad else 0)

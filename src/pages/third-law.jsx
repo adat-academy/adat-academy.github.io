@@ -126,7 +126,7 @@ const App = () => {
                 <div role="status">{tinyTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{tinyTxt}</p>}</div>
             </Try>
             <MoreSayings label="ومتى أكبّرها؟"><p className="lx-tale">لما تصير تسويها كل يوم بدون ما تفكر فيها، زيدها شوي. وإذا يوم ثقلت عليك، ارجع لنسخة الدقيقتين. المهم ما تقطعها.</p></MoreSayings>
-            <Saying text="«ذلّلوا أنفسكم بترك العادات، وقودوها إلى فعل الطاعات، وحمّلوها أعباء المغارم، وحلّوها بفعل المكارم، وصونوها عن دنس المآثم.»" by="عن الإمام علي (عليه السلام)" src="تصنيف غرر الحكم ودرر الكلم، ح٤٧٩٧">يعني ليّن نفسك وسهّل عليها تنقاد لك بإنك تترك العادات الشينة، وبعدها قودها لفعل الطاعات، وعوّدها تتحمّل تعب العطاء، وزيّنها بالأخلاق الحلوة، واحمها من الذنوب. فترك العادة الشينة هو أول خطوة عشان نفسك تمشي ورا الخير.</Saying>
+            <Saying text="«ذلّلوا أنفسكم بترك العادات، وقودوها إلى فعل الطاعات، وحمّلوها أعباء المغارم، وحلّوها بفعل المكارم، وصونوها عن دنس المآثم.»" by="عن الإمام علي (عليه السلام)" src="تصنيف غرر الحكم ودرر الكلم، ح٤٧٩٧">يعني ليّن نفسك وسهّل عليها تنقاد لك بإنك تترك العادات الشينة، وبعدها قودها لفعل الطاعات، وعوّدها تتحمّل تعب العطاء، وزيّنها بالأخلاق الحلوة، واحمها من الذنوب. فترك العادة الشينة اهو أول خطوة عشان نفسك تمشي ورا الخير.</Saying>
             <Coming>وفيه أشياء تقدر تقررها مرة وحدة، وبعدها تمشي بروحها.</Coming>
         </Step>
     );
@@ -152,11 +152,11 @@ const App = () => {
     const saveInv = (v) => { setInv(v); setFriction({ ...friction, bad: and([...v.devices, T(v.own)].filter(Boolean)) }); };
     const renderModule5 = () => (
         <Step key="s5" law={3} title="خلها صعبة" idea="زيد خطوة بينك وبين العادة الشينة، وبتسويها أقل. وأقوى شي إنك تاخذ اليوم قرار يمنعك عنها باجر، مثل إنك تمسح التطبيق قبل وقت الدراسة.">
-            <Try title="ابنِ الجدار">
+            <Try title="ابنِ الطوفة">
                 <label>شنو العادة اللي تبي تتركها؟<input type="text" maxLength={60} placeholder="مثال: أسهر على التلفون" value={inv.habit} onChange={(e) => saveInv({ ...inv, habit: e.target.value, devices: [] })} /></label>
                 {bh && bh === myBad && <p className="lx-hint">هذي اللي كتبتها قبل، وتقدر تغيرها.</p>}
                 <div className="hd"><Wall n={bh ? walls.length : 0} kind={kind} /></div>
-                {bh && <><p><b>شلون تصعبها على نفسك؟</b> كل اختيار يعلّي الجدار.</p>
+                {bh && <><p><b>شلون تصعبها على نفسك؟</b> كل اختيار يعلّي الطوفة.</p>
                     <div className="lx-chips">{hard.map((x) => <button key={x} type="button" aria-pressed={inv.devices.includes(x)} onClick={() => saveInv({ ...inv, devices: inv.devices.includes(x) ? inv.devices.filter((y) => y !== x) : [...inv.devices, x] })}>{x}</button>)}</div>
                     <div className="lx-gap"></div>
                     <label>أو اكتب شي ثاني<input type="text" maxLength={70} placeholder="مثال: أخليها بغرفة ثانية" value={inv.own} onChange={(e) => saveInv({ ...inv, own: e.target.value })} /></label></>}

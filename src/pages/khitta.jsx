@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { makePersist, store, dayStr, burst, clockOf, atTime, wrapLines, ShareCard } from '../shared.jsx';
+import { makePersist, store, seen, dayStr, burst, clockOf, atTime, wrapLines, ShareCard } from '../shared.jsx';
 import { Chips } from '../step.jsx';
 import { Guy, WhenScene, StackScene, cut } from '../law1.jsx';
 import { Room, Shade } from '../law2.jsx';
@@ -11,7 +11,7 @@ import { find, TINY, ANY_TINY, GIFTS, ANY_GIFT, PLANS, ANY_PLAN, emojiOf, isPray
 // خمس أسئلة وتطلع خطة عادة كاملة. حق اللي جاي من ريل وما عنده وقت يبدأ الدورة الحين
 const useP = makePersist('khitta');
 const T = (v) => String(v || '').trim();
-const HABITS = ['أقرا كل يوم', 'أمشي كل يوم', 'أصلي أول الوقت', 'أقرا صفحة قرآن', 'أنام أبكر', 'أدرس كل يوم'];
+const HABITS = ['أقرا كل يوم', 'أمشي كل يوم', 'أصلي أول الوقت', 'أقرا صفحة قرآن', 'أنام مبجر', 'أدرس كل يوم'];
 const EMPTY = { habit: '', me: '', time: '', place: '', stack: '', tiny: '', gift: '' };
 const MINE = (pray) => ['منو بصير', 'متى ووين', 'بعد شنو بسويها', pray ? 'أتجهّز لها' : 'إذا كنت تعبان', 'مكافأتي بعدها']; // بالصورة اهو اللي يتكلم
 const O = (k) => store.get(k, {}) || {};
@@ -61,16 +61,16 @@ const App = () => {
     const head = useRef(null), first = useRef(true), who = useRef(null);
     const up = (k) => (v) => setD({ ...d, [k]: d[k] === v ? '' : v }), type = (k) => (e) => setD({ ...d, [k]: e.target.value });
     const soft = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
-    const choose = (v) => { const v2 = d.habit === v ? '' : v; setD({ ...d, habit: v2 }); if (v2 && !T(d.me)) setTimeout(() => who.current && who.current.scrollIntoView({ block: 'center', behavior: soft() }), 60); };
+    const choose = (v) => { const v2 = seen(d.habit) === v ? '' : v; setD({ ...d, habit: v2 }); if (v2 && !T(d.me)) setTimeout(() => who.current && who.current.scrollIntoView({ block: 'center', behavior: soft() }), 60); };
     const go = (n) => { setBack(false); setQ(n); }, edit = (n) => { setQ(n); setBack(true); };
     useEffect(() => { if (first.current) { first.current = false; return; } window.scrollTo({ top: 0 }); if (head.current) head.current.focus({ preventScroll: true }); if (q === 5 && !back) burst(['#FCD34D', '#C4B5FD', '#6D28D9']); }, [q]);
 
-    const name = T(d.habit), P = find(PLANS, name, ANY_PLAN), base = name.replace(/\s*(كل يوم|يومياً)$/, '');
+    const name = seen(T(d.habit)), P = find(PLANS, name, ANY_PLAN), base = name.replace(/\s*(كل يوم|يومياً)$/, '');
     const pray = isPrayer(name), tiny = find(TINY, name, ANY_TINY), gifts = find(GIFTS, name, ANY_GIFT);
     const pick = (k, list, label, ph, on) => (
         <>
-            <Chips items={list.map((x) => [x, x])} value={T(d[k])} onPick={on || up(k)} />
-            <label className="kh-own">{label}<input type="text" maxLength={60} placeholder={ph} value={list.includes(T(d[k])) ? '' : d[k]} onChange={type(k)} /></label>
+            <Chips items={list.map((x) => [x, x])} value={seen(T(d[k]))} onPick={on || up(k)} />
+            <label className="kh-own">{label}<input type="text" maxLength={60} placeholder={ph} value={list.includes(seen(T(d[k]))) ? '' : d[k]} onChange={type(k)} /></label>
         </>
     );
     const when = [T(d.time) && nb(atTime(d.time)), T(d.place) && nb(`في ${T(d.place)}`)].filter(Boolean).join(' ');
@@ -101,18 +101,18 @@ const App = () => {
 
     // العادة تنضاف بعاداتي. وأجوبته توصل للدروس، إلا إذا عنده بالدروس خطة حق عادة ثانية
     const save = () => {
-        const hs = store.get('my-habits:habits', []) || [], at = hs.findIndex((h) => h && T(h.name) === name), old = hs[at] || {};
-        const nh = { ...old, name, emoji: old.emoji || emojiOf(name), identity: T(d.me) || T(old.identity), place: T(d.place) || T(old.place), stack: T(d.stack) ? `بعد ما ${T(d.stack)}` : T(old.stack), time: clockOf(d.time) || T(old.time), twoMin: T(d.tiny) || T(old.twoMin), reward: T(d.gift) || T(old.reward), days: old.days || [0, 1, 2, 3, 4, 5, 6], id: old.id || Date.now().toString(36), created: old.created || dayStr(), remAsked: true };
+        const hs = store.get('my-habits:habits', []) || [], at = hs.findIndex((h) => h && seen(T(h.name)) === name), old = hs[at] || {}, own = T(old.name) || T(d.habit); // الاسم اللي عنده من قبل ما يتغير
+        const nh = { ...old, name: own, emoji: old.emoji || emojiOf(name), identity: T(d.me) || T(old.identity), place: T(d.place) || T(old.place), stack: T(d.stack) ? `بعد ما ${T(d.stack)}` : T(old.stack), time: clockOf(d.time) || T(old.time), twoMin: T(d.tiny) || T(old.twoMin), reward: T(d.gift) || T(old.reward), days: old.days || [0, 1, 2, 3, 4, 5, 6], id: old.id || Date.now().toString(36), created: old.created || dayStr(), remAsked: true };
         if (at < 0 && hs.length >= 5) { setFull(true); return; }
         store.set('my-habits:habits', at < 0 ? [...hs, nh] : hs.map((h, i) => (i === at ? nh : h)));
         const it = O('first-law:intention'), was = T(it.action) || V('index:firstHabit');
-        if (!was || was === name) {
-            store.set('index:firstHabit', name);
+        if (!was || seen(was) === name) {
+            store.set('index:firstHabit', own);
             if (T(d.me)) store.set('index:identityData', { outcome: '', process: '', ...O('index:identityData'), identity: T(d.me) });
-            store.set('first-law:intention', { action: name, time: T(d.time) || T(it.time), location: T(d.place) || T(it.location) });
-            if (T(d.stack)) store.set('first-law:stacking', { current: T(d.stack), newAction: name });
-            if (T(d.tiny)) { store.set('third-law:bigGoal', name); store.set('third-law:smallGoal', T(d.tiny)); store.set('fourth-law:comeback', T(d.tiny)); }
-            if (T(d.gift)) store.set('fourth-law:reward', { ...O('fourth-law:reward'), habit: name, gift: T(d.gift) });
+            store.set('first-law:intention', { action: own, time: T(d.time) || T(it.time), location: T(d.place) || T(it.location) });
+            if (T(d.stack)) store.set('first-law:stacking', { current: T(d.stack), newAction: own });
+            if (T(d.tiny)) { store.set('third-law:bigGoal', own); store.set('third-law:smallGoal', T(d.tiny)); store.set('fourth-law:comeback', T(d.tiny)); }
+            if (T(d.gift)) store.set('fourth-law:reward', { ...O('fourth-law:reward'), habit: own, gift: T(d.gift) });
         }
         store.set('khitta:q', 0, true); store.set('khitta:draft', EMPTY, true);
         window.location.href = 'my-habits.html#tab=today';

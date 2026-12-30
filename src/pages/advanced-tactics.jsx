@@ -60,7 +60,7 @@ const App = () => {
                 {h && FIT.map(([k, q, list]) => <div key={k} role="group" aria-label={q}><div className="lx-gap"></div><p><b>{q}</b></p><Chips items={list.map((x) => [x, x])} value={fit[k]} onPick={(x) => setFit({ ...fit, [k]: fit[k] === x ? '' : x })} /></div>)}
                 <div role="status">{fitTxt && <p className="lx-out"><b>هذا اللي يناسبك</b>{fitTxt} إذا الحين تسويها بشكل ثاني، جربها جذي أسبوع وشوف الفرق.</p>}</div>
             </Try>
-            <Coming>عرفت شلون تناسبك. الحين نشوف إذا هي سهلة وايد ولا صعبة وايد.</Coming>
+            <Coming>عرفت شلون تناسبك. الحين نشوف إذا اهي سهلة وايد ولا صعبة وايد.</Coming>
         </Step>
     );
 

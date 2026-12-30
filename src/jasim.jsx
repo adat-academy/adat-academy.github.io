@@ -62,7 +62,7 @@ const ART = {
         <Window /><Table x={62} /><Item k="phone" x={84} y={53} z={0.95} />
         <Sh x={262} /><g className="js-m js-nod"><Guy x={262} y={112} s={0.98} mood="tired" /></g>
     </>],
-    wall: ['جدار بين جاسم والتلفون', <>
+    wall: ['طوفة بين جاسم والتلفون', <>
         <Table x={52} /><Item k="phone" x={74} y={53} z={0.95} />
         {[0, 1, 2].map((i) => { const y = 88 - 25 * i, m = 13 * (i % 2); return <g key={i} className={i === 2 ? 'js-m js-drop' : undefined}><rect x="138" y={y} width="78" height="24" rx="4" fill="#C2693D" /><path d={`M138 ${y + 12} H216 M${164 - m} ${y} v12 M${190 - m} ${y} v12 M${151 + m / 2} ${y + 12} v12 M${177 + m / 2} ${y + 12} v12 M${203 + m / 2} ${y + 12} v12`} stroke="#F6D9B8" strokeWidth="2.4" /></g>; })}
         <Sh x={272} /><Guy x={272} y={112} s={0.92} mood="happy" />
@@ -89,7 +89,7 @@ export const JASIM_OFF = [
     ['hide', 'خلها مخفية', 'التلفون يم المخدة، وكل شوي يفتحه.', 'يشحنه على الطاولة البعيدة عن الفراش، والمنبه يسمعه من هناك.', 'مو يم إيده، فما يفتحه واهو مو حاس.'],
     ['lose', 'خلها منفّرة', 'يقول التلفون راحة بعد يوم طويل.', 'انتبه إنه كل ما سهر عليه، يقعد تعبان.', 'صار يربطه بتعب باجر، مو بالراحة.'],
     ['wall', 'خلها صعبة', 'ضغطة وحدة، ويفتح التطبيق.', 'حط حق التطبيق وقت من إعدادات التلفون، ويسكر الساعة 11 بالليل.', 'إذا بغى يفتحه يبيله خطوة زيادة، فصار يهونها.'],
-    ['bill', 'احسب خسارتها', 'يقول كلها نص ساعة.', 'حسبها: نص ساعة كل ليلة، يعني حوالي 182 ساعة بالسنة.', 'لما شاف الرقم كامل، ما قدر يقول كلها نص ساعة.', 'بعد شهر صار ينام أبكر. ومرات يرجع له، بس مو كل ليلة.'],
+    ['bill', 'احسب خسارتها', 'يقول كلها نص ساعة.', 'حسبها: نص ساعة كل ليلة، يعني حوالي 182 ساعة بالسنة.', 'لما شاف الرقم كامل، ما قدر يقول كلها نص ساعة.', 'بعد شهر صار ينام مبجر أكثر. ومرات يرجع له، بس مو كل ليلة.'],
 ];
 const TITLE = 'شلون سواها جاسم؟', SUB = 'مثال من عندنا: جاسم يبي يقرا كل يوم';
 
@@ -129,7 +129,7 @@ export const JasimAll = ({ off }) => {
     const [open, setOpen] = useState('');
     return (
         <section className="js js-all" aria-labelledby="js-all">
-            <div className="js-in"><h3 id="js-all">{off ? 'شلون تركها جاسم؟' : TITLE}</h3><p className="js-sub">{off ? 'مثال من عندنا: جاسم يبي يترك التلفون بالفراش' : SUB}</p>
+            <div className="js-in"><h3 id="js-all">{off ? 'شلون تركها جاسم؟' : TITLE}</h3><p className="js-sub">{off ? 'مثال من عندنا: جاسم متعوّد يفتح تلفونه بالفراش، ويبي يترك هالعادة' : SUB}</p>
                 <ol className="su-laws">{(off ? JASIM_OFF : JASIM).map((row, i) => { const [k, name] = row, on = open === k; return (
                     <li key={k} data-open={on || undefined}>
                         <button type="button" aria-expanded={on} onClick={() => setOpen(on ? '' : k)}><i aria-hidden="true">{i + 1}</i><b>{name}</b><span className="fa-solid fa-chevron-down" aria-hidden="true"></span></button>

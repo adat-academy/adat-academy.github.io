@@ -1657,7 +1657,7 @@ const App = () => {
                     ) : (
                         <div className="text-slate-600 font-medium leading-relaxed space-y-2">
                             {isIos ? <p>📱 <strong>آيفون:</strong> افتح الموقع من Safari، اضغط زر المشاركة <i className="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i>، واختار <strong>"إضافة إلى الشاشة الرئيسية"</strong>.</p> : null}
-                            <p>📱 <strong>أندرويد:</strong> من قائمة المتصفح (⋮) اختار <strong>"تثبيت التطبيق"</strong> أو <strong>"إضافة إلى الشاشة الرئيسية"</strong>.</p>
+                            <p>📱 <strong>أندرويد:</strong> من قايمة المتصفح (⋮) اختار <strong>"تثبيت التطبيق"</strong> أو <strong>"إضافة إلى الشاشة الرئيسية"</strong>.</p>
                             {!isIos && <p>📱 <strong>آيفون:</strong> من Safari، زر المشاركة ← <strong>"إضافة إلى الشاشة الرئيسية"</strong>.</p>}
                         </div>
                     )}

@@ -8,6 +8,7 @@ DRY=; NEW=; while :; do case "$1" in --dry) DRY=1;; --new) NEW=1;; *) break;; es
 T="$1"; [ -n "$T" ] || { echo "اكتب عنوان"; exit 1; }
 cd "$(cd "$(dirname "$0")/.." && pwd)"; R=repos/adat-academy/adat-academy.github.io
 [ "$(git branch --show-current)" = pub ] && [ -z "$(git status --porcelain)" ] || { echo "لازم تكون بفرع pub وكل شي محفوظ"; exit 1; }
+python3 tools/checks/kalam.py || { echo "في كلام ممنوع، صلحه قبل النشر"; exit 1; }
 git fetch -q origin "+refs/heads/*:refs/remotes/origin/*"
 git merge-base --is-ancestor origin/source pub || { echo "فرع source على GitHub فيه شي مو عندك، ادمجه أول"; exit 1; }
 python3 build.py | tail -1; D=$(mktemp -d); cp -r dist/. "$D"

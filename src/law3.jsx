@@ -35,9 +35,9 @@ export const Clear = ({ n = 0 }) => {
     );
 };
 
-// ---- 3: الجدار العالي يصغر لين يصير درجة، ويصعد عليها
+// ---- 3: الطوفة العالية تصغر لين تصير درجة، ويصعد عليها
 export const Tiny = ({ on }) => (
-    <Room label={on ? 'الجدار صار درجة صغيرة، وصعد عليها' : 'جدار عالي جدامه، والبداية صعبة'}>
+    <Room label={on ? 'الطوفة صارت درجة صغيرة، وصعد عليها' : 'طوفة عالية جدامه، والبداية صعبة'}>
         <rect className="tn-wall" x="40" y="48" width="150" height="150" rx="10" fill="url(#gWood)" style={{ transform: on ? 'scaleY(.21)' : 'none' }} />
         <g className="cz-halo" style={{ opacity: on ? 0 : 1 }}><path d="M40 98 H190 M40 148 H190 M115 48 V98 M78 98 V148 M152 98 V148 M115 148 V198" stroke="#5B3FA8" strokeWidth="3" /><rect x="66" y="106" width="98" height="34" rx="10" fill="#fff" /><text x="115" y="129" textAnchor="middle" fill="#4330B8" style={{ fontSize: 17, fontWeight: 900 }}>كبيرة علي</text></g>
         <text className="cz-halo" x="115" y="188" textAnchor="middle" fill="#fff" style={{ fontSize: 16, fontWeight: 900, opacity: on ? 1 : 0 }}>دقيقتين</text>
@@ -56,11 +56,11 @@ export const Auto = ({ on }) => (
     </Room>
 );
 
-// ---- 5: كل قرار يعلّي الجدار بينه وبين العادة الشينة
+// ---- 5: كل قرار يعلّي الطوفة بينه وبين العادة الشينة
 export const Wall = ({ n = 0, kind = 'phone' }) => {
     const k = Math.min(n, 3);
     return (
-        <Room label={k ? `الجدار بينه وبين العادة الشينة ارتفع ${k} من 3` : 'العادة الشينة قريبة وما بينهم شي'}>
+        <Room label={k ? `الطوفة بينه وبين العادة الشينة ارتفعت ${k} من 3` : 'العادة الشينة قريبة وما بينهم شي'}>
             <circle className="cz-halo" cx="282" cy="122" r="66" fill="url(#gHalo)" style={{ opacity: 1 - k * 0.4 < 0 ? 0 : 1 - k * 0.4 }} />
             <path d="M246 160 H318 V168 H246Z" fill="#6B4DB3" /><path d="M256 168 V198 M308 168 V198" stroke="#6B4DB3" strokeWidth="7" strokeLinecap="round" />
             <g className="cz-halo" style={{ opacity: 1 - k * 0.2 }}><Item k={kind} x={282} y={kind === 'jar' ? 130 : 133} z={1.2} /></g>
