@@ -13,7 +13,7 @@
         }
         return n ? o : null;
     }
-    // نحسبه كاتب شي بس إذا خلص درس أو كتب كلام بالعربي، مو بس فتح صفحة (قايمة القانون الأول فيها أمثلة جاهزة)
+    // نحسبه كاتب شي بس إذا خلص درس أو كتب كلام بالعربي، مو بس فتح صفحة (قائمة القانون الأول فيها أمثلة جاهزة)
     function wrote(o) { for (var k in o) if ((k.indexOf('done:') === 0 && o[k] === 'true') || (k === 'first-law:habits' ? /"type":"[^"]/ : /[\u0621-\u064A]/).test(o[k])) return true; return false; }
     function pack(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
     function unpack(s) { return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))))); }
