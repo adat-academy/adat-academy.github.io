@@ -1,7 +1,7 @@
 // اللي يفتح الموقع من داخل انستقرام أو تيك توك أو سناب: تخزين المتصفح الداخلي منفصل عن سفاري وكروم،
 // يعني اللي يكتبه هناك ما يلقاه إذا فتح الموقع بعدين. نقترح عليه يفتحه بالمتصفح، وننقل معاه اللي كتبه.
 (function () {
-    var P = 'habits-v2:', SKIP = /^(theme|syncMeta|vid|noTrack|installHint|inapp)$/;
+    var P = 'habits-v2:', SKIP = /^(theme|syncMeta|syncBase|syncFrom|vid|noTrack|installHint|inapp)$/;
     var ua = navigator.userAgent || '';
     var app = /Barcelona/i.test(ua) ? 'ثريدز' : /Instagram/i.test(ua) ? 'انستقرام' : /musical_ly|Bytedance|ByteLocale|TikTok/i.test(ua) ? 'تيك توك' : /Snapchat/i.test(ua) ? 'سناب شات' : /FBAN|FBAV|FB_IAB/i.test(ua) ? 'فيسبوك' : /Twitter/i.test(ua) ? 'إكس' : '';
     function answers() {
@@ -34,7 +34,11 @@
         if (window.adatMove) {
             var row = el('div', 'ia-row'), yes = el('button', 'ia-go', 'إي، انقله'), no = el('button', 'ia-no', 'لا');
             yes.type = no.type = 'button';
-            yes.onclick = function () { var d = window.adatMove; for (var k in d) if (/^[\w:.-]{1,80}$/.test(k) && !SKIP.test(k) && typeof d[k] === 'string') { try { JSON.parse(d[k]); localStorage.setItem(P + k, d[k]); } catch (e) { /* */ } } location.reload(); };
+            yes.onclick = function () { // الرابط ممكن يكون متلاعب فيه، فيمر على نفس فحص ملف النسخة الاحتياطية
+                var d = window.adatMove, o = {}, k, r; for (k in d) if (!SKIP.test(k)) o[P + k] = d[k];
+                try { r = window.adatRead(JSON.stringify({ app: 'habits-academy', data: o })); for (k in r.data) localStorage.setItem(k, r.data[k]); } catch (e) { /* */ }
+                location.reload();
+            };
             no.onclick = function () { host.hidden = true; };
             row.appendChild(el('p', 'ia-t', 'لقينا اللي كتبته قبل شوي، ننقله هني؟')); row.appendChild(yes); row.appendChild(no); host.appendChild(row); host.hidden = false; return;
         }

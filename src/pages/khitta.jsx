@@ -161,7 +161,7 @@ const Build = ({ setMode, toQuit }) => {
                     <div className="kh-nav">
                         {n === 0 && !back && quit ? <>
                             <p className="lx-hint" role="status">هذي عادة تبي تتركها، ولها أسئلة ثانية تناسبها.</p>
-                            <button type="button" className="lx-btn" onClick={() => { setD(EMPTY); toQuit(name.replace(/^(راح\s+|أبي\s+|ابي\s+)?(أ|ا)?(ترك|بطل|بطّل|وقف|وقّف|هد|هدّ|قطع|قلع)\s+/, '')); }}>سو خطة تركها</button>
+                            <button type="button" className="lx-btn" onClick={() => { setD(EMPTY); toQuit(name.replace(/^(راح\s+|أبي\s+|ابي\s+)?(أ|ا)?(ترك|بطل|بطّل|وقف|وقّف|هد|هدّ|قطع|قلع)\s+|^(ما|أقلل|اقلل|أخفف|اخفف)\s+/, '')); }}>سو خطة تركها</button>
                             <button type="button" className="kh-back" onClick={next}>لا، أبي أبنيها</button>
                         </> : <button type="button" className="lx-btn" disabled={n === 0 && !s.ok} onClick={next}>{back ? 'احفظ وارجع لخطتك' : n === 4 ? 'طلّع خطتي' : s.ok ? 'الياي' : n === 0 ? 'اختار عادتك أول' : 'طوّف هالسؤال'}</button>}
                         {n > 0 && !back && <button type="button" className="kh-back" onClick={() => go(n - 1)}>ارجع</button>}

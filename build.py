@@ -176,10 +176,13 @@ def nav(slug, theme):
 </dialog>'''
 
 
-INAPP = '<div id="inapp" class="inapp no-print" role="region" aria-label="فتح الموقع بالمتصفح" hidden></div>\n<script>' + re.sub(r'^\s*//.*\n', '', open(f'{ROOT}/src/inapp.js', encoding='utf-8').read(), flags=re.M) + '</script>'
+INAPP = '<div id="inapp" class="inapp no-print" role="region" aria-label="فتح الموقع بالمتصفح" hidden></div>\n<script>' + '(function(){' + re.sub(r'^\s*//.*\n', '', open(f'{ROOT}/src/backup.js', encoding='utf-8').read(), flags=re.M).replace('export const', 'const') + 'window.adatRead=readBackup;})();\n' + re.sub(r'^\s*//.*\n', '', open(f'{ROOT}/src/inapp.js', encoding='utf-8').read(), flags=re.M) + '</script>'
 
 NAV_SCRIPT = """<script>
 (function(){
+    // إذا انكسرت الصفحة لأي سبب، ما نخلي الزاير جدام بياض
+    function empty(){var r=document.getElementById('root');if(r&&!r.firstElementChild)r.innerHTML='<div class="broke" role="alert"><p><b>هالصفحة ما انفتحت عدل</b>حدّثها. وإذا تمت جذي، ارسل لنا من زر «عندك اقتراح أو لقيت غلط؟».</p><a href="'+location.pathname+'">حدّث الصفحة</a></div>';}
+    window.addEventListener('error',function(){setTimeout(empty,400);});window.addEventListener('load',function(){setTimeout(empty,2500);});
     function get(k){try{return JSON.parse(localStorage.getItem('habits-v2:'+k));}catch(e){return null;}}
     var done=0,total=0;
     document.querySelectorAll('.ls-item[data-steps]').forEach(function(a){

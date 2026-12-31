@@ -597,3 +597,5 @@ body:has(.lx.lx-4) [role=progressbar] > div { background: #B45309; }
 /* الهمزة والنقاط ما تنقص داخل الخانة، والكلمة الطويلة ما توسّع الصفحة */
 input:not([type=range]), textarea, select { line-height: 1.7; } input::placeholder, textarea::placeholder { overflow: visible !important; }
 .lx, .lx-out, .lx-try, .gm-q, .lx-hint, .kh-plan b, .hc-row { overflow-wrap: anywhere; min-width: 0; }
+.broke { max-width: 26rem; margin: 18vh auto; padding: 1.5rem; text-align: center; font-weight: 700; line-height: 1.8; } .broke b { display: block; font-size: 1.5rem; font-weight: 900; } .broke a { display: inline-flex; align-items: center; min-height: 52px; margin-top: 1rem; padding: 0 1.75rem; border-radius: 16px; background: #6D28D9; color: #fff; font-weight: 900; text-decoration: none; }
+html.dark body.theme-light [class~="divide-y"] > * { border-color: #26324A; }

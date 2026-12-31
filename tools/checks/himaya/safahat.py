@@ -49,6 +49,17 @@ with sync_playwright() as p:
     for u in ['?f=<script>window.__pwn=1</script>', '?f=' + 'a' * 500, 'my-habits.html#new=%3Cimg%20src=x%20onerror=window.__pwn=1%3E', 'my-habits.html#tab=<img src=x onerror=window.__pwn=1>', 'my-habits.html#sync=EVIL', 'intro.html#step-<svg onload=window.__pwn=1>', 'intro.html#step-9999', 'khitta.html?habit=<img src=x onerror=window.__pwn=1>', 'summary.html#javascript:window.__pwn=1']:
         g.er.clear(); g.goto(B + 'robots.txt'); g.goto(B + u); g.wait_for_timeout(500); ok(f'رابط {u[:40]}', not g.evaluate('()=>window.__pwn') and not g.er, g.er)
     ok('رابط ما يربط الجهاز بكود بروحه', 'syncMeta' not in LS(g)); g.context.close()
+    # 3ب: رابط «افتحه بالمتصفح» متلاعب فيه: يمر على نفس الفحص، والصفحات ما تبيّض
+    import base64
+    nq = lambda d: base64.urlsafe_b64encode(json.dumps(d).encode()).decode().rstrip('=')
+    for t, d in [('عادات خربانة', {'my-habits:habits': '[null]', 'my-habits:bad': '[null]'}), ('كود بكل خانة', {k: J(v) for k, v in EVIL.items() if k in ('my-habits:habits', 'my-habits:bad', 'my-habits:checks', 'index:firstHabit', 'syncMeta')}), ('أشكال غلط', {'my-habits:checks': '5', 'my-habits:muhasaba': '[1]', 'my-habits:habits': '{"a":1}', '../x': '1'})]:
+        g = new(); g.goto(B + 'robots.txt'); g.goto(B + 'index.html#nq=' + nq(d)); g.wait_for_timeout(700); y = g.locator('button', has_text='إي، انقله'); ok(f'رابط النقل ({t}): يسأل', y.count() == 1)
+        if y.count(): y.click(); g.wait_for_timeout(1200)
+        for u in ('index.html', 'my-habits.html', 'my-habits.html#tab=bad', 'summary.html'): g.goto(B + 'robots.txt'); g.goto(B + u); g.wait_for_timeout(600); ok(f'رابط النقل ({t}): {u} تفتح', len(g.inner_text('#root')) > 80 and 'ما انفتحت عدل' not in g.inner_text('body') and not g.evaluate('()=>window.__pwn') and not g.er, g.er)
+        ok(f'رابط النقل ({t}): ما كتب كود الحفظ', 'syncMeta' not in LS(g)); g.context.close()
+    g = new(); g.goto(B + 'robots.txt'); g.goto(B + 'index.html#nq=' + nq({'index:firstHabit': '"أقرا"', 'done:index': 'true'})); g.wait_for_timeout(700); g.locator('button', has_text='إي، انقله').click(); g.wait_for_timeout(900); ok('النقل السليم يوصل', 'أقرا' in LS(g) and 'done:index' in LS(g), LS(g)); g.context.close()
+    # لو انكسرت صفحة لأي سبب: رسالة وزر، مو بياض
+    g = new(); g.goto(B + 'robots.txt'); g.evaluate("()=>{localStorage['habits-v2:my-habits:habits']='[null]'}"); g.goto(B + 'my-habits.html'); g.wait_for_timeout(1500); ok('بدل البياض رسالة', len(g.inner_text('#root')) > 30, g.inner_text('#root')); g.context.close()
     # 4: الموقع ما يكلم إلا اللي نعرفهم
     ALLOW = {'https://walixuktutraviixqmdp.supabase.co', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'https://cdnjs.cloudflare.com', 'https://formspree.io'}
     ok('الطلبات بس لمواقع معروفة', out <= ALLOW, out - ALLOW); b.close()

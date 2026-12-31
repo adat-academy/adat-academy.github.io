@@ -412,14 +412,14 @@ const RemindPrompt = ({ habit, onClose, onSaveTime }) => {
             ) : (<>
                 {!habit.time && (
                     <div className="mb-4">
-                        <label htmlFor="rp-time" className="block font-black text-slate-700 mb-2">الساعة كم نذكّرك؟</label>
+                        <label htmlFor="rp-time" className="block font-black text-slate-700 mb-2">{isPrayer(habit.name) ? 'اختار وقت الصلاة اللي تطوفك أكثر:' : 'الساعة كم نذكّرك؟'}</label>
                         <div className="grid grid-cols-4 gap-1.5 mb-2">
                             {QUICK_TIMES.map(([l, v]) => <button key={v} type="button" aria-pressed={time === v} onClick={() => setTime(v)} className={`min-h-[44px] rounded-xl border-2 font-black text-sm transition-colors ${time === v ? 'border-violet-600 bg-violet-50 text-violet-700' : 'border-slate-200 bg-white text-slate-600'}`}>{l}</button>)}
                         </div>
                         <input id="rp-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} className="w-full min-h-[48px] px-3 rounded-xl border-2 border-slate-200 focus:border-violet-500 outline-none font-black text-lg bg-white" />
                     </div>
                 )}
-                <p className="text-slate-600 font-bold text-base leading-relaxed mb-4">نحطها لك بتقويم تلفونك، ويطلع لك تنبيه لما يصير وقتها.</p>
+                <p className="text-slate-600 font-bold text-base leading-relaxed mb-4">نحطها لك بتقويم تلفونك، ويطلع لك تنبيه قبل وقتها بخمس دقايق.</p>
                 <button type="button" disabled={!time} onClick={() => go(first)} className="w-full min-h-[58px] bg-violet-700 hover:bg-violet-800 disabled:opacity-40 text-white font-black text-lg rounded-2xl flex items-center justify-center gap-2 transition-colors"><i className="fa-solid fa-bell" aria-hidden="true"></i> {all ? 'ذكّرني كل يوم' : 'ذكّرني بأيامها'}</button>
                 <button type="button" onClick={onClose} className="mt-2 w-full min-h-[48px] text-slate-600 hover:text-slate-800 font-black">لا، مو الحين</button>
                 {time && <button type="button" onClick={() => go(first === 'google' ? 'file' : 'google')} className="block mx-auto min-h-[44px] text-violet-700 font-bold text-sm underline underline-offset-4">{first === 'google' ? 'تقويمي مو Google' : 'تقويمي Google'}</button>}
@@ -973,6 +973,7 @@ const SyncCard = ({ onFlash, bare = false }) => {
     const isWeb = /^https?:$/.test(window.location.protocol);
     useEffect(() => onSync((x) => { setSt(x); setMeta(syncMeta()); }), []);
     const when = (t) => (t ? new Date(t).toLocaleString('ar-KW-u-nu-latn', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '');
+    const tryLink = () => { if (code.replace(/-/g, '').length < 20) { setErr('الكود ناقص. لازم 20 حرف ورقم.'); return; } if ((store.get('my-habits:habits', []) || []).length || (store.get('my-habits:bad', []) || []).length) setAskLink(true); else link(); };
     const enable = async () => { setBusy(true); setErr(''); try { await enableSync(); setMeta(syncMeta()); onFlash('انحفظت عاداتك ☁️ صوّر الكود'); } catch (e) { setErr(/rate limited/.test(e.message) ? 'انحفظت أكواد وايد من نفس الشبكة اليوم. جرّب من نت تلفونك، أو باجر.' : 'ما انحفظت، لأن ما قدرنا نوصل للسيرفر. تأكد من النت وجرّب مرة ثانية.'); } setBusy(false); };
     const link = async () => {
         setBusy(true); setErr('');
@@ -991,12 +992,12 @@ const SyncCard = ({ onFlash, bare = false }) => {
                     <button type="button" onClick={enable} disabled={busy} className="w-full sm:w-auto bg-violet-700 hover:bg-violet-800 disabled:opacity-50 text-white font-black px-6 py-4 rounded-2xl"><i className="fa-solid fa-cloud-arrow-up ml-2" aria-hidden="true"></i> {busy ? 'لحظة…' : 'احفظ عاداتي'}</button>
                     <div className="mt-6 pt-5 border-t border-slate-200">
                         <label htmlFor="sync-code" className="block font-black text-slate-700 mb-2">عندك كود من جهاز ثاني؟</label>
-                        <div className="flex gap-2 flex-col sm:flex-row">
+                        <form className="flex gap-2 flex-col sm:flex-row" onSubmit={(e) => { e.preventDefault(); if (askLink) link(); else tryLink(); }}>
                             <input id="sync-code" dir="ltr" value={code} onChange={(e) => setCode(normCode(e.target.value).slice(0, 24))} placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autoComplete="off" autoCapitalize="characters" spellCheck={false} className="flex-1 p-3 rounded-xl border-2 border-slate-200 bg-white font-mono font-black tracking-wider text-center outline-none focus:border-violet-500" />
                             {askLink ? (
-                                <div className="flex gap-2"><button type="button" onClick={link} disabled={busy} className="bg-rose-600 text-white font-black px-4 py-3 rounded-xl">{busy ? 'لحظة…' : 'إي، اربط'}</button><button type="button" onClick={() => setAskLink(false)} className="px-3 font-bold text-slate-500">لا</button></div>
-                            ) : <button type="button" disabled={busy || code.replace(/-/g, '').length < 20} onClick={() => ((store.get('my-habits:habits', []) || []).length || (store.get('my-habits:bad', []) || []).length ? setAskLink(true) : link())} className="bg-slate-900 disabled:opacity-40 text-white font-black px-5 py-3 rounded-xl">اربط هالجهاز</button>}
-                        </div>
+                                <div className="flex gap-2"><button type="submit" disabled={busy} className="bg-rose-600 text-white font-black px-4 py-3 rounded-xl">{busy ? 'لحظة…' : 'إي، اربط'}</button><button type="button" onClick={() => setAskLink(false)} className="px-3 font-bold text-slate-500">لا</button></div>
+                            ) : <button type="submit" disabled={busy || !code} className="bg-slate-900 disabled:opacity-40 text-white font-black px-5 py-3 rounded-xl">اربط هالجهاز</button>}
+                        </form>
                         {askLink && <p className="mt-2 text-sm font-bold text-rose-700">⚠️ بيانات هالجهاز بتنمسح وتنحط مكانها بيانات الجهاز الثاني. أكيد؟</p>}
                     </div>
                 </>
@@ -1447,7 +1448,7 @@ const App = () => {
             <nav className="mh-tabs sticky top-0 lg:top-16 z-30 -mx-4 md:mx-0 px-4 md:px-0 py-2 backdrop-blur" aria-label="أقسام عاداتي">
                 <div className="relative flex gap-1 bg-white border border-slate-200 rounded-2xl p-1 shadow-sm" role="tablist">
                     {TABS.map(([k, l]) => (
-                        <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`relative flex-1 min-h-[44px] px-1.5 rounded-xl font-black text-sm whitespace-nowrap transition-colors ${tab === k ? 'bg-violet-700 text-white shadow' : 'text-slate-600 hover:bg-slate-100'}`}>{l}{k === 'review' && weekReviewDue && tab !== k && <span className="absolute top-1.5 left-1.5 w-2.5 h-2.5 rounded-full bg-rose-500" aria-label="عندك مراجعة"></span>}</button>
+                        <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`relative flex-1 min-h-[44px] px-1.5 rounded-xl font-black text-sm whitespace-nowrap transition-colors ${tab === k ? 'bg-violet-700 text-white shadow' : 'text-slate-600 hover:bg-slate-100'}`}>{l}{k === 'review' && weekReviewDue && tab !== k && <span className="absolute -top-0.5 -left-0.5 w-2.5 h-2.5 rounded-full bg-rose-500" aria-label="عندك مراجعة"></span>}</button>
                     ))}
                 </div>
             </nav>

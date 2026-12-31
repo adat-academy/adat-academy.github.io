@@ -39,7 +39,7 @@ with sync_playwright() as p:
     ok('السيرفر ما يشوف الكود ولا العادات', code not in json.dumps(list(DB)) and 'أقرا' not in json.dumps([x[0] for x in DB.values()], ensure_ascii=False))
     # 2: جهاز يديد فاضي يرجع عاداته
     N = dev(); N.goto(B + 'my-habits.html'); N.wait_for_timeout(700); N.locator('button', has_text='رجّعها').first.click(); N.wait_for_timeout(700)
-    N.locator('#sync input').first.fill(code.lower().replace('-', ' ')); N.locator('#sync input').first.press('Enter'); N.wait_for_timeout(400); (N.locator('#sync button', has_text=re.compile('^(اربط|رجّع|إي)')).last.click(timeout=2000) if N.locator('#sync button', has_text=re.compile('^(اربط|رجّع|إي)')).count() and not get(N, 'syncMeta') else None); N.wait_for_timeout(2500)
+    N.locator('#sync input').first.fill(code.lower().replace('-', ' ')); N.locator('#sync input').first.press('Enter'); N.wait_for_timeout(2500)
     ok('الجهاز اليديد رجعت عاداته', len(get(N, 'my-habits:habits') or []) == 3, N.url)
     # 3: الاثنين مفتوحين، وكل واحد يسجل شي
     for g in (A, N): g.goto(B + 'robots.txt'); g.goto(B + 'my-habits.html#tab=today'); g.wait_for_timeout(1500)
