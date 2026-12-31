@@ -27,7 +27,7 @@ async def main():
         if u=='first-law.html':
             await go(g,'my-habits.html'); print('unlocked without pressing:', await g.get_by_text('عاداتي تنفتح بعد').count()==0)
     # retake keeps done and button
-    await go(g,'second-law.html#step-9'); await g.get_by_role('button',name='عيد الاختبار').click(); await g.wait_for_timeout(300); print('retake', await g.evaluate(G,'second-law'), 'btn', await g.get_by_role('button',name='خلصت').count())
+    await go(g,'second-law.html#step-9'); await g.get_by_role('button',name='جاوبه مرة ثانية').click(); await g.wait_for_timeout(300); print('retake', await g.evaluate(G,'second-law'), 'btn', await g.get_by_role('button',name='خلصت').count())
     await g.reload(); await g.wait_for_timeout(700); print('after reload finish btn', await g.get_by_role('button',name='خلصت').count()); await g.get_by_role('button',name='خلصت').click(); await g.wait_for_timeout(1200); print('celebration', await g.locator('[role=dialog]').count(), g.errs)
     # scroll button
     c,g=await new(); await go(g,'third-law.html#step-9'); await ans(g,0); await g.get_by_role('button',name='وينحسب لك الدرس').click(); await g.wait_for_timeout(1200); print('q-1 top', await g.evaluate("document.getElementById('q-1').getBoundingClientRect().top"))

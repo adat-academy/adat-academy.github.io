@@ -595,5 +595,5 @@ body:has(.lx.lx-4) [role=progressbar] > div { background: #B45309; }
 @keyframes jsDrop { from { opacity: 0; transform: translateY(-16px); } } @keyframes jsNod { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-4px); } } @keyframes jsSlip { from { transform: translateY(-13px); } } @keyframes jsPop { from { opacity: 0; transform: scale(.3); } }
 
 /* الهمزة والنقاط ما تنقص داخل الخانة، والكلمة الطويلة ما توسّع الصفحة */
-input:not([type=range]), textarea, select { line-height: 1.7; } input::placeholder { line-height: 1.7; }
+input:not([type=range]), textarea, select { line-height: 1.7; } input::placeholder, textarea::placeholder { overflow: visible !important; }
 .lx, .lx-out, .lx-try, .gm-q, .lx-hint, .kh-plan b, .hc-row { overflow-wrap: anywhere; min-width: 0; }

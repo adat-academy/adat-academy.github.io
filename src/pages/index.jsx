@@ -34,7 +34,7 @@ const App = () => {
         { id: 1, title: 'شنو قصة الكتاب؟', icon: 'fa-book-open-reader' },
         { id: 2, title: 'تحسّن 1% كل يوم', icon: 'fa-arrow-trend-up' },
         { id: 3, title: 'تعبك ما ضاع', icon: 'fa-snowflake' },
-        { id: 4, title: 'انسى الهدف، امسك النظام', icon: 'fa-bullseye' },
+        { id: 4, title: 'الهدف بروحه ما يكفي', icon: 'fa-bullseye' },
         { id: 5, title: 'منو تبي تصير؟', icon: 'fa-fingerprint' },
         { id: 6, title: 'شلون تصير العادة؟', icon: 'fa-repeat' },
     ];
@@ -155,7 +155,7 @@ const App = () => {
     // ---- 4: النظام
     const flag = (x, y, on) => <g stroke={on ? 'currentColor' : '#8A94A8'} fill={on ? 'currentColor' : 'none'} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round"><path d={`M${x} ${y} v-34`} /><path d={`M${x} ${y - 34} l-20 8 l20 8Z`} /></g>;
     const renderModule4 = () => (
-        <Step key="s4" law={0} title="انسى الهدف، امسك النظام" idea="الفايز والخسران عندهم نفس الهدف. اللي يفرق بينهم شنو يسوون كل يوم."
+        <Step key="s4" law={0} title="الهدف بروحه ما يكفي" idea="الفايز والخسران عندهم نفس الهدف. اللي يفرق بينهم شنو يسوون كل يوم."
             art={<svg viewBox="0 0 340 156" role="img" aria-label="الهدف بروحه طريق فاضي، والنظام خطوات كل يوم توصل للعلم">
                 <text x="336" y="18" fill="var(--txt)">هدف بدون نظام</text>
                 <path className="a-lost" d="M330 52 H58" stroke="#8A94A8" strokeWidth="4" strokeDasharray="2 12" strokeLinecap="round" />{flag(34, 58, false)}
