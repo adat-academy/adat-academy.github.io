@@ -372,7 +372,7 @@ export const Quiz = ({ questions, answers, setAnswers, extra = {}, setExtra = ()
                                 {wrongPicks.map((w, k) => (
                                     <div key={k} className={`p-4 rounded-xl text-sm md:text-base leading-relaxed border-r-4 border-rose-500 ${dark ? 'bg-rose-500/10 text-slate-200' : 'bg-rose-50 text-rose-900'}`}>
                                         <p className="font-black mb-1"><i className="fa-solid fa-circle-xmark ml-1" aria-hidden="true"></i> ليش «{q.options[w]}» غلط؟</p>
-                                        <p className="font-medium">{(q.why && q.why[w]) || 'هالخيار ما يطابق اللي بالدرس.'}</p>
+                                        <p className="font-medium">{(q.why && q.why[w]) || 'هالجواب مو مثل اللي بالدرس.'}</p>
                                     </div>
                                 ))}
 

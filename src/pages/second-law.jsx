@@ -52,7 +52,7 @@ const App = () => {
 
     const modules = [
         { id: 1, title: 'ليش نتحمس؟', icon: 'fa-gift' },
-        { id: 2, title: 'خلطة الإغراءات', icon: 'fa-blender' },
+        { id: 2, title: 'الخلطة', icon: 'fa-blender' },
         { id: 3, title: 'الصاحب ساحب', icon: 'fa-users' },
         { id: 4, title: 'غيّر نظرتك', icon: 'fa-arrows-rotate' },
         { id: 5, title: 'اقلب القانون: خلها منفّرة', icon: 'fa-face-grimace' },
@@ -82,7 +82,7 @@ const App = () => {
     const NS = (NICE.find(([re]) => re.test(need)) || [0, ['مكان مرتب', 'ريحة حلوة', 'كوب شاي أو قهوة']])[1];
     const niceTxt = need && T(nice) ? `قبل ما ${need}، بجهّز ${T(nice)}.` : '';
     const renderModule2 = () => (
-        <Step key="s2" law={2} title="خلطة الإغراءات" idea="خل الشي اللي تحبه يصير بعد الشي اللي تتكاسل عنه. فتسوي الأول وإنت متحمس حق الثاني." art={<Blend need={need} want={want} />}>
+        <Step key="s2" law={2} title="الخلطة" idea="خل الشي اللي تحبه يصير بعد الشي اللي تتكاسل عنه. فتسوي الأول وإنت متحمس حق الثاني." art={<Blend need={need} want={want} />}>
             <Try title="سو خلطتك">
                 <label className="lx-line">بعد ما<input type="text" placeholder="أرد البيت" value={bundle.current} onChange={setB('current')} /></label>
                 <label className="lx-line">راح<input type="text" placeholder="أرتب البيت" value={bundle.need} onChange={setB('need')} /></label>
