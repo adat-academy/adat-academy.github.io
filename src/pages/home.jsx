@@ -115,6 +115,7 @@ const STYLE = `
     .hm-grid{stroke:#EDE9FE} html.dark .hm-grid{stroke:#1e1b4b}
     .hm-kufi{font-family:'Tajawal',sans-serif;font-weight:900;letter-spacing:-.01em}
     /* زر البداية أبيض بالفاتح والداكن */
+    @media(max-width:350px){.hm-sub{display:none}}
     .hm-go{background:#fff;color:#2E1065}
     .hm-go:hover{background:#F5F3FF}
     html.dark body.theme-light .hm-go,html.dark body.theme-light .hm-go i,html.dark body.theme-light .hm-go span{color:#2E1065}
@@ -296,7 +297,7 @@ const Hero = ({ wide = false }) => (
                     {WAYS.map(([href, t, sub, icon]) => (
                         <a key={href} href={href} className={`hm-go flex items-center gap-3 rounded-2xl px-4 ${wide ? 'min-h-[84px]' : 'min-h-[68px]'}`}>
                             <svg viewBox="0 0 24 24" width="34" height="34" className="shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#6D28D9" /><path d={icon} transform="translate(12 12) scale(.62) translate(-12 -12)" stroke="#fff" strokeWidth="3.6" strokeLinecap="round" /></svg>
-                            <span className="flex-1"><span className={`block font-black leading-snug ${wide ? 'text-2xl' : 'text-xl'}`}>{t}</span><span className="block text-sm font-bold text-violet-800">{sub}</span></span>
+                            <span className="flex-1"><span className={`block font-black leading-snug ${wide ? 'text-2xl' : 'text-xl'}`}>{t}</span><span className="hm-sub block text-sm font-bold text-violet-800">{sub}</span></span>
                             <i className="fa-solid fa-chevron-left text-sm" aria-hidden="true"></i>
                         </a>
                     ))}

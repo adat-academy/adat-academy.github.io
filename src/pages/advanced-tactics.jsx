@@ -69,7 +69,7 @@ const App = () => {
     const levelTxt = lv && (needNext ? nx && `عادتي ${lv[1]}، فراح ${nx}.` : `عادتي ${lv[1]}، فبكمل عليها مثل ما هي.`);
     const renderModule2 = () => (
         <Step key="s2" law={5} title="لا سهلة وايد ولا صعبة وايد" idea="إذا عادتك سهلة وايد تمل منها، وإذا صعبة وايد تتركها. أحسن شي تكون أصعب شوي من اللي متعود عليه الحين." art={<Level k={level.now} />}>
-            <Try title={h ? `شلون عليك "${h}" الحين؟` : 'شلون عليك عادتك الحين؟'}>
+            <Try title={h ? `شلون تشوف "${h}" الحين؟` : 'شلون تشوف عادتك الحين؟'}>
                 <Chips items={Object.keys(LEVEL).map((k) => [LEVEL[k][0], k])} value={level.now} onPick={(k) => setLevel({ now: level.now === k ? '' : k, next: '' })} />
                 <div role="status">{lv && <p className="lx-out">{lv[2]}</p>}</div>
                 {needNext && <><div className="lx-gap"></div><p><b>{lv[3]}</b></p>

@@ -4,7 +4,8 @@ export const SB_KEY = 'sb_publishable_gZGkBtC8905CqS_cNtw2CA_q2RIIYqH';
 const NS = 'habits-v2';
 const META = `${NS}:syncMeta`;
 const BASE = `${NS}:syncBase`; // آخر نسخة اتفق عليها الجهازين، عشان نعرف منو غيّر شنو
-const SKIP = new Set([META, BASE, `${NS}:theme`, `${NS}:noTrack`, `${NS}:vid`]);
+const FROM = `${NS}:syncFrom`; // مكتوب داخل النسخة: آخر نسخة شافها الجهاز اللي كتبها
+const SKIP = new Set([META, BASE, FROM, `${NS}:theme`, `${NS}:noTrack`, `${NS}:vid`]);
 const online = () => typeof window !== 'undefined' && /^https?:$/.test(window.location.protocol);
 
 export const rpc = async (fn, body, token) => {
@@ -59,7 +60,7 @@ const unseal = async (code, box) => {
 // يجيب البيانات المشفّرة. الكود نفسه ما يطلع من الجهاز أبداً، اللي يروح للسيرفر بصمته بس
 const fetchRemote = async (code) => {
     const rows = await rpc('sync_load', { p_key: await lookupId(code) });
-    if (rows && rows.length) return { data: await unseal(code, rows[0].data), at: Date.parse(rows[0].updated_at) };
+    if (rows && rows.length) { const { [FROM]: from, ...data } = (await unseal(code, rows[0].data)) || {}; return { data, from, at: Date.parse(rows[0].updated_at) }; }
     return null;
 };
 
@@ -102,8 +103,10 @@ export const mergeSnap = (base, local, remote) => {
     [...new Set([...Object.keys(local), ...Object.keys(remote)])].forEach((k) => { const v = merge3(parse((base || {})[k]), parse(local[k]), parse(remote[k])); if (v !== undefined) out[k] = J(v); });
     return out;
 };
-const readBase = () => { try { return JSON.parse(localStorage.getItem(BASE)) || {}; } catch (e) { return {}; } };
-const writeBase = (d) => { try { localStorage.setItem(BASE, J(d)); } catch (e) { localStorage.removeItem(BASE); } };
+// نحتفظ بآخر 4 نسخ اتفقنا عليها. إذا الجهاز الثاني كتب فوقنا وهو ما شاف آخر حفظ لنا، نقارن بالنسخة اللي شافها اهو، فما يضيع شي
+const bases = () => { try { const x = JSON.parse(localStorage.getItem(BASE)); return Array.isArray(x) ? x : []; } catch (e) { return []; } };
+const readBase = (from) => { const l = bases(), x = from === undefined ? l[0] : l.find((b) => b.at <= from); return (x && x.d) || {}; };
+const writeBase = (d, at) => { const l = bases().filter((b) => b.at < at); for (let n = 3; n >= 0; n--) { try { localStorage.setItem(BASE, J([{ at, d }, ...l.slice(0, n)])); return; } catch (e) { localStorage.removeItem(BASE); } } };
 // الصفحة المفتوحة تاخذ اليديد وهي مفتوحة. وإذا انمسح شي كامل نفتحها من يديد
 const refresh = (was, now) => {
     const keys = [...new Set([...Object.keys(was), ...Object.keys(now)])].filter((k) => was[k] !== now[k]);
@@ -112,7 +115,7 @@ const refresh = (was, now) => {
     window.dispatchEvent(new CustomEvent('habit-sync', { detail: keys.map((k) => k.slice(NS.length + 1)) }));
 };
 
-let running = null, last = 0;
+let running = null, last = 0, verify = null;
 const run = async () => {
     const m = readMeta(); if (!m || !m.key || !online()) return null;
     emit({ state: 'saving' });
@@ -122,13 +125,16 @@ const run = async () => {
         if (!cur || cur.key !== m.key) return null; // وقّف الحفظ واحنا ننطر
         let next = local;
         if (r && r.at > (cur.pushedAt || 0)) {
-            next = mergeSnap(readBase(), local, r.data || {});
+            next = mergeSnap(readBase(r.from), local, r.data);
             applySnapshot(next); refresh(local, next);
         }
         let at = r ? r.at : 0;
-        if (!r || J(sorted(next)) !== J(sorted(r.data || {}))) at = Date.parse(await rpc('sync_save', { p_key: await lookupId(m.key), p_data: await seal(m.key, next) }));
+        if (!r || J(sorted(next)) !== J(sorted(r.data))) {
+            at = Date.parse(await rpc('sync_save', { p_key: await lookupId(m.key), p_data: await seal(m.key, r ? { ...next, [FROM]: r.at } : next) }));
+            clearTimeout(verify); verify = setTimeout(pushNow, 4000); // نتأكد إن الجهاز الثاني ما كتب فوقنا بنفس اللحظة
+        }
         const end = readMeta(); if (!end || end.key !== m.key) return null;
-        writeBase(next); last = Date.now();
+        writeBase(next, at); last = Date.now();
         writeMeta({ key: m.key, pushedAt: at, changedAt: (end.changedAt || 0) >= started ? end.changedAt : 0 });
         emit({ state: 'saved', at });
         return at;
@@ -151,7 +157,7 @@ export const markWiped = () => { const m = readMeta(); if (m && m.key) writeMeta
 export const enableSync = async () => {
     const key = newCode(), data = snapshot();
     const at = Date.parse(await rpc('sync_save', { p_key: await lookupId(key), p_data: await seal(key, data) }));
-    writeBase(data); writeMeta({ key, pushedAt: at, changedAt: 0 });
+    writeBase(data, at); writeMeta({ key, pushedAt: at, changedAt: 0 });
     emit({ state: 'saved', at });
     return key;
 };
@@ -160,7 +166,7 @@ export const linkDevice = async (code) => {
     const r = await fetchRemote(key);
     if (!r) { const e = new Error('notfound'); e.notFound = true; throw e; }
     applySnapshot(r.data);
-    writeBase(snapshot()); writeMeta({ key, pushedAt: r.at, changedAt: 0 });
+    writeBase(snapshot(), r.at); writeMeta({ key, pushedAt: r.at, changedAt: 0 });
     return r.at;
 };
 export const disableSync = () => { writeMeta(null); localStorage.removeItem(BASE); };
@@ -168,7 +174,7 @@ export const deleteOnline = async () => { const m = readMeta(); if (!m || !m.key
 
 if (typeof window !== 'undefined') {
     const wake = () => { const m = readMeta(); if (m && m.key && ((m.changedAt || 0) > 0 || Date.now() - last > 15000)) pushNow(); };
-    setTimeout(wake, 300);
+    setTimeout(wake, 300); setInterval(() => { if (document.visibilityState === 'visible') wake(); }, 120000); // جهازه الثاني سجل شي وهالصفحة مفتوحة
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' || ((readMeta() || {}).changedAt || 0) > 0) wake(); });
     window.addEventListener('online', wake);
     // تبويبين بنفس الجهاز: اللي مفتوح من قبل ياخذ اليديد وما يكتب فوقه

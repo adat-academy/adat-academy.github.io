@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { atTime, inPlace, makePersist, store, seen, ShareCard, drawCert, dayStr, addDays, REVIEW_GAPS, shuffleOrder, burst, sparkle, firstHabitDraft, HabitChange } from '../shared.jsx';
 import { countDays, countCards, countNights } from '../curve.jsx';
 import { QUIZ as Q0 } from './quiz-index.js';
-import { emojiOf, isPrayer, yours, giftLine } from '../ideas.js';
+import { emojiOf, isPrayer, yours, giftLine, willDo } from '../ideas.js';
 import { QUIZ as Q1 } from './quiz-first-law.js';
 import { QUIZ as Q2 } from './quiz-second-law.js';
 import { QUIZ as Q3 } from './quiz-third-law.js';
@@ -423,7 +423,7 @@ const RemindPrompt = ({ habit, onClose, onSaveTime }) => {
                 <button type="button" disabled={!time} onClick={() => go(first)} className="w-full min-h-[58px] bg-violet-700 hover:bg-violet-800 disabled:opacity-40 text-white font-black text-lg rounded-2xl flex items-center justify-center gap-2 transition-colors"><i className="fa-solid fa-bell" aria-hidden="true"></i> {all ? 'ذكّرني كل يوم' : 'ذكّرني بأيامها'}</button>
                 <button type="button" onClick={onClose} className="mt-2 w-full min-h-[48px] text-slate-600 hover:text-slate-800 font-black">لا، مو الحين</button>
                 {time && <button type="button" onClick={() => go(first === 'google' ? 'file' : 'google')} className="block mx-auto min-h-[44px] text-violet-700 font-bold text-sm underline underline-offset-4">{first === 'google' ? 'تقويمي مو Google' : 'تقويمي Google'}</button>}
-                <p className="text-center text-slate-500 font-bold text-xs mt-1">وتلقى «تذكير» كل ما ضغطت على العادة.</p>
+                {!habit.isBad && <p className="text-center text-slate-500 font-bold text-xs mt-1">وتلقى «تذكير» كل ما ضغطت على العادة.</p>}
             </>)}
         </Sheet>
     );
@@ -554,7 +554,7 @@ const PlanSheet = ({ row, onClose, onSave }) => {
 export const designSentence = (h) => {
     const parts = [];
     if (S(h.stack)) parts.push(`بعد ما ${S(h.stack)}`);
-    let core = `راح ${h.name}`;
+    let core = willDo(h.name);
     if (PRAYERS[h.prayer]) core += ` بعد صلاة ${PRAYERS[h.prayer]}`;
     if (h.time) core += ` الساعة ${fmtTime(h.time)}`;
     if (S(h.place)) core += ` ${inPlace(h.place)}`;
@@ -753,7 +753,7 @@ const BadList = ({ bads, setBads, onFlash }) => {
             <div className="flex items-center justify-between gap-3 px-1">
                 <div className="min-w-0">
                     <h2 id="bad-h" className="text-xl md:text-2xl font-black text-slate-800">عادات أبي أتركها</h2>
-                    <p className="text-slate-500 font-bold text-sm mt-0.5">كم يوم صار لك بدونها. وإذا رجعت لها، سجّل السبب.</p>
+                    <p className="text-slate-600 font-bold text-sm mt-0.5">كم يوم صار لك بدونها. وإذا رجعت لها، سجّل السبب.</p>
                 </div>
                 {bads.length > 0 && bads.length < 3 && <button type="button" onClick={() => setEdit({})} className="shrink-0 min-h-[44px] bg-violet-700 hover:bg-violet-800 text-white font-black px-4 rounded-2xl shadow-md flex items-center gap-2 text-sm"><i className="fa-solid fa-plus" aria-hidden="true"></i> عادة أتركها</button>}
             </div>
@@ -799,7 +799,8 @@ const BadList = ({ bads, setBads, onFlash }) => {
                             {plan.length > 0 ? (
                                 <ul className="text-sm font-bold text-slate-800 space-y-1.5">{plan.map(([l, x]) => <li key={l} className="flex gap-2 items-baseline"><span className="shrink-0 w-16 text-[11px] font-black text-violet-700">{l}</span><span className="min-w-0">{x}</span></li>)}</ul>
                             ) : <p className="bg-slate-50 border border-dashed border-violet-200 rounded-xl p-3 text-center text-sm font-bold text-slate-600">ما كتبت شلون بتتركها للحين</p>}
-                            <div className="flex gap-2 pt-1">
+                            <button type="button" aria-pressed={b.ok === dayStr()} onClick={() => { const on = b.ok === dayStr(); setBads(bads.map((x) => (x.id === b.id ? { ...x, ok: on ? '' : dayStr() } : x))); if (!on) sparkle(); }} className={`w-full min-h-[50px] font-black rounded-xl transition-colors ${b.ok === dayStr() ? 'bg-emerald-50 text-emerald-800 border-2 border-emerald-300' : 'bg-violet-700 hover:bg-violet-800 text-white'}`}>{b.ok === dayStr() ? 'كفو، اليوم مشى بدونها' : 'اليوم ما سويتها'}</button>
+                            <div className="flex gap-2">
                                 <button type="button" onClick={() => setSlip(b)} className="flex-1 min-h-[46px] bg-slate-100 hover:bg-slate-200 text-slate-800 font-black rounded-xl text-sm">رجعت لها</button>
                                 <button type="button" onClick={() => setEdit(b)} className={`flex-1 min-h-[46px] px-2 leading-tight font-black rounded-xl text-sm ${plan.length ? 'bg-white border-2 border-violet-200 hover:border-violet-400 text-violet-700' : 'bg-violet-700 hover:bg-violet-800 text-white'}`}>{plan.length ? 'شلون بتركها' : 'اكتب شلون بتتركها'}</button>
                             </div>
@@ -808,7 +809,7 @@ const BadList = ({ bads, setBads, onFlash }) => {
                 );
             })}
             {edit && <BadSheet initial={edit} onClose={() => setEdit(null)} onSave={save} onDelete={() => { setBads(bads.filter((x) => x.id !== edit.id)); setEdit(null); onFlash('انمسحت'); }} />}
-            {slip && <SlipSheet bad={slip} onClose={() => setSlip(null)} onSave={(x) => { setBads(bads.map((b) => (b.id === slip.id ? { ...b, slips: [...(b.slips || []), x] } : b))); setSlip(null); onFlash('انسجلت. ابدأ من يديد الحين 💪'); }} />}
+            {slip && <SlipSheet bad={slip} onClose={() => setSlip(null)} onSave={(x) => { setBads(bads.map((b) => (b.id === slip.id ? { ...b, ok: '', slips: [...(b.slips || []), x] } : b))); setSlip(null); onFlash('انسجلت. ابدأ من يديد الحين 💪'); }} />}
         </section>
     );
 };
@@ -972,7 +973,7 @@ const SyncCard = ({ onFlash, bare = false }) => {
     const isWeb = /^https?:$/.test(window.location.protocol);
     useEffect(() => onSync((x) => { setSt(x); setMeta(syncMeta()); }), []);
     const when = (t) => (t ? new Date(t).toLocaleString('ar-KW-u-nu-latn', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '');
-    const enable = async () => { setBusy(true); setErr(''); try { await enableSync(); setMeta(syncMeta()); onFlash('انحفظت عاداتك ☁️ صوّر الكود'); } catch (e) { setErr('ما انحفظت، لأن ما قدرنا نوصل للسيرفر. تأكد من النت وجرّب مرة ثانية.'); } setBusy(false); };
+    const enable = async () => { setBusy(true); setErr(''); try { await enableSync(); setMeta(syncMeta()); onFlash('انحفظت عاداتك ☁️ صوّر الكود'); } catch (e) { setErr(/rate limited/.test(e.message) ? 'انحفظت أكواد وايد من نفس الشبكة اليوم. جرّب من نت تلفونك، أو باجر.' : 'ما انحفظت، لأن ما قدرنا نوصل للسيرفر. تأكد من النت وجرّب مرة ثانية.'); } setBusy(false); };
     const link = async () => {
         setBusy(true); setErr('');
         try { await linkDevice(code); onFlash('انربط الجهاز ✅'); setTimeout(() => window.location.reload(), 700); }
@@ -1201,7 +1202,7 @@ const App = () => {
     const [prog, setProg] = useP('program', {});
     const TABS = [['today', 'اليوم'], ['review', 'مراجعتي'], ['bad', 'أتركها'], ['program', '30 يوم'], ['plan', 'خطتي']];
     const [detailId, setDetailId] = useState(null);
-    const [tab, setTabState] = useState(() => { const m = /tab=(\w+)/.exec(window.location.hash || ''); return m && TABS.some((t) => t[0] === m[1]) ? m[1] : 'today'; });
+    const [tab, setTabState] = useState(() => { const m = /tab=(\w+)/.exec(window.location.hash || ''); return m && TABS.some((t) => t[0] === m[1]) ? m[1] : !habits.length && bads.length ? 'bad' : 'today'; }); // اللي يترك عادة بس، يفتح على عادته
     const [prompting, setPrompting] = useState(null);
     const [openSet, setOpenSet] = useState(() => (/sync/.test(window.location.hash || '') ? 'sync' : null));
     const toggleSet = (k) => setOpenSet((o) => (o === k ? null : k));
@@ -1259,6 +1260,9 @@ const App = () => {
         const m = /[&#]new=(\w+)/.exec(window.location.hash || ''), h = m && habits.find((x) => x.id === m[1]);
         if (m) { try { history.replaceState(null, '', '#tab=today'); } catch (e) { /* */ } }
         if (h && !askRemind(h, 500)) flash('انحفظت عادتك');
+        const m2 = /[&#]newbad=(\w+)/.exec(window.location.hash || ''), b = m2 && bads.find((x) => String(x.id) === m2[1]);
+        if (m2) { try { history.replaceState(null, '', '#tab=bad'); } catch (e) { /* */ } }
+        if (b && !askRemind({ id: b.id, name: `أتركها: ${b.name}`, emoji: b.emoji, days: ALL_DAYS, isBad: true }, 500)) flash('بدا العداد');
     }, []);
     const flash = (t) => { setToast(t); setTimeout(() => setToast(''), 2600); };
     const saveHabit = (f) => {
@@ -1424,7 +1428,7 @@ const App = () => {
                         <p className="text-violet-300 font-bold text-sm flex items-center gap-2"><img src="icon-192.png" alt="" width="24" height="24" className="w-6 h-6 rounded-full ring-1 ring-violet-300/30" />{dateLabel}</p>
                         <h1 className="text-3xl md:text-4xl font-black mt-0.5">عاداتي</h1>
                         {bestCur > 0 ? <p className="text-violet-100 font-bold text-sm max-[359px]:text-xs leading-6 h-6 whitespace-nowrap mt-1"><Gem /> أطول سلسلة: {countDays(bestCur)}</p>
-                            : <p className="text-violet-100 font-bold text-sm leading-6 h-6 mt-1">سجّل عادتك اليوم.</p>}
+                            : <p className="text-violet-100 font-bold text-sm leading-6 h-6 mt-1">{tab === 'bad' && bads.length ? 'كل يوم بدونها ينحسب لك.' : 'سجّل عادتك اليوم.'}</p>}
                     </div>
                     {habits.length > 0 && <Ring value={doneTodayN} total={dueToday.length} size={tab === 'today' ? 76 : 56} />}
                 </div>
@@ -1448,6 +1452,7 @@ const App = () => {
                 </div>
             </nav>
 
+            {prompting && <RemindPrompt habit={prompting} onClose={() => setPrompting(null)} onSaveTime={(v) => !prompting.isBad && setHabits((hs) => hs.map((h) => (h.id === prompting.id ? { ...h, ...v } : h)))} />}
             {tab === 'today' && (<>
             {/* عادات اليوم */}
             <section id="today" aria-labelledby="today-t">
@@ -1464,7 +1469,7 @@ const App = () => {
                 {habits.length === 0 && (
                     <div className="text-center bg-white border-2 border-dashed border-slate-300 rounded-3xl p-8">
                         <div className="text-5xl mb-3">🌱</div>
-                        <p className="font-black text-slate-700 text-lg mb-1">ما عندك عادات للحين</p>
+                        <p className="font-black text-slate-700 text-lg mb-1">{bads.length ? 'ما عندك عادة تبنيها للحين' : 'ما عندك عادات للحين'}</p>
                         <p className="text-slate-500 font-medium mb-5">{draft ? 'ضيف أول عادة، وتقدر تعدلها بأي وقت.' : 'سو أول عادة لك بكم ضغطة، وتقدر تعدلها بأي وقت.'}</p>
                         {draft ? (
                             <div className="bg-violet-50 border border-violet-200 rounded-2xl p-4 text-right mb-4">
@@ -1559,7 +1564,6 @@ const App = () => {
                 onWhy={() => { setDetailId(null); setWhyFor(detailHabit); }}
                 onEdit={() => { setDetailId(null); setEditing(fill(detailHabit)); }} />}
             {editing && <HabitSheet initial={editing} onClose={() => setEditing(null)} onSave={saveHabit} onDelete={editing.id ? () => removeHabit(editing.id) : null} />}
-            {prompting && <RemindPrompt habit={prompting} onClose={() => setPrompting(null)} onSaveTime={(v) => setHabits((hs) => hs.map((h) => (h.id === prompting.id ? { ...h, ...v } : h)))} />}
             {reminding && <ReminderSheet habit={reminding} onClose={() => setReminding(null)} onSaveTime={(v) => (reminding.isMuh ? setMuhTime(v.time) : setHabits(habits.map((h) => (h.id === reminding.id ? { ...h, ...v } : h))))} />}
             {designing && <DesignSheet habit={designing.habit} focus={designing.focus} defIdentity={defIdentity} onClose={() => setDesigning(null)} onSave={(f) => { setHabits(habits.map((h) => (h.id === f.id ? { ...h, ...f, identity: S(f.identity), stack: S(f.stack), place: S(f.place), env: S(f.env), bundle: S(f.bundle), twoMin: S(f.twoMin), reward: S(f.reward) } : h))); toLesson(f); setDesigning(null); flash('انحفظ التصميم 🧩'); }} />}
             {whyFor && <WhySheet habit={whyFor} onClose={() => setWhyFor(null)}

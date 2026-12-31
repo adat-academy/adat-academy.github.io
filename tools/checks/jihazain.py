@@ -49,6 +49,10 @@ with sync_playwright() as p:
     NET[0] = False; tick(N, 'أستغفر'); N.wait_for_timeout(1800); NET[0] = True; N.evaluate("()=>dispatchEvent(new Event('online'))"); N.wait_for_timeout(2500); A.goto(B + 'robots.txt'); A.goto(B + 'my-habits.html#tab=today'); A.wait_for_timeout(2500); ok('اللي انسجل بدون نت وصل', 'c' in chk(A), chk(A))
     # 5: تبويبين بنفس الجهاز
     A2 = A.context.new_page(); A2.goto(B + 'my-habits.html#tab=today'); A2.wait_for_timeout(1200); A2.locator('button[aria-label^="شيل تسجيل أمشي"]').first.click(); A2.wait_for_timeout(900); ok('التبويب الثاني تحدث', A.locator('button[aria-label^="سجّل أمشي"]').count() > 0); A.wait_for_timeout(2500)
+    # 5ب: الاثنين يسجلون بنفس اللحظة: ولا وحدة تضيع
+    A2.close(); N.goto(B + 'robots.txt'); N.goto(B + 'my-habits.html#tab=today'); N.wait_for_timeout(2500); one, two = chk(A), chk(N); ok('متفقين قبل اللحظة', one == two, (one, two))
+    J1 = "()=>document.querySelector('button[aria-label^=\"سجّل أمشي\"]').click()"; J2 = "()=>document.querySelector('button[aria-label^=\"شيل تسجيل أستغفر\"]').click()"
+    A.evaluate(J1); N.evaluate(J2); A.wait_for_timeout(9000); [g.evaluate("()=>dispatchEvent(new Event('online'))") for g in (N, A)]; A.wait_for_timeout(16000); [g.evaluate("()=>dispatchEvent(new Event('online'))") for g in (N, A)]; A.wait_for_timeout(3000); x, y = chk(A), chk(N); ok('بنفس اللحظة: الاثنين وصلوا', x == y and 'b' in x and 'c' not in x, (x, y))
     # 6: امسح كل شي يوصل للنسخة، والأول ما يرجعه
     N.goto(B + 'robots.txt'); N.goto(B + 'my-habits.html#tab=plan'); N.wait_for_timeout(2500); N.locator('button', has_text='امسح كل بياناتي').first.click(); N.wait_for_timeout(300); N.locator('#reset button').last.click(); N.wait_for_timeout(300)
     if get(N, 'my-habits:habits'): N.locator('#reset button', has_text='أكيد').first.click()
@@ -73,6 +77,8 @@ with sync_playwright() as p:
             if not shown(g): continue
             btn = g.locator('[role=dialog] button, [role=dialog] a', has_text='ذكّرني كل يوم').first; ok(f'{t}: الزر واضح', btn.count() == 1 or g.locator('[role=dialog]', has_text='متى').count(), g.locator('[role=dialog]').inner_text())
             g.locator('[role=dialog]', has_text=Q).locator('button', has_text='لا، مو الحين').click(); g.wait_for_timeout(500); ok(f'{t}: يقدر يطوفه', not shown(g)); g.goto(B + 'robots.txt'); g.goto(B + 'my-habits.html'); g.wait_for_timeout(1200); ok(f'{t}: ما يطلع مرة ثانية', not shown(g)); ok(f'{t}: بدون أخطاء', not g.er, g.er); g.context.close()
+        g = dev(ua=UA[ua]); g.goto(B + 'khitta.html#tark'); g.wait_for_timeout(700); g.locator('.lx-chips button').first.click(); g.wait_for_timeout(1000); g.locator('.lx-chips button').first.click(); g.wait_for_timeout(1000); g.locator('.kh-now button').click(); g.wait_for_timeout(1800)
+        ok(f'{ua}، أترك عادة: طلع التذكير', shown(g)); g.locator('[role=dialog] button', has_text='لا، مو الحين').click(); g.wait_for_timeout(400); g.locator('button', has_text='اليوم ما سويتها').click(); g.wait_for_timeout(300); ok(f'{ua}، أترك عادة: يسجل يومه', 'اليوم مشى بدونها' in g.inner_text('body')); g.goto(B + 'robots.txt'); g.goto(B + 'my-habits.html'); g.wait_for_timeout(900); ok('يفتح على عادته', 'أسهر على التلفون' in g.inner_text('body') and not shown(g)); ok('بدون أخطاء', not g.er, g.er); g.context.close()
         g = dev(ua=UA[ua]); khitta(g); btn = g.locator('[role=dialog] button, [role=dialog] a', has_text='ذكّرني كل يوم').first
         if ua == 'iPhone':
             with g.expect_download(timeout=5000) as dl: btn.click()

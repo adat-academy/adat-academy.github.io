@@ -6,7 +6,7 @@ import { Guy, WhenScene, StackScene, HideScene, badKind, cut } from '../law1.jsx
 import { Room, Shade, Cost, Swap } from '../law2.jsx';
 import { Tiny, Wall } from '../law3.jsx';
 import { Reward } from '../law4.jsx';
-import { find, TINY, ANY_TINY, GIFTS, ANY_GIFT, PLANS, ANY_PLAN, QUITS, ANY_QUIT, WANTS_QUIT, giftOf, emojiOf, isPrayer } from '../ideas.js';
+import { find, TINY, ANY_TINY, GIFTS, ANY_GIFT, PLANS, ANY_PLAN, QUITS, ANY_QUIT, WANTS_QUIT, willDo, giftOf, emojiOf, isPrayer } from '../ideas.js';
 
 // خمس أسئلة وتطلع خطة: وحدة حق اللي يبني عادة، ووحدة حق اللي يترك عادة (#tark). حق اللي جاي من ريل وما عنده وقت يبدأ الدورة الحين
 const useP = makePersist('khitta');
@@ -103,11 +103,11 @@ const Build = ({ setMode, toQuit }) => {
     const type = (k) => (v) => { f.stop(); setD({ ...d, [k]: v }); };
     const pick = (k, ok = () => true) => (v) => { const x = { ...d, [k]: seen(T(d[k])) === v ? '' : v }; setD(x); if (x[k] && ok(x)) soon(); else f.stop(); };
     const same = T(d.time) === 'أول ما يأذن', when = [T(d.time) && nb(atTime(d.time)), T(d.place) && nb(inPlace(d.place))].filter(Boolean).join(' ');
-    const whenTxt = when && `راح ${same ? base.replace(/\s*أول الوقت$/, '') : name} ${when}`;
+    const whenTxt = when && `${willDo(same ? base.replace(/\s*أول الوقت$/, '') : name)} ${when}`;
     const rows = [
         ['منو بتصير', name && `أنا ${me}`, 0],
         ['متى ووين', whenTxt, 1],
-        ['بعد شنو بتسويها', T(d.stack) && `بعد ما ${T(d.stack)}، راح ${base}`, 2],
+        ['بعد شنو بتسويها', T(d.stack) && `بعد ما ${T(d.stack)}، ${willDo(base)}`, 2],
         [pray ? 'تتجهّز لها' : 'إذا كنت تعبان', T(d.tiny), 3],
         ['مكافأتك بعدها', giftOf(name, d.gift), 4],
     ];
@@ -161,7 +161,7 @@ const Build = ({ setMode, toQuit }) => {
                     <div className="kh-nav">
                         {n === 0 && !back && quit ? <>
                             <p className="lx-hint" role="status">هذي عادة تبي تتركها، ولها أسئلة ثانية تناسبها.</p>
-                            <button type="button" className="lx-btn" onClick={() => { setD(EMPTY); toQuit(name.replace(WANTS_QUIT, '')); }}>سو خطة تركها</button>
+                            <button type="button" className="lx-btn" onClick={() => { setD(EMPTY); toQuit(name.replace(/^(راح\s+|أبي\s+|ابي\s+)?(أ|ا)?(ترك|بطل|بطّل|وقف|وقّف|هد|هدّ|قطع|قلع)\s+/, '')); }}>سو خطة تركها</button>
                             <button type="button" className="kh-back" onClick={next}>لا، أبي أبنيها</button>
                         </> : <button type="button" className="lx-btn" disabled={n === 0 && !s.ok} onClick={next}>{back ? 'احفظ وارجع لخطتك' : n === 4 ? 'طلّع خطتي' : s.ok ? 'الياي' : n === 0 ? 'اختار عادتك أول' : 'طوّف هالسؤال'}</button>}
                         {n > 0 && !back && <button type="button" className="kh-back" onClick={() => go(n - 1)}>ارجع</button>}
@@ -212,7 +212,7 @@ const Quit = ({ setMode, start }) => {
             if (T(d.hard) && !T(O('third-law:friction').bad)) { store.set('third-law:friction', { good: '', ...O('third-law:friction'), bad: T(d.hard) }); store.set('third-law:invert', { devices: [T(d.hard)], own: '', habit: name }); }
         }
         store.set('khitta:qq', 0, true); store.set('khitta:quit', EMPTY_Q, true);
-        window.location.href = 'my-habits.html#tab=bad&start';
+        window.location.href = `my-habits.html#tab=bad&newbad=${nb1.id}`;
     };
     const plan = q === 5 && name, n = plan ? 5 : Math.min(q, 4), s = QS[n];
     useEffect(() => { if (q === 5 && !name) go(0); }, [q, name]);
