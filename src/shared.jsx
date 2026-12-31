@@ -445,6 +445,8 @@ export const clockOf = (text) => {
 };
 // «9 بالليل» تصير «الساعة 9 بالليل»، و«بعد المغرب» تتم مثل ما هي
 export const atTime = (t) => { const x = S0(t); return /^[0-9٠-٩]/.test(x) ? `الساعة ${x}` : x; };
+// «في» قبل المكان، إلا إذا الزاير كاتب معاه كلمته: بالفراش، على القنفة، عند الباب، بغرفتي. و«بيتنا» تصير «في بيتنا»
+export const inPlace = (v) => { const x = S0(v); return !x || /^(?:بال|عند|(?:في|على|يمّ?|داخل|برا)(?=\s|$)|ب(?:غرف|بيت|دار|فراش|سيار|مكتب|صال|حوش))/.test(x) ? x : `في ${x}`; };
 export const firstHabitDraft = () => {
     const it = store.get('first-law:intention', {}) || {}, st = store.get('first-law:stacking', {}) || {};
     const name = S0(st.newAction) || S0(it.action);

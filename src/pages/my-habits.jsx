@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
-import { atTime, makePersist, store, seen, ShareCard, drawCert, dayStr, addDays, REVIEW_GAPS, shuffleOrder, burst, sparkle, firstHabitDraft, HabitChange } from '../shared.jsx';
+import { atTime, inPlace, makePersist, store, seen, ShareCard, drawCert, dayStr, addDays, REVIEW_GAPS, shuffleOrder, burst, sparkle, firstHabitDraft, HabitChange } from '../shared.jsx';
 import { countDays, countCards, countNights } from '../curve.jsx';
 import { QUIZ as Q0 } from './quiz-index.js';
 import { emojiOf, isPrayer } from '../ideas.js';
@@ -563,7 +563,7 @@ export const designSentence = (h) => {
     let core = `راح ${h.name}`;
     if (PRAYERS[h.prayer]) core += ` بعد صلاة ${PRAYERS[h.prayer]}`;
     if (h.time) core += ` الساعة ${fmtTime(h.time)}`;
-    if (S(h.place)) core += /^(في|على|عند|داخل|برا|ب)/.test(S(h.place)) ? ` ${S(h.place)}` : ` في ${S(h.place)}`;
+    if (S(h.place)) core += ` ${inPlace(h.place)}`;
     parts.push(core);
     return parts.join('، ');
 };
@@ -667,6 +667,7 @@ const WhySheet = ({ habit, onClose, onAction, onLog }) => {
 // «وحدة» تنحفظ مثل ما هي (المحفوظ عند الزاير ما يتغير)، ونبين لها كلام يديد بس
 const feelText = (x) => String(x || '').replace(/^😔 وحدة$/, '😔 قاعد بروحي');
 const FEELINGS = ['😐 ملل', '😰 توتر', '😴 تعب', '😔 وحدة', '👥 مع الربع', '📱 عادة بس', '😠 زعل', '🎉 مستانس'];
+const FEEL_SAY = { '😐 ملل': 'لما تكون ملان', '😰 توتر': 'لما تكون متوتر', '😴 تعب': 'لما تكون تعبان', '😔 وحدة': 'لما تكون قاعد بروحك', '👥 مع الربع': 'لما تكون ويا ربعك', '📱 عادة بس': 'لأنك متعوّد عليها', '😠 زعل': 'لما تكون زعلان', '🎉 مستانس': 'لما تكون مستانس' };
 const cleanDays = (b) => {
     const last = (b.slips || []).map((x) => x.d).sort().slice(-1)[0];
     const from = last || b.started || dayStr();
@@ -795,7 +796,7 @@ const BadList = ({ bads, setBads, onFlash }) => {
                             {(tf || tw || th) && slips.length >= 2 && (
                                 <div className="bg-amber-50 rounded-xl px-3 py-2.5">
                                     <p className="text-xs font-black text-amber-800">متى ترجع لها أكثر؟</p>
-                                    <p className="text-sm font-bold text-amber-900 leading-relaxed">{[tf && (feelText(tf[0]) !== tf[0] ? 'أكثر شي لما تكون قاعد بروحك' : `أكثر شي لما تحس بـ${tf[0].replace(/^\S+\s/, '')}`), tw && `في ${tw[0]}`, th && `وقت ${th[0]}`].filter(Boolean).join('، ')}. جهّز خطتك لهاللحظات بالذات.</p>
+                                    <p className="text-sm font-bold text-amber-900 leading-relaxed">{[tf && FEEL_SAY[tf[0]] && `أكثر شي ${FEEL_SAY[tf[0]]}`, tw && inPlace(tw[0]), th && `وقت ${th[0]}`].filter(Boolean).join('، ')}. جهّز خطتك لهاللحظات بالذات.</p>
                                 </div>
                             )}
                             {plan.length > 0 ? (
@@ -1338,7 +1339,7 @@ const App = () => {
     const L = (k) => S(store.get(k, ''));
     const plan = [
         { t: 'منو أبي أصير', v: S(idx.identity) && `أنا ${S(idx.identity)}`, href: 'intro.html#step-5', f: [['أنا...', 'index:identityData', 'identity', 'قارئ']] },
-        { t: 'متى ووين', v: S(intention.action) && `راح ${S(intention.action)}${S(intention.time) ? ` ${atTime(intention.time)}` : ''}${S(intention.location) ? ` في ${S(intention.location)}` : ''}`, href: 'first-law.html#step-2', f: [['شنو عادتك؟', 'first-law:intention', 'action', 'أقرا كل يوم'], ['الساعة كم؟', 'first-law:intention', 'time', '9'], ['وين؟', 'first-law:intention', 'location', 'الصالة']] },
+        { t: 'متى ووين', v: S(intention.action) && `راح ${S(intention.action)}${S(intention.time) ? ` ${atTime(intention.time)}` : ''}${S(intention.location) ? ` ${inPlace(intention.location)}` : ''}`, href: 'first-law.html#step-2', f: [['شنو عادتك؟', 'first-law:intention', 'action', 'أقرا كل يوم'], ['الساعة كم؟', 'first-law:intention', 'time', '9'], ['وين؟', 'first-law:intention', 'location', 'الصالة']] },
         { t: 'اللصقة', v: S(stacking.current) && S(stacking.newAction) && `بعد ما ${S(stacking.current)}، راح ${S(stacking.newAction)}`, href: 'first-law.html#step-3', f: [['بعد ما...', 'first-law:stacking', 'current', 'أشرب قهوتي'], ['راح...', 'first-law:stacking', 'newAction', 'أقرا صفحتين']] },
         { t: 'اللي يذكرني فيها', v: S(env.goodCue), href: 'first-law.html#step-4', f: [['شنو تحط جدامك؟', 'first-law:env', 'goodCue', 'كتاب على المخدة']] },
         { t: 'خلطتي', v: S(bundle.need) && S(bundle.want) && `${S(bundle.current) ? `بعد ما ${S(bundle.current)}، ` : ''}راح ${S(bundle.need)}، وبعدها ${S(bundle.want)}`, href: 'second-law.html#step-2', f: [['بعد ما...', 'second-law:bundle', 'current', 'أرد البيت'], ['راح...', 'second-law:bundle', 'need', 'أرتب البيت'], ['وبعدها...', 'second-law:bundle', 'want', 'أشوف حلقة']] },

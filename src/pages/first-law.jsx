@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { makePersist, store, atTime, LessonShell } from '../shared.jsx';
+import { makePersist, store, atTime, inPlace, LessonShell } from '../shared.jsx';
 import { Step, Try, Saying, MoreSayings, Coming, Chips, Plan } from '../step.jsx';
 import { Jasim } from '../jasim.jsx';
 import { DayScene, TYPES, WhenScene, StackScene, RoomScene, CUES, HideScene, badKind, DayFilm } from '../law1.jsx';
@@ -81,7 +81,7 @@ const App = () => {
     // ---- 2: متى ووين
     const setInt = (k) => (e) => setIntention({ ...intention, [k]: e.target.value });
     const planOk = T(intention.action) && T(intention.time) && T(intention.location);
-    const planTxt = `راح ${T(intention.action)} ${atTime(intention.time)} في ${T(intention.location)}.`;
+    const planTxt = `راح ${T(intention.action)} ${atTime(intention.time)} ${inPlace(intention.location)}.`;
     const renderModule2 = () => (
         <Step key="l2" law={1} title="متى؟ ووين؟" idea={<>"باجر ببلش" ما تكفي. حدد الساعة والمكان، ولما يصير وقتها ما تحتاج تفكر.</>}
             art={<WhenScene time={T(intention.time)} place={T(intention.location)} />}>

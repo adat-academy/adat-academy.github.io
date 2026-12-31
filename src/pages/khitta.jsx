@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { makePersist, store, seen, dayStr, burst, clockOf, atTime, wrapLines, ShareCard } from '../shared.jsx';
+import { makePersist, store, seen, dayStr, burst, clockOf, atTime, inPlace, wrapLines, ShareCard } from '../shared.jsx';
 import { Chips } from '../step.jsx';
 import { Guy, WhenScene, StackScene, cut } from '../law1.jsx';
 import { Room, Shade } from '../law2.jsx';
@@ -73,7 +73,7 @@ const App = () => {
             <label className="kh-own">{label}<input type="text" maxLength={60} placeholder={ph} value={list.includes(seen(T(d[k]))) ? '' : d[k]} onChange={type(k)} /></label>
         </>
     );
-    const when = [T(d.time) && nb(atTime(d.time)), T(d.place) && nb(`في ${T(d.place)}`)].filter(Boolean).join(' ');
+    const when = [T(d.time) && nb(atTime(d.time)), T(d.place) && nb(inPlace(d.place))].filter(Boolean).join(' ');
     const rows = [
         ['منو بتصير', T(d.me) && `أنا ${T(d.me)}`],
         ['متى ووين', when && `راح ${name} ${when}`],
