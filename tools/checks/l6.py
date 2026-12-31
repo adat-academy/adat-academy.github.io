@@ -29,7 +29,7 @@ with S() as p:
         art('c0');ch('المخدة');g.wait_for_timeout(900);art('c1');ch('مؤشر');g.locator('.lx-try input').last.fill('أسكّر التلفزيون');g.wait_for_timeout(1000);sh('2');nx()
         art('t0');ch('صفحة وحدة');g.wait_for_timeout(1100);art('t1');sh('3');nx()
         art('a0');ch("تحويل");g.wait_for_timeout(700);art('am');ch('عدم الإزعاج');g.wait_for_timeout(2200);art('a1');sh('4');nx()
-        art('w0');ch('أقفل');g.wait_for_timeout(1000);art('w1');ch('برا الغرفة');g.locator('.lx-try input').last.fill('أقرا بدالها');g.wait_for_timeout(1100);art('w3');sh('5');nx();sh('6')
+        art('w0');ch('أقفل');g.wait_for_timeout(1000);art('w1');ch('بعيد عن الفراش');g.locator('.lx-try input').last.fill('أقرا بدالها');g.wait_for_timeout(1100);art('w3');sh('5');nx();sh('6')
         g.locator('.fm-play').click();cap=[]
         for i in range(6):g.wait_for_timeout(2700);cap.append(g.locator('.fm-cap').inner_text());g.locator('.fm').screenshot(path=f'/tmp/U{name}{i}.png');g.wait_for_timeout(2500)
         print(name,hs);print(cap if name=='m' else '',e)

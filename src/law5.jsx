@@ -33,7 +33,7 @@ export const Level = ({ k }) => {
     return (
         <Room label={{ easy: 'العارضة على الأرض، ومل ونام', ok: 'العارضة فوق مستواه بشوي، ونقزها', hard: 'العارضة عالية وايد، وتعايز' }[k] || 'عارضة وينطر يعرف ارتفاعها'}>
             <path d="M112 198 V44 M178 198 V44" stroke="#6B4DB3" strokeWidth="8" strokeLinecap="round" />
-            <g className="lv-bar" style={at(0, y)}><rect x="106" y="-5" width="78" height="10" rx="5" fill={k === 'ok' ? '#10B981' : k ? '#E11D48' : '#F59E0B'} /><text x="145" y="-13" textAnchor="middle" fill="#4C3290" style={{ ...TX, fontSize: 16 }}>عادتك</text></g>
+            <g className="lv-bar" style={at(0, y)}><rect x="106" y="-5" width="78" height="10" rx="5" fill={k === 'ok' ? '#10B981' : k ? '#E11D48' : '#F59E0B'} /><text x="145" y="-13" textAnchor="middle" fill="#2E1065" style={{ ...TX, fontSize: 16 }}>عادتك</text></g>
             {say && <text key={say} className="a-in" x="170" y="28" textAnchor="middle" fill={k === 'ok' ? '#047857' : '#BE123C'} style={{ ...TX, fontSize: 19 }}>{say}</text>}
             {k !== 'ok' && <Shade x={258} />}
             <g key={k || 'n'} className={k === 'ok' ? 'lv-jump' : ''}><Guy x={k === 'ok' ? 54 : 258} y={198} s={0.94} mood={{ easy: 'sleep', ok: 'happy', hard: 'tired' }[k] || 'look'} to={[-4, -1]} /></g>

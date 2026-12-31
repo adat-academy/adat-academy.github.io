@@ -853,7 +853,7 @@ export const LessonShell = ({ page, badge, modules, render, quiz, next, finishTi
                     ) : (
                         <>
                         {quizDone && <p className={`text-center text-sm font-bold ${dark ? 'text-emerald-400' : 'text-emerald-700'}`} role="status"><i className="fa-solid fa-circle-check ml-1" aria-hidden="true"></i> انحسب لك الدرس</p>}
-                        <button type="button" onClick={finish} className="w-full min-h-[56px] bg-gradient-to-l from-emerald-500 to-teal-500 text-white px-6 rounded-2xl font-black flex items-center justify-center gap-2 shadow-lg text-base md:text-lg hover:brightness-105 transition">
+                        <button type="button" onClick={finish} className="w-full min-h-[56px] bg-gradient-to-l from-emerald-700 to-teal-700 text-white px-6 rounded-2xl font-black flex items-center justify-center gap-2 shadow-lg text-base md:text-lg hover:brightness-105 transition">
                             <i className="fa-solid fa-flag-checkered" aria-hidden="true"></i> خلصت {finishTitle}! {next ? 'ودني للي بعده' : ''}
                         </button>
                         </>

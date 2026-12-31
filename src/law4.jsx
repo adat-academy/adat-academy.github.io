@@ -11,12 +11,12 @@ const STAR = 'M0 -24 l7 15 l16.5 2.2 l-12 11.5 l3 16.3 l-14.5 -8 l-14.5 8 l3 -16
 export const Reward = ({ on }) => (
     <Room label={on ? 'خذ مكافأة صغيرة الحين، وكمل طريقه للنجمة الكبيرة' : 'تعب الحين، والنجمة الكبيرة بعيدة'}>
         <circle cx="50" cy="118" r="58" fill="url(#gHalo)" opacity=".55" /><path d="M50 136 V178" stroke="#6B4DB3" strokeWidth="6" strokeLinecap="round" /><g transform="translate(50 122) scale(1.25)"><path d={STAR} fill="#F59E0B" /></g>
-        <text x="50" y="206" textAnchor="middle" fill="#fff" style={{ ...TX, fontSize: 16 }}>بعدين</text>
+        <text x="50" y="206" textAnchor="middle" fill="#1E1B3A" style={{ ...TX, fontSize: 16 }}>بعدين</text>
         <path d="M92 190 H176" stroke="#FFE9A8" strokeWidth="5" strokeLinecap="round" strokeDasharray="3 13" />
         <circle className="cz-halo" cx="208" cy="150" r="54" fill="url(#gHalo)" style={{ opacity: on ? 1 : 0 }} />
         <rect x="188" y="156" width="40" height="32" rx="6" fill="none" stroke="#fff" strokeWidth="3" strokeDasharray="6 6" className="cz-halo" style={{ opacity: on ? 0 : 0.85 }} />
         <g className="rw-gift" style={on ? undefined : { ...at(0, -190), opacity: 0 }}><rect x="188" y="156" width="40" height="32" rx="5" fill="#DB2777" /><rect x="184" y="148" width="48" height="12" rx="4" fill="#F472B6" /><path d="M208 148 V188" stroke="#FCE7F3" strokeWidth="7" /><path d="M208 148 C196 128 184 142 208 148 C232 142 220 128 208 148Z" fill="none" stroke="#F472B6" strokeWidth="5" /></g>
-        <text x="208" y="209" textAnchor="middle" fill="#fff" style={{ ...TX, fontSize: 16 }}>الحين</text>
+        <text x="208" y="209" textAnchor="middle" fill="#1E1B3A" style={{ ...TX, fontSize: 16 }}>الحين</text>
         <Shade x={280} /><g key={on ? 1 : 0} className={on ? 'rd-hop' : ''}><Guy x={280} y={198} mood={on ? 'happy' : 'tired'} /></g>
     </Room>
 );

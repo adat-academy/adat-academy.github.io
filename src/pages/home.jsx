@@ -115,7 +115,7 @@ const STYLE = `
     .hm-grid{stroke:#EDE9FE} html.dark .hm-grid{stroke:#1e1b4b}
     .hm-kufi{font-family:'Tajawal',sans-serif;font-weight:900;letter-spacing:-.01em}
     /* زر البداية أبيض بالفاتح والداكن */
-    @media(max-width:350px){.hm-sub{display:none}}
+    @media(max-width:350px){.hm .hm-h{font-size:1.55rem}}
     .hm-go{background:#fff;color:#2E1065}
     .hm-go:hover{background:#F5F3FF}
     html.dark body.theme-light .hm-go,html.dark body.theme-light .hm-go i,html.dark body.theme-light .hm-go span{color:#2E1065}
@@ -253,7 +253,7 @@ const TryStack = ({ i = 1, wide = false }) => {
 // ===== حقايق تخليه ما يفوت الموقع =====
 const FACTS = [
     ['fa-gift', 'مجاني بالكامل', 'كل الدروس والأدوات'],
-    ['fa-user-slash', 'بدون تسجيل', 'لا إيميل ولا رقم'],
+    ['fa-user-slash', 'بدون تسجيل', 'وكلامك محفوظ بجهازك'],
     ['fa-comments', 'باللهجة الكويتية', 'كأن واحد من ربعك يشرح'],
     ['fa-mobile-screen', 'مثل التطبيق', 'تحطه بشاشة التلفون'],
 ];
@@ -277,33 +277,32 @@ const Facts = ({ i = 1, wide = false }) => (
 
 // ===== أول شاشة: شنو هالموقع، وإنه مجاني، وشنو يضغط. وكل واحد يلقى مكانه: اللي يبني واللي يترك =====
 const WAYS = [
-    ['khitta.html', 'أبني عادة زينة', 'أقرا، أمشي، أنام مبجر', 'M12 5v14M5 12h14'],
-    ['khitta.html#tark', 'أترك عادة شينة', 'السهر، التلفون، المطاعم', 'M6 6l12 12M18 6L6 18'],
+    ['khitta.html', 'أبني عادة زينة', 'M12 5v14M5 12h14'],
+    ['khitta.html#tark', 'أترك عادة شينة', 'M6 6l12 12M18 6L6 18'],
 ];
 const Hero = ({ wide = false }) => (
     <header className={`hm-rise relative overflow-hidden text-white ${wide ? 'rounded-[2.5rem] px-16 py-14 shadow-[0_40px_80px_-40px_rgba(46,16,101,.9)]' : 'rounded-[2rem] p-5 sm:p-8 shadow-[0_30px_60px_-30px_rgba(46,16,101,.9)]'}`} style={{ '--i': 0, background: HERO_BG }}>
         <div className={wide ? 'grid grid-cols-[1.15fr_1fr] gap-14 items-center' : ''}>
             <div>
                 <div className="flex items-center justify-between gap-3">
-                    <p className={`inline-flex font-black bg-amber-300 text-violet-950 rounded-full ${wide ? 'text-base px-4 py-1.5' : 'text-sm px-3 py-1'}`}>مجاني، وبدون تسجيل</p>
+                    <p className={`inline-flex font-black bg-white/15 border border-white/25 text-white rounded-full ${wide ? 'text-base px-4 py-1.5' : 'text-sm px-3 py-1'}`}>مجاني، وبدون تسجيل</p>
                     <span className="cel-solo shrink-0" style={{ width: wide ? 76 : 48 }} aria-hidden="true"><CelLogo size={wide ? 76 : 48} /></span>
                 </div>
-                <h1 className={`hm-kufi ${wide ? 'text-[2.75rem] xl:text-5xl mt-6' : 'text-[1.9rem] sm:text-5xl mt-2'}`}>شلون نبني العادة الزينة، ونترك الشينة</h1>
-                <p className={`text-violet-100 font-bold ${wide ? 'text-xl leading-relaxed mt-5' : 'text-base leading-relaxed mt-2'}`}>موقع يعلّمك بلهجتنا، خطوة خطوة، شلون تتحسن <span className="whitespace-nowrap"><bdi dir="ltr">1%</bdi> كل يوم</span>.</p>
+                <h1 className={`hm-kufi hm-h ${wide ? 'text-[2.75rem] xl:text-5xl mt-6' : 'text-[1.9rem] sm:text-5xl mt-2'}`}>شلون نبني العادة الزينة، ونترك الشينة<span className="block text-amber-300">ونتحسن <bdi dir="ltr">1%</bdi> كل يوم</span></h1>
+                <p className={`text-violet-100 font-bold ${wide ? 'text-xl leading-relaxed mt-5' : 'text-base leading-relaxed mt-2'}`}>أفكار كتاب «العادات الذرية» بلهجتنا، ومعاها أقوال أهل البيت (عليهم السلام).</p>
             </div>
             <div className={wide ? '' : 'mt-4'}>
                 <p className={`font-black ${wide ? 'text-2xl mb-3' : 'text-lg mb-2'}`}>شنو تبي تسوي؟</p>
                 <div className={wide ? 'space-y-3' : 'space-y-2.5'}>
-                    {WAYS.map(([href, t, sub, icon]) => (
-                        <a key={href} href={href} className={`hm-go flex items-center gap-3 rounded-2xl px-4 ${wide ? 'min-h-[84px]' : 'min-h-[68px]'}`}>
+                    {WAYS.map(([href, t, icon]) => (
+                        <a key={href} href={href} className={`hm-go flex items-center gap-3 rounded-2xl px-4 ${wide ? 'min-h-[76px]' : 'min-h-[62px]'}`}>
                             <svg viewBox="0 0 24 24" width="34" height="34" className="shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#6D28D9" /><path d={icon} transform="translate(12 12) scale(.62) translate(-12 -12)" stroke="#fff" strokeWidth="3.6" strokeLinecap="round" /></svg>
-                            <span className="flex-1"><span className={`block font-black leading-snug ${wide ? 'text-2xl' : 'text-xl'}`}>{t}</span><span className="hm-sub block text-sm font-bold text-violet-800">{sub}</span></span>
+                            <span className={`flex-1 font-black leading-snug ${wide ? 'text-2xl' : 'text-xl'}`}>{t}</span>
                             <i className="fa-solid fa-chevron-left text-sm" aria-hidden="true"></i>
                         </a>
                     ))}
-                    <a href={START} className={`flex items-center justify-center gap-2 border-2 border-white/35 text-white font-black rounded-2xl hover:bg-white/10 ${wide ? 'min-h-[60px] text-lg' : 'min-h-[52px] text-base'}`}>أبدأ الدورة من أولها <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
+                    <a href={START} className={`flex w-fit mx-auto px-3 min-h-[48px] items-center text-white font-black underline underline-offset-8 decoration-2 decoration-white/50 hover:decoration-white ${wide ? 'text-lg' : 'text-base'}`}>أبدأ الدورة من أولها</a>
                 </div>
-                <p className="text-violet-100 text-sm font-bold mt-3 text-center">كل اللي تكتبه محفوظ بجهازك</p>
             </div>
         </div>
     </header>
@@ -478,7 +477,7 @@ const Dashboard = ({ d0 }) => {
                         <svg width="260" height="260" className="absolute -top-[90px] -left-[90px] opacity-35 pointer-events-none" aria-hidden="true"><circle cx="130" cy="130" r="110" fill="none" stroke="#C4B5FD" strokeWidth="1.2" strokeDasharray="2 10" /></svg>
                         <div className="relative flex items-center gap-4">
                             <div className="flex-1 min-w-0">
-                                <p className="text-violet-300 font-bold text-sm flex items-center gap-2"><img src="icon-192.png" alt="" width="26" height="26" className="lg:hidden w-[26px] h-[26px] rounded-full ring-1 ring-violet-300/30" />{greet(d.identity)}</p>
+                                <p className="text-violet-200 font-bold text-sm flex items-center gap-2"><img src="icon-192.png" alt="" width="26" height="26" className="lg:hidden w-[26px] h-[26px] rounded-full ring-1 ring-violet-300/30" />{greet(d.identity)}</p>
                                 <h1 className="hm-kufi text-3xl md:text-4xl mt-0.5 leading-tight">{title}</h1>
                                 {best > 0 ? <p className="text-violet-100 font-bold text-sm mt-1.5"><Gem /> أطول سلسلة: {countDays(best)}</p>
                                     : <p className="text-violet-100 font-bold text-sm mt-1.5">تحسّن ⁦1%⁩ كل يوم = أحسن بـ 37 مرة بعد سنة</p>}
@@ -486,7 +485,7 @@ const Dashboard = ({ d0 }) => {
                             {due.length > 0 && <Ring value={doneToday} total={due.length} />}
                         </div>
                         <div className="relative mt-4 pt-3.5 border-t border-violet-300/20 flex items-center justify-between gap-3">
-                            <span className="text-violet-300 font-bold text-sm">خلصت {doneN} من {d.lessons.length} دروس</span>
+                            <span className="text-violet-200 font-bold text-sm">خلصت {doneN} من {d.lessons.length} دروس</span>
                             <span className="flex gap-1.5" aria-hidden="true">{d.lessons.map((l) => <Gem key={l.page} on={l.done} s={15} c="#FFFFFF" />)}</span>
                         </div>
                     </header>

@@ -379,7 +379,7 @@ const ReminderSheet = ({ habit, onClose, onSaveTime }) => {
                         {done === 'ios' && <p>✅ إذا طلع لك «إضافة كل الأحداث» أو «Add All» اضغطه، وبعدين اختار التقويم.</p>}
                         {done === 'file' && <p>✅ افتح الملف اللي نزل، وبيضيف الموعد للتقويم.</p>}
                         {done === 'google' && <p>✅ بتنفتح صفحة Google Calendar والموعد جاهز، اضغط «Save / حفظ».</p>}
-                        <p className="mt-1 text-emerald-700/80 font-medium">💡 إذا ضفتها قبل بوقت ثاني، امسح الموعد القديم من التقويم عشان ما يتكرر.</p>
+                        <p className="mt-1 text-emerald-800 font-medium">💡 إذا ضفتها قبل بوقت ثاني، امسح الموعد القديم من التقويم عشان ما يتكرر.</p>
                     </div>
                 )}
             </div>
@@ -692,7 +692,7 @@ const BadSheet = ({ initial, onSave, onClose, onDelete }) => {
                 </div>
                 <Field id="b-cost" label="ليش تبي تتركها؟" value={f.cost} onChange={up('cost')} ph="مثال: تاخذ من نومي كل ليلة" />
                 <p className="font-black text-slate-700 pt-2">أربع أشياء تسهّل عليك تتركها. عبّ اللي تقدر عليه:</p>
-                <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[0]}`}><Field id="b-inv" label="1. خلها مخفية: شلون تبعد اللي يذكرك فيها؟" value={f.invisible} onChange={up('invisible')} ph="أشحن التلفون برا الغرفة" /></div>
+                <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[0]}`}><Field id="b-inv" label="1. خلها مخفية: شلون تبعد اللي يذكرك فيها؟" value={f.invisible} onChange={up('invisible')} ph="أحط التلفون بعيد عن الفراش" /></div>
                 <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[1]}`}><Field id="b-una" label="2. خلها منفّرة: شنو بتخسر منها؟" value={f.unattractive} onChange={up('unattractive')} ph="أقوم تعبان ويخترب يومي" /></div>
                 <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[2]}`}><Field id="b-dif" label="3. خلها صعبة: شنو بيصعّبها؟" value={f.difficult} onChange={up('difficult')} ph="أطلع التطبيق من الشاشة الرئيسية" /></div>
                 <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[3]}`}><Field id="b-uns" label="4. احسب خسارتها: شكثر تخسر منها بالسنة؟" value={f.unsatisfying} onChange={up('unsatisfying')} ph="مثال: 180 ساعة / 250 دينار" /></div>
@@ -843,13 +843,13 @@ const MuhasabaSheet = ({ day, entry, summary, onSave, onClose }) => {
             <form onSubmit={(e) => { e.preventDefault(); store.set('my-habits:muhDraft', null, true); onSave({ ...f, good: S(f.good), short: S(f.short), tomorrow: S(f.tomorrow), at: Date.now() }); }} className="space-y-4">
                 <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-4 space-y-2">
                     <label htmlFor="m-good" className="font-black text-emerald-800 block">🤲 شنو سويت زين اليوم؟</label>
-                    <p className="text-xs font-bold text-emerald-700/80">احمد الله عليه، واطلب منه الزيادة.</p>
+                    <p className="text-xs font-bold text-emerald-800">احمد الله عليه، واطلب منه الزيادة.</p>
                     <textarea id="m-good" rows={2} value={f.good} onChange={(e) => up('good')(e.target.value)} placeholder="ساعدت أهلي / صليت بوقتها / قريت 10 صفحات" className="w-full p-3 rounded-xl border-2 border-emerald-200 bg-white font-bold outline-none focus:border-emerald-500" />
                     <label className="flex items-center gap-2 font-bold text-emerald-800 text-sm"><input type="checkbox" checked={!!f.thanks} onChange={(e) => up('thanks')(e.target.checked)} className="w-5 h-5 accent-emerald-600" /> حمدت الله وطلبت الزيادة</label>
                 </div>
                 <div className="rounded-2xl border-2 border-rose-200 bg-rose-50 p-4 space-y-2">
                     <label htmlFor="m-short" className="font-black text-rose-800 block">🌧️ بشنو قصّرت؟</label>
-                    <p className="text-xs font-bold text-rose-700/80">لا تقسى على نفسك: استغفر، وتعلّم منه.</p>
+                    <p className="text-xs font-bold text-rose-800">لا تقسى على نفسك: استغفر، وتعلّم منه.</p>
                     <textarea id="m-short" rows={2} value={f.short} onChange={(e) => up('short')(e.target.value)} placeholder="أجلت شغلي / عصبت على أخوي" className="w-full p-3 rounded-xl border-2 border-rose-200 bg-white font-bold outline-none focus:border-rose-500" />
                     <label className="flex items-center gap-2 font-bold text-rose-800 text-sm"><input type="checkbox" checked={!!f.istighfar} onChange={(e) => up('istighfar')(e.target.checked)} className="w-5 h-5 accent-rose-600" /> استغفرت وتبت</label>
                 </div>
@@ -996,7 +996,7 @@ const SyncCard = ({ onFlash, bare = false }) => {
                             <input id="sync-code" dir="ltr" value={code} onChange={(e) => setCode(normCode(e.target.value).slice(0, 24))} placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autoComplete="off" autoCapitalize="characters" spellCheck={false} className="flex-1 p-3 rounded-xl border-2 border-slate-200 bg-white font-mono font-black tracking-wider text-center outline-none focus:border-violet-500" />
                             {askLink ? (
                                 <div className="flex gap-2"><button type="submit" disabled={busy} className="bg-rose-600 text-white font-black px-4 py-3 rounded-xl">{busy ? 'لحظة…' : 'إي، اربط'}</button><button type="button" onClick={() => setAskLink(false)} className="px-3 font-bold text-slate-500">لا</button></div>
-                            ) : <button type="submit" disabled={busy || !code} className="bg-slate-900 disabled:opacity-40 text-white font-black px-5 py-3 rounded-xl">اربط هالجهاز</button>}
+                            ) : <button type="submit" disabled={busy || !code} className="bg-slate-900 disabled:opacity-70 text-white font-black px-5 py-3 rounded-xl">اربط هالجهاز</button>}
                         </form>
                         {askLink && <p className="mt-2 text-sm font-bold text-rose-700">⚠️ بيانات هالجهاز بتنمسح وتنحط مكانها بيانات الجهاز الثاني. أكيد؟</p>}
                     </div>
@@ -1375,7 +1375,7 @@ const App = () => {
         { t: 'شنو أعدل بصعوبتها', v: S(level5.next), href: 'advanced-tactics.html#step-2', f: [['شنو بتعدل؟', 'advanced-tactics:level', 'next', 'أزيدها خمس دقايق']] },
         { t: 'اللي بركز عليه', v: L('advanced-tactics:focus'), href: 'advanced-tactics.html#step-3', f: [['شنو الشي الواحد؟', 'advanced-tactics:focus', null, 'أسويها على مهلي']] },
         { t: 'مراجعتي', v: [S(rev5.keep) && `أكمل: ${S(rev5.keep)}`, S(rev5.change) && `أغير: ${S(rev5.change)}`, S(rev5.drop) && `أترك: ${S(rev5.drop)}`].filter(Boolean).join('، '), href: 'advanced-tactics.html#step-4', f: [['شنو تكمل عليه؟', 'advanced-tactics:review', 'keep', 'أقرا كل يوم'], ['شنو تغير؟', 'advanced-tactics:review', 'change', 'وقت التمرين'], ['شنو تترك؟', 'advanced-tactics:review', 'drop', 'السهر']] },
-        { bad: 1, t: 'اللي بتركه', v: S(inv1.habit) && `${S(inv1.habit)}${S(inv1.hide) ? `: ${S(inv1.hide)}` : ''}`, href: 'first-law.html#step-5', f: [['شنو العادة اللي بتتركها؟', 'first-law:invert', 'habit', 'أسهر على التلفون'], ['شلون تبعدها عن عينك؟', 'first-law:invert', 'hide', 'أشحن التلفون برا الغرفة']] },
+        { bad: 1, t: 'اللي بتركه', v: S(inv1.habit) && `${S(inv1.habit)}${S(inv1.hide) ? `: ${S(inv1.hide)}` : ''}`, href: 'first-law.html#step-5', f: [['شنو العادة اللي بتتركها؟', 'first-law:invert', 'habit', 'أسهر على التلفون'], ['شلون تبعدها عن عينك؟', 'first-law:invert', 'hide', 'أحط التلفون بعيد عن الفراش']] },
         { bad: 1, t: 'شنو أخسر بسببها', v: [inv2.c1, inv2.c2, inv2.c3].map(S).filter(Boolean).join('، '), href: 'second-law.html#step-5', f: [['أول شي', 'second-law:invert', 'c1', 'نومي'], ['ثاني شي', 'second-law:invert', 'c2', 'وقتي'], ['ثالث شي', 'second-law:invert', 'c3', 'تركيزي']] },
         { bad: 1, t: 'شنو أسوي بدالها', v: S(swap2.alt), href: 'second-law.html#step-5', f: [['شنو البديل؟', 'second-law:swap', 'alt', 'أتمشى شوي']] },
         { bad: 1, t: 'شلون أصعّبها', v: S(friction.bad), href: 'third-law.html#step-5', f: [['شنو قررت؟', 'third-law:friction', 'bad', 'أقفل التطبيق بوقت محدد']] },
@@ -1426,7 +1426,7 @@ const App = () => {
                 <svg width="260" height="260" className="absolute -top-[90px] -left-[90px] opacity-35 pointer-events-none" aria-hidden="true"><circle cx="130" cy="130" r="110" fill="none" stroke="#C4B5FD" strokeWidth="1.2" strokeDasharray="2 10" /></svg>
                 <div className="relative flex items-center gap-4">
                     <div className="flex-1 min-w-0">
-                        <p className="text-violet-300 font-bold text-sm flex items-center gap-2"><img src="icon-192.png" alt="" width="24" height="24" className="w-6 h-6 rounded-full ring-1 ring-violet-300/30" />{dateLabel}</p>
+                        <p className="text-violet-200 font-bold text-sm flex items-center gap-2"><img src="icon-192.png" alt="" width="24" height="24" className="w-6 h-6 rounded-full ring-1 ring-violet-300/30" />{dateLabel}</p>
                         <h1 className="text-3xl md:text-4xl font-black mt-0.5">عاداتي</h1>
                         {bestCur > 0 ? <p className="text-violet-100 font-bold text-sm max-[359px]:text-xs leading-6 h-6 whitespace-nowrap mt-1"><Gem /> أطول سلسلة: {countDays(bestCur)}</p>
                             : <p className="text-violet-100 font-bold text-sm leading-6 h-6 mt-1">{tab === 'bad' && bads.length ? 'كل يوم بدونها ينحسب لك.' : 'سجّل عادتك اليوم.'}</p>}
