@@ -117,7 +117,7 @@ const STYLE = `
     /* زر البداية أبيض بالفاتح والداكن */
     .hm-go{background:#fff;color:#2E1065}
     .hm-go:hover{background:#F5F3FF}
-    html.dark body.theme-light .hm-go,html.dark body.theme-light .hm-go i{color:#2E1065}
+    html.dark body.theme-light .hm-go,html.dark body.theme-light .hm-go i,html.dark body.theme-light .hm-go span{color:#2E1065}
     .hm .hm-kufi{line-height:1.4}
     @keyframes hmRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
     .hm-rise{opacity:0;animation:hmRise .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i,0)*70ms + 120ms)}

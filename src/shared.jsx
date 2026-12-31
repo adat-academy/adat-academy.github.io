@@ -798,7 +798,7 @@ export const LessonShell = ({ page, badge, modules, render, quiz, next, finishTi
 
     return (
         <div className={`lesson min-h-screen ${t.page}`}>
-            <div className={`no-print sticky top-0 lg:top-16 z-30 border-b backdrop-blur ${t.head}`}>
+            <div role="region" aria-label="مكانك بالدرس" className={`no-print sticky top-0 lg:top-16 z-30 border-b backdrop-blur ${t.head}`}>
                 <div className="max-w-3xl mx-auto px-4 md:px-8 pt-3">
                     <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
