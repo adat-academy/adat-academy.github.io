@@ -453,7 +453,7 @@ body:has(.lx-0) [role=progressbar] > div { background: #4338CA; }
 .sk { display: grid; grid-template-columns: 1fr 34px 1fr; align-items: stretch; max-width: 30rem; margin: auto; transition: grid-template-columns .7s cubic-bezier(.5,0,.2,1); }
 .sk > div { display: grid; align-content: center; min-height: 116px; padding: .9rem; text-align: center; border-radius: 22px; min-width: 0; overflow-wrap: anywhere; transition: border-radius .7s cubic-bezier(.5,0,.2,1), opacity .4s; } .sk small { font-weight: 700; font-size: .875rem; opacity: .85; } .sk b { font-weight: 900; font-size: 1.125rem; line-height: 1.5; }
 .sk-a { background: var(--soft); color: var(--ink); border: 2px solid var(--ln); } .sk-b { background: var(--c); color: var(--card); border: 2px solid var(--c); }
-.sk:not([data-on]) .sk-b { opacity: .55; }
+.sk:not([data-on]) .sk-b { background: var(--soft); color: var(--ink); border-style: dashed; }
 .sk-m { align-self: center; justify-self: center; width: 18px; height: 6px; border-radius: 9px; background: var(--ln); transition: opacity .3s; }
 .sk[data-on] { grid-template-columns: 1fr 0px 1fr; } .sk[data-on] .sk-m { opacity: 0; } .sk[data-on] .sk-a { border-radius: 4px 22px 22px 4px; } .sk[data-on] .sk-b { border-radius: 22px 4px 4px 22px; }
 .lx-tale { padding: 0 1.25rem; margin: 0 0 1rem; text-align: right; } .lx-tale b { color: var(--ink); }
@@ -570,7 +570,7 @@ body:has(.lx.lx-4) [role=progressbar] > div { background: #B45309; }
 .su-q { margin: 0; background: var(--card); border: 1px solid var(--hair); border-radius: 24px; padding: 1.75rem 1.25rem 1rem; } .su-q blockquote { margin: 0; color: var(--ink); font-weight: 900; font-size: 1.5rem; line-height: 1.6; } .su-q figcaption { margin: .5rem 0 1rem; color: var(--c); font-weight: 800; font-size: .95rem; } .su-q p { margin: 0; padding-top: 1rem; border-top: 1px solid var(--hair); }
 .su-print { display: none; }
 @media (prefers-reduced-motion: no-preference) { .su-in { animation: lxIn .45s cubic-bezier(.22,.8,.24,1) both; } }
-@media print { .su { max-width: none; padding: 0; } .su-print { display: block; color: #000; } .su-print h1 { font-size: 30pt; font-weight: 900; text-align: center; } .su-print h2 { font-size: 16pt; font-weight: 900; margin: 18pt 0 6pt; } .su-print table { width: 100%; border-collapse: collapse; } .su-print :is(th, td) { border: 1px solid #999; padding: 7pt 9pt; font-size: 13pt; text-align: right; } .su-print th { width: 32%; font-weight: 700; } .su-print td { font-weight: 900; } .su-print p { margin-top: 20pt; text-align: center; } }
+@media print { .su { max-width: none; padding: 0; } .su-print { display: block; color: #000; } .su-print .su-h1 { font-size: 30pt; font-weight: 900; text-align: center; } .su-print h2 { font-size: 16pt; font-weight: 900; margin: 18pt 0 6pt; } .su-print table { width: 100%; border-collapse: collapse; } .su-print :is(th, td) { border: 1px solid #999; padding: 7pt 9pt; font-size: 13pt; text-align: right; } .su-print th { width: 32%; font-weight: 700; } .su-print td { font-weight: 900; } .su-print p { margin-top: 20pt; text-align: center; } }
 @media (max-width: 359px) { .su-sh a { grid-template-columns: 1fr auto; } .su-sh small { grid-column: 1; } .su-sh b { grid-column: 1; } .su-sh i { grid-area: 1 / 2 / 3 / 3; align-self: center; } }
 .fo-wa { font-size: 1.35rem; margin-left: .55rem; }
 .sh-back[data-kb] { padding: 6px; align-items: flex-start; box-shadow: 0 0 0 100vmax rgba(46,16,101,.6); } .sh-back[data-kb] .sh-panel { max-height: 100%; }
@@ -593,3 +593,7 @@ body:has(.lx.lx-4) [role=progressbar] > div { background: #B45309; }
   .js-drop { animation: jsDrop .7s .15s cubic-bezier(.3,1.2,.5,1) both; } .js-nod { animation: jsNod 1.1s .2s ease-in-out both; } .js-slip { animation: jsSlip .8s .2s cubic-bezier(.3,.9,.3,1) both; } .js-pop { animation: jsPop .55s .25s cubic-bezier(.3,1.4,.5,1) both; }
 }
 @keyframes jsDrop { from { opacity: 0; transform: translateY(-16px); } } @keyframes jsNod { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-4px); } } @keyframes jsSlip { from { transform: translateY(-13px); } } @keyframes jsPop { from { opacity: 0; transform: scale(.3); } }
+
+/* الهمزة والنقاط ما تنقص داخل الخانة، والكلمة الطويلة ما توسّع الصفحة */
+input:not([type=range]), textarea, select { line-height: 1.7; } input::placeholder { line-height: 1.7; }
+.lx, .lx-out, .lx-try, .gm-q, .lx-hint, .kh-plan b, .hc-row { overflow-wrap: anywhere; min-width: 0; }

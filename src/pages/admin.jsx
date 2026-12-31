@@ -113,7 +113,7 @@ const SetPassword = ({ link, onDone }) => {
                 <h1 className="text-2xl font-black text-slate-800">🔑 اختار كلمة سر</h1>
                 <p className="text-sm text-slate-500 font-medium">هذي اللي بتدخل فيها لوحة الإحصائيات بعدين.</p>
                 <label className="block"><span className="font-bold text-slate-700 text-sm">كلمة السر</span><input dir="ltr" type="password" autoComplete="new-password" required value={pw} onChange={(e) => setPw(e.target.value)} className="mt-1 w-full border-2 border-slate-200 rounded-xl px-4 py-3 font-bold outline-none focus:border-indigo-500" /></label>
-                <label className="block"><span className="font-bold text-slate-700 text-sm">عيدها</span><input dir="ltr" type="password" autoComplete="new-password" required value={pw2} onChange={(e) => setPw2(e.target.value)} className="mt-1 w-full border-2 border-slate-200 rounded-xl px-4 py-3 font-bold outline-none focus:border-indigo-500" /></label>
+                <label className="block"><span className="font-bold text-slate-700 text-sm">مرة ثانية</span><input dir="ltr" type="password" autoComplete="new-password" required value={pw2} onChange={(e) => setPw2(e.target.value)} className="mt-1 w-full border-2 border-slate-200 rounded-xl px-4 py-3 font-bold outline-none focus:border-indigo-500" /></label>
                 {err && <p className="text-rose-600 font-bold text-sm" role="alert">{err}</p>}
                 <button type="submit" disabled={busy} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3.5 rounded-xl">{busy ? 'لحظة…' : 'احفظ وكمّل'}</button>
             </form>
@@ -161,7 +161,7 @@ const App = () => {
     }
 
     const daily = (data && data.daily) || [];
-    const all = (data && data.pages) || [], from = all.filter((p) => p.page.startsWith('from:')).sort((a, b) => b.visitors - a.visitors), seen = all.filter((p) => !p.page.startsWith('from:'));
+    const all = (data && data.pages) || [], from = all.filter((p) => /^from[-:]/.test(p.page)).sort((a, b) => b.visitors - a.visitors), seen = all.filter((p) => !/^from[-:]/.test(p.page));
     const maxV = Math.max(1, ...daily.map((x) => x.sessions));
     return (
         <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-6 pb-16">

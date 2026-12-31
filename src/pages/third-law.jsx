@@ -15,10 +15,8 @@ const and = (l) => l.join(' و');
 // اللعبة: قصة وحدة. map = خطة تبين الطريق، act = فعل يقرب، plan = تخطيط زايد
 const GAME = [
     ['أختار أمشي بعد العصر يم البيت', 'map', 'هذا تخطيط مفيد. عرفت وين ومتى، فبان لك الطريق.'],
-    ['ألبس جوتي وأطلع من الباب', 'act', 'هذا فعل، وقربك أول خطوة.'],
     ['أقعد أقارن بين عشر جواتي رياضة', 'plan', 'هذا تخطيط زايد. خطتك جاهزة من قبل، وإنت للحين بمكانك.'],
-    ['أمشي ربع ساعة', 'act', 'هذا فعل، وقربك خطوة ثانية.'],
-    ['أقول "الأسبوع الياي أسوي جدول أحسن"', 'plan', 'هذا تخطيط زايد، ويأجلك أسبوع كامل.'],
+    ['ألبس جوتي وأمشي ربع ساعة', 'act', 'هذا فعل، وقربك من العلم.'],
     ['أمشي باجر بعد', 'act', 'هذا فعل، وتكراره اهو اللي يوصلك.'],
 ];
 // شنو يجهز قبل العادة، حسب العادة نفسها
@@ -43,6 +41,7 @@ const HARD = {
     cup: ['ما أشتريه حق البيت', 'أمشي من طريق ثاني', 'ما أحفظ بطاقتي بالتطبيق'],
     box: ['أبعده عن مكاني', 'ما أشتريه', 'أطلب من أحد يساعدني'],
 };
+const BADS = ['أسهر على التلفون', 'أطلب مطعم كل يوم', 'ألعب سوني وايد'];
 const BUY = ['ما أحفظ بطاقتي بالتطبيقات', 'أنطر يوم قبل ما أشتري', 'أمسح تطبيقات الشراء'];
 
 const App = () => {
@@ -78,16 +77,16 @@ const App = () => {
     const answer = (a) => setGame({ ...game, ans: a, pos: game.pos + (q[1] === 'act' ? 1 : 0), right: game.right + (a === isAct ? 1 : 0) });
     const mode = over ? 'act' : did ? q[1] : null;
     const renderModule1 = () => (
-        <Step key="s1" law={3} title="خطط، وبعدها ابدأ" idea="التخطيط يبين لك الطريق، والفعل اهو اللي يوصلك. فإذا خلصت خطتك، لا تقعد تعدل فيها. ابدأ اليوم." art={<Road pos={game.pos} mode={mode} map={game.i > 0 || did} say={did ? q[2] : ''} />}>
+        <Step key="s1" law={3} title="خطط، وبعدها ابدأ" idea="التخطيط يبين لك الطريق، والفعل يوصلك. فإذا خلصت خطتك، لا تقعد تعدل فيها. ابدأ اليوم." art={<Road pos={over ? 3 : game.pos * 1.5} mode={mode} map={game.i > 0 || did} say={did ? q[2] : ''} />}>
             <Try title={over ? 'وصلت للعلم' : 'تخطيط ولا فعل؟'}>
-                {over ? <><p className="lx-out"><b>جاوبت {game.right} من {GAME.length} صح</b>خطة وحدة تكفي عشان تعرف الطريق، واللي وصلك للعلم اهو الفعل. الباقي كان تخطيط زايد.</p><button type="button" className="lx-btn lx-alt" onClick={() => setGame({ i: 0, pos: 0, ans: null, right: 0 })}>العبها مرة ثانية</button></> : <>
+                {over ? <><p className="lx-out"><b>{game.i > GAME.length ? 'خلصتها من قبل' : `جاوبت ${game.right} من ${GAME.length} صح`}</b>خطة وحدة تكفي، والفعل اهو اللي وصلك.</p><button type="button" className="lx-btn lx-alt" onClick={() => setGame({ i: 0, pos: 0, ans: null, right: 0 })}>العبها مرة ثانية</button></> : <>
                     <p>جملة {game.i + 1} من {GAME.length}. واحد يبي يمشي كل يوم. جاوب وشوف شنو يصير له.</p>
                     <p className="gm-q">{q[0]}</p>
                     {!did ? <div className="gm-b"><button type="button" className="lx-btn lx-alt" onClick={() => answer(0)}>تخطيط</button><button type="button" className="lx-btn lx-alt" onClick={() => answer(1)}>فعل</button></div>
                         : <><p className="lx-out" role="status"><b>{game.ans === isAct ? 'صح' : 'مو صح'}</b>{q[2]}</p><button type="button" className="lx-btn" onClick={() => setGame({ ...game, i: game.i + 1, ans: null })}>{game.i === GAME.length - 1 ? 'شوف النتيجة' : 'اللي بعدها'}</button></>}
                 </>}
             </Try>
-            <Coming>عندك خطة وتبي تبدأ. الحين نسهّل عليك البداية.</Coming>
+            <Coming>الحين نسهّل عليك البداية.</Coming>
         </Step>
     );
 
@@ -116,7 +115,7 @@ const App = () => {
     const tinyList = [...new Set([first, ...find(TINY, bg, ANY_TINY)].filter(Boolean))];
     const pray = isPrayer(bg), tinyTxt = !bg || !sm ? '' : pray ? `عشان أكون جاهز أول ما يأذن: ${sm}.` : `بدال ما أفكر بالعادة كاملة، أبدأ بـ"${sm}".`;
     const renderModule3 = () => (
-        <Step key="s3" law={3} title="قاعدة الدقيقتين" idea="ابدأ عادتك بنسخة صغيرة تاخذ دقيقتين بس. أول شي تتعود إنك تبدأ كل يوم، وبعدها تكبّرها شوي شوي. وهذا للعادات والمستحبات، أما الواجب مثل الصلاة فما يتصغر." art={<Tiny on={!!(bg && sm)} />}>
+        <Step key="s3" law={3} title="قاعدة الدقيقتين" idea="ابدأ عادتك بنسخة صغيرة تاخذ دقيقتين بس. أول شي تتعود إنك تبدأ كل يوم. وهذا للعادات والمستحبات، أما الواجب مثل الصلاة فما يتصغر." art={<Tiny on={!!(bg && sm)} />}>
             <Try title="صغّر عادتك">
                 <label>شنو العادة اللي تحسها كبيرة؟<input type="text" maxLength={60} placeholder="مثال: أقرا كتاب كامل" value={big} onChange={(e) => { setBig(e.target.value); setSmall(''); }} /></label>
                 {bg && <><div className="lx-gap"></div><p><b>{pray ? 'الصلاة ما نصغّرها. شنو الشي الصغير اللي يجهّزك لها؟' : 'شنو نسختها اللي تاخذ دقيقتين؟'}</b></p>
@@ -127,7 +126,7 @@ const App = () => {
             </Try>
             <MoreSayings label="ومتى أكبّرها؟"><p className="lx-tale">لما تصير تسويها كل يوم بدون ما تفكر فيها، زيدها شوي. وإذا يوم ثقلت عليك، ارجع لنسخة الدقيقتين. المهم ما تقطعها.</p></MoreSayings>
             <Saying text="«ذلّلوا أنفسكم بترك العادات، وقودوها إلى فعل الطاعات، وحمّلوها أعباء المغارم، وحلّوها بفعل المكارم، وصونوها عن دنس المآثم.»" by="عن الإمام علي (عليه السلام)" src="تصنيف غرر الحكم ودرر الكلم، ح٤٧٩٧">يعني ليّن نفسك وسهّل عليها تنقاد لك بإنك تترك العادات الشينة، وبعدها قودها لفعل الطاعات، وعوّدها تتحمّل تعب العطاء، وزيّنها بالأخلاق الحلوة، واحمها من الذنوب. فترك العادة الشينة اهو أول خطوة عشان نفسك تمشي ورا الخير.</Saying>
-            <Coming>وفيه أشياء تقدر تقررها مرة وحدة، وبعدها تمشي بروحها.</Coming>
+            <Coming>وفيه أشياء ما تحتاج تسويها كل يوم. قرار واحد ويكفي.</Coming>
         </Step>
     );
 
@@ -135,13 +134,13 @@ const App = () => {
     const autoList = AUTO.filter(([id]) => auto.includes(id)).map((x) => x[1]);
     const autoTxt = autoList.length ? `بضبطها مرة وحدة: ${autoList.join('، ')}.` : '';
     const renderModule4 = () => (
-        <Step key="s4" law={3} title="خلها تمشي بروحها" idea="في أشياء تضبطها مرة وحدة، وبعدها تمشي بروحها، مثل كورة تدفعها من فوق نزلة. مثلاً تضبط تحويل التوفير مرة، وكل شهر ينحط المبلغ بروحه." art={<Auto on={autoList.length > 0} />}>
+        <Step key="s4" law={3} title="خلها تمشي بروحها" idea="اضبطها مرة وحدة، وبعدها تمشي بروحها. مثل كورة تدفعها من فوق نزلة." art={<Auto on={autoList.length > 0} />}>
             <Try title="ادفع الكورة">
-                <p>شنو اللي تبي تضبطه مرة وتخلص منه؟ اختار 2 بالكثير، عشان تضبطهم صج.</p>
+                <p>اختار 2 بالكثير، عشان تضبطهم صج.</p>
                 <div className="lx-chips">{AUTO.map(([id, x]) => { const on = auto.includes(id); return <button key={id} type="button" aria-pressed={on} disabled={!on && autoList.length > 1} onClick={() => setAuto(on ? auto.filter((y) => y !== id) : [...auto, id])}>{x}</button>; })}</div>
                 <div role="status">{autoTxt && <p className="lx-out"><b>انحفظت بخطتك</b>{autoTxt}</p>}</div>
             </Try>
-            <Coming>سهّلنا العادة الزينة. والعادة الشينة نسوي لها العكس.</Coming>
+            <Coming>والعادة الشينة نسوي لها العكس.</Coming>
         </Step>
     );
 
@@ -151,9 +150,10 @@ const App = () => {
     const hardTxt = bh && walls.length ? `عشان ما ${bh}، قررت ${and(walls)}.` : '';
     const saveInv = (v) => { setInv(v); setFriction({ ...friction, bad: and([...v.devices, T(v.own)].filter(Boolean)) }); };
     const renderModule5 = () => (
-        <Step key="s5" law={3} title="خلها صعبة" idea="زيد خطوة بينك وبين العادة الشينة، وبتسويها أقل. وأقوى شي إنك تاخذ اليوم قرار يمنعك عنها باجر، مثل إنك تمسح التطبيق قبل وقت الدراسة.">
+        <Step key="s5" law={3} title="خلها صعبة" idea="زيد خطوة بينك وبين العادة الشينة، وبتسويها أقل. وأقوى شي قرار تاخذه اليوم ويمنعك عنها باجر، مثل إنك تمسح التطبيق قبل وقت الدراسة.">
             <Try title="ابنِ الطوفة">
                 <label>شنو العادة اللي تبي تتركها؟<input type="text" maxLength={60} placeholder="مثال: أسهر على التلفون" value={inv.habit} onChange={(e) => saveInv({ ...inv, habit: e.target.value, devices: [] })} /></label>
+                {!bh && <Chips items={BADS.map((x) => [x, x])} value="" onPick={(x) => saveInv({ ...inv, habit: x, devices: [] })} />}
                 {bh && bh === myBad && <p className="lx-hint">هذي اللي كتبتها قبل، وتقدر تغيرها.</p>}
                 <div className="hd"><Wall n={bh ? walls.length : 0} kind={kind} /></div>
                 {bh && <><p><b>شلون تصعبها على نفسك؟</b> كل اختيار يعلّي الطوفة.</p>

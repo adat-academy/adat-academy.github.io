@@ -176,7 +176,7 @@ const App = () => {
             art={<Plan rows={PLAN} goTo={goTo} />}>
             {SHOTS.length > 1 && <Try title="شوف يومك باجر"><DayFilm shots={[...SHOTS, { k: 'end', t: 'هذا يوم واحد. كرره، وتصير عادة.', art: <DayScene habits={[1, 2, 3, 4, 5].map((id) => ({ id, type: '+' }))} now={null} /> }]} /></Try>}
             <Jasim k="first" />
-            <Coming>جاوب الاختبار القصير، وبعدها تنفتح لك صفحة عاداتي وتبدأ تسجل.</Coming>
+            <Coming>جاوب الاختبار القصير، وبعدها سجّل عادتك بصفحة عاداتي وابدأ من اليوم.</Coming>
         </Step>
     );
 

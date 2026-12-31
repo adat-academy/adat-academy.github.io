@@ -249,7 +249,7 @@ if(localStorage.getItem('habits-v2:noTrack'))return;
 var sa=!!((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone);
 function log(p){fetch('https://walixuktutraviixqmdp.supabase.co/rest/v1/rpc/log_visit',{method:'POST',keepalive:true,headers:{apikey:'sb_publishable_gZGkBtC8905CqS_cNtw2CA_q2RIIYqH','Content-Type':'application/json'},body:JSON.stringify({p_visitor:v,p_page:p,p_standalone:sa})}).catch(function(){});}
 log('""" + slug + """');
-var f=(location.search.match(/[?&]f=([a-z0-9_-]{1,20})(?:&|$)/i)||[])[1];if(f){log('from:'+f.toLowerCase());history.replaceState(null,'',location.pathname+location.hash);}
+var f=(location.search.match(/[?&]f=([a-z0-9_-]{1,20})(?:&|$)/i)||[])[1];if(f){log('from-'+f.toLowerCase().replace(/[^a-z]/g,''));history.replaceState(null,'',location.pathname+location.hash);}
 }catch(e){}})();
 </script>"""
 
@@ -390,7 +390,7 @@ _P404 = '''<!DOCTYPE html>
 </main></body>
 </html>
 '''
-open(f'{OUT}/404.html', 'w', encoding='utf-8').write(_P404)
+open(f'{OUT}/404.html', 'w', encoding='utf-8').write(with_csp(_P404))
 
 # ---------- robots.txt + sitemap.xml (عشان قوقل يلقى الصفحات) ----------
 import datetime as _dt

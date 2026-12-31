@@ -11,7 +11,7 @@ cd "$(cd "$(dirname "$0")/.." && pwd)"; R=repos/adat-academy/adat-academy.github
 python3 tools/checks/kalam.py || { echo "في كلام ممنوع، صلحه قبل النشر"; exit 1; }
 git fetch -q origin "+refs/heads/*:refs/remotes/origin/*"
 git merge-base --is-ancestor origin/source pub || { echo "فرع source على GitHub فيه شي مو عندك، ادمجه أول"; exit 1; }
-python3 build.py | tail -1; D=$(mktemp -d); cp -r dist/. "$D"
+python3 build.py | tail -1; bash tools/checks/himaya.sh || { echo "اختبارات الحماية ما نجحت، ما ننشر"; exit 1; }; D=$(mktemp -d); cp -r dist/. "$D"
 W=$(mktemp -d); git worktree add -q --detach "$W" origin/main; trap 'git worktree remove --force "$W"' EXIT
 (cd "$W"; git ls-files | while read -r f; do if [ -f "$D/$f" ]; then cp "$D/$f" "$f"; fi; done; git add -u; git diff --cached --stat | tail -15)
 echo "ملفات بالبناء ومو بالموقع (إذا تحتاجها ضيفها بإيدك):"; (cd "$D"; find . -type f | sed 's#^\./##') | while read -r f; do git -C "$W" ls-files --error-unmatch "$f" >/dev/null 2>&1 || { echo "  $f"; [ -n "$NEW" ] && { mkdir -p "$W/$(dirname "$f")"; cp "$D/$f" "$W/$f"; git -C "$W" add "$f"; }; true; }; done

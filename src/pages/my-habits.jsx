@@ -4,14 +4,15 @@ import { createPortal } from 'react-dom';
 import { atTime, inPlace, makePersist, store, seen, ShareCard, drawCert, dayStr, addDays, REVIEW_GAPS, shuffleOrder, burst, sparkle, firstHabitDraft, HabitChange } from '../shared.jsx';
 import { countDays, countCards, countNights } from '../curve.jsx';
 import { QUIZ as Q0 } from './quiz-index.js';
-import { emojiOf, isPrayer } from '../ideas.js';
+import { emojiOf, isPrayer, yours, giftLine } from '../ideas.js';
 import { QUIZ as Q1 } from './quiz-first-law.js';
 import { QUIZ as Q2 } from './quiz-second-law.js';
 import { QUIZ as Q3 } from './quiz-third-law.js';
 import { QUIZ as Q4 } from './quiz-fourth-law.js';
 import { QUIZ as Q5 } from './quiz-advanced-tactics.js';
 import { PROGRAM } from './program30.js';
-import { markChanged, pushNow, enableSync, linkDevice, disableSync, syncMeta, onSync, normCode } from '../cloud.js';
+import { markChanged, markWiped, pushNow, enableSync, linkDevice, disableSync, deleteOnline, syncMeta, onSync, normCode } from '../cloud.js';
+import { readBackup } from '../backup.js';
 
 const useP = makePersist('my-habits');
 const LESSONS = [
@@ -56,7 +57,7 @@ const startOf = (h, checks) => [h.created, Object.keys(checks || {}).filter((k) 
 const Hold = ({ all, mid, children }) => <span className={`grid ${mid ? 'justify-items-center' : 'justify-items-start'}`}>{all.map((x) => <span key={x} aria-hidden="true" className="invisible" style={{ gridArea: '1/1' }}>{x}</span>)}<span className="min-w-0" style={{ gridArea: '1/1' }}>{children}</span></span>;
 // إذا اختفى كرت من آخر الصفحة تقصر وتنزل القائمة، فنخلي القسم بطوله بس لين آخر اللي جدامه
 const holdPage = (el) => { const s = el.closest('section'); if (s) s.style.minHeight = `${s.offsetHeight - Math.max(0, document.documentElement.scrollHeight - window.innerHeight - window.scrollY)}px`; };
-const idLine = (id, n) => (n > 0 ? `أثبتّ لنفسك ${timesWord(n)} إنك ${id}` : `سجّلها وأثبت لنفسك إنك ${id}`);
+const idLine = (id, n) => (n > 0 ? `أثبتّ لنفسك ${timesWord(n)} إنك ${yours(id)}` : `سجّلها وأثبت لنفسك إنك ${yours(id)}`);
 const leftTitle = (n) => (n === 0 ? 'خلصت عاداتك!\u00a0🎉' : n === 1 ? 'باقي لك عادة وحدة' : n === 2 ? 'باقي لك عادتين' : `باقي لك ${n} عادات`);
 const timesWord = (n) => (n === 1 ? 'مرة' : n === 2 ? 'مرتين' : `${n} ${n <= 10 ? 'مرات' : 'مرة'}`);
 
@@ -298,7 +299,7 @@ const HabitSheet = ({ initial, onSave, onClose, onDelete }) => {
                                 className={`min-h-[64px] rounded-2xl border-2 font-black flex flex-col items-center justify-center gap-1 transition-colors ${five ? 'text-xs' : 'text-sm'} ${f.prayer === p ? 'border-violet-500 bg-violet-50 text-violet-800' : 'border-slate-200 bg-white text-slate-700'}`}>
                                 <i className={`fa-solid ${PR_ICON[p]} ${f.prayer === p ? 'text-violet-600' : 'text-slate-400'}`} aria-hidden="true"></i>{PRAYERS[p]}</button>)}
                         </div>
-                        <button type="button" onClick={() => setFiveP(!five)} className="w-full min-h-[44px] mt-1 text-violet-700 font-black text-sm">{five ? 'رجّعها ثلاث (الظهرين والعشائين)' : 'تصلي كل صلاة بوقتها؟ اعرض الخمس'}</button>
+                        <button type="button" onClick={() => setFiveP(!five)} className="w-full min-h-[44px] mt-1 text-violet-700 font-black text-sm">{five ? 'رجّعها ثلاث (الظهرين والعشائين)' : 'تصلي كل صلاة بوقتها؟ اعرض الخمس صلوات'}</button>
                         {f.prayer && S(f.name) && <p className="bg-slate-50 rounded-xl px-4 py-3 font-bold text-slate-600 text-sm leading-relaxed">«بعد ما أصلي <span className="text-violet-700">{PRAYERS[f.prayer]}</span>، راح <span className="text-violet-700">{S(f.name)}</span>.»</p>}
                     </>) : (
                         <div className="space-y-3">
@@ -390,47 +391,40 @@ const ReminderSheet = ({ habit, onClose, onSaveTime }) => {
 const QUICK_TIMES = [['الصبح', '07:00'], ['الظهر', '13:00'], ['العصر', '17:00'], ['الليل', '21:00']];
 const RemindPrompt = ({ habit, onClose, onSaveTime }) => {
     const [time, setTime] = useState(habit.time || '');
-    const [pick, setPick] = useState(!habit.time);
     const [done, setDone] = useState('');
-    const days = daysOf(habit);
-    const isApple = /iphone|ipad|ipod|macintosh/i.test(navigator.userAgent);
+    const days = daysOf(habit), all = days.length === 7;
+    const ua = navigator.userAgent, isApple = /iphone|ipad|ipod|macintosh/i.test(ua), first = /android|Instagram|Barcelona|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Snapchat|Twitter/i.test(ua) ? 'google' : 'file'; // متصفح الانستقرام وغيره ما ينزّل ملفات
     const save = () => onSaveTime({ time, days, lead: 5 });
+    const go = (way) => { save(); if (way === 'google') window.open(googleUrl(habit, { time, days }), '_blank', 'noopener'); else downloadIcs(habit, { time, days, lead: 5 }); setDone(way); };
     return (
-        <Sheet title="تبي نذكّرك فيها؟" onClose={onClose} labelId="rp-t">
-            <p className="-mt-3 mb-4 text-emerald-700 font-black text-sm flex items-center gap-1.5"><i className="fa-solid fa-circle-check" aria-hidden="true"></i> انضافت عادتك</p>
+        <Sheet title={all ? 'نذكّرك فيها كل يوم؟' : 'نذكّرك فيها بأيامها؟'} onClose={onClose} labelId="rp-t">
+            <p className="-mt-3 mb-4 text-emerald-700 font-black text-sm flex items-center gap-1.5"><i className="fa-solid fa-circle-check" aria-hidden="true"></i> انحفظت عادتك</p>
             <div className="bg-slate-50 rounded-2xl p-3.5 flex items-center gap-3 mb-4">
                 <span className="w-11 h-11 shrink-0 rounded-xl bg-white flex items-center justify-center text-2xl" aria-hidden="true">{habit.emoji || '⭐'}</span>
-                <span className="flex-1 min-w-0"><span className="block font-black text-slate-900">{habit.name}</span><span className="block text-sm font-bold text-slate-500">{daysLabel(days)} · {time ? fmtTime(time) : S(habit.stack) || (PRAYERS[habit.prayer] ? `بعد ${PRAYERS[habit.prayer]}` : 'ما حددت لها وقت')}</span></span>
-                {!pick && <button type="button" onClick={() => setPick(true)} className="shrink-0 min-h-[44px] px-2 font-black text-sm text-violet-700">غيّر</button>}
+                <span className="flex-1 min-w-0"><span className="block font-black text-slate-900 [overflow-wrap:anywhere]">{habit.name}</span><span className="block text-sm font-bold text-slate-500">{[daysLabel(days), time ? fmtTime(time) : PRAYERS[habit.prayer] && `بعد ${PRAYERS[habit.prayer]}`].filter(Boolean).join(' · ')}</span></span>
             </div>
-            {pick && (
-                <div className="mb-4 animate-in">
-                    <label htmlFor="rp-time" className="block font-black text-slate-700 mb-2">الساعة كم تبيها؟</label>
-                    <div className="grid grid-cols-4 gap-1.5 mb-2">
-                        {QUICK_TIMES.map(([l, v]) => <button key={v} type="button" aria-pressed={time === v} onClick={() => setTime(v)} className={`min-h-[44px] rounded-xl border-2 font-black text-sm transition-colors ${time === v ? 'border-violet-600 bg-violet-50 text-violet-700' : 'border-slate-200 bg-white text-slate-600'}`}>{l}</button>)}
-                    </div>
-                    <input id="rp-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} className="w-full min-h-[48px] px-3 rounded-xl border-2 border-slate-200 focus:border-violet-500 outline-none font-black text-lg bg-white" />
+            {done ? (
+                <div className="bg-violet-50 border border-violet-200 text-violet-900 rounded-xl p-3.5 text-base font-bold leading-relaxed animate-in" role="status">
+                    <p className="font-black text-emerald-700 mb-1 flex items-center gap-1.5"><i className="fa-solid fa-circle-check" aria-hidden="true"></i> باقي خطوة وحدة</p>
+                    {done === 'google' ? <p>انفتحت لك صفحة التقويم والموعد جاهز فيها. اضغط «حفظ».</p> : isApple ? <p>إذا طلع لك «إضافة كل الأحداث» أو «Add All» اضغطه، واختار التقويم.</p> : <p>نزل لك ملف الموعد. افتحه، وينضاف لتقويمك.</p>}
+                    <button type="button" onClick={onClose} className="mt-3 w-full min-h-[48px] rounded-xl bg-violet-700 hover:bg-violet-800 text-white font-black">تم</button>
                 </div>
-            )}
-            <p className="text-slate-600 font-bold text-sm leading-relaxed mb-4">وايد ناس يوقفون لأنهم ينسون. ضيفها لتقويم تلفونك، ويوصلك تنبيه قبلها بـ 5 دقايق.</p>
-            <div className="grid gap-2">
-                <button type="button" disabled={!time} onClick={() => { save(); downloadIcs(habit, { time, days, lead: 5 }); setDone(isApple ? 'ios' : 'file'); }} className="w-full min-h-[54px] bg-violet-700 hover:bg-violet-800 disabled:opacity-40 text-white font-black rounded-2xl flex items-center justify-center gap-2 transition-colors">
-                    <i className={`fa-${isApple ? 'brands fa-apple' : 'solid fa-calendar-plus'}`} aria-hidden="true"></i> {isApple ? 'ضيفها لتقويم الآيفون' : 'نزّل ملف التقويم'}
-                </button>
-                <a href={time ? googleUrl(habit, { time, days }) : undefined} aria-disabled={!time} target="_blank" rel="noopener" onClick={(e) => { if (!time) { e.preventDefault(); return; } save(); setDone('google'); }} className={`w-full min-h-[54px] bg-white border-2 border-slate-200 hover:border-violet-400 text-slate-800 font-black rounded-2xl flex items-center justify-center gap-2 transition-colors ${time ? '' : 'opacity-40 pointer-events-none'}`}>
-                    <i className="fa-brands fa-google text-violet-600" aria-hidden="true"></i> ضيفها لـ Google Calendar
-                </a>
-                {done ? (
-                    <div className="mt-1 bg-violet-50 border border-violet-200 text-violet-900 rounded-xl p-3.5 text-sm font-bold leading-relaxed animate-in" role="status">
-                        <p className="font-black text-emerald-700 mb-1 flex items-center gap-1.5"><i className="fa-solid fa-circle-check" aria-hidden="true"></i> تمام</p>
-                        {done === 'ios' && <p>إذا طلع لك «إضافة كل الأحداث» أو «Add All» اضغطه، وبعدين اختار التقويم.</p>}
-                        {done === 'file' && <p>افتح الملف اللي نزل، وبيضيف الموعد للتقويم.</p>}
-                        {done === 'google' && <p>بتنفتح صفحة Google Calendar والموعد جاهز، اضغط «Save / حفظ».</p>}
-                        <button type="button" onClick={onClose} className="mt-3 w-full min-h-[44px] rounded-xl bg-violet-700 hover:bg-violet-800 text-white font-black">تم</button>
+            ) : (<>
+                {!habit.time && (
+                    <div className="mb-4">
+                        <label htmlFor="rp-time" className="block font-black text-slate-700 mb-2">الساعة كم نذكّرك؟</label>
+                        <div className="grid grid-cols-4 gap-1.5 mb-2">
+                            {QUICK_TIMES.map(([l, v]) => <button key={v} type="button" aria-pressed={time === v} onClick={() => setTime(v)} className={`min-h-[44px] rounded-xl border-2 font-black text-sm transition-colors ${time === v ? 'border-violet-600 bg-violet-50 text-violet-700' : 'border-slate-200 bg-white text-slate-600'}`}>{l}</button>)}
+                        </div>
+                        <input id="rp-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} className="w-full min-h-[48px] px-3 rounded-xl border-2 border-slate-200 focus:border-violet-500 outline-none font-black text-lg bg-white" />
                     </div>
-                ) : <button type="button" onClick={onClose} className="min-h-[46px] text-slate-500 hover:text-slate-700 font-black">لا، بعدين</button>}
-            </div>
-            <p className="text-center text-slate-500 font-bold text-xs mt-3">تقدر تضيفه بأي وقت من تفاصيل العادة.</p>
+                )}
+                <p className="text-slate-600 font-bold text-base leading-relaxed mb-4">نحطها لك بتقويم تلفونك، ويطلع لك تنبيه لما يصير وقتها.</p>
+                <button type="button" disabled={!time} onClick={() => go(first)} className="w-full min-h-[58px] bg-violet-700 hover:bg-violet-800 disabled:opacity-40 text-white font-black text-lg rounded-2xl flex items-center justify-center gap-2 transition-colors"><i className="fa-solid fa-bell" aria-hidden="true"></i> {all ? 'ذكّرني كل يوم' : 'ذكّرني بأيامها'}</button>
+                <button type="button" onClick={onClose} className="mt-2 w-full min-h-[48px] text-slate-600 hover:text-slate-800 font-black">لا، مو الحين</button>
+                {time && <button type="button" onClick={() => go(first === 'google' ? 'file' : 'google')} className="block mx-auto min-h-[44px] text-violet-700 font-bold text-sm underline underline-offset-4">{first === 'google' ? 'تقويمي مو Google' : 'تقويمي Google'}</button>}
+                <p className="text-center text-slate-500 font-bold text-xs mt-1">وتلقى «تذكير» كل ما ضغطت على العادة.</p>
+            </>)}
         </Sheet>
     );
 };
@@ -450,7 +444,7 @@ const Ring = ({ value, total, size = 92 }) => {
 const Gem = ({ on = true, s = 14, c = '#FCD34D', ring = '#fff' }) => <svg width={s} height={Math.round(s * 1.3)} viewBox="0 0 30 39" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-2px' }}><path d="M15 2 L28 19.5 L15 37 L2 19.5 Z" fill={on ? c : 'none'} stroke={on ? c : ring} strokeWidth="2.6" strokeLinejoin="round" opacity={on || ring !== '#fff' ? 1 : 0.35} /></svg>;
 
 const SetRow = ({ id, icon, title, sub, danger = false, open, onToggle, children }) => (
-    <div className="border-b border-slate-100 last:border-0">
+    <div id={id} className="scroll-mt-32 border-b border-slate-100 last:border-0">
         <button type="button" aria-expanded={open} aria-controls={`set-${id}`} onClick={onToggle} className="w-full min-h-[60px] flex items-center gap-3 text-right py-2">
             <span className={`w-10 h-10 shrink-0 rounded-xl flex items-center justify-center ${danger ? 'bg-rose-50 text-rose-600' : 'bg-violet-50 text-violet-700'}`} aria-hidden="true"><i className={`fa-solid ${icon}`}></i></span>
             <span className="flex-1 min-w-0"><span className={`block font-black ${danger ? 'text-rose-700' : 'text-slate-900'}`}>{title}</span>{sub && <span className="block text-slate-500 font-bold text-xs mt-0.5">{sub}</span>}</span>
@@ -684,7 +678,7 @@ const topOf = (arr) => { const c = {}; arr.filter(Boolean).forEach((x) => { c[x]
 const hourBand = (h) => (h < 6 ? 'آخر الليل' : h < 12 ? 'الصبح' : h < 16 ? 'الظهر' : h < 19 ? 'العصر' : 'بالليل');
 
 const BadSheet = ({ initial, onSave, onClose, onDelete }) => {
-    const [f, setF] = useState(() => ({ name: '', emoji: '🚫', cost: '', invisible: '', unattractive: '', difficult: '', unsatisfying: '', ...initial }));
+    const [f, setF] = useState(() => ({ name: '', emoji: '🚫', cost: '', invisible: '', unattractive: '', difficult: '', unsatisfying: '', instead: '', partner: '', ...initial }));
     const [askDel, setAskDel] = useState(false);
     const up = (k) => (v) => setF((x) => ({ ...x, [k]: v }));
     const editing = !!(initial && initial.id);
@@ -696,12 +690,14 @@ const BadSheet = ({ initial, onSave, onClose, onDelete }) => {
                 <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="رمز العادة">
                     {['🚫', '📱', '🚬', '🍩', '🎮', '😴', '💸', '🗣️'].map((em) => <button key={em} type="button" role="radio" aria-checked={f.emoji === em} onClick={() => up('emoji')(em)} className={`w-11 h-11 rounded-xl text-xl border-2 ${f.emoji === em ? 'border-rose-500 bg-rose-50' : 'border-transparent bg-slate-100'}`}>{em}</button>)}
                 </div>
-                <Field id="b-cost" label="ليش تبي تتركها؟ شنو تكلفك؟" value={f.cost} onChange={up('cost')} ph="ساعتين نوم كل ليلة / 5 د.ك بالأسبوع" />
-                <p className="font-black text-slate-700 pt-2">اقلب القوانين الأربعة عليها:</p>
+                <Field id="b-cost" label="ليش تبي تتركها؟" value={f.cost} onChange={up('cost')} ph="مثال: تاخذ من نومي كل ليلة" />
+                <p className="font-black text-slate-700 pt-2">أربع أشياء تسهّل عليك تتركها. عبّ اللي تقدر عليه:</p>
                 <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[0]}`}><Field id="b-inv" label="1. خلها مخفية: شلون تبعد اللي يذكرك فيها؟" value={f.invisible} onChange={up('invisible')} ph="أشحن التلفون برا الغرفة" /></div>
                 <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[1]}`}><Field id="b-una" label="2. خلها منفّرة: شنو بتخسر منها؟" value={f.unattractive} onChange={up('unattractive')} ph="أقوم تعبان ويخترب يومي" /></div>
                 <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[2]}`}><Field id="b-dif" label="3. خلها صعبة: شنو بيصعّبها؟" value={f.difficult} onChange={up('difficult')} ph="أطلع التطبيق من الشاشة الرئيسية" /></div>
-                <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[3]}`}><Field id="b-uns" label="4. احسب خسارتها: منو يتابع معاك أو شكثر تخسر منها؟" value={f.unsatisfying} onChange={up('unsatisfying')} ph="أخوي يسألني عنها كل أسبوع" /></div>
+                <div className={`rounded-2xl border-2 p-4 space-y-3 ${LAW_COLORS[3]}`}><Field id="b-uns" label="4. احسب خسارتها: شكثر تخسر منها بالسنة؟" value={f.unsatisfying} onChange={up('unsatisfying')} ph="مثال: 180 ساعة / 250 دينار" /></div>
+                <Field id="b-ins" label="شنو تسوي بدالها؟" value={f.instead} onChange={up('instead')} ph="مثال: أقرا صفحتين" />
+                <Field id="b-par" label="منو يسألك عنها؟" value={f.partner} onChange={up('partner')} ph="مثال: أخوي، كل أسبوع" />
                 <div className="flex gap-2">
                     <button type="submit" disabled={!S(f.name)} className="flex-1 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white font-black py-4 rounded-2xl">{editing ? 'احفظ' : 'ابدأ العداد'}</button>
                     <button type="button" onClick={onClose} className="px-5 bg-slate-100 text-slate-600 font-bold rounded-2xl">إلغاء</button>
@@ -757,7 +753,7 @@ const BadList = ({ bads, setBads, onFlash }) => {
             <div className="flex items-center justify-between gap-3 px-1">
                 <div className="min-w-0">
                     <h2 id="bad-h" className="text-xl md:text-2xl font-black text-slate-800">عادات أبي أتركها</h2>
-                    <p className="text-slate-500 font-bold text-sm mt-0.5">اقلب القوانين الأربعة عليها، وإذا رجعت لها سجّل السبب.</p>
+                    <p className="text-slate-500 font-bold text-sm mt-0.5">كم يوم صار لك بدونها. وإذا رجعت لها، سجّل السبب.</p>
                 </div>
                 {bads.length > 0 && bads.length < 3 && <button type="button" onClick={() => setEdit({})} className="shrink-0 min-h-[44px] bg-violet-700 hover:bg-violet-800 text-white font-black px-4 rounded-2xl shadow-md flex items-center gap-2 text-sm"><i className="fa-solid fa-plus" aria-hidden="true"></i> عادة أتركها</button>}
             </div>
@@ -773,7 +769,8 @@ const BadList = ({ bads, setBads, onFlash }) => {
                             <button type="button" onClick={() => setEdit(ready)} className="mt-3 w-full min-h-[48px] bg-violet-700 hover:bg-violet-800 text-white font-black rounded-xl">ضيفها وابدأ العداد</button>
                         </div>
                     )}
-                    <button type="button" onClick={() => setEdit({})} className={ready ? 'min-h-[44px] text-violet-700 font-black px-4' : 'bg-violet-700 hover:bg-violet-800 text-white font-black px-6 py-3 rounded-2xl'}>{ready ? '+ أو ضيف عادة ثانية' : '+ ضيفها وابدأ العداد'}</button>
+                    {ready ? <button type="button" onClick={() => setEdit({})} className="min-h-[44px] text-violet-700 font-black px-4">+ أو ضيف عادة ثانية</button>
+                        : <a href="khitta.html#tark" className="min-h-[52px] inline-flex items-center gap-2 bg-violet-700 hover:bg-violet-800 text-white font-black px-6 rounded-2xl">سو خطة تركها <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>}
                 </div>
             )}
             {bads.map((b, bi) => {
@@ -781,12 +778,12 @@ const BadList = ({ bads, setBads, onFlash }) => {
                 const slips = b.slips || [];
                 const tf = topOf(slips.map((x) => x.feel)), tw = topOf(slips.map((x) => x.where)), th = topOf(slips.filter((x) => x.h !== null && x.h !== undefined).map((x) => hourBand(x.h)));
                 const week = slips.filter((x) => x.d > addDays(dayStr(), -7)).length;
-                const plan = [['مخفية', b.invisible], ['منفّرة', b.unattractive], ['صعبة', b.difficult], ['خسارتها', b.unsatisfying]].filter((x) => S(x[1]));
+                const plan = [['مخفية', b.invisible], ['منفّرة', b.unattractive], ['صعبة', b.difficult], ['خسارتها', b.unsatisfying], ['بدالها', b.instead], ['يسألك عنها', b.partner]].filter((x) => S(x[1]));
                 return (
                     <article key={b.id} style={{ '--i': bi }} className="bd-card rounded-3xl overflow-hidden bg-white border border-slate-200 shadow-[0_12px_30px_-24px_rgba(76,29,149,.45)]">
                         <div className="text-white p-4 md:p-5 flex items-center gap-3" style={{ background: 'linear-gradient(160deg, #2E1065 0%, #1E0B45 100%)' }}>
                             <span className="w-12 h-12 md:w-14 md:h-14 shrink-0 rounded-2xl bg-violet-300/15 flex items-center justify-center text-2xl md:text-3xl" aria-hidden="true">{b.emoji || '🚫'}</span>
-                            <div className="flex-1 min-w-0"><p className="font-black text-lg leading-snug">{b.name}</p>{S(b.cost) && <p className="text-violet-300 text-xs font-bold mt-0.5">تكلفني: {S(b.cost)}</p>}</div>
+                            <div className="flex-1 min-w-0"><p className="font-black text-lg leading-snug">{b.name}</p>{S(b.cost) && <p className="text-violet-300 text-xs font-bold mt-0.5">{S(b.cost)}</p>}</div>
                             <div className="text-center shrink-0"><p key={c.days} className="hc-pop text-4xl md:text-5xl font-black leading-none tabular-nums text-amber-300">{c.days}</p><p className="text-[11px] font-bold text-violet-300 mt-1">يوم بدونها</p></div>
                         </div>
                         <div className="p-4 space-y-3">
@@ -975,7 +972,7 @@ const SyncCard = ({ onFlash, bare = false }) => {
     const isWeb = /^https?:$/.test(window.location.protocol);
     useEffect(() => onSync((x) => { setSt(x); setMeta(syncMeta()); }), []);
     const when = (t) => (t ? new Date(t).toLocaleString('ar-KW-u-nu-latn', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '');
-    const enable = async () => { setBusy(true); setErr(''); try { await enableSync(); setMeta(syncMeta()); onFlash('انحفظت عاداتك ☁️ صوّر الكود'); } catch (e) { setErr('ما قدرنا نوصل للسيرفر. تأكد من النت وجرّب مرة ثانية.'); } setBusy(false); };
+    const enable = async () => { setBusy(true); setErr(''); try { await enableSync(); setMeta(syncMeta()); onFlash('انحفظت عاداتك ☁️ صوّر الكود'); } catch (e) { setErr('ما انحفظت، لأن ما قدرنا نوصل للسيرفر. تأكد من النت وجرّب مرة ثانية.'); } setBusy(false); };
     const link = async () => {
         setBusy(true); setErr('');
         try { await linkDevice(code); onFlash('انربط الجهاز ✅'); setTimeout(() => window.location.reload(), 700); }
@@ -985,7 +982,7 @@ const SyncCard = ({ onFlash, bare = false }) => {
     const copy = async () => { try { await navigator.clipboard.writeText(meta.key); onFlash('انسخ الكود 📋'); } catch (e) { /* */ } };
     const share = () => { if (navigator.share) navigator.share({ title: 'كود عاداتي', text: `كود عاداتي بأكاديمية العادات (لا تعطيه لأحد): ${meta.key}\nhttps://adat-academy.github.io/my-habits.html#tab=plan&sync` }).catch(() => {}); else copy(); };
     return (
-        <section id="sync" className={bare ? '' : 'bg-white p-5 md:p-8 rounded-3xl border border-slate-200 shadow-sm'}>
+        <section id={bare ? undefined : 'sync'} className={bare ? '' : 'bg-white p-5 md:p-8 rounded-3xl border border-slate-200 shadow-sm'}>
             {!bare && <h2 className="text-xl md:text-2xl font-black text-slate-800 mb-1 flex items-center gap-2"><i className="fa-solid fa-cloud text-violet-600" aria-hidden="true"></i> لا تضيّع عاداتك</h2>}
             {!isWeb ? <p className="text-slate-500 font-bold">هالخاصية تشتغل بس من الموقع (adat-academy.github.io).</p> : !meta || !meta.key ? (
                 <>
@@ -997,7 +994,7 @@ const SyncCard = ({ onFlash, bare = false }) => {
                             <input id="sync-code" dir="ltr" value={code} onChange={(e) => setCode(normCode(e.target.value).slice(0, 24))} placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autoComplete="off" autoCapitalize="characters" spellCheck={false} className="flex-1 p-3 rounded-xl border-2 border-slate-200 bg-white font-mono font-black tracking-wider text-center outline-none focus:border-violet-500" />
                             {askLink ? (
                                 <div className="flex gap-2"><button type="button" onClick={link} disabled={busy} className="bg-rose-600 text-white font-black px-4 py-3 rounded-xl">{busy ? 'لحظة…' : 'إي، اربط'}</button><button type="button" onClick={() => setAskLink(false)} className="px-3 font-bold text-slate-500">لا</button></div>
-                            ) : <button type="button" disabled={code.replace(/-/g, '').length < 20} onClick={() => setAskLink(true)} className="bg-slate-900 disabled:opacity-40 text-white font-black px-5 py-3 rounded-xl">اربط هالجهاز</button>}
+                            ) : <button type="button" disabled={busy || code.replace(/-/g, '').length < 20} onClick={() => ((store.get('my-habits:habits', []) || []).length || (store.get('my-habits:bad', []) || []).length ? setAskLink(true) : link())} className="bg-slate-900 disabled:opacity-40 text-white font-black px-5 py-3 rounded-xl">اربط هالجهاز</button>}
                         </div>
                         {askLink && <p className="mt-2 text-sm font-bold text-rose-700">⚠️ بيانات هالجهاز بتنمسح وتنحط مكانها بيانات الجهاز الثاني. أكيد؟</p>}
                     </div>
@@ -1006,7 +1003,7 @@ const SyncCard = ({ onFlash, bare = false }) => {
                 <>
                     <p className="text-slate-600 font-medium text-sm md:text-base mb-4">✅ عاداتك تنحفظ تلقائي. هذا كودك: <strong>صوّره أو أرسله لنفسك</strong>، وإذا بدلت جهازك اكتبه هني وترجع كل شي. لا تعطيه لأحد.</p>
                     <div className="bg-violet-50 border-2 border-violet-200 rounded-2xl p-4 text-center mb-3">
-                        <p dir="ltr" className="font-mono font-black text-xl sm:text-2xl tracking-wider text-slate-800 select-all break-all">{meta.key}</p>
+                        <p dir="ltr" className="font-mono font-black text-[clamp(13px,4.4vw,22px)] whitespace-nowrap text-slate-800 select-all">{meta.key}</p>
                     </div>
                     <div className="flex flex-wrap gap-2 mb-3">
                         <button type="button" onClick={copy} className="bg-slate-900 text-white font-bold px-4 py-2.5 rounded-xl text-sm"><i className="fa-solid fa-copy ml-1" aria-hidden="true"></i> انسخ الكود</button>
@@ -1016,8 +1013,16 @@ const SyncCard = ({ onFlash, bare = false }) => {
                     <p className="text-xs font-bold text-slate-500">{st && st.state === 'saving' ? '☁️ قاعد يحفظ…' : st && st.state === 'error' ? '⚠️ ما قدرنا نحفظ الحين، بنحاول مرة ثانية.' : meta.pushedAt ? `☁️ آخر حفظ: ${when(meta.pushedAt)}` : ''}</p>
                     <div className="mt-4 pt-4 border-t border-slate-200">
                         {askOff ? (
-                            <div className="flex gap-2 items-center flex-wrap"><span className="text-sm font-bold text-slate-600">بيوقف الحفظ التلقائي بهالجهاز بس (بياناتك ما تروح). أكيد؟</span><button type="button" onClick={() => { disableSync(); setMeta(null); setAskOff(false); }} className="bg-rose-600 text-white font-bold px-3 py-1.5 rounded-lg text-sm">إي</button><button type="button" onClick={() => setAskOff(false)} className="text-slate-500 font-bold text-sm px-2">لا</button></div>
-                        ) : <button type="button" onClick={() => setAskOff(true)} className="text-sm font-bold text-slate-500 hover:text-rose-600">وقّف الحفظ التلقائي بهالجهاز</button>}
+                            <div className="space-y-2">
+                                <p className="text-sm font-bold text-slate-600">عاداتك تتم بهالجهاز. شنو تبي بالنسخة الأونلاين؟</p>
+                                <div className="flex gap-2 flex-wrap">
+                                    <button type="button" onClick={() => { disableSync(); setMeta(null); setAskOff(false); }} className="min-h-[44px] bg-white border-2 border-slate-200 text-slate-700 font-bold px-3 rounded-xl text-sm">وقّف الحفظ، وخلها</button>
+                                    <button type="button" disabled={busy} onClick={async () => { setBusy(true); setErr(''); try { await deleteOnline(); setMeta(null); setAskOff(false); onFlash('انمسحت النسخة الأونلاين'); } catch (e) { setErr('ما انمسحت، لأن ما قدرنا نوصل للسيرفر. تأكد من النت وجرّب مرة ثانية.'); } setBusy(false); }} className="min-h-[44px] bg-rose-600 disabled:opacity-50 text-white font-bold px-3 rounded-xl text-sm">وقّف الحفظ، وامسحها</button>
+                                    <button type="button" onClick={() => setAskOff(false)} className="min-h-[44px] text-slate-500 font-bold text-sm px-2">رجوع</button>
+                                </div>
+                                <p className="text-xs font-bold text-slate-500">إذا مسحتها، الكود ما يرجع شي. وإذا عندك جهاز ثاني مربوط بالكود، وقّف الحفظ فيه بعد.</p>
+                            </div>
+                        ) : <button type="button" onClick={() => setAskOff(true)} className="min-h-[44px] text-sm font-bold text-slate-500 hover:text-rose-600">وقّف الحفظ أو امسح النسخة الأونلاين</button>}
                     </div>
                 </>
             )}
@@ -1029,6 +1034,7 @@ const SyncCard = ({ onFlash, bare = false }) => {
 // ================= المراجعة المتباعدة =================
 const Review = () => {
     const [rev, setRev] = useState(() => store.get('review', {}));
+    useEffect(() => { const f = () => setRev(store.get('review', {}) || {}); window.addEventListener('habit-sync', f); return () => window.removeEventListener('habit-sync', f); }, []);
     const [current, setCurrent] = useState(null);
     const [chosen, setChosen] = useState(null);
     const [doneCount, setDoneCount] = useState(0);
@@ -1135,7 +1141,7 @@ const HabitDetail = ({ h, checks, today, onToggle, onRemind, onDesign, onWhy, on
             <div className="grid grid-cols-3 gap-2 mb-4 text-center">
                 <div className="bg-orange-50 rounded-2xl py-3"><p key={info.cur} className="hc-pop text-2xl font-black text-orange-600 tabular-nums">{info.cur}</p><p className="text-[11px] font-bold text-orange-700">🔥 السلسلة</p></div>
                 <div className="bg-violet-50 rounded-2xl py-3"><p className="text-2xl font-black text-violet-700 tabular-nums">{info.best}</p><p className="text-[11px] font-bold text-violet-700">🏆 أطول سلسلة</p></div>
-                <div className="bg-amber-50 rounded-2xl py-3"><p className="text-2xl font-black text-amber-700 tabular-nums">{info.total}</p><p className="text-[11px] font-bold text-amber-800 leading-snug break-words px-1">{idn ? `مرة أثبتّ إنك ${idn}` : '✅ المجموع'}</p></div>
+                <div className="bg-amber-50 rounded-2xl py-3"><p className="text-2xl font-black text-amber-700 tabular-nums">{info.total}</p><p className="text-[11px] font-bold text-amber-800 leading-snug break-words px-1">{idn ? `مرة أثبتّ إنك ${yours(idn)}` : '✅ المجموع'}</p></div>
             </div>
             <button type="button" onClick={() => onToggle(today)} aria-pressed={info.doneToday} disabled={off && !info.doneToday}
                 className={`hc-check relative w-full min-h-[52px] flex items-center justify-center gap-3 rounded-2xl font-black text-base transition-all duration-300 ${info.doneToday ? 'is-done bg-emerald-50 text-emerald-700 border-2 border-emerald-300' : off ? 'bg-slate-50 text-slate-400 border-2 border-dashed border-slate-200 cursor-default' : 'bg-violet-600 text-white hover:bg-violet-700 active:scale-[.98]'}`}>
@@ -1199,6 +1205,7 @@ const App = () => {
     const [prompting, setPrompting] = useState(null);
     const [openSet, setOpenSet] = useState(() => (/sync/.test(window.location.hash || '') ? 'sync' : null));
     const toggleSet = (k) => setOpenSet((o) => (o === k ? null : k));
+    useEffect(() => { if (openSet === 'sync') { const t = setTimeout(() => { const el = document.getElementById('sync'); if (el) el.scrollIntoView({ block: 'start' }); }, 300); return () => clearTimeout(t); } return undefined; }, []); // رابط الكود يفتح على خانته
     const setTab = (t) => { setTabState(t); try { history.replaceState(null, '', `#tab=${t}`); } catch (e) {} window.scrollTo({ top: 0, behavior: 'smooth' }); };
     const [toast, setToast] = useState('');
     const [certName, setCertName] = useP('certName', '');
@@ -1243,6 +1250,16 @@ const App = () => {
 
     const draft = habits.length === 0 ? firstHabitDraft() : null;
     const ideas = suggestions.filter((x) => !draft || x !== S(draft.name));
+    // التذكير يطلع بروحه مرة وحدة بس، بعد أول عادة، من أي طريق انضافت. وبعدها يلقاه بتفاصيل العادة
+    const askRemind = (h, wait) => {
+        if (store.get('my-habits:remOnce', false) || habits.some((x) => x.remAsked && x.id !== h.id)) return false;
+        store.set('my-habits:remOnce', true); setTimeout(() => { lastPress = null; setPrompting(h); }, wait); return true;
+    };
+    useEffect(() => { // ياي من «خطة عادتك بدقيقة»
+        const m = /[&#]new=(\w+)/.exec(window.location.hash || ''), h = m && habits.find((x) => x.id === m[1]);
+        if (m) { try { history.replaceState(null, '', '#tab=today'); } catch (e) { /* */ } }
+        if (h && !askRemind(h, 500)) flash('انحفظت عادتك');
+    }, []);
     const flash = (t) => { setToast(t); setTimeout(() => setToast(''), 2600); };
     const saveHabit = (f) => {
         toLesson(f);
@@ -1252,7 +1269,7 @@ const App = () => {
             setHabits([...habits, nh]);
             setEditing(null);
             // نخلي ورقة الإضافة تتسكر أول، وبعدين تطلع ورقة التذكير من تحت بهدوء
-            setTimeout(() => { lastPress = null; setPrompting(nh); }, 320);
+            if (!askRemind(nh, 320)) flash('انضافت عادتك');
             return;
         }
         setEditing(null);
@@ -1280,7 +1297,7 @@ const App = () => {
     const toLesson = (h) => { if (!isLesson(h)) return; store.set('fourth-law:comeback', S(h.twoMin)); store.set('fourth-law:reward', { ...(store.get('fourth-law:reward', {}) || {}), habit: lessonHabit, gift: S(h.reward) }); };
     const saveLine = (h, patch) => { const nh = { ...fill(h), ...patch }; setHabits((hs) => hs.map((x) => (x.id === h.id ? { ...x, twoMin: nh.twoMin, reward: nh.reward } : x))); toLesson(nh); flash('انحفظ التعديل'); };
     const [rewardFor, setRewardFor] = useState(null);
-    useEffect(() => { const f = () => { if (!document.hidden) redraw((n) => n + 1); }; document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f); }, []); // إذا فتحها ثاني يوم والصفحة مفتوحة من أمس
+    useEffect(() => { const f = () => { if (!document.hidden) redraw((n) => n + 1); }; document.addEventListener('visibilitychange', f); window.addEventListener('habit-sync', f); return () => { document.removeEventListener('visibilitychange', f); window.removeEventListener('habit-sync', f); }; }, []); // إذا فتحها ثاني يوم والصفحة مفتوحة من أمس
     const dueToday = habits.filter((h) => isDue(h, today));
     const doneTodayN = dueToday.filter((h) => (checks[h.id] || {})[today]).length;
     const defIdentity = S((get('index', 'identityData', {}) || {}).identity);
@@ -1306,29 +1323,28 @@ const App = () => {
     // ---------- النسخ الاحتياطي ----------
     const exportData = () => {
         const data = {};
-        for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('habits-v2:') && k !== 'habits-v2:syncMeta') data[k] = localStorage.getItem(k); }
+        for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('habits-v2:') && !/:(syncMeta|syncBase|vid)$/.test(k)) data[k] = localStorage.getItem(k); }
         const blob = new Blob([JSON.stringify({ app: 'habits-academy', version: 2, exported: new Date().toISOString(), data }, null, 2)], { type: 'application/json' });
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `habits-backup-${today}.json`;
         document.body.appendChild(a); a.click(); a.remove();
     };
+    const [pending, setPending] = useState(null); // نسخة مقروءة تنطر «أكيد؟»
     const importData = (file) => {
+        setPending(null); setImportMsg('');
         const fr = new FileReader();
-        fr.onload = () => {
-            try {
-                const parsed = JSON.parse(fr.result);
-                if (!parsed || parsed.app !== 'habits-academy' || typeof parsed.data !== 'object') throw new Error('bad');
-                Object.entries(parsed.data).forEach(([k, v]) => { if (k.startsWith('habits-v2:') && k !== 'habits-v2:syncMeta' && typeof v === 'string') localStorage.setItem(k, v); });
-                markChanged();
-                setImportMsg('رجعنا بياناتك ✅ لحظة..'); setTimeout(() => window.location.reload(), 800);
-            } catch (e) { setImportMsg('الملف مو نسخة احتياطية من أكاديمية العادات ❌'); }
-        };
+        fr.onload = () => { const b = readBackup(String(fr.result || '')); if (b) setPending(b); else setImportMsg('هالملف مو نسخة من أكاديمية العادات، أو خربان. ما تغير شي عندك.'); };
+        fr.onerror = () => setImportMsg('ما قدرنا نقرا الملف. ما تغير شي عندك.');
         fr.readAsText(file);
+    };
+    const doImport = () => {
+        Object.entries(pending.data).forEach(([k, v]) => { try { localStorage.setItem(k, v); } catch (e) { /* */ } });
+        markChanged(); setPending(null); setImportMsg('رجعت بياناتك ✅ لحظة..'); setTimeout(() => window.location.reload(), 700);
     };
     const resetAll = () => {
         const keys = [];
-        for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('habits-v2:') && !['habits-v2:theme', 'habits-v2:syncMeta', 'habits-v2:vid'].includes(k)) keys.push(k); }
+        for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('habits-v2:') && !['habits-v2:theme', 'habits-v2:syncMeta', 'habits-v2:syncBase', 'habits-v2:vid', 'habits-v2:noTrack'].includes(k)) keys.push(k); }
         keys.forEach((k) => localStorage.removeItem(k));
-        markChanged();
+        markWiped();
         window.location.reload();
     };
 
@@ -1347,7 +1363,7 @@ const App = () => {
         { t: 'نظرتي اليديدة', v: S(mindset.benefit) && `عندي فرصة ${S(mindset.benefit)}`, href: 'second-law.html#step-4', f: [['شنو الشي الثقيل عليك؟', 'second-law:mindset', 'chore', 'أدرس'], ['عندي فرصة...', 'second-law:mindset', 'benefit', 'أتعلم شي ينفعني']] },
         { t: 'شلون أسهّلها', v: S(seen(friction.good)), href: 'third-law.html#step-2', f: [['شنو تجهز من قبل؟', 'third-law:friction', 'good', 'أحط الكتاب على المخدة']] },
         { t: 'نسخة الدقيقتين', v: S(smallGoal), href: 'third-law.html#step-3', f: [['شنو أصغر نسخة من عادتك؟', 'third-law:smallGoal', null, 'أقرا صفحة وحدة']] },
-        { t: 'مكافأتي', v: S(reward4.gift) && `${S(reward4.habit) ? `بعد ما ${S(reward4.habit).replace(/\s*(كل يوم|يومياً)$/, '')}، ` : ''}على طول ${S(reward4.gift)}`, href: 'fourth-law.html#step-1', f: [['بعد ما...', 'fourth-law:reward', 'habit', 'أقرا كل يوم'], ['على طول...', 'fourth-law:reward', 'gift', 'أشرب شي أحبه']] },
+        { t: 'مكافأتي', v: S(reward4.gift) && giftLine(reward4.habit, reward4.gift).replace(/\.$/, ''), href: 'fourth-law.html#step-1', f: [['بعد ما...', 'fourth-law:reward', 'habit', 'أقرا كل يوم'], ['على طول...', 'fourth-law:reward', 'gift', 'أشرب شي أحبه']] },
         { t: 'إذا طافني يوم', v: L('fourth-law:comeback') && `أرجع بـ"${L('fourth-law:comeback')}"`, href: 'fourth-law.html#step-2', f: [['بشنو ترجع؟', 'fourth-law:comeback', null, 'أقرا صفحة وحدة']] },
         { t: 'منو يتابع معاي', v: S(contract.partner) && `أتابع عادتي ويا ${S(contract.partner)} ${S(contract.when) || 'آخر كل أسبوع'}`, href: 'fourth-law.html#step-3', f: [['منو الشخص؟', 'fourth-law:contract', 'partner', 'أخوي'], ['متى يسألك؟', 'fourth-law:contract', 'when', 'آخر كل أسبوع']] },
         { t: 'اللي يناسبني', v: [fit5.who, fit5.place, fit5.time].map(S).filter(Boolean).join('، '), href: 'advanced-tactics.html#step-1', f: [['ويا منو؟', 'advanced-tactics:fit', 'who', 'بروحي'], ['وين؟', 'advanced-tactics:fit', 'place', 'بالبيت'], ['متى؟', 'advanced-tactics:fit', 'time', 'الصبح']] },
@@ -1378,30 +1394,8 @@ const App = () => {
     const isIos = typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent);
     const dateLabel = new Date().toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' });
 
-    const started = habits.length > 0 || bads.length > 0 || !!prog.start;
-    const gate = LESSONS.slice(0, 2); // المقدمة + القانون الأول
-    const gateDone = done.slice(0, 2).filter(Boolean).length;
-    if (!done[1] && !started) {
-        return (
-            <div className="max-w-2xl mx-auto p-4 md:p-8 pb-20">
-                <div className="bg-gradient-to-br from-violet-950 to-violet-700 text-white rounded-[2rem] p-6 md:p-10 text-center shadow-[0_30px_60px_-30px_rgba(109,40,217,.9)]">
-                    <div className="w-20 h-20 mx-auto rounded-3xl bg-white/15 border border-white/25 flex items-center justify-center text-4xl mb-5" aria-hidden="true">🔒</div>
-                    <h1 className="text-3xl md:text-4xl font-black mb-3">عاداتي تنفتح بعد القانون الأول</h1>
-                    <p className="text-violet-100 font-bold text-base md:text-lg leading-relaxed mb-6">بالقانون الأول بتحدد عادتك ووقتها ومكانها، وتبدأ تسجل من نفس اليوم. وإذا مستعيل، سو خطة عادتك بخمس أسئلة وابدأ الحين.</p>
-                    <div className="bg-white/10 border border-white/20 rounded-2xl p-4 mb-6 text-right">
-                        <div className="flex justify-between font-black mb-2"><span>الطريق لين تنفتح</span><span>{gateDone} من {gate.length}</span></div>
-                        <div className="h-3 bg-white/20 rounded-full overflow-hidden"><div className="h-full bg-amber-300 transition-all duration-700" style={{ width: `${(gateDone / gate.length) * 100}%` }}></div></div>
-                        <ul className="grid grid-cols-2 gap-2 mt-4 text-sm font-bold">
-                            {gate.map((l, i) => <li key={l.page} className={done[i] ? 'text-amber-200' : 'text-white'}>{done[i] ? '✓' : '○'} {l.title}</li>)}
-                        </ul>
-                    </div>
-                    {nextLesson && <a href={pageHref(nextLesson.page)} className="inline-flex items-center gap-2 bg-white text-violet-800 font-black px-6 py-4 rounded-2xl text-lg hover:bg-violet-50">كمّل: {nextLesson.title} <i className="fa-solid fa-arrow-left" aria-hidden="true"></i></a>}
-                    <p className="mt-3"><a href="khitta.html" className="inline-flex items-center gap-2 border-2 border-white/35 text-white font-black px-6 py-3.5 rounded-2xl hover:bg-white/10">مستعيل؟ سو خطتك بدقيقة <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a></p>
-                    <p className="mt-5"><a href="index.html" className="text-violet-100 font-bold text-sm underline">ارجع للرئيسية <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a></p>
-                </div>
-            </div>
-        );
-    }
+    const goSync = () => { setOpenSet('sync'); setTabState('plan'); setTimeout(() => { const el = document.getElementById('sync'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); };
+    const blank = habits.length === 0 && bads.length === 0 && !done.some(Boolean);
     return (
         <div className="max-w-3xl mx-auto px-4 md:px-8 pt-4 md:pt-8 space-y-4 md:space-y-6 pb-12">
             <style>{`
@@ -1471,7 +1465,7 @@ const App = () => {
                     <div className="text-center bg-white border-2 border-dashed border-slate-300 rounded-3xl p-8">
                         <div className="text-5xl mb-3">🌱</div>
                         <p className="font-black text-slate-700 text-lg mb-1">ما عندك عادات للحين</p>
-                        <p className="text-slate-500 font-medium mb-5">ضيف أول عادة، واختار أيامها ووقتها، وتقدر تعدلهم بأي وقت.</p>
+                        <p className="text-slate-500 font-medium mb-5">{draft ? 'ضيف أول عادة، وتقدر تعدلها بأي وقت.' : 'سو أول عادة لك بكم ضغطة، وتقدر تعدلها بأي وقت.'}</p>
                         {draft ? (
                             <div className="bg-violet-50 border border-violet-200 rounded-2xl p-4 text-right mb-4">
                                 <p className="text-xs font-black text-violet-700 mb-1">من خطتك بالقانون الأول</p>
@@ -1480,7 +1474,12 @@ const App = () => {
                                 <button type="button" onClick={() => setEditing(fill({ name: draft.name, place: draft.place, stack: draft.stack, time: draft.time, said: draft.when }))} className="mt-3 w-full min-h-[48px] bg-violet-700 hover:bg-violet-800 text-white font-black rounded-xl">ضيفها</button>
                             </div>
                         ) : null}
-                        <button type="button" onClick={() => setEditing({})} className={draft ? 'min-h-[44px] text-violet-700 font-black px-4' : 'bg-violet-700 hover:bg-violet-800 text-white font-black px-6 py-3 rounded-2xl'}>{draft ? '+ أو ضيف عادة ثانية' : '+ ضيف أول عادة'}</button>
+                        {!draft && <div className="grid gap-2 max-w-sm mx-auto">
+                            <a href="khitta.html" className="min-h-[54px] flex items-center justify-center gap-2 bg-violet-700 hover:bg-violet-800 text-white font-black rounded-2xl">أبني عادة <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
+                            <a href="khitta.html#tark" className="min-h-[54px] flex items-center justify-center gap-2 bg-white border-2 border-violet-200 hover:border-violet-400 text-violet-700 font-black rounded-2xl">أترك عادة <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
+                        </div>}
+                        <button type="button" onClick={() => setEditing({})} className="mt-2 min-h-[44px] text-violet-700 font-black px-4">{draft ? '+ أو ضيف عادة ثانية' : 'أو اكتبها بنفسك'}</button>
+                        {blank && <button type="button" onClick={goSync} className="block mx-auto min-h-[44px] text-slate-600 font-bold text-sm underline underline-offset-4">عندك عادات بجهاز ثاني؟ رجّعها</button>}
                     </div>
                 )}
 
@@ -1535,7 +1534,7 @@ const App = () => {
                 </article>
 
                 {habits.length > 0 && !(syncMeta() || {}).key && /^https?:$/.test(window.location.protocol) && (
-                    <button type="button" onClick={() => { setOpenSet('sync'); setTab('plan'); }} className="mt-3 w-full flex items-center gap-3 text-right bg-white border border-slate-200 hover:border-violet-300 rounded-2xl p-3.5 transition-colors">
+                    <button type="button" onClick={goSync} className="mt-3 w-full flex items-center gap-3 text-right bg-white border border-slate-200 hover:border-violet-300 rounded-2xl p-3.5 transition-colors">
                         <span className="w-10 h-10 shrink-0 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center" aria-hidden="true"><i className="fa-solid fa-cloud"></i></span>
                         <span className="flex-1"><span className="block font-black text-slate-900">لا تضيّع عاداتك</span><span className="block text-slate-500 font-bold text-xs">احفظها بكود عشان ترجعها لو بدلت تلفونك</span></span>
                         <i className="fa-solid fa-chevron-left text-violet-600 text-xs" aria-hidden="true"></i>
@@ -1670,10 +1669,16 @@ const App = () => {
                         <button type="button" onClick={exportData} className="bg-slate-800 hover:bg-slate-700 text-white font-bold px-5 py-3 rounded-xl"><i className="fa-solid fa-file-export ml-2" aria-hidden="true"></i> نزّل نسخة احتياطية</button>
                     <label className="bg-white border-2 border-slate-200 hover:border-violet-400 text-slate-700 font-bold px-5 py-3 rounded-xl cursor-pointer text-center">
                         <i className="fa-solid fa-file-import ml-2" aria-hidden="true"></i> رجّع من نسخة
-                        <input type="file" accept="application/json,.json" className="hidden" onChange={(e) => e.target.files[0] && importData(e.target.files[0])} />
+                        <input type="file" accept="application/json,.json" className="hidden" onChange={(e) => { if (e.target.files[0]) importData(e.target.files[0]); e.target.value = ''; }} />
                     </label>
                     </div>
-                    {importMsg && <p className="mt-3 font-bold text-slate-700">{importMsg}</p>}
+                    {pending && (
+                        <div className="mt-3 bg-amber-50 border border-amber-200 rounded-xl p-3.5" role="alert">
+                            <p className="font-bold text-slate-800 leading-relaxed">هالنسخة{pending.date ? ` من ${pending.date.toLocaleDateString('ar-KW-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}، وفيها {pending.habits === 0 ? 'ولا عادة' : pending.habits === 1 ? 'عادة وحدة' : pending.habits === 2 ? 'عادتين' : `${pending.habits} عادات`}. {habits.length ? 'إذا رجعتها، بتنحط مكان عاداتك الموجودة الحين. أكيد؟' : 'نرجعها؟'}</p>
+                            <div className="flex gap-2 mt-3"><button type="button" onClick={doImport} className="min-h-[44px] bg-violet-700 text-white font-black px-5 rounded-xl">إي، رجّعها</button><button type="button" onClick={() => setPending(null)} className="min-h-[44px] text-slate-600 font-bold px-4">لا</button></div>
+                        </div>
+                    )}
+                    {importMsg && <p className="mt-3 font-bold text-slate-700" role="status">{importMsg}</p>}
                 </SetRow>
                 <SetRow id="reset" icon="fa-trash" title="امسح كل بياناتي" danger open={openSet === 'reset'} onToggle={() => { setConfirmReset(false); toggleSet('reset'); }}>
                     <p className="text-slate-600 font-bold text-sm mb-3">بينمسح كل شي بهالجهاز: عاداتك، ومحاسبتك، ومراجعاتك، واللي كتبته بالدروس.</p>

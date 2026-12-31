@@ -3,7 +3,8 @@ export const SB_URL = 'https://walixuktutraviixqmdp.supabase.co';
 export const SB_KEY = 'sb_publishable_gZGkBtC8905CqS_cNtw2CA_q2RIIYqH';
 const NS = 'habits-v2';
 const META = `${NS}:syncMeta`;
-const SKIP = new Set([META, `${NS}:theme`, `${NS}:noTrack`]);
+const BASE = `${NS}:syncBase`; // آخر نسخة اتفق عليها الجهازين، عشان نعرف منو غيّر شنو
+const SKIP = new Set([META, BASE, `${NS}:theme`, `${NS}:noTrack`, `${NS}:vid`]);
 const online = () => typeof window !== 'undefined' && /^https?:$/.test(window.location.protocol);
 
 export const rpc = async (fn, body, token) => {
@@ -76,30 +77,82 @@ let listeners = [];
 export const onSync = (fn) => { listeners.push(fn); return () => { listeners = listeners.filter((x) => x !== fn); }; };
 const emit = (s) => listeners.forEach((f) => { try { f(s); } catch (e) { /* */ } });
 
-export const pushNow = async () => {
+// ===== الدمج: كل جهاز يحتفظ باللي غيّره، وما أحد يمسح شغل الثاني =====
+const J = JSON.stringify, isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const idOf = (x) => (isObj(x) && x.id !== undefined && x.id !== null ? `#${x.id}` : J(x));
+const byId = (l) => new Map((Array.isArray(l) ? l : []).map((x) => [idOf(x), x]));
+export const merge3 = (b, l, r) => {
+    if (J(l) === J(r) || J(r) === J(b)) return l;
+    if (J(l) === J(b)) return r;
+    if (l === undefined || r === undefined) return l === undefined ? r : l; // واحد مسحه والثاني غيّره: نخليه
+    if (isObj(l) && isObj(r)) {
+        const o = {}, bb = isObj(b) ? b : {};
+        [...new Set([...Object.keys(l), ...Object.keys(r)])].forEach((k) => { const v = merge3(bb[k], l[k], r[k]); if (v !== undefined) o[k] = v; });
+        return o;
+    }
+    if (Array.isArray(l) && Array.isArray(r)) {
+        const B = byId(b), L = byId(l), R = byId(r);
+        return [...new Set([...L.keys(), ...R.keys()])].map((k) => merge3(B.get(k), L.get(k), R.get(k))).filter((v) => v !== undefined);
+    }
+    return l; // نفس الخانة تغيرت بالجهازين: اللي بإيده الحين
+};
+const parse = (v) => { try { return v === undefined ? undefined : JSON.parse(v); } catch (e) { return undefined; } };
+export const mergeSnap = (base, local, remote) => {
+    const out = {};
+    [...new Set([...Object.keys(local), ...Object.keys(remote)])].forEach((k) => { const v = merge3(parse((base || {})[k]), parse(local[k]), parse(remote[k])); if (v !== undefined) out[k] = J(v); });
+    return out;
+};
+const readBase = () => { try { return JSON.parse(localStorage.getItem(BASE)) || {}; } catch (e) { return {}; } };
+const writeBase = (d) => { try { localStorage.setItem(BASE, J(d)); } catch (e) { localStorage.removeItem(BASE); } };
+// الصفحة المفتوحة تاخذ اليديد وهي مفتوحة. وإذا انمسح شي كامل نفتحها من يديد
+const refresh = (was, now) => {
+    const keys = [...new Set([...Object.keys(was), ...Object.keys(now)])].filter((k) => was[k] !== now[k]);
+    if (!keys.length) return;
+    if (keys.some((k) => now[k] === undefined)) { window.location.reload(); return; }
+    window.dispatchEvent(new CustomEvent('habit-sync', { detail: keys.map((k) => k.slice(NS.length + 1)) }));
+};
+
+let running = null, last = 0;
+const run = async () => {
     const m = readMeta(); if (!m || !m.key || !online()) return null;
     emit({ state: 'saving' });
-    const started = Date.now();
     try {
-        const ts = await rpc('sync_save', { p_key: await lookupId(m.key), p_data: await seal(m.key, snapshot()) });
-        const t = Date.parse(ts);
-        const cur = readMeta() || m;
-        writeMeta({ ...cur, pushedAt: t, changedAt: (cur.changedAt || 0) > started ? cur.changedAt : 0 });
-        emit({ state: 'saved', at: t });
-        return t;
+        const r = m.force ? null : await fetchRemote(m.key);
+        const started = Date.now(), local = snapshot(), cur = readMeta();
+        if (!cur || cur.key !== m.key) return null; // وقّف الحفظ واحنا ننطر
+        let next = local;
+        if (r && r.at > (cur.pushedAt || 0)) {
+            next = mergeSnap(readBase(), local, r.data || {});
+            applySnapshot(next); refresh(local, next);
+        }
+        let at = r ? r.at : 0;
+        if (!r || J(sorted(next)) !== J(sorted(r.data || {}))) at = Date.parse(await rpc('sync_save', { p_key: await lookupId(m.key), p_data: await seal(m.key, next) }));
+        const end = readMeta(); if (!end || end.key !== m.key) return null;
+        writeBase(next); last = Date.now();
+        writeMeta({ key: m.key, pushedAt: at, changedAt: (end.changedAt || 0) >= started ? end.changedAt : 0 });
+        emit({ state: 'saved', at });
+        return at;
     } catch (e) { emit({ state: 'error' }); return null; }
+};
+const sorted = (o) => Object.keys(o).sort().map((k) => [k, o[k]]);
+export const pushNow = () => {
+    if (!running) running = run().then((at) => { running = null; if (at && (readMeta() || {}).changedAt > 0) { clearTimeout(timer); timer = setTimeout(pushNow, 1200); } return at; });
+    return running;
 };
 export const markChanged = () => {
     const m = readMeta(); if (!m || !m.key) return;
     writeMeta({ ...m, changedAt: Date.now() });
-    clearTimeout(timer); timer = setTimeout(pushNow, 2500);
+    clearTimeout(timer); timer = setTimeout(pushNow, 1200);
 };
+// «امسح كل بياناتي»: المسح يوصل للنسخة الأونلاين بدون دمج
+export const markWiped = () => { const m = readMeta(); if (m && m.key) writeMeta({ ...m, changedAt: Date.now(), force: true }); };
 
+// الكود ما يطلع للزاير إلا بعد ما تنحفظ النسخة فعلاً
 export const enableSync = async () => {
-    const key = newCode();
-    writeMeta({ key, pushedAt: 0, changedAt: Date.now() });
-    const t = await pushNow();
-    if (!t) { writeMeta(null); throw new Error('push failed'); }
+    const key = newCode(), data = snapshot();
+    const at = Date.parse(await rpc('sync_save', { p_key: await lookupId(key), p_data: await seal(key, data) }));
+    writeBase(data); writeMeta({ key, pushedAt: at, changedAt: 0 });
+    emit({ state: 'saved', at });
     return key;
 };
 export const linkDevice = async (code) => {
@@ -107,30 +160,17 @@ export const linkDevice = async (code) => {
     const r = await fetchRemote(key);
     if (!r) { const e = new Error('notfound'); e.notFound = true; throw e; }
     applySnapshot(r.data);
-    writeMeta({ key, pushedAt: r.at, changedAt: 0 });
+    writeBase(snapshot()); writeMeta({ key, pushedAt: r.at, changedAt: 0 });
     return r.at;
 };
-export const disableSync = () => writeMeta(null);
+export const disableSync = () => { writeMeta(null); localStorage.removeItem(BASE); };
+export const deleteOnline = async () => { const m = readMeta(); if (!m || !m.key) return; await rpc('sync_delete', { p_key: await lookupId(m.key) }); disableSync(); };
 
-// أول ما تنفتح أي صفحة: إذا فيه نسخة أحدث بالسحابة نجيبها
-export const pullOnLoad = async () => {
-    const m = readMeta(); if (!m || !m.key || !online()) return;
-    try {
-        const r = await fetchRemote(m.key);
-        if (!r) { await pushNow(); return; }
-        const pushed = m.pushedAt || 0, changed = m.changedAt || 0;
-        if (changed > 0) {
-            await pushNow(); // عندك تغييرات ما انرفعت: نرفعها
-        } else if (r.at > pushed) {
-            if (sessionStorage.getItem('habits-sync-reloaded') === String(r.at)) return;
-            applySnapshot(r.data);
-            writeMeta({ ...m, pushedAt: r.at, changedAt: 0 });
-            sessionStorage.setItem('habits-sync-reloaded', String(r.at));
-            window.location.reload();
-        } else emit({ state: 'saved', at: pushed });
-    } catch (e) { emit({ state: 'error' }); }
-};
 if (typeof window !== 'undefined') {
-    setTimeout(pullOnLoad, 300);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { const m = readMeta(); if (m && m.key && (m.changedAt || 0) > 0) pushNow(); } });
+    const wake = () => { const m = readMeta(); if (m && m.key && ((m.changedAt || 0) > 0 || Date.now() - last > 15000)) pushNow(); };
+    setTimeout(wake, 300);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' || ((readMeta() || {}).changedAt || 0) > 0) wake(); });
+    window.addEventListener('online', wake);
+    // تبويبين بنفس الجهاز: اللي مفتوح من قبل ياخذ اليديد وما يكتب فوقه
+    window.addEventListener('storage', (e) => { if (e.key && e.key.startsWith(`${NS}:`) && !SKIP.has(e.key)) window.dispatchEvent(new CustomEvent('habit-sync', { detail: [e.key.slice(NS.length + 1)] })); });
 }

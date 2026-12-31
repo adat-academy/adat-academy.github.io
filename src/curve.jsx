@@ -27,7 +27,7 @@ export const CurveCard = ({ up, id }) => {
     const line = (d) => Array.from({ length: 61 }, (_, i) => d * i / 60).map((k) => `${X(k).toFixed(1)},${Y(f(k)).toFixed(1)}`).join(' ');
     const when = days === 1 ? 'اليوم الأول' : days === 2 ? 'بعد يومين' : days === 365 ? 'بعد سنة كاملة' : `بعد ${days} ${daysWord(days)}`;
     const c = 'var(--k)', same = days < 8;
-    const res = same ? 'للحين ما تحس بفرق' : up ? (v >= 1.95 && v < 2.05 ? 'صرت أحسن بمرتين' : v < 2 ? `صرت أحسن بـ⁦${Math.round((v - 1) * 100)}%⁩` : `صرت أحسن بـ⁦${v >= 10 ? Math.round(v) : v.toFixed(1)}⁩ ${v >= 2.95 && v < 10.5 ? 'مرات' : 'مرة'}`) : `بقى ⁦${Math.round(v * 100)}%⁩ من مستواك`;
+    const res = same ? 'للحين ما تحس بفرق' : up ? (v >= 1.95 && v < 2.05 ? 'صرت أحسن بمرتين' : v < 2 ? `صرت أحسن بـ⁦${Math.round((v - 1) * 100)}%⁩` : `صرت أحسن بـ⁦${v >= 10 ? Math.floor(v) : v.toFixed(1)}⁩ ${v >= 2.95 && v < 10.5 ? 'مرات' : 'مرة'}`) : `بقى ⁦${Math.round(v * 100)}%⁩ من مستواك`;
     return (
         <div className={`cv ${up ? 'cv-up' : 'cv-dn'}`}>
             <p className="cv-t"><span>{up ? 'إذا تحسّنت' : 'إذا تراجعت'} ⁦1%⁩ كل يوم</span><span className="cv-b"><i className={`fa-solid ${up ? 'fa-arrow-up' : 'fa-arrow-down'}`} aria-hidden="true"></i>{up ? 'تتقدم' : 'تتراجع'}</span></p>
@@ -42,7 +42,7 @@ export const CurveCard = ({ up, id }) => {
             <p className="cv-n">{res}</p>
             <label htmlFor={id} className="block cv-w">{when}</label>
             <input id={id} type="range" min="1" max="365" value={days} onChange={(e) => { stop(); setDays(+e.target.value); }} aria-valuetext={`${when}: ${res}`} />
-            <button type="button" className="cv-go" onClick={play} disabled={run}>{run ? 'السنة تمشي...' : days === 365 ? 'عيد السنة' : 'شوف سنة كاملة'}</button>
+            <button type="button" className="cv-go" onClick={play} disabled={run}>{run ? 'السنة تمشي...' : days === 365 ? 'شوفها مرة ثانية' : 'شوف سنة كاملة'}</button>
         </div>
     );
 };

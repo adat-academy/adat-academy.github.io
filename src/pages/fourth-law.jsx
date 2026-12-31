@@ -5,7 +5,7 @@ import { Step, Try, Saying, MoreSayings, Coming, Chips, Plan } from '../step.jsx
 import { Jasim } from '../jasim.jsx';
 import { DayScene, DayFilm, badKind } from '../law1.jsx';
 import { Reward, Miss, Follow, Bill } from '../law4.jsx';
-import { find, GIFTS, ANY_GIFT } from '../ideas.js';
+import { find, GIFTS, ANY_GIFT, giftLine } from '../ideas.js';
 import { QUIZ } from './quiz-fourth-law.js';
 
 const useP = makePersist('fourth-law');
@@ -49,7 +49,7 @@ const App = () => {
     // ---- 1: المكافأة
     const h = T(reward.habit), gift = T(reward.gift);
     const gifts = [...new Set([want, ...find(GIFTS, h, ANY_GIFT)].filter(Boolean))].slice(0, 4);
-    const giftTxt = h && gift ? `بعد ما ${h.replace(/\s*(كل يوم|يومياً)$/, '')}، على طول ${gift}.` : '';
+    const giftTxt = h && gift ? giftLine(h, gift) : '';
     const renderModule1 = () => (
         <Step key="s1" law={4} title="كافئ نفسك على طول" idea="مخك يكرر الشي اللي يستانس منه الحين. والعادة الزينة تعبها الحين وفايدتها بعدين. فخذ بعدها مكافأة صغيرة على طول، عشان تحب ترجع لها." art={<Reward on={!!giftTxt} />}>
             <Try title="اختار مكافأتك">

@@ -418,7 +418,7 @@ export const Quiz = ({ questions, answers, setAnswers, extra = {}, setExtra = ()
                     <h4 className="text-2xl font-black mb-2">يبت {score} من {questions.length}!</h4>
                     <p className="text-violet-100 font-medium mb-5">{score === questions.length ? 'فل مارك! فاهم الدرس عدل.' : score >= questions.length - 1 ? 'مستوى حلو، باقي لك شعرة.' : 'عادي، راجع الخطوات اللي غلطت فيها من أزرار «راجع الدرس» وجرّب مرة ثانية.'}</p>
                     <button type="button" onClick={() => { setAnswers({}); setExtra({}); }} className="bg-white/15 hover:bg-white/25 border border-white/30 px-5 py-2 rounded-full font-bold">
-                        <i className="fa-solid fa-rotate-right ml-2" aria-hidden="true"></i> عيد الاختبار
+                        <i className="fa-solid fa-rotate-right ml-2" aria-hidden="true"></i> جاوبه مرة ثانية
                     </button>
                 </div>
             )}
@@ -459,9 +459,9 @@ const UnlockHabits = ({ next, onClose }) => {
     return (
         <div className="fixed inset-0 z-[10000] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="unlock-title">
             <div className="bg-white text-slate-900 rounded-[2rem] p-6 md:p-8 max-w-md w-full text-center zoom-in-95">
-                <div className="w-[72px] h-[72px] mx-auto rounded-full bg-violet-700 text-white flex items-center justify-center text-3xl mb-4" aria-hidden="true"><i className="fa-solid fa-lock-open"></i></div>
+                <div className="w-[72px] h-[72px] mx-auto rounded-full bg-violet-700 text-white flex items-center justify-center text-3xl mb-4" aria-hidden="true"><i className="fa-solid fa-check"></i></div>
                 <p className="text-sm font-black text-amber-700 mb-1">خلصت القانون الأول</p>
-                <h2 id="unlock-title" className="text-3xl font-black mb-3">انفتحت عاداتي!</h2>
+                <h2 id="unlock-title" className="text-3xl font-black mb-3">عادتك جاهزة!</h2>
                 <p className="text-slate-600 font-medium leading-relaxed mb-5">{d ? 'عادتك من خطتك تنطرك هناك، ضيفها بضغطة وسجل أول يوم.' : 'الحين تقدر تحط عاداتك وتسجلها كل يوم.'}</p>
                 {d && (
                     <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-right mb-5">
@@ -591,7 +591,7 @@ const StepsSheet = ({ name, open, onClose, all, current, visited, stepWord, badg
             onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === ref.current) onClose(); }}>
             <div className="ns-in">
                 <div className="ns-head">
-                    <div><h2 id="steps-t">{name}</h2><p className="ns-sum">{badge}{mins ? ` · ${all.length} خطوات · ${mins} دقيقة قراية` : ''}</p></div>
+                    <div><h2 id="steps-t">{name}</h2><p className="ns-sum">{badge}{mins ? ` · ${all.length} خطوات · ${mins} ${mins > 2 && mins < 11 ? 'دقايق' : 'دقيقة'} قراية` : ''}</p></div>
                     <button type="button" className="ns-x" aria-label="سكّر" onClick={onClose}><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
                 </div>
                 <ol className="ls-list">
@@ -798,11 +798,11 @@ export const LessonShell = ({ page, badge, modules, render, quiz, next, finishTi
 
     return (
         <div className={`lesson min-h-screen ${t.page}`}>
-            <header className={`no-print sticky top-0 lg:top-16 z-30 border-b backdrop-blur ${t.head}`}>
+            <div className={`no-print sticky top-0 lg:top-16 z-30 border-b backdrop-blur ${t.head}`}>
                 <div className="max-w-3xl mx-auto px-4 md:px-8 pt-3">
                     <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                            <p className={`text-[13px] font-bold truncate ${t.eyebrow}`}>{title}</p>
+                            <p className={`text-[13px] font-bold leading-snug ${t.eyebrow}`}>{title}</p>
                             <h1 className={`text-[15px] md:text-base font-black whitespace-nowrap ${t.h}`}>{mod.isQuiz ? 'اختبر نفسك' : `${stepWord === 'خطوة' ? 'الخطوة' : stepWord} ${current} من ${N}`}</h1>
                         </div>
                         <button type="button" onClick={() => setSheet(true)} className={`shrink-0 h-11 px-4 rounded-xl border font-bold text-sm flex items-center gap-2 transition-colors ${t.btn}`} aria-haspopup="dialog">
@@ -813,7 +813,7 @@ export const LessonShell = ({ page, badge, modules, render, quiz, next, finishTi
                         <div className={`h-full rounded-full transition-all duration-700 ${t.bar}`} style={{ width: `${progress}%` }}></div>
                     </div>
                 </div>
-            </header>
+            </div>
 
             <main className="max-w-3xl mx-auto px-4 md:px-8 pt-6 md:pt-10 pb-10">
                 {mod.isQuiz ? (

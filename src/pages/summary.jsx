@@ -82,7 +82,7 @@ const Pager = ({ n, name, children }) => {
 const App = () => {
     const [saved, setTab] = useP('activeTab', 'laws');
     const tab = TABS.some(([k]) => k === saved) ? saved : OLD[saved] || 'laws';
-    const [side, setSide] = useState(1);
+    const [side, setSide] = useState(() => (/tark/.test(window.location.hash) ? 2 : 1));
     const [open, setOpen] = useState(0);
     const [msg, setMsg] = useState('');
     const [a, setA] = useState(readAll);
@@ -118,7 +118,7 @@ const App = () => {
         a.habit && a.when && { k: 'when', t: `${a.habit}، ${a.when}.`, art: <RoomScene cue={cue} /> },
         a.need && a.want && { k: 'mix', t: `${a.need}، وبعدها ${a.want}.`, art: <Blend need={a.need} want={a.want} /> },
         a.two && { k: 'two', t: `أبدأ بنسخة صغيرة: ${a.two}.`, art: <Tiny on /> },
-        a.gift && { k: 'gift', t: `ومكافأتي على طول: ${a.gift}.`, art: <Reward on /> },
+        a.gift && { k: 'gift', t: `ومكافأتي بعدها: ${a.gift}.`, art: <Reward on /> },
         a.back && { k: 'back', t: `وإذا طافني يوم، أرجع بـ"${a.back}".`, art: <Miss s="back" /> },
         a.bad && a.hide && { k: 'hide', t: `والعادة اللي بتركها: ${a.bad}. ${a.hide}.`, art: <HideScene shut kind={kind} /> },
         a.bad && a.hard && { k: 'hard', t: `وصعبتها على نفسي: ${a.hard}.`, art: <Wall n={3} kind={kind} /> },
@@ -198,7 +198,7 @@ const App = () => {
                 {{ laws: Laws, sheet: Sheet, book: Book, hadith: Hadiths }[tab]()}
             </div>
             <div className="su-print" aria-hidden="true">
-                <h1>خطتي</h1>
+                <p className="su-h1">خطتي</p>
                 {[['العادة اللي ببنيها', GOOD], ['العادة اللي بتركها', BAD]].map(([t, r]) => has(r).length > 0 && <section key={t}><h2>{t}</h2><table><tbody>{has(r).map(([l, v]) => <tr key={l}><th>{l}</th><td>{v}</td></tr>)}</tbody></table></section>)}
                 <p>أكاديمية العادات، adat-academy.github.io</p>
             </div>

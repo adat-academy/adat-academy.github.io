@@ -178,7 +178,7 @@ export const DayFilm = ({ shots, label = 'شغّل يومك' }) => {
                 {at < 0 && <button type="button" className="fm-play" onClick={start}><i className="fa-solid fa-play" aria-hidden="true"></i>{label}</button>}
             </div>
             {at >= 0 && <p key={`c${at}`} className="fm-cap" role="status">{s.t}</p>}
-            {at >= 0 && (over ? <button type="button" className="lx-btn lx-alt" onClick={start}>عيدها</button>
+            {at >= 0 && (over ? <button type="button" className="lx-btn lx-alt" onClick={start}>مرة ثانية</button>
                 : <div className="fm-ctl"><button type="button" className="lx-btn lx-alt" onClick={() => setRun(!run)}>{run ? 'وقّف' : 'كمّل'}</button><button type="button" className="lx-btn lx-alt" onClick={() => setAt(at + 1)}>اللي بعدها</button></div>)}
         </div>
     );

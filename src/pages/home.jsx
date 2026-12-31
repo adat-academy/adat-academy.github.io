@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { store, dayStr, addDays, burst, sparkle, CelLogo } from '../shared.jsx';
 import { CurveCard, countDays, countCards } from '../curve.jsx';
@@ -59,13 +59,12 @@ const readData = () => {
     const muhDone = !!(store.get('my-habits:muhasaba', {}) || {})[night];
     const identity = ((store.get('index:identityData', {}) || {}).identity || '').trim();
     const lessonsDone = lessons.filter((l) => l.done).length;
-    const started = habits.length > 0 || bads.length > 0 || !!prog.start; // اللي بدا عاداته قبل لا ننقفلها
-    const unlocked = !!(lessons.find((l) => l.page === 'first-law') || {}).done || started; // تنفتح بعد القانون الأول
+    const started = habits.length > 0 || bads.length > 0 || !!prog.start;
     const touched = lessons.some((l) => l.done || l.seen > 1) || !!store.get('index:active', null);
     const votes = habits.reduce((n, h) => n + Object.values(checks[h.id] || {}).filter(Boolean).length, 0);
     const progDone = Object.keys(prog.done || {}).length;
     const points = Math.min(30, lessonsDone * 3 + Math.min(12, votes) + (progDone ? Math.min(6, Math.ceil(progDone / 5)) : 0));
-    return { today, lessons, habits, checks, bads, dueCards, muhDone, identity, lessonsDone, unlocked, started, isNew: !touched && !started, points };
+    return { today, lessons, habits, checks, bads, dueCards, muhDone, identity, lessonsDone, started, isNew: !touched && !started, points };
 };
 
 // ===== منحنى الـ ١٪ (تقدمك) =====
@@ -275,21 +274,45 @@ const Facts = ({ i = 1, wide = false }) => (
     </section>
 );
 
+// ===== أول شاشة: شنو هالموقع، وإنه مجاني، وشنو يضغط. وكل واحد يلقى مكانه: اللي يبني واللي يترك =====
+const WAYS = [
+    ['khitta.html', 'أبني عادة زينة', 'أقرا، أمشي، أنام مبجر', 'M12 5v14M5 12h14'],
+    ['khitta.html#tark', 'أترك عادة شينة', 'السهر، التلفون، المطاعم', 'M6 6l12 12M18 6L6 18'],
+];
+const Hero = ({ wide = false }) => (
+    <header className={`hm-rise relative overflow-hidden text-white ${wide ? 'rounded-[2.5rem] px-16 py-14 shadow-[0_40px_80px_-40px_rgba(46,16,101,.9)]' : 'rounded-[2rem] p-5 sm:p-8 shadow-[0_30px_60px_-30px_rgba(46,16,101,.9)]'}`} style={{ '--i': 0, background: HERO_BG }}>
+        <div className={wide ? 'grid grid-cols-[1.15fr_1fr] gap-14 items-center' : ''}>
+            <div>
+                <div className="flex items-center justify-between gap-3">
+                    <p className={`inline-flex font-black bg-amber-300 text-violet-950 rounded-full ${wide ? 'text-base px-4 py-1.5' : 'text-sm px-3 py-1'}`}>مجاني، وبدون تسجيل</p>
+                    <span className="cel-solo shrink-0" style={{ width: wide ? 76 : 48 }} aria-hidden="true"><CelLogo size={wide ? 76 : 48} /></span>
+                </div>
+                <h1 className={`hm-kufi ${wide ? 'text-[2.75rem] xl:text-5xl mt-6' : 'text-[1.9rem] sm:text-5xl mt-2'}`}>شلون نبني العادة الزينة، ونترك الشينة</h1>
+                <p className={`text-violet-100 font-bold ${wide ? 'text-xl leading-relaxed mt-5' : 'text-base leading-relaxed mt-2'}`}>موقع يعلّمك بلهجتنا، خطوة خطوة، شلون تتحسن <span className="whitespace-nowrap"><bdi dir="ltr">1%</bdi> كل يوم</span>.</p>
+            </div>
+            <div className={wide ? '' : 'mt-4'}>
+                <p className={`font-black ${wide ? 'text-2xl mb-3' : 'text-lg mb-2'}`}>شنو تبي تسوي؟</p>
+                <div className={wide ? 'space-y-3' : 'space-y-2.5'}>
+                    {WAYS.map(([href, t, sub, icon]) => (
+                        <a key={href} href={href} className={`hm-go flex items-center gap-3 rounded-2xl px-4 ${wide ? 'min-h-[84px]' : 'min-h-[68px]'}`}>
+                            <svg viewBox="0 0 24 24" width="34" height="34" className="shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#6D28D9" /><path d={icon} transform="translate(12 12) scale(.62) translate(-12 -12)" stroke="#fff" strokeWidth="3.6" strokeLinecap="round" /></svg>
+                            <span className="flex-1"><span className={`block font-black leading-snug ${wide ? 'text-2xl' : 'text-xl'}`}>{t}</span><span className="block text-sm font-bold text-violet-800">{sub}</span></span>
+                            <i className="fa-solid fa-chevron-left text-sm" aria-hidden="true"></i>
+                        </a>
+                    ))}
+                    <a href={START} className={`flex items-center justify-center gap-2 border-2 border-white/35 text-white font-black rounded-2xl hover:bg-white/10 ${wide ? 'min-h-[60px] text-lg' : 'min-h-[52px] text-base'}`}>أبدأ الدورة من أولها <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
+                </div>
+                <p className="text-violet-100 text-sm font-bold mt-3 text-center">كل اللي تكتبه محفوظ بجهازك</p>
+            </div>
+        </div>
+    </header>
+);
+
 const Landing = () => (
     <>
         {/* ===== التلفون والآيباد: بسيطة ===== */}
         <div className="lg:hidden max-w-xl mx-auto px-4 pt-4 pb-10 space-y-5">
-            <header className="hm-rise relative overflow-hidden rounded-[2rem] p-6 sm:p-8 text-white shadow-[0_30px_60px_-30px_rgba(46,16,101,.9)]" style={{ '--i': 0, background: HERO_BG }}>
-                <div className="flex items-center justify-between gap-3">
-                    <p className="inline-flex text-xs font-black bg-white/15 border border-white/20 rounded-full px-3 py-1">دورة تفاعلية باللهجة الكويتية</p>
-                    <span className="cel-solo shrink-0" style={{ width: 56 }} aria-hidden="true"><CelLogo size={56} /></span>
-                </div>
-                <h1 className="hm-kufi text-[2rem] sm:text-5xl leading-[1.3] mt-3">شلون نبني عادات تغيّر حياتنا ونتحسن <span className="text-amber-300 whitespace-nowrap"><bdi dir="ltr">1%</bdi> كل يوم</span></h1>
-                <p className="text-violet-100 font-bold text-base leading-relaxed mt-3">دروس قصيرة تعلّمك شلون تبني عادة وتثبت عليها، وكل درس تطبقه على عادتك إنت. وتخلص الدورة وعندك خطة مكتوبة من كلامك.</p>
-                <a href={START} className="mt-6 flex items-center justify-center gap-2 min-h-[56px] hm-go font-black text-lg rounded-2xl">ابدأ الدورة <i className="fa-solid fa-chevron-left text-sm" aria-hidden="true"></i></a>
-                <a href="khitta.html" className="mt-3 flex items-center justify-center gap-2 min-h-[52px] border-2 border-white/35 text-white font-black text-base rounded-2xl hover:bg-white/10">مستعيل؟ سو خطتك بدقيقة <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
-                <p className="text-center text-violet-100 text-sm font-bold mt-3"><i className="fa-solid fa-lock text-xs ml-1" aria-hidden="true"></i> كل شي محفوظ بجهازك</p>
-            </header>
+            <Hero />
 
             <Facts i={1} />
             <section className="hm-rise" style={{ '--i': 2 }} aria-labelledby="learn-t">
@@ -322,14 +345,7 @@ const Landing = () => (
 
         {/* ===== الكمبيوتر: غنية ===== */}
         <div className="hidden lg:block max-w-6xl mx-auto px-8 pt-8 pb-16 space-y-16">
-            <header className="hm-rise relative overflow-hidden rounded-[2.5rem] px-16 pt-16 pb-14 text-center text-white shadow-[0_40px_80px_-40px_rgba(46,16,101,.9)]" style={{ '--i': 0, background: HERO_BG }}>
-                <span className="cel-solo relative mx-auto mb-5" style={{ width: 96 }} aria-hidden="true"><CelLogo size={96} /></span>
-                <p className="relative inline-flex text-sm font-black bg-white/15 border border-white/20 rounded-full px-4 py-1.5">دورة تفاعلية باللهجة الكويتية</p>
-                <h1 className="relative hm-kufi text-5xl xl:text-6xl leading-[1.3] mt-6">شلون نبني عادات تغيّر حياتنا<br />ونتحسن <span className="text-amber-300 whitespace-nowrap"><bdi dir="ltr">1%</bdi> كل يوم</span></h1>
-                <p className="relative text-violet-100 font-bold text-xl leading-relaxed mt-5 max-w-2xl mx-auto">دروس قصيرة تعلّمك شلون تبني عادة وتثبت عليها، وكل درس تطبقه على عادتك إنت. وتخلص الدورة وعندك خطة مكتوبة من كلامك.</p>
-                <a href={START} className="relative mt-8 inline-flex items-center gap-3 min-h-[60px] px-10 hm-go font-black text-xl rounded-2xl hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,.5)] transition-all">ابدأ الدورة <i className="fa-solid fa-chevron-left text-base" aria-hidden="true"></i></a>
-                <p className="relative mt-4"><a href="khitta.html" className="inline-flex items-center gap-2 min-h-[48px] px-6 border-2 border-white/35 text-white font-black rounded-2xl hover:bg-white/10">مستعيل؟ سو خطتك بدقيقة <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a></p>
-            </header>
+            <Hero wide />
 
             <div className="max-w-4xl mx-auto space-y-6 -mt-8"><Facts i={2} wide /></div>
 
@@ -368,7 +384,7 @@ const Landing = () => (
             <div className="max-w-4xl mx-auto"><Quote i={12} /></div>
             <div className="text-center">
                 <a href={START} className="inline-flex items-center gap-3 min-h-[60px] px-12 bg-violet-600 hover:bg-violet-700 text-white font-black text-xl rounded-2xl shadow-[0_20px_40px_-18px_rgba(109,40,217,.9)] transition-colors">ابدأ الدورة <i className="fa-solid fa-chevron-left text-base" aria-hidden="true"></i></a>
-                <p className="text-slate-500 font-bold text-sm mt-3"><i className="fa-solid fa-lock text-xs ml-1" aria-hidden="true"></i> كل شي محفوظ بجهازك</p>
+                <p className="text-slate-500 font-bold text-sm mt-3"><i className="fa-solid fa-lock text-xs ml-1" aria-hidden="true"></i> كل اللي تكتبه محفوظ بجهازك</p>
             </div>
         </div>
     </>
@@ -493,16 +509,22 @@ const Dashboard = ({ d0 }) => {
                         </a>
                     )}
 
+                    {d.bads.length > 0 && (
+                        <section className="hm-rise bg-white rounded-3xl border border-slate-200 p-4 md:p-5" style={{ '--i': 2 }} aria-labelledby="h-bad">
+                            <h2 id="h-bad" className="hm-kufi text-slate-900 text-xl">عادات تتركها</h2>
+                            <ul className="divide-y divide-slate-100">{d.bads.map((b) => { const n = Math.max(0, Math.round((new Date(today) - new Date([b.started, ...(b.slips || []).map((x) => x.d)].filter(Boolean).sort().pop() || today)) / 864e5)); return (
+                                <li key={b.id}><a href="my-habits.html#tab=bad" className="flex items-center gap-3 py-2.5"><span className="w-11 h-11 shrink-0 rounded-2xl bg-violet-50 flex items-center justify-center text-2xl" aria-hidden="true">{b.emoji || '🚫'}</span><span className="flex-1 min-w-0"><span className="block font-black text-slate-900 truncate">{b.name}</span><span className="block text-xs font-bold text-slate-500">{n ? `${countDays(n)} بدونها` : 'بديت اليوم'}</span></span><i className="fa-solid fa-chevron-left text-slate-500 text-xs" aria-hidden="true"></i></a></li>); })}</ul>
+                        </section>
+                    )}
+
                     {/* عادات اليوم */}
-                    {d.unlocked ? (
+                    {d.habits.length ? (
                         <section className="hm-rise bg-white rounded-3xl border border-slate-200 p-4 md:p-5" style={{ '--i': 2 }} aria-labelledby="h-today">
                             <div className="flex items-center justify-between mb-2">
                                 <h2 id="h-today" className="hm-kufi text-slate-900 text-xl">عادات اليوم</h2>
                                 <a href="my-habits.html#tab=today" className="min-h-[44px] inline-flex items-center gap-1 text-indigo-700 font-black text-sm">كل عاداتي <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
                             </div>
-                            {!d.habits.length ? (
-                                <a href="my-habits.html#tab=today" className="flex items-center gap-3 bg-violet-50 rounded-2xl p-4 font-black text-violet-800"><i className="fa-solid fa-plus" aria-hidden="true"></i><span className="flex-1">ضيف أول عادة لك</span><i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
-                            ) : !due.length ? (
+                            {!due.length ? (
                                 <p className="text-slate-500 font-bold text-sm py-3">ما عندك عادات اليوم. استانس.</p>
                             ) : (
                                 <ul className="divide-y divide-slate-100">
@@ -529,10 +551,11 @@ const Dashboard = ({ d0 }) => {
                             )}
                         </section>
                     ) : (
-                        <a href="khitta.html" className="hm-rise flex items-center gap-3 bg-white rounded-3xl border border-violet-200 p-4 hover:border-violet-400" style={{ '--i': 2 }}>
-                            <span className="w-11 h-11 shrink-0 rounded-2xl bg-violet-50 text-violet-700 flex items-center justify-center" aria-hidden="true"><i className="fa-solid fa-bolt"></i></span>
-                            <span className="flex-1"><span className="block font-black text-slate-800">سو خطة عادتك بدقيقة</span><span className="block text-slate-500 font-bold text-sm">خمس أسئلة، وتنفتح لك عاداتي وتسجل من اليوم</span></span><i className="fa-solid fa-chevron-left text-slate-500 text-xs" aria-hidden="true"></i>
-                        </a>
+                        <section className="hm-rise bg-white rounded-3xl border border-violet-200 p-4 md:p-5" style={{ '--i': 2 }} aria-labelledby="h-first">
+                            <h2 id="h-first" className="hm-kufi text-slate-900 text-xl">سو خطتك بدقيقة</h2>
+                            <p className="text-slate-500 font-bold text-sm">خمس أسئلة، وتبدأ تسجل من اليوم.</p>
+                            <div className="grid grid-cols-2 gap-2.5 mt-3"><a href="khitta.html" className="min-h-[52px] flex items-center justify-center rounded-2xl bg-violet-700 text-white font-black">أبني عادة</a><a href="khitta.html#tark" className="min-h-[52px] flex items-center justify-center rounded-2xl bg-violet-50 border border-violet-200 text-violet-800 font-black">أترك عادة</a></div>
+                        </section>
                     )}
 
                     <InstallHint i={3 + nudges.length} />
@@ -585,11 +608,12 @@ const Dashboard = ({ d0 }) => {
 };
 
 const App = () => {
-    const d = useMemo(readData, []);
+    const [v, setV] = useState(0), d = useMemo(readData, [v]);
+    useEffect(() => { const f = (e) => { if ((e.detail || []).some((k) => !/^(habit-seen|installHint)$/.test(k))) setV((x) => x + 1); }; window.addEventListener('habit-sync', f); return () => window.removeEventListener('habit-sync', f); }, []); // جهازه الثاني سجل شي وهالصفحة مفتوحة
     return (
         <div className="hm min-h-screen" dir="rtl">
             <style>{STYLE}</style>
-            {d.isNew ? <Landing /> : <Dashboard d0={d} />}
+            {d.isNew ? <Landing /> : <Dashboard key={v} d0={d} />}
         </div>
     );
 };

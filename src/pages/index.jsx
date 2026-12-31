@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { makePersist, LessonShell } from '../shared.jsx';
+import { yours } from '../ideas.js';
 import { Step, Try, Saying, MoreSayings, Coming, Chips } from '../step.jsx';
 import { Ice } from '../ice.jsx';
 import { LoopScene, FourLaws } from '../loop.jsx';
@@ -69,7 +70,7 @@ const App = () => {
                     ))}
                 </dl>
             )}
-            <button type="button" aria-expanded={fullStory} aria-controls="qissa" onClick={() => setFullStory(!fullStory)} className="lx-link">
+            <button type="button" aria-expanded={fullStory} aria-controls="qissa" onClick={(e) => { const box = e.currentTarget.closest('section'); setFullStory(!fullStory); requestAnimationFrame(() => box && box.scrollIntoView({ block: 'start' })); }} className="lx-link">
                 {fullStory ? 'رجّع المختصر' : 'اقرا القصة كاملة'} <i className={`fa-solid ${fullStory ? 'fa-chevron-up' : 'fa-chevron-down'} text-xs`} aria-hidden="true"></i>
             </button>
         </>
@@ -145,7 +146,7 @@ const App = () => {
             art={<Ice heat={heat} label={melted ? 'مكعب الثلج ذاب' : `مكعب الثلج للحين ما ذاب، والحرارة ${temp}`} />}>
             <Try title="ذوّب الثلج">
                 <p role="status">{ICE[temp]}</p>
-                {melted ? <button type="button" className="lx-btn lx-alt" onClick={resetIce}>عيد التجربة</button> : <button type="button" className="lx-btn" onClick={handleEffort}>شد حيلك درجة</button>}
+                {melted ? <button type="button" className="lx-btn lx-alt" onClick={resetIce}>جرّبها مرة ثانية</button> : <button type="button" className="lx-btn" onClick={handleEffort}>شد حيلك درجة</button>}
             </Try>
             <Coming>عشان تصبر لين يذوب الثلج، لازم تغير طريقة تفكيرك بالأهداف.</Coming>
         </Step>
@@ -187,7 +188,7 @@ const App = () => {
             <Try title="ابدأ من القلب">
                 <label className="lx-line lx-me">أنا<input type="text" placeholder="شخص رياضي" value={me} onChange={(e) => setMe(e.target.value)} /></label>
                 <Chips items={['شخص رياضي', 'قارئ', 'محافظ على صلاتي', 'طالب مجتهد'].map((x) => [x, x])} value={me} onPick={setMe} />
-                <div role="status">{me && <p className="lx-out"><b>أثبتها لنفسك</b>{daily && <>{daily}؟ </>}كل مرة تسويها، تأكد لنفسك إنك {me}.</p>}</div>
+                <div role="status">{me && <p className="lx-out"><b>أثبتها لنفسك</b>{daily && <>{daily}. </>}كل مرة تسويها تأكد لنفسك إنك {yours(me)}.</p>}</div>
             </Try>
             <Saying text="«إِنْ لَمْ تَكُنْ حَلِيماً فَتَحَلَّمْ، فَإِنَّهُ قَلَّ مَنْ تَشَبَّهَ بِقَوْمٍ إِلاَّ أَوْشَكَ أَنْ يَكُونَ مِنْهُمْ.»" by="قال أمير المؤمنين الإمام علي (عليه السلام)" src="نهج البلاغة، جمع الشريف الرضي، الحكمة رقم ٢٠٧">يعني إذا الحلم (طولة البال) مو من طبعك، غصّب نفسك عليه وتصنّعه. لأن قليل اللي يتشبه بناس بتصرفاتهم إلا ويصير منهم مع الوقت؛ فاللي يكرر الفعل يوصل إنه يصير صفة ثابتة فيه.</Saying>
             <Jasim k="intro" />

@@ -50,7 +50,7 @@ export const Gift = () => {
                 {!idle && <><polygon points={`${X(0)},304 ${pts} ${X(t)},304`} fill="var(--c)" opacity=".16" /><polyline points={pts} fill="none" stroke="var(--c)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /><circle cx={X(t)} cy={Y(t)} r="8" fill="var(--c)" stroke="var(--card)" strokeWidth="3" /></>}
             </svg>
             <p className="gf-say" key={say}>{say}</p>
-            <button type="button" className="lx-btn" onClick={play} disabled={!idle && !done}>{idle ? 'انطر الهدية' : done ? 'عيدها' : open ? 'انفتحت' : `باقي ${Math.ceil(WAIT - t)}`}</button>
+            <button type="button" className="lx-btn" onClick={play} disabled={!idle && !done}>{idle ? 'انطر الهدية' : done ? 'مرة ثانية' : open ? 'انفتحت' : `باقي ${Math.ceil(WAIT - t)}`}</button>
             <div role="status">{done && <p className="lx-out"><b>الحماس بدا من قبل ما تنفتح</b>وهذا اللي يحركك: إذا تدري إن وراك شي حلو، تقوم وتتحمس من قبل ما تاخذه.<small className="gf-n">الرسمة تقرّب الفكرة، مو قياس لمخك.</small></p>}</div>
         </div>
     );
