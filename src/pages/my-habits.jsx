@@ -14,6 +14,7 @@ import { PROGRAM } from './program30.js';
 import { markChanged, markWiped, pushNow, enableSync, linkDevice, disableSync, deleteOnline, syncMeta, onSync, normCode } from '../cloud.js';
 import { readBackup } from '../backup.js';
 import { LessonsCard, lessonsAt } from '../lessons-card.jsx';
+import { PlanStrip, usePlanStrip } from '../plan-strip.jsx';
 
 const useP = makePersist('my-habits');
 const LESSONS = [
@@ -736,14 +737,14 @@ const SlipSheet = ({ bad, onSave, onClose }) => {
     );
 };
 
-const BadList = ({ bads, setBads, onFlash }) => {
+const BadList = ({ bads, setBads, onFlash, skip }) => {
     const [edit, setEdit] = useState(null);
     const [slip, setSlip] = useState(null);
     const O = (k) => store.get(k, {}) || {};
     const i1 = O('first-law:invert'), i2 = O('second-law:invert'), i4 = O('fourth-law:invert'), fr = O('third-law:friction'), yr = (n) => (Number(n) || 0) * (Number(i4.times) || 0) * 52;
     const mine = S(i1.habit) || S(i2.habit), kd = Math.round(yr(i4.kd)), hrs = Math.round(yr(i4.mins) / 60);
     const cost = [kd > 0 && `${kd.toLocaleString('en-US')} دينار`, hrs > 0 && `${hrs.toLocaleString('en-US')} ساعة`].filter(Boolean).join(' و');
-    const ready = mine && !bads.some((b) => S(b.name) === mine) ? { name: mine, emoji: (BAD_EMOJI.find(([, re]) => re.test(mine)) || ['🚫'])[0], invisible: S(i1.hide), unattractive: [i2.c1, i2.c2, i2.c3].map(S).filter(Boolean).join('، '), difficult: S(fr.bad), cost: cost && `${cost} بالسنة` } : null;
+    const ready = mine && mine !== skip && !bads.some((b) => S(b.name) === mine) ? { name: mine, emoji: (BAD_EMOJI.find(([, re]) => re.test(mine)) || ['🚫'])[0], invisible: S(i1.hide), unattractive: [i2.c1, i2.c2, i2.c3].map(S).filter(Boolean).join('، '), difficult: S(fr.bad), cost: cost && `${cost} بالسنة` } : null;
     const save = (f) => {
         if (f.id) setBads(bads.map((b) => (b.id === f.id ? { ...b, ...f } : b)));
         else setBads([...bads, { ...f, id: Date.now().toString(36), started: dayStr(), slips: [] }]);
@@ -1269,7 +1270,10 @@ const App = () => {
         if (m2) { try { history.replaceState(null, '', '#tab=bad'); } catch (e) { /* */ } }
         if (b && !askRemind({ id: b.id, name: `أتركها: ${b.name}`, emoji: b.emoji, days: ALL_DAYS, isBad: true }, 500)) flash('بدا العداد');
     }, []);
-    const lessonsCard = (ready, quit = false) => !lesOff && !remBusy && !prompting && !lessonsAt().started && <LessonsCard quit={quit} ready={ready} onClose={() => { store.set('my-habits:lessonsOff', true); setLesOff(true); }} />;
+    // شريط الخطة اللي ما سجلها: بعد التذكير، وبدال بطاقة الدروس مو وياها
+    const waitingPlan = usePlanStrip(habits, bads, tab === 'bad'), strip = !remBusy && !prompting && /^(today|bad)$/.test(tab) ? waitingPlan : null;
+    const box = draft && !(strip && strip.kind === 'good' && strip.name === seen(draft.name)) ? draft : null; // نفس العادة ما تنعرض مرتين
+    const lessonsCard = (ready, quit = false) => !strip && !lesOff && !remBusy && !prompting && !lessonsAt().started && <LessonsCard quit={quit} ready={ready} onClose={() => { store.set('my-habits:lessonsOff', true); setLesOff(true); }} />;
     const flash = (t) => { setToast(t); setTimeout(() => setToast(''), 2600); };
     const saveHabit = (f) => {
         toLesson(f);
@@ -1472,12 +1476,13 @@ const App = () => {
                     )}
                 </div>
 
+                {strip && <div className="mb-4"><PlanStrip plan={strip} /></div>}
                 {habits.length === 0 && (
                     <div className="text-center bg-white border-2 border-dashed border-slate-300 rounded-3xl p-8">
                         <div className="text-5xl mb-3">🌱</div>
                         <p className="font-black text-slate-700 text-lg mb-1">{bads.length ? 'ما عندك عادة تبنيها للحين' : 'ما عندك عادات للحين'}</p>
-                        <p className="text-slate-500 font-medium mb-5">{draft ? 'ضيف أول عادة، وتقدر تعدلها بأي وقت.' : 'سو أول عادة لك بكم ضغطة، وتقدر تعدلها بأي وقت.'}</p>
-                        {draft ? (
+                        <p className="text-slate-500 font-medium mb-5">{box ? 'ضيف أول عادة، وتقدر تعدلها بأي وقت.' : 'سو أول عادة لك بكم ضغطة، وتقدر تعدلها بأي وقت.'}</p>
+                        {box ? (
                             <div className="bg-violet-50 border border-violet-200 rounded-2xl p-4 text-right mb-4">
                                 <p className="text-xs font-black text-violet-700 mb-1">من خطتك بالقانون الأول</p>
                                 <p className="font-black text-slate-900 text-lg">{draft.name}</p>
@@ -1485,11 +1490,11 @@ const App = () => {
                                 <button type="button" onClick={() => setEditing(fill({ name: draft.name, place: draft.place, stack: draft.stack, time: draft.time, said: draft.when }))} className="mt-3 w-full min-h-[48px] bg-violet-700 hover:bg-violet-800 text-white font-black rounded-xl">ضيفها</button>
                             </div>
                         ) : null}
-                        {!draft && <div className="grid gap-2 max-w-sm mx-auto">
+                        {!box && <div className="grid gap-2 max-w-sm mx-auto">
                             <a href="khitta.html" className="min-h-[54px] flex items-center justify-center gap-2 bg-violet-700 hover:bg-violet-800 text-white font-black rounded-2xl">أبني عادة <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
                             <a href="khitta.html#tark" className="min-h-[54px] flex items-center justify-center gap-2 bg-white border-2 border-violet-200 hover:border-violet-400 text-violet-700 font-black rounded-2xl">أترك عادة <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i></a>
                         </div>}
-                        <button type="button" onClick={() => setEditing({})} className="mt-2 min-h-[44px] text-violet-700 font-black px-4">{draft ? '+ أو ضيف عادة ثانية' : 'أو اكتبها بنفسك'}</button>
+                        <button type="button" onClick={() => setEditing({})} className="mt-2 min-h-[44px] text-violet-700 font-black px-4">{box ? '+ أو ضيف عادة ثانية' : 'أو اكتبها بنفسك'}</button>
                         {blank && <button type="button" onClick={goSync} className="block mx-auto min-h-[44px] text-slate-600 font-bold text-sm underline underline-offset-4">عندك عادات بجهاز ثاني؟ رجّعها</button>}
                     </div>
                 )}
@@ -1588,7 +1593,8 @@ const App = () => {
 
             </>)}
 
-            {tab === 'bad' && <BadList bads={bads} setBads={setBads} onFlash={flash} />}
+            {tab === 'bad' && <PlanStrip plan={strip} />}
+            {tab === 'bad' && <BadList bads={bads} setBads={setBads} onFlash={flash} skip={strip && strip.kind === 'bad' ? strip.name : ''} />}
             {tab === 'bad' && bads.length > 0 && lessonsCard(bads.some((b) => S(b.name) === S(inv1.habit)), true)}
             {tab === 'program' && <Program prog={prog} setProg={setProg} onTool={onTool} />}
 

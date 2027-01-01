@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { store, dayStr, addDays, burst, sparkle, CelLogo } from '../shared.jsx';
+import { PlanStrip, usePlanStrip } from '../plan-strip.jsx';
 import { CurveCard, countDays, countCards } from '../curve.jsx';
 
 // ===== بيانات المستخدم (كلها من جهازه) =====
@@ -313,10 +314,11 @@ const Hero = ({ wide = false }) => (
     </header>
 );
 
-const Landing = () => (
+const Landing = ({ plan }) => (
     <>
         {/* ===== التلفون والآيباد: بسيطة ===== */}
         <div className="lg:hidden max-w-xl mx-auto px-4 pt-4 pb-10 space-y-5">
+            <PlanStrip plan={plan} />
             <Hero />
 
             <Facts i={1} />
@@ -350,7 +352,7 @@ const Landing = () => (
 
         {/* ===== الكمبيوتر: غنية ===== */}
         <div className="hidden lg:block max-w-6xl mx-auto px-8 pt-8 pb-16 space-y-16">
-            <Hero wide />
+            <div className="space-y-5"><PlanStrip plan={plan} /><Hero wide /></div>
 
             <div className="max-w-4xl mx-auto space-y-6 -mt-8"><Facts i={2} wide /></div>
 
@@ -448,7 +450,7 @@ const InstallHint = ({ i }) => {
 // ===================================================================
 // اللي راجع
 // ===================================================================
-const Dashboard = ({ d0 }) => {
+const Dashboard = ({ d0, plan }) => {
     const [checks, setChecksState] = useState(d0.checks);
     const d = { ...d0, checks };
     const today = d.today;
@@ -475,6 +477,7 @@ const Dashboard = ({ d0 }) => {
 
     return (
         <div className="max-w-5xl mx-auto px-4 md:px-8 pt-4 md:pt-10 pb-10">
+            {plan && <div className="mb-4 md:mb-5"><PlanStrip plan={plan} /></div>}
             <div className="lg:grid lg:grid-cols-[1.25fr_1fr] lg:gap-8 lg:items-start space-y-4 lg:space-y-0">
                 <div className="space-y-4 md:space-y-5">
                     {/* الترحيب */}
@@ -613,12 +616,12 @@ const Dashboard = ({ d0 }) => {
 };
 
 const App = () => {
-    const [v, setV] = useState(0), d = useMemo(readData, [v]);
+    const [v, setV] = useState(0), d = useMemo(readData, [v]), plan = usePlanStrip(d.habits, d.bads);
     useEffect(() => { const f = (e) => { if ((e.detail || []).some((k) => !/^(habit-seen|installHint)$/.test(k))) setV((x) => x + 1); }; window.addEventListener('habit-sync', f); return () => window.removeEventListener('habit-sync', f); }, []); // جهازه الثاني سجل شي وهالصفحة مفتوحة
     return (
         <div className="hm min-h-screen" dir="rtl">
             <style>{STYLE}</style>
-            {d.isNew ? <Landing /> : <Dashboard key={v} d0={d} />}
+            {d.isNew ? <Landing plan={plan} /> : <Dashboard key={v} d0={d} plan={plan} />}
         </div>
     );
 };

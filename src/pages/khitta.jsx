@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { makePersist, store, seen, dayStr, burst, clockOf, atTime, inPlace, wrapLines, ShareCard } from '../shared.jsx';
 import { Chips } from '../step.jsx';
 import { LessonsCard } from '../lessons-card.jsx';
+import { planOff } from '../plan-strip.jsx';
 import { Guy, WhenScene, StackScene, HideScene, badKind, cut } from '../law1.jsx';
 import { Room, Shade, Cost, Swap } from '../law2.jsx';
 import { Tiny, Wall } from '../law3.jsx';
@@ -144,7 +145,7 @@ const Build = ({ setMode, toQuit }) => {
         if (at < 0 && hs.length >= 5) { setFull(true); return; }
         store.set('my-habits:habits', at < 0 ? [...hs, nh] : hs.map((h, i) => (i === at ? nh : h)));
         toLessons(own);
-        store.set('khitta:q', 0, true); store.set('khitta:draft', EMPTY, true);
+        store.set('khitta:q', 0, true); store.set('khitta:draft', EMPTY, true); planOff('good');
         window.location.href = `my-habits.html#tab=today&new=${nh.id}`;
     };
     const plan = q === 5 && name, n = plan ? 5 : Math.min(q, 4), s = QS[n];
@@ -178,7 +179,7 @@ const Build = ({ setMode, toQuit }) => {
                         {fullNote}
                         <LessonsCard ready={mineToo} onGo={() => toLessons(T(d.habit))} />
                         <ShareCard draw={() => drawPlan({ name, rows: rows.map((r, i) => [MINE(pray)[i], r[1]]).filter((r) => r[1]) })} fileName="khitta" label="نزّلها صورة" title="خطة عادتي" shareText="هذي خطة عادتي. سو خطتك: adat-academy.github.io/khitta.html" note="نزّلها بالستوري، أو خلها خلفية لتلفونك." className="su-cam kh-cam" />
-                        <button type="button" className="kh-back" onClick={() => { setD(EMPTY); go(0); }}>ابدأ خطة من يديد</button>
+                        <button type="button" className="kh-back" onClick={() => { planOff('good'); setD(EMPTY); go(0); }}>ابدأ خطة من يديد</button>
                     </div>
                 </>
             )}
@@ -216,7 +217,7 @@ const Quit = ({ setMode, start }) => {
         const nb1 = { cost: '', unsatisfying: '', slips: [], started: dayStr(), id: Date.now().toString(36), emoji: badIcon(name), ...old, name, invisible: T(d.hide) || T(old.invisible), unattractive: T(d.lose) || T(old.unattractive), difficult: T(d.hard) || T(old.difficult), instead: T(d.swap) || T(old.instead) };
         store.set('my-habits:bad', at < 0 ? [...bs, nb1] : bs.map((b, i) => (i === at ? nb1 : b)));
         toLessons();
-        store.set('khitta:qq', 0, true); store.set('khitta:quit', EMPTY_Q, true);
+        store.set('khitta:qq', 0, true); store.set('khitta:quit', EMPTY_Q, true); planOff('bad');
         window.location.href = `my-habits.html#tab=bad&newbad=${nb1.id}`;
     };
     const plan = q === 5 && name, n = plan ? 5 : Math.min(q, 4), s = QS[n];
@@ -245,7 +246,7 @@ const Quit = ({ setMode, start }) => {
                         <button type="button" className="lx-btn" onClick={save}>ابدأ العداد من اليوم</button>
                         {fullNote}
                         <LessonsCard quit ready={mineToo} onGo={toLessons} />
-                        <button type="button" className="kh-back" onClick={() => { setD(EMPTY_Q); go(0); }}>ابدأ خطة من يديد</button>
+                        <button type="button" className="kh-back" onClick={() => { planOff('bad'); setD(EMPTY_Q); go(0); }}>ابدأ خطة من يديد</button>
                     </div>
                     <a className="kh-more" href="summary.html#tark"><span><b>شلون تركها جاسم؟</b><small>مثال واحد كان يسهر على التلفون، خطوة خطوة.</small></span><i className="fa-solid fa-chevron-left" aria-hidden="true"></i></a>
                 </>
