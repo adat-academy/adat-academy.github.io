@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { makePersist, store, seen, dayStr, burst, clockOf, atTime, inPlace, wrapLines, ShareCard } from '../shared.jsx';
 import { Chips } from '../step.jsx';
+import { LessonsCard } from '../lessons-card.jsx';
 import { Guy, WhenScene, StackScene, HideScene, badKind, cut } from '../law1.jsx';
 import { Room, Shade, Cost, Swap } from '../law2.jsx';
 import { Tiny, Wall } from '../law3.jsx';
@@ -128,19 +129,21 @@ const Build = ({ setMode, toQuit }) => {
 
     // العادة تنضاف بعاداتي. وأجوبته توصل للدروس، إلا إذا عنده بالدروس خطة حق عادة ثانية
     const it = O('first-law:intention'), was = T(it.action) || V('index:firstHabit'), mineToo = !was || seen(was) === name;
+    const toLessons = (own) => {
+        if (!mineToo) return;
+        store.set('index:firstHabit', own);
+        if (!T(O('index:identityData').identity) || T(d.me)) store.set('index:identityData', { outcome: '', process: '', ...O('index:identityData'), identity: me });
+        store.set('first-law:intention', { action: own, time: T(d.time) || T(it.time), location: T(d.place) || T(it.location) });
+        if (T(d.stack)) store.set('first-law:stacking', { current: T(d.stack), newAction: own });
+        if (T(d.tiny)) { store.set('third-law:bigGoal', own); store.set('third-law:smallGoal', T(d.tiny)); store.set('fourth-law:comeback', T(d.tiny)); }
+        if (T(d.gift)) store.set('fourth-law:reward', { ...O('fourth-law:reward'), habit: own, gift: T(d.gift) });
+    };
     const save = () => {
         const hs = store.get('my-habits:habits', []) || [], at = hs.findIndex((h) => h && seen(T(h.name)) === name), old = hs[at] || {}, own = T(old.name) || T(d.habit); // الاسم اللي عنده من قبل ما يتغير
         const nh = { ...old, name: own, emoji: old.emoji || emojiOf(name), identity: T(d.me) || T(old.identity) || me, place: T(d.place) || T(old.place), stack: T(d.stack) ? `بعد ما ${T(d.stack)}` : T(old.stack), time: clockOf(d.time) || T(old.time), twoMin: T(d.tiny) || T(old.twoMin), reward: T(d.gift) || T(old.reward), days: old.days || [0, 1, 2, 3, 4, 5, 6], id: old.id || Date.now().toString(36), created: old.created || dayStr(), remAsked: true };
         if (at < 0 && hs.length >= 5) { setFull(true); return; }
         store.set('my-habits:habits', at < 0 ? [...hs, nh] : hs.map((h, i) => (i === at ? nh : h)));
-        if (mineToo) {
-            store.set('index:firstHabit', own);
-            if (!T(O('index:identityData').identity) || T(d.me)) store.set('index:identityData', { outcome: '', process: '', ...O('index:identityData'), identity: me });
-            store.set('first-law:intention', { action: own, time: T(d.time) || T(it.time), location: T(d.place) || T(it.location) });
-            if (T(d.stack)) store.set('first-law:stacking', { current: T(d.stack), newAction: own });
-            if (T(d.tiny)) { store.set('third-law:bigGoal', own); store.set('third-law:smallGoal', T(d.tiny)); store.set('fourth-law:comeback', T(d.tiny)); }
-            if (T(d.gift)) store.set('fourth-law:reward', { ...O('fourth-law:reward'), habit: own, gift: T(d.gift) });
-        }
+        toLessons(own);
         store.set('khitta:q', 0, true); store.set('khitta:draft', EMPTY, true);
         window.location.href = `my-habits.html#tab=today&new=${nh.id}`;
     };
@@ -173,10 +176,10 @@ const Build = ({ setMode, toQuit }) => {
                     <div className="lx lx-5 kh-act">
                         <button type="button" className="lx-btn" onClick={save}>سجّلها بعاداتي وابدأ اليوم</button>
                         {fullNote}
+                        <LessonsCard ready={mineToo} onGo={() => toLessons(T(d.habit))} />
                         <ShareCard draw={() => drawPlan({ name, rows: rows.map((r, i) => [MINE(pray)[i], r[1]]).filter((r) => r[1]) })} fileName="khitta" label="نزّلها صورة" title="خطة عادتي" shareText="هذي خطة عادتي. سو خطتك: adat-academy.github.io/khitta.html" note="نزّلها بالستوري، أو خلها خلفية لتلفونك." className="su-cam kh-cam" />
                         <button type="button" className="kh-back" onClick={() => { setD(EMPTY); go(0); }}>ابدأ خطة من يديد</button>
                     </div>
-                    <a className="kh-more" href="intro.html"><span><b>ليش هالأسئلة الخمسة؟</b><small>كل سؤال وراه درس قصير بالدورة.{mineToo ? ' وأجوبتك بتلقاها جاهزة هناك.' : ''}</small></span><i className="fa-solid fa-chevron-left" aria-hidden="true"></i></a>
                 </>
             )}
         </main>
@@ -199,18 +202,20 @@ const Quit = ({ setMode, start }) => {
         { law: 3, t: 'شلون تصعّبها عليك؟', i: 'كل خطوة زيادة بينك وبينها، تخليك تسويها أقل.', art: <Wall n={T(d.hard) ? 3 : 0} kind={kind} />, ok: T(d.hard), body: <Pick list={P.hard} value={T(d.hard)} onPick={pick('hard')} onType={type('hard')} label="أو اكتب شي ثاني" ph="مثال: أخليها بعيد عني" /> },
         { law: 4, t: 'شنو تسوي بدالها؟', i: 'العادة ما تروح وتخلي مكانها فاضي. حط بدالها شي يعطيك نفس الراحة.', art: <Swap kind={kind} on={!!T(d.swap)} />, ok: T(d.swap), body: <Pick list={P.swap} value={T(d.swap)} onPick={pick('swap')} onType={type('swap')} label="أو اكتب شي ثاني" ph="مثال: أتمشى شوي" /> },
     ];
+    const i1 = O('first-law:invert'), mineToo = !T(i1.habit) || T(i1.habit) === name;
+    const toLessons = () => {
+        if (!mineToo) return; // نفس العادة يلقاها جاهزة بالدروس
+        store.set('first-law:invert', { cue: '', ...i1, habit: name, hide: T(d.hide) || T(i1.hide) });
+        if (T(d.lose) && !T(O('second-law:invert').c1)) store.set('second-law:invert', { c2: '', c3: '', ...O('second-law:invert'), habit: name, c1: T(d.lose) });
+        if (T(d.swap) && !T(O('second-law:swap').alt)) store.set('second-law:swap', { why: '', ...O('second-law:swap'), alt: T(d.swap) });
+        if (T(d.hard) && !T(O('third-law:friction').bad)) { store.set('third-law:friction', { good: '', ...O('third-law:friction'), bad: T(d.hard) }); store.set('third-law:invert', { devices: [T(d.hard)], own: '', habit: name }); }
+    };
     const save = () => {
         const bs = store.get('my-habits:bad', []) || [], at = bs.findIndex((b) => b && T(b.name) === name), old = bs[at] || {};
         if (at < 0 && bs.length >= 3) { setFull(true); return; }
         const nb1 = { cost: '', unsatisfying: '', slips: [], started: dayStr(), id: Date.now().toString(36), emoji: badIcon(name), ...old, name, invisible: T(d.hide) || T(old.invisible), unattractive: T(d.lose) || T(old.unattractive), difficult: T(d.hard) || T(old.difficult), instead: T(d.swap) || T(old.instead) };
         store.set('my-habits:bad', at < 0 ? [...bs, nb1] : bs.map((b, i) => (i === at ? nb1 : b)));
-        const i1 = O('first-law:invert');
-        if (!T(i1.habit) || T(i1.habit) === name) { // نفس العادة يلقاها جاهزة بالدروس
-            store.set('first-law:invert', { cue: '', ...i1, habit: name, hide: T(d.hide) || T(i1.hide) });
-            if (T(d.lose) && !T(O('second-law:invert').c1)) store.set('second-law:invert', { c2: '', c3: '', ...O('second-law:invert'), habit: name, c1: T(d.lose) });
-            if (T(d.swap) && !T(O('second-law:swap').alt)) store.set('second-law:swap', { why: '', ...O('second-law:swap'), alt: T(d.swap) });
-            if (T(d.hard) && !T(O('third-law:friction').bad)) { store.set('third-law:friction', { good: '', ...O('third-law:friction'), bad: T(d.hard) }); store.set('third-law:invert', { devices: [T(d.hard)], own: '', habit: name }); }
-        }
+        toLessons();
         store.set('khitta:qq', 0, true); store.set('khitta:quit', EMPTY_Q, true);
         window.location.href = `my-habits.html#tab=bad&newbad=${nb1.id}`;
     };
@@ -239,6 +244,7 @@ const Quit = ({ setMode, start }) => {
                     <div className="lx lx-5 kh-act">
                         <button type="button" className="lx-btn" onClick={save}>ابدأ العداد من اليوم</button>
                         {fullNote}
+                        <LessonsCard ready={mineToo} onGo={toLessons} />
                         <button type="button" className="kh-back" onClick={() => { setD(EMPTY_Q); go(0); }}>ابدأ خطة من يديد</button>
                     </div>
                     <a className="kh-more" href="summary.html#tark"><span><b>شلون تركها جاسم؟</b><small>مثال واحد كان يسهر على التلفون، خطوة خطوة.</small></span><i className="fa-solid fa-chevron-left" aria-hidden="true"></i></a>

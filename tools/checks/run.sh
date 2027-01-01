@@ -7,4 +7,5 @@ done
 node /tmp/ck.mjs > /tmp/o_ck.txt 2>&1; if [ "$(grep -c '^ok' /tmp/o_ck.txt)" -gt 20 ] && ! grep -q '^BAD' /tmp/o_ck.txt; then echo 'قراءة الوقت  تمام'; else echo 'قراءة الوقت  فيها مشكلة، شوف /tmp/o_ck.txt'; fi
 python3 "$(dirname "$0")/kalam.py" > /tmp/o_kalam.txt 2>&1 && echo "الكلام  تمام" || { echo "الكلام  فيه كلمات ممنوعة:"; cat /tmp/o_kalam.txt; }
 bash "$(dirname "$0")/himaya.sh"
+python3 /tmp/bitaqa.py > /tmp/o_bitaqa.txt 2>&1 && echo "بطاقة الدروس  تمام" || { echo "بطاقة الدروس  فيها مشكلة:"; grep "ERR\|Error" /tmp/o_bitaqa.txt; }
 python3 "$(dirname "$0")/daken.py" | tail -15

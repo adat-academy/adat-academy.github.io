@@ -118,6 +118,8 @@ const STYLE = `
     @media(max-width:350px){.hm .hm-h{font-size:1.55rem}}
     .hm-go{background:#fff;color:#2E1065}
     .hm-go:hover{background:#F5F3FF}
+    .hm-learn{border:1.5px solid rgba(255,255,255,.38)}
+    .hm-learn:hover{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.08)}
     html.dark body.theme-light .hm-go,html.dark body.theme-light .hm-go i,html.dark body.theme-light .hm-go span{color:#2E1065}
     .hm .hm-kufi{line-height:1.4}
     @keyframes hmRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
@@ -301,7 +303,10 @@ const Hero = ({ wide = false }) => (
                             <i className="fa-solid fa-chevron-left text-sm" aria-hidden="true"></i>
                         </a>
                     ))}
-                    <a href={START} className={`flex w-fit mx-auto px-3 min-h-[48px] items-center text-white font-black underline underline-offset-8 decoration-2 decoration-white/50 hover:decoration-white ${wide ? 'text-lg' : 'text-base'}`}>أبدأ الدورة من أولها</a>
+                    <a href={START} className={`hm-learn flex flex-col items-center justify-center text-center rounded-2xl px-4 py-2 text-white ${wide ? 'min-h-[76px]' : 'min-h-[62px]'}`}>
+                        <span className={`font-black leading-snug ${wide ? 'text-xl' : 'text-lg'}`}>أتعلّم من البداية</span>
+                        <span className={`font-bold text-violet-100 leading-snug ${wide ? 'text-base' : 'text-sm max-[350px]:text-[.8rem] max-[350px]:-mx-3'}`}>6 دروس قصيرة، ومع كل درس تمرين</span>
+                    </a>
                 </div>
             </div>
         </div>

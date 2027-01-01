@@ -13,6 +13,7 @@ import { QUIZ as Q5 } from './quiz-advanced-tactics.js';
 import { PROGRAM } from './program30.js';
 import { markChanged, markWiped, pushNow, enableSync, linkDevice, disableSync, deleteOnline, syncMeta, onSync, normCode } from '../cloud.js';
 import { readBackup } from '../backup.js';
+import { LessonsCard, lessonsAt } from '../lessons-card.jsx';
 
 const useP = makePersist('my-habits');
 const LESSONS = [
@@ -1205,6 +1206,9 @@ const App = () => {
     const [detailId, setDetailId] = useState(null);
     const [tab, setTabState] = useState(() => { const m = /tab=(\w+)/.exec(window.location.hash || ''); return m && TABS.some((t) => t[0] === m[1]) ? m[1] : !habits.length && bads.length ? 'bad' : 'today'; }); // اللي يترك عادة بس، يفتح على عادته
     const [prompting, setPrompting] = useState(null);
+    // بطاقة الدروس: التذكير أول، وهذي بعده. وإذا سكرها ما ترجع
+    const [remBusy, setRemBusy] = useState(() => /[&#]new(bad)?=/.test(window.location.hash || ''));
+    const [lesOff, setLesOff] = useState(() => store.get('my-habits:lessonsOff', false) === true);
     const [openSet, setOpenSet] = useState(() => (/sync/.test(window.location.hash || '') ? 'sync' : null));
     const toggleSet = (k) => setOpenSet((o) => (o === k ? null : k));
     useEffect(() => { if (openSet === 'sync') { const t = setTimeout(() => { const el = document.getElementById('sync'); if (el) el.scrollIntoView({ block: 'start' }); }, 300); return () => clearTimeout(t); } return undefined; }, []); // رابط الكود يفتح على خانته
@@ -1255,16 +1259,17 @@ const App = () => {
     // التذكير يطلع بروحه مرة وحدة بس، بعد أول عادة، من أي طريق انضافت. وبعدها يلقاه بتفاصيل العادة
     const askRemind = (h, wait) => {
         if (store.get('my-habits:remOnce', false) || habits.some((x) => x.remAsked && x.id !== h.id)) return false;
-        store.set('my-habits:remOnce', true); setTimeout(() => { lastPress = null; setPrompting(h); }, wait); return true;
+        store.set('my-habits:remOnce', true); setRemBusy(true); setTimeout(() => { lastPress = null; setPrompting(h); }, wait); return true;
     };
     useEffect(() => { // ياي من «خطة عادتك بدقيقة»
         const m = /[&#]new=(\w+)/.exec(window.location.hash || ''), h = m && habits.find((x) => x.id === m[1]);
         if (m) { try { history.replaceState(null, '', '#tab=today'); } catch (e) { /* */ } }
-        if (h && !askRemind(h, 500)) flash('انحفظت عادتك');
+        if (!h || !askRemind(h, 500)) { if (h) flash('انحفظت عادتك'); setRemBusy(false); }
         const m2 = /[&#]newbad=(\w+)/.exec(window.location.hash || ''), b = m2 && bads.find((x) => String(x.id) === m2[1]);
         if (m2) { try { history.replaceState(null, '', '#tab=bad'); } catch (e) { /* */ } }
         if (b && !askRemind({ id: b.id, name: `أتركها: ${b.name}`, emoji: b.emoji, days: ALL_DAYS, isBad: true }, 500)) flash('بدا العداد');
     }, []);
+    const lessonsCard = (ready) => !lesOff && !remBusy && !prompting && !lessonsAt().started && <LessonsCard ready={ready} onClose={() => { store.set('my-habits:lessonsOff', true); setLesOff(true); }} />;
     const flash = (t) => { setToast(t); setTimeout(() => setToast(''), 2600); };
     const saveHabit = (f) => {
         toLesson(f);
@@ -1453,7 +1458,7 @@ const App = () => {
                 </div>
             </nav>
 
-            {prompting && <RemindPrompt habit={prompting} onClose={() => setPrompting(null)} onSaveTime={(v) => !prompting.isBad && setHabits((hs) => hs.map((h) => (h.id === prompting.id ? { ...h, ...v } : h)))} />}
+            {prompting && <RemindPrompt habit={prompting} onClose={() => { setPrompting(null); setRemBusy(false); }} onSaveTime={(v) => !prompting.isBad && setHabits((hs) => hs.map((h) => (h.id === prompting.id ? { ...h, ...v } : h)))} />}
             {tab === 'today' && (<>
             {/* عادات اليوم */}
             <section id="today" aria-labelledby="today-t">
@@ -1523,6 +1528,8 @@ const App = () => {
                     })}
                 </div>}
 
+                {habits.length > 0 && lessonsCard(habits.some((h) => seen(S(h.name)) === seen(S(intention.action))))}
+
                 {/* محاسبة النفس قبل النوم */}
                 <article className={`mt-3 rounded-3xl p-4 ${muhDone ? 'border-2 border-violet-300 bg-violet-50' : 'text-white'}`} style={muhDone ? undefined : { background: 'linear-gradient(160deg, #2E1065 0%, #1E0B45 100%)' }}>
                     <div className="flex items-center gap-3 md:gap-4">
@@ -1582,6 +1589,7 @@ const App = () => {
             </>)}
 
             {tab === 'bad' && <BadList bads={bads} setBads={setBads} onFlash={flash} />}
+            {tab === 'bad' && bads.length > 0 && lessonsCard(bads.some((b) => S(b.name) === S(inv1.habit)))}
             {tab === 'program' && <Program prog={prog} setProg={setProg} onTool={onTool} />}
 
             {tab === 'review' && (<>

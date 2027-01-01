@@ -601,3 +601,11 @@ input:not([type=range]), textarea, select { line-height: 1.7; } input::placehold
 .lx, .lx-out, .lx-try, .gm-q, .lx-hint, .kh-plan b, .hc-row { overflow-wrap: anywhere; min-width: 0; }
 .broke { max-width: 26rem; margin: 18vh auto; padding: 1.5rem; text-align: center; font-weight: 700; line-height: 1.8; } .broke b { display: block; font-size: 1.5rem; font-weight: 900; } .broke a { display: inline-flex; align-items: center; min-height: 52px; margin-top: 1rem; padding: 0 1.75rem; border-radius: 16px; background: #6D28D9; color: #fff; font-weight: 900; text-decoration: none; }
 html.dark body.theme-light [class~="divide-y"] > * { border-color: #26324A; }
+/* بطاقة الدروس: نهاية الخطة وعاداتي. أهدى من زر التسجيل */
+.les-card { position: relative; margin-top: .85rem; padding: 1.15rem 1.15rem 1.1rem; border-radius: 22px; background: #F5F1FF; border: 1px solid #DDD0FA; color: #1E1B3A; text-align: right; animation: les-in .35s ease-out both; }
+.les-card h2 { font-weight: 900; font-size: 1.1875rem; line-height: 1.5; text-wrap: balance; } .les-x ~ h2 { padding-left: 2.5rem; }
+.les-card p { margin-top: .2rem; font-weight: 600; font-size: 1rem; line-height: 1.75; color: #4B4568; }
+.les-card a { display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 50px; margin-top: .85rem; border-radius: 14px; background: #fff; border: 1.5px solid #A78BFA; color: #5B21B6; font-weight: 900; font-size: 1.0625rem; } .les-card a i { font-size: .75rem; } .les-card a:hover { border-color: #6D28D9; }
+.les-x { position: absolute; top: .35rem; left: .35rem; width: 44px; height: 44px; border-radius: 12px; color: #5B5378; } .les-card :is(a, button):focus-visible { outline: 3px solid #8B5CF6; outline-offset: 2px; }
+:is(html.dark, .theme-dark) .les-card { background: #1D1440; border-color: #43347E; color: #F5F7FC; } :is(html.dark, .theme-dark) .les-card p { color: #D6D0F2; } :is(html.dark, .theme-dark) .les-card a { background: #0F172A; border-color: #6D5BB5; color: #DDD6FE; } :is(html.dark, .theme-dark) .les-x { color: #C4B5FD; }
+@keyframes les-in { from { opacity: 0; transform: translateY(8px); } } @media (prefers-reduced-motion: reduce) { .les-card { animation: none; } }
