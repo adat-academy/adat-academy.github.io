@@ -55,7 +55,7 @@ export const LoopScene = ({ step, max, onStep, onLaws }) => {
 
 const LAWS = [
     ['الإشارة', ['خلها واضحة', 'fa-eye'], ['خلها مخفية', 'fa-eye-slash']],
-    ['الرغبة', ['خلها جذابة', 'fa-heart'], ['خلها منفّرة', 'fa-heart-crack']],
+    ['الرغبة', ['خلها مشوّقة', 'fa-heart'], ['خلها منفّرة', 'fa-heart-crack']],
     ['الفعل', ['خلها سهلة', 'fa-feather'], ['خلها صعبة', 'fa-lock']],
     ['المكافأة', ['خلها ممتعة', 'fa-star'], ['احسب خسارتها', 'fa-user-check']],
 ];

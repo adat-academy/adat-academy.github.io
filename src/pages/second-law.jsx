@@ -66,7 +66,7 @@ const App = () => {
 
     // ---- 1: الترقب
     const renderModule1 = () => (
-        <Step key="s1" law={2} title="ليش نتحمس؟" idea="بمخك مادة اسمها الدوبامين، واهي اللي تعطيك الحماس. وهالحماس ما ينطر لين تاخذ الشي الحلو. يبدأ من قبل، وإنت ناطره. شوفها بهالهدية:" art={<Gift />}>
+        <Step key="s1" law={2} title="ليش نتحمس؟" note="بالكتاب اسمه: اجعلها جذابة." idea="بمخك مادة اسمها الدوبامين، واهي اللي تعطيك الحماس. وهالحماس ما ينطر لين تاخذ الشي الحلو. يبدأ من قبل، وإنت ناطره. شوفها بهالهدية:" art={<Gift />}>
             <Try title="شنو أكثر شي تتحمس له كل يوم؟">
                 <Chips items={WANTS} value={want} onPick={pickWant} />
                 <div className="lx-gap"></div>
@@ -219,7 +219,7 @@ const App = () => {
         </Step>
     );
 
-    return <LessonShell page="second-law" badge="القانون الثاني: خلها جذابة" modules={modules} render={(id, goTo) => [null, renderModule1, renderModule2, renderModule3, renderModule4, renderModule5, () => renderModule6(goTo)][id]()} quiz={QUIZ} next={{ href: 'third-law.html', label: 'القانون الثالث' }} finishTitle="القانون الثاني" />;
+    return <LessonShell page="second-law" badge="القانون الثاني: خلها مشوّقة" modules={modules} render={(id, goTo) => [null, renderModule1, renderModule2, renderModule3, renderModule4, renderModule5, () => renderModule6(goTo)][id]()} quiz={QUIZ} next={{ href: 'third-law.html', label: 'القانون الثالث' }} finishTitle="القانون الثاني" />;
 };
 
 createRoot(document.getElementById('root')).render(<App />);
