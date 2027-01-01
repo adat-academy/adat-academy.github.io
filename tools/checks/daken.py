@@ -8,7 +8,7 @@ bad = {}; n = [0]
 FX = {k: v for k, v in json.load(open(R + '/tools/checks/fixture-finished.json', encoding='utf8')).items() if k.startswith(P)}
 d = lambda k: str(datetime.date.today() - datetime.timedelta(days=k)); J = lambda v: json.dumps(v, ensure_ascii=False); A = [0, 1, 2, 3, 4, 5, 6]
 MINE = {**FX, P + 'my-habits:habits': J([{'id': 'a', 'name': 'أقرا', 'emoji': '📖', 'days': A, 'created': d(9), 'time': '21:00', 'remAsked': True}, {'id': 'b', 'name': 'أمشي', 'emoji': '🏃', 'days': A, 'created': d(9), 'remAsked': True}]), P + 'my-habits:checks': J({'a': {d(1): True, d(0): True}}),
-    P + 'my-habits:bad': J([{'id': 'c', 'name': 'أسهر على التلفون', 'emoji': '📱', 'started': d(9), 'invisible': 'بعيد', 'slips': [{'d': d(4), 'feel': '😐 ملل', 'where': 'البيت', 'h': 22}, {'d': d(3), 'feel': '😐 ملل', 'where': 'البيت', 'h': 22}]}]), P + 'my-habits:muhasaba': J({d(1): {'good': 'صليت', 'less': 'سهرت'}}), P + 'my-habits:program': J({'start': d(3), 'done': {'1': d(3)}})}
+    P + 'my-habits:bad': J([{'id': 'c', 'name': 'أسهر على التلفون', 'emoji': '📱', 'started': d(9), 'invisible': 'بعيد', 'slips': [{'d': d(4), 'feel': '😐 ملل', 'where': 'البيت', 'h': 22}, {'d': d(3), 'feel': '😐 ملل', 'where': 'البيت', 'h': 22}]}]), P + 'my-habits:muhasaba': J({d(1 if datetime.datetime.now().hour >= 4 else 2): {'good': 'صليت', 'less': 'سهرت'}}), P + 'my-habits:program': J({'start': d(3), 'done': {'1': d(3)}})}
 def route(r):
     u = r.request.url
     if u.startswith(B):
