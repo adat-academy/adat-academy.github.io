@@ -1269,7 +1269,7 @@ const App = () => {
         if (m2) { try { history.replaceState(null, '', '#tab=bad'); } catch (e) { /* */ } }
         if (b && !askRemind({ id: b.id, name: `أتركها: ${b.name}`, emoji: b.emoji, days: ALL_DAYS, isBad: true }, 500)) flash('بدا العداد');
     }, []);
-    const lessonsCard = (ready) => !lesOff && !remBusy && !prompting && !lessonsAt().started && <LessonsCard ready={ready} onClose={() => { store.set('my-habits:lessonsOff', true); setLesOff(true); }} />;
+    const lessonsCard = (ready, quit = false) => !lesOff && !remBusy && !prompting && !lessonsAt().started && <LessonsCard quit={quit} ready={ready} onClose={() => { store.set('my-habits:lessonsOff', true); setLesOff(true); }} />;
     const flash = (t) => { setToast(t); setTimeout(() => setToast(''), 2600); };
     const saveHabit = (f) => {
         toLesson(f);
@@ -1424,7 +1424,7 @@ const App = () => {
                 .hc-day{animation:hcRise .45s ease both;animation-delay:calc(var(--i,0)*90ms + var(--k)*45ms + .25s)}
                 .hc-day:hover{transform:translateY(-2px)}
                 .bd-card{animation:hcRise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*90ms)}
-                @media (prefers-reduced-motion:reduce){.hc-card,.hc-day,.bd-card,.hc-pop,.hc-check .hc-tick{animation:none!important;opacity:1}.hc-shine,.hc-emoji,.hc-ring{animation:none!important;display:none}}
+                @media (prefers-reduced-motion:reduce){.hc-card,.hc-day,.bd-card,.hc-pop,.hc-check .hc-tick{animation:none!important;opacity:1}.hc-emoji{animation:none!important}.hc-shine,.hc-ring{animation:none!important;display:none}}
             `}</style>
             {/* الترحيب والتقدم */}
             <header className={`hc-hero relative overflow-hidden rounded-[1.75rem] text-white ${tab === 'today' ? 'p-5 md:p-7' : 'p-4 md:p-5'} shadow-[0_24px_50px_-26px_rgba(46,16,101,.9)]`} style={{ background: 'radial-gradient(110% 95% at 70% 20%, #6D28D9 0%, #4C1D95 50%, #1E0B45 100%)' }}>
@@ -1589,7 +1589,7 @@ const App = () => {
             </>)}
 
             {tab === 'bad' && <BadList bads={bads} setBads={setBads} onFlash={flash} />}
-            {tab === 'bad' && bads.length > 0 && lessonsCard(bads.some((b) => S(b.name) === S(inv1.habit)))}
+            {tab === 'bad' && bads.length > 0 && lessonsCard(bads.some((b) => S(b.name) === S(inv1.habit)), true)}
             {tab === 'program' && <Program prog={prog} setProg={setProg} onTool={onTool} />}
 
             {tab === 'review' && (<>

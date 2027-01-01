@@ -244,7 +244,7 @@ const Quit = ({ setMode, start }) => {
                     <div className="lx lx-5 kh-act">
                         <button type="button" className="lx-btn" onClick={save}>ابدأ العداد من اليوم</button>
                         {fullNote}
-                        <LessonsCard ready={mineToo} onGo={toLessons} />
+                        <LessonsCard quit ready={mineToo} onGo={toLessons} />
                         <button type="button" className="kh-back" onClick={() => { setD(EMPTY_Q); go(0); }}>ابدأ خطة من يديد</button>
                     </div>
                     <a className="kh-more" href="summary.html#tark"><span><b>شلون تركها جاسم؟</b><small>مثال واحد كان يسهر على التلفون، خطوة خطوة.</small></span><i className="fa-solid fa-chevron-left" aria-hidden="true"></i></a>
