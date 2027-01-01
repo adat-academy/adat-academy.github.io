@@ -1,11 +1,11 @@
 import React, { useEffect } from 'react';
 
 // قالب الخطوة اليديد: عنوان، فكرة، رسمة، تطبيق، حديث، الياي. كل قانون بلونه.
-export const Step = ({ law, title, note, idea, art, more, onEnter, onLeave, children }) => {
+export const Step = ({ law, title, idea, art, more, onEnter, onLeave, children }) => {
     useEffect(() => { if (onEnter) onEnter(); return () => { if (onLeave) onLeave(); }; }, []);
     return (
         <article className={`lx lx-${law}`}>
-            <section className="lx-hero"><header>{note && <small className="lx-book">{note}</small>}<h2>{title}</h2>{idea && <p>{idea}</p>}</header>{art && <div className="lx-art">{art}</div>}{more}</section>
+            <section className="lx-hero"><header><h2>{title}</h2>{idea && <p>{idea}</p>}</header>{art && <div className="lx-art">{art}</div>}{more}</section>
             {children}
         </article>
     );

@@ -370,7 +370,6 @@ body:has(.lx) .tldr { display: none; }
 body:has(.lx.lx-1) [role=progressbar] > div { background: #0369A1; } body:has(.lx.lx-2) [role=progressbar] > div { background: #BE185D; } body:has(.lx.lx-3) [role=progressbar] > div { background: #047857; }
 .lx-0 { --c: #4338CA; --soft: #F1F1FE; --ln: #CFCDFA; } :is(html.dark, .theme-dark) .lx-0 { --c: #A5B4FC; --soft: #171640; --ln: #37348A; }
 .lx-try > p:first-of-type { margin: 0 0 .25rem; } .lx-out { background: var(--card); border: 1px solid var(--ln); border-radius: 14px; padding: .75rem 1rem; } .lx-out b { display: block; color: var(--c); font-size: .95rem; }
-.lx-hero .lx-book { display: block; font-size: 1rem; line-height: 1.7; margin-bottom: .5rem; }
 .lx-try .lx-hint { font-size: .95rem; margin: .6rem 0 0 !important; }
 .lx-link { color: var(--c); font-weight: 800; min-height: 48px; display: flex; align-items: center; gap: .5rem; margin-top: .75rem; }
 .lx-atom { margin: 1.25rem 0 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--hair); } .lx-atom h3 { color: var(--ink); font-weight: 900; font-size: 1.25rem; margin: 0 0 .75rem; }
@@ -388,6 +387,8 @@ body:has(.lx-0) [role=progressbar] > div { background: #4338CA; }
 .lx-hero .lx-art:last-child { margin-bottom: .25rem; } .lx-hero .lx-atom { margin-bottom: 0; }
 .lx-say { padding-bottom: .75rem; } .lx-more { background: var(--card); border: 1px solid var(--hair); border-radius: 18px; } .lx-more .lx-say { border: 0; border-top: 1px solid var(--hair); border-radius: 0; background: none; } .lx-more > summary { text-decoration: none; min-height: 52px; }
 .lx-next { background: var(--soft); border: 0; border-right: 4px solid var(--c); border-radius: 14px; padding: .9rem 1.1rem; }
+.lx .lx-book { font-size: .9rem; line-height: 1.8; margin: 1.25rem 0 0; text-align: center; color: #64748b; text-wrap: balance; }
+.dark .lx .lx-book { color: #94a3b8; }
 /* حركة الرسمات */
 @media (prefers-reduced-motion: no-preference) {
   .a-pop, .a-core, .a-ring, .a-flag { transform-box: fill-box; transform-origin: center; }
