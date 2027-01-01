@@ -615,3 +615,4 @@ html.dark body.theme-light [class~="divide-y"] > * { border-color: #26324A; }
 .pl-strip a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: 12px; background: #EDE6FF; color: #5B21B6; font-weight: 900; font-size: 1rem; } .pl-strip a:hover { background: #DDD0FA; }
 .pl-strip button { flex: none; width: 44px; height: 44px; border-radius: 12px; color: #5B5378; } .pl-strip :is(a, button):focus-visible { outline: 3px solid #8B5CF6; outline-offset: 2px; }
 :is(html.dark, .theme-dark) .pl-strip { background: #1D1440; border-color: #43347E; color: #D6D0F2; } :is(html.dark, .theme-dark) .pl-strip b { color: #F5F7FC; } :is(html.dark, .theme-dark) .pl-strip a { background: #3B2A78; color: #EDE9FE; } :is(html.dark, .theme-dark) .pl-strip button { color: #C4B5FD; }
+.lx-say .lx-num { font-family: Tajawal, sans-serif; font-size: .875rem; font-weight: 700; color: var(--c); white-space: nowrap; }

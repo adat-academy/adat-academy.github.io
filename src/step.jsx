@@ -11,9 +11,10 @@ export const Step = ({ law, title, idea, art, more, onEnter, onLeave, children }
     );
 };
 export const Try = ({ title = 'طبّقها على عادتك', children }) => <section className="lx-try"><h3>{title}</h3>{children}</section>;
+// نص واحد، أو روايات منفصلة: [[النص، رقمه]، ...]
 export const Saying = ({ text, by, src, full, children }) => (
     <figure className="lx-say">
-        <blockquote>{text}</blockquote>
+        {Array.isArray(text) ? text.map(([t, n]) => <blockquote key={n}>{t} <small className="lx-num">{n}</small></blockquote>) : <blockquote>{text}</blockquote>}
         <figcaption>{by}<span>{src}</span></figcaption>
         <details><summary>{full ? 'الحديث كامل وشرحه' : 'شنو يعني؟'}</summary>{full && <blockquote className="lx-full">{full}</blockquote>}<p>{children}</p></details>
     </figure>
