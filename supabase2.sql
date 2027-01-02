@@ -44,7 +44,7 @@ begin
   if p_visitor is null or p_page is null or length(p_page) > 40 or p_page !~ '^[a-z-]+$' then return; end if;
   if random() < 0.01 then perform housekeeping(); end if;
   if exists (select 1 from visits where visitor = p_visitor and page = p_page and at > now() - interval '30 seconds') then return; end if;
-  if not exists (select 1 from visits where visitor = p_visitor) and not rate_ok('new_visitor', 15, interval '1 day') then return; end if;
+  if not exists (select 1 from visits where visitor = p_visitor) and not rate_ok('new_visitor', 200, interval '1 day') then return; end if;
   if not rate_ok('visit', 300, interval '1 hour') then return; end if;
   if (select count(*) from visits where at > now() - interval '1 day') > 50000 then return; end if;
   insert into visits (visitor, page, standalone) values (p_visitor, p_page, coalesce(p_standalone, false));
@@ -58,7 +58,7 @@ begin
   if p_key is null or length(p_key) < 16 or length(p_key) > 100 or pg_column_size(p_data) > 400000 then raise exception 'invalid'; end if;
   h := encode(digest(p_key, 'sha256'), 'hex');
   if not exists (select 1 from sync_state where key_hash = h) then
-    if not rate_ok('sync_new', 10, interval '1 day') then raise exception 'rate limited'; end if;
+    if not rate_ok('sync_new', 60, interval '1 day') then raise exception 'rate limited'; end if;
     if (select count(*) from sync_state) > 20000 then raise exception 'storage full'; end if;
   end if;
   if not rate_ok('sync_write', 240, interval '1 hour') then raise exception 'rate limited'; end if;

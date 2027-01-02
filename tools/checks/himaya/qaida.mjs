@@ -54,9 +54,9 @@ ok('الكود نفسه مو مخزن', (await db.query('select count(*)::int c 
 ok('كود قصير مرفوض', (await as('anon', 'select sync_save($1, $2)', ['abc', {}])).err); ok('ملف ضخم مرفوض', (await as('anon', 'select sync_save($1, $2)', [A, { x: Array.from({ length: 60000 }, () => Math.random()) }])).err);
 // 4: الحدود (الزحمة والتخمين)
 let i = 0; for (; i < 400; i++) if ((await as('anon', 'select * from sync_load($1)', [`${'c'.repeat(60)}${i}`], '9.9.9.9')).err) break; ok('التخمين يوقف', i <= 300, i);
-for (i = 0; i < 40; i++) if ((await as('anon', 'select sync_save($1, $2)', [`${'d'.repeat(60)}${i}`, {}], '8.8.8.8')).err) break; ok('أكواد وايد من نفس المكان توقف', i <= 10, i);
-for (i = 0; i < 40; i++) await as('anon', `select log_visit('44444444-4444-4444-8444-4444444444${String(10 + i)}', 'home', false)`, [], '7.7.7.7');
-ok('زوار وهميين يوقفون', (await db.query("select count(*)::int c from visits where visitor::text like '44444444%'")).rows[0].c <= 15);
+for (i = 0; i < 90; i++) if ((await as('anon', 'select sync_save($1, $2)', [`${'d'.repeat(60)}${i}`, {}], '8.8.8.8')).err) break; ok('أكواد وايد من نفس المكان توقف', i === 60, i);
+for (i = 0; i < 240; i++) await as('anon', `select log_visit('44444444-4444-4444-8444-444444444${String(100 + i)}', 'home', false)`, [], '7.7.7.7');
+ok('زوار وهميين يوقفون', (await db.query("select count(*)::int c from visits where visitor::text like '44444444%'")).rows[0].c === 200);
 for (const p of ['<script>', "home'; drop table visits;--", 'a'.repeat(41), 'from:ig']) await as('anon', "select log_visit('11111111-1111-4111-8111-111111111111', $1, false)", [p]);
 const pages = (await db.query('select distinct page p from visits')).rows.map((x) => x.p); ok('صفحة غريبة ما تنكتب', pages.join() === 'home', pages.join());
 await as('anon', "select log_visit('11111111-1111-4111-8111-111111111111', 'from-ig', false)"); ok('عداد الانستقرام ينكتب', (await db.query("select count(*)::int c from visits where page = 'from-ig'")).rows[0].c === 1);
